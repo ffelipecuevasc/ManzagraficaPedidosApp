@@ -1,0 +1,10 @@
+{
+  "name": "manzagrafica-pedidos-app",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Herramientas de desarrollo de Node para Manza Gráfica App. Nunca se usa en PythonAnywhere.",
+  "packageManager": "pnpm@12.23.0",
+  "devDependencies": {
+    "@playwright/mcp": "0.0.86"
+  }
+}

@@ -90,8 +90,8 @@ Si el servidor `playwright` aparece conectado (`/mcp` en Claude Code), úsalo pa
 
 1. Levanta el servidor de pruebas en segundo plano con el comando de arriba, tal cual. El puerto 8001 es solo de la base inventada `manzagrafica_e2e`.
 2. Navega solo a `http://127.0.0.1:8001/...`. Entra escribiendo `E2E_USUARIO` y `E2E_CLAVE` en el formulario de acceso: Playwright pone los valores.
-3. Revisa a 360 × 800 (el tamaño de partida) y a 1280 × 800, en modo claro y oscuro.
-4. Detén el servidor al terminar.
+3. Revisa a 360 × 800 (el tamaño de partida) y a 1280 × 800, en modo claro y oscuro. El tema de la aplicación cambia con el botón «Modo Oscuro» de la interfaz, no con la preferencia del sistema: `browser_emulate_media` no lo altera. Para revisar el modo oscuro, haz clic en ese botón y, al terminar, vuelve a claro.
+4. Detén el servidor al terminar y comprueba que quedó apagado: `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8001/accounts/login/` debe responder `000` (sin conexión). Si responde 200, el servidor sigue encendido: avisa al desarrollador.
 5. En la bitácora registra qué pantallas revisaste, a qué ancho, en qué modo y el resultado. No copies capturas ni contenido de `.playwright-mcp/`.
 
 Si el MCP no está disponible, la revisión sigue siendo manual y la hace el desarrollador. Los datos reales (la réplica, en el puerto 8000) y producción los revisa siempre el desarrollador.

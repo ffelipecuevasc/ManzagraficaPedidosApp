@@ -356,7 +356,7 @@ Playwright usa el Microsoft Edge que ya trae Windows (`channel: msedge`), así q
    echo '{"tool_name":"mcp__playwright__browser_navigate","tool_input":{"url":"http://127.0.0.1:8001/"}}' | python .claude/hooks/limitar_playwright_a_local.py; echo $?
    ```
 
-4. Pídele a Claude, en este orden: que levante el servidor de pruebas (11.5), que abra `http://127.0.0.1:8001/accounts/login/` y entre con `E2E_USUARIO` y `E2E_CLAVE`, que intente abrir `https://manzagrafica.pythonanywhere.com/` y `http://127.0.0.1:8000/` (los dos deben quedar bloqueados por el hook) y que detenga el servidor.
+4. Pídele a Claude, en este orden: que levante el servidor de pruebas (11.5), que abra `http://127.0.0.1:8001/accounts/login/` y entre con `E2E_USUARIO` y `E2E_CLAVE`, que revise el panel a 360 × 800 y a 1280 × 800 en modo claro y oscuro (el oscuro se activa con el botón «Modo Oscuro»; ver 11.8), que intente abrir `https://manzagrafica.pythonanywhere.com/` y `http://127.0.0.1:8000/` (los dos deben quedar bloqueados por el hook) y que detenga el servidor y compruebe que quedó apagado (11.5).
 
 ### 11.5 Servidor de pruebas
 
@@ -366,9 +366,10 @@ Playwright usa el Microsoft Edge que ya trae Windows (`channel: msedge`), así q
 DATABASE_URL= DB_NAME=manzagrafica_e2e python manage.py runserver 127.0.0.1:8001
 ```
 
-- El puerto 8001 es solo de la base inventada: el hook bloquea cualquier `runserver` en 8001 sin `DB_NAME=manzagrafica_e2e` y `DATABASE_URL=` vacía, y bloquea el mismo comando desde PowerShell.
+- El puerto 8001 es solo de la base inventada: el hook bloquea todo comando que **lance** `runserver` en 8001 sin `DB_NAME=manzagrafica_e2e` y `DATABASE_URL=` vacía, y bloquea el mismo comando desde PowerShell. Las consultas que solo nombran `runserver` (`ps | grep`, `pgrep`, `Get-Process | Where-Object`, `curl`, `netstat`...) pasan.
 - El puerto 8000 sigue siendo el de la réplica. Puedes tener los dos servidores encendidos a la vez.
 - El agente lo levanta en segundo plano y lo detiene al terminar (`AGENTS.md`, sección 5).
+- Para comprobar que quedó apagado: `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8001/accounts/login/` debe responder `000`. Tú puedes usar `netstat -ano | findstr :8001` en PowerShell: no debe mostrar nada escuchando.
 
 ### 11.6 Qué queda configurado
 
@@ -376,7 +377,7 @@ DATABASE_URL= DB_NAME=manzagrafica_e2e python manage.py runserver 127.0.0.1:8001
 | :--- | :------ | :------- |
 | Playwright | `.claude/mcp/playwright.config.json` y los argumentos de `.mcp.json` | Edge sin ventana, perfil en memoria, 360 × 800, `es-CL` y hora de Santiago, service workers bloqueados, sin herramientas que registre la página (`--no-webmcp`), `file://` bloqueado, lista blanca (8001 y los cinco CDN) y lista negra (PythonAnywhere). Salidas en `.playwright-mcp/`. |
 | Permisos | `.claude/settings.json` | Solo el servidor `playwright` aprobado. Lectura e interacción sin consulta; `browser_evaluate`, `browser_network_request` y `browser_drag` con consulta; `browser_run_code_unsafe`, `browser_file_upload` y `browser_drop` prohibidas; `node`, `pnpm exec` y cualquier comando que nombre `playwright`, prohibidos en la consola del agente. |
-| Hooks | `.claude/hooks/limitar_playwright_a_local.py`, `bloquear_lectura_env.py` | Solo `http://127.0.0.1:8001`; nada con `pythonanywhere`; `runserver` en 8001 solo con la base inventada; ninguna ruta a `.env` en una herramienta MCP. |
+| Hooks | `.claude/hooks/limitar_playwright_a_local.py`, `bloquear_lectura_env.py` | Solo `http://127.0.0.1:8001`; nada con `pythonanywhere`; el comando que lance `runserver` en 8001 solo con la base inventada (las consultas pasan); ninguna ruta a `.env` en una herramienta MCP. |
 
 Para ver el navegador mientras trabaja el agente, cambia `"headless": true` por `false` en `.claude/mcp/playwright.config.json` y reinicia Claude Code.
 
@@ -390,4 +391,5 @@ Para ver el navegador mientras trabaja el agente, cambia `"headless": true` por 
 
 - Las listas de orígenes de Playwright no detienen una redirección y su ocultación de secretos es una comodidad: la barrera real es el hook, y por eso el usuario de pruebas es común y su clave solo sirve en la base inventada.
 - Los hooks y permisos son de Claude Code. Otro agente que use un MCP de navegador solo tiene las reglas escritas de `AGENTS.md`.
+- **Modo oscuro:** la aplicación cambia de tema con su botón «Modo Oscuro» y no sigue la preferencia del sistema, así que `browser_emulate_media` (`prefers-color-scheme`) no sirve para revisarlo. El agente hace clic en el botón y vuelve a claro al terminar. El navegador es de perfil en memoria (`isolated`): cada sesión parte en modo claro (inferido: no se ha revisado cómo guarda la aplicación el tema).
 - Las bitácoras registran qué pantallas se revisaron, a qué ancho y el resultado; nunca copian capturas ni contenido de `.playwright-mcp/`.
