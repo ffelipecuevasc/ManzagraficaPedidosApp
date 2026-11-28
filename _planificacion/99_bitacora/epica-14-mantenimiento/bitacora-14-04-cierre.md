@@ -25,7 +25,7 @@ Los ocho criterios de aceptación se cumplen; la tabla con la sección y fila de
 | :- | :------------------ | :------- | :----- |
 | 1 | Cotización de validación con un cliente de prueba, borrado después (evidencia, C.3, C.4 y C.4b) | La cotización de prueba se hizo sobre un **cliente real**; la cotización se borró y el cliente se conservó, sin cambios [dicho] | Sin efecto en los datos del cliente, según lo dicho. El folio consumido se recuperó con la nueva corrida (contador 999) [consola]. Puede haber quedado un evento de creación y uno de borrado de esa cotización asociados al cliente [inferido, no revisado] |
 | 2 | A2.10 con los valores exactos de la negativa y de la nueva corrida | Constan «NEGADO», la limpieza y «HECHO» sin errores; los números quedaron «no informado» [consola] | Ninguno sobre el resultado: la negativa y la nueva corrida también quedaron probadas en la base de prueba y en producción (C.4c) |
-| 3 | A0, filas 3, 3b, 4 y 5 (avisos y hora) registrados antes del despliegue | Siguen «No informado» | Sin efecto observado: 0 RUT vacíos y 0 folios en cero o repetidos (C.9 a C.11) [consola]. Si los avisos se dieron, no consta |
+| 3 | A0, filas 3, 3b, 4 y 5 (avisos y hora) registrados antes del despliegue | ~~Siguen «No informado»~~ **Registradas el 2026-11-28 como dicho, no comprobado** ([bitacora-14-04-avisos](bitacora-14-04-avisos.md)) | Sin efecto observado: 0 RUT vacíos y 0 folios en cero o repetidos (C.9 a C.11) [consola]. ~~Si los avisos se dieron, no consta~~ Constan como dichos; el aviso al dueño fue posterior al despliegue |
 
 ## Lecciones
 
@@ -39,12 +39,12 @@ Los ocho criterios de aceptación se cumplen; la tabla con la sección y fila de
 
 | Pendiente | Estado | Dónde queda |
 | :-------- | :----- | :---------- |
-| A0, filas 3, 3b y 4: aviso al dueño (canal, día y hora), aviso de no crear clientes ni cotizaciones y respuesta del cliente a la explicación del 2026-11-27 | «No informado» en la evidencia | Registro, sección 3 |
+| ~~A0, filas 3, 3b y 4: aviso al dueño (canal, día y hora), aviso de no crear clientes ni cotizaciones y respuesta del cliente a la explicación del 2026-11-27~~ | ~~«No informado» en la evidencia~~ **Resuelto el 2026-11-28 (dicho):** registrados en [bitacora-14-04-avisos](bitacora-14-04-avisos.md) | ~~Registro, sección 3~~ |
 | Regla de retroceso de la parte D (`PENDIENTE_DESARROLLADOR`, «confirmar o ajustar antes del despliegue») | **Ya no aplica:** el despliegue terminó sin retroceso. Se anota y no se decide | Evidencia, parte D; registro, sección 3 |
-| Clientes antiguos con el RUT ficticio `00.000.000-0` (872 al desplegar) deben cargar su RUT real al editarse | Trabajo manual del dueño (D1 y D2); la columna RUT y el filtro «RUT por completar» siguen como propuesta del 2026-11-20 | Registro, secciones 3 y 4 |
+| Clientes antiguos con el RUT ficticio `00.000.000-0` (872 al desplegar) deben cargar su RUT real al editarse | Trabajo manual del dueño (D1 y D2); la columna RUT y el filtro «RUT por completar» siguen como propuesta del 2026-11-20. **Actualización 2026-11-28 (dicho):** el cliente prefiere completarlos al ir editando; la propuesta no fue pedida por él y sigue sin iteración | Registro, secciones 3 y 4 |
 | AUD-05-026 (Media): fecha de entrega vacía al editar un pedido; el arreglo cubre `fecha_entrega` y `fecha_emision` | Va a la 14-05, sin redactar | Auditoría; registro |
 | AUD-05-031 (Baja): `Cotizacion` sin admin | Destino `PENDIENTE_DESARROLLADOR` (Épica 14 o 09) | Auditoría; registro, sección 3 |
-| Orden entre la 14-05 y la Épica 05 | `PENDIENTE_DESARROLLADOR` | Registro, sección 3 |
+| ~~Orden entre la 14-05 y la Épica 05~~ | ~~`PENDIENTE_DESARROLLADOR`~~ **Resuelto el 2026-11-28 (dicho): 14-05 primero y luego la Épica 05** | ~~Registro, sección 3~~ |
 | Renovar la web app antes del 2026-12-13 | Pendiente | Registro, próximo hito |
 | No consta en producción: nombre del archivo PDF, RUT en el detalle y el texto de `git describe` tras el checkout | Cubiertos en la réplica (A2b.7) y por `rev-parse` (B3.2) | Evidencia, «Qué no consta» |
 

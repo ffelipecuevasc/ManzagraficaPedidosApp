@@ -4,7 +4,8 @@
 - **Pedido por:** Claude (chat de traspaso a la Épica 14), para que el desarrollador la complete y Claude Code la dé por registrada.
 - **Iteración:** [14-04](iteracion-14-04-rut-del-cliente-y-folio-de-cotizacion.md). Etiqueta propuesta `v14.3-rut-y-folio`; partida y **destino de retroceso `v4.11-csp-observacion`** (decisión del desarrollador, 2026-11-27, dicha por él; `v4.11` queda en `37527b9`).
 - **Criterios que dependen de esta evidencia:** los criterios 1 a 5 y 7 de la iteración que solo se pueden comprobar con datos reales (réplica y producción).
-- **Estado (2026-11-28, cierre):** **cerrada.** La iteración quedó Terminada el 2026-11-28 ([bitacora-14-04-cierre](../../99_bitacora/epica-14-mantenimiento/bitacora-14-04-cierre.md)). Lo que sigue «No informado» se conserva así y queda en el registro como pendiente.
+- **Estado (2026-11-28, avisos y respuestas registrados):** **cerrada.** La iteración quedó Terminada el 2026-11-28 ([bitacora-14-04-cierre](../../99_bitacora/epica-14-mantenimiento/bitacora-14-04-cierre.md)). Las filas 3, 3b, 4 y 5 de A0 quedaron registradas el mismo día como **dicho por el desarrollador, no comprobado** ([bitacora-14-04-avisos](../../99_bitacora/epica-14-mantenimiento/bitacora-14-04-avisos.md)). Siguen «No informado» solo las salidas que se detallan en «Qué no consta».
+- ~~**Estado (2026-11-28, cierre):** **cerrada.** La iteración quedó Terminada el 2026-11-28. Lo que sigue «No informado» se conserva así y queda en el registro como pendiente.~~
 - **Estado anterior (2026-11-28, tras el despliegue):** **desplegada el 2026-11-28** (`v14.3-rut-y-folio`, `d8be534`; un solo «Starting uWSGI» a las 01:19:44, hora de Chile). Partes A3, B, C y E registradas; D: sin retroceso. Siguen «No informado» las filas 3, 3b, 4 y 5 de A0. La iteración sigue «En revisión»: el cierre va aparte.
 - ~~**Estado (2026-11-28, tras el ensayo en la réplica):** **Parte A comprobada salvo A0 (filas 3, 3b, 4 y 5) y A3.**~~ A1, A2 y A2b, comprobados en la consola del desarrollador el 2026-11-28. Faltan los avisos y la hora (A0), el respaldo de producción (A3) y las partes B a E.
 - ~~**Estado (2026-11-27, tras el análisis):** **Pendiente.** Registrados el punto de partida informado y el resultado de A0.1 (prueba efímera). Nada de lo demás se ejecutó.~~
@@ -79,11 +80,22 @@ Estos datos no existen hasta que la iteración se implemente. Márcalos aquí cu
 | :- | :-------- | :-------- | :----- |
 | 1 | Comprobación de AUD-05-026. ~~En la réplica (pedido nº, fecha antes, ¿vacía al editar?, resultado al guardar, fecha después)~~ **Método usado (2026-11-27, agente):** prueba efímera en la base de prueba (`test_…`, fuera del repositorio), que abre el formulario de edición, toma el `value` pintado, le aplica la regla del estándar HTML para `type="date"` (un valor que no es `aaaa-mm-dd` se envía vacío) y envía el formulario sin tocar la fecha | **Pedido:** el widget pinta `value="15/12/2026"`; el navegador envía `''`; respuesta 302 y `fecha_entrega` queda `None` (**se pierde**). **Cotización:** la plantilla escribe el campo a mano con `\|date:'Y-m-d'` (`cotizacion_form.html:334`, `type="text"`, `readonly`): se envía `2026-12-15` y la fecha se conserva. **Control «Reabrir»:** pinta `2026-12-15`. La parte del navegador está emulada, no observada; coincide con el aviso de consola dicho en la 04-09. Confirmación en la réplica con navegador: opcional, la hace el desarrollador | Hecho (prueba efímera) |
 | 2 | ~~Si la fecha se pierde al guardar: arreglo urgente desplegado **antes** de esta iteración (etiqueta y fecha) y retroceso de la 14-04 ajustado~~ | No aplica: AUD-05-026 queda Media y va **después** (decisión del 2026-11-27, dicha); retroceso sigue en `v4.11-csp-observacion` | No aplica |
-| 3 | El dueño fue avisado (canal, día y hora; sin su texto completo) | | No informado |
-| 4 | El cliente respondió a la explicación del 2026-11-27 (RUT obligatorio; clientes antiguos piden su RUT real) | | No informado |
-| 3b | El dueño fue avisado de **no crear clientes ni cotizaciones** durante la actualización (aviso 1, opción A) | | No informado |
-| 5 | Hora o ventana de baja actividad elegida para el despliegue (aviso 1, opción A) | | No informado |
+| 3 | El dueño fue avisado (canal, día y hora; sin su texto completo) | Canal: WhatsApp. Día: 2026-11-28, **con la 14-04 ya desplegada** (el aviso fue posterior al despliegue). Hora: no se anota (decisión del desarrollador: la conversación sigue abierta). Contenido: los seis puntos de «Aviso al dueño» (más abajo). El dueño está consciente de todo [dicho] | ~~No informado~~ **Dicho (2026-11-28), no comprobado** |
+| 4 | El cliente respondió a la explicación del 2026-11-27 (RUT obligatorio; clientes antiguos piden su RUT real) | Cuatro respuestas, registradas el 2026-11-28 [dicho]: (1) todo cliente debe tener RUT; (2) los clientes antiguos piden su RUT real al editarse y, mientras no se editen, conservan `00.000.000-0`; (3) prefiere completarlos al ir editando; (4) le acomoda que las cotizaciones antiguas (2 a 34) conserven su número y las nuevas partan en 1000. Coinciden con D1 y D2 (RUT) y con D3 a D5 (folio) de la iteración [doc] | ~~No informado~~ **Dicho (2026-11-28), no comprobado** |
+| 3b | El dueño fue avisado de **no crear clientes ni cotizaciones** durante la actualización (aviso 1, opción A) | El dueño está consciente de que no debe crear clientes ni cotizaciones durante una actualización [dicho]. **No consta si ese aviso fue anterior al despliegue**: no se supone | ~~No informado~~ **Dicho (2026-11-28), no comprobado; la fecha del aviso no consta** |
+| 5 | Hora o ventana de baja actividad elegida para el despliegue (aviso 1, opción A) | La hora de poco uso la fijó el desarrollador con el cliente en una conversación de febrero de 2026 [dicho] (día no informado). El Reload fue a las 01:19:44, hora de Chile [consola] | ~~No informado~~ **Dicho (2026-11-28) la fijación; consola el Reload** |
 | 6 | Qué cotización se usará para validar el folio 1000 (aviso 2) | Opción C: una de prueba, que se borra antes que su cliente de prueba, y se re-corre el paso único (decisión del 2026-11-27, dicha) | Decidido |
+
+**Aviso al dueño (2026-11-28, WhatsApp, posterior al despliegue) [dicho, no comprobado].** Sin su texto completo ni datos de clientes. El aviso cubrió seis puntos:
+
+1. Los 872 clientes antiguos tienen el marcador `00.000.000-0`.
+2. Sus cotizaciones y sus PDF lo muestran.
+3. El RUT es obligatorio también en el modal de cliente rápido.
+4. Folios: las cotizaciones antiguas conservan su número (2 a 34); las nuevas parten en 1000, sin reutilizar números.
+5. `Ctrl+F5` en cada equipo, para cargar el JavaScript nuevo.
+6. No hay columna ni filtro de pendientes: no existe una lista de «RUT por completar».
+
+El dueño está consciente de todo [dicho]. La cifra 872 es la medida en producción [consola, C.11]; que el aviso la haya dicho así es [dicho].
 
 ### A1. Pruebas y comprobaciones
 
@@ -411,7 +423,7 @@ Se llena durante la ejecución: qué estaba previsto, qué pasó y qué efecto t
 | # | Estaba previsto | Pasó | Efecto |
 | :- | :-------------- | :--- | :----- |
 | 1 | Cotización de validación con un **cliente de prueba**, que se borra después de la cotización (C, filas 3, 4 y 4b) | La cotización de prueba se hizo sobre un **cliente real**. La cotización se borró y el cliente se conservó, sin cambios [dicho] | Sin efecto en los datos del cliente, según lo dicho. El folio 1000 consumido se recuperó con la nueva corrida del paso único (antes 1000, después 999) [consola]. Puede quedar un evento de creación y uno de borrado de la cotización asociados a ese cliente [inferido, no revisado] |
-| 2 | Avisos al dueño y al cliente, y hora de poco uso registrados antes del despliegue (A0, filas 3, 3b, 4 y 5) | Se desplegó sin que esas filas estén informadas en esta evidencia | Sin efecto observado: 0 RUT vacíos y 0 folios en cero o repetidos (C, filas 9 a 11). Si los avisos se dieron, no consta |
+| 2 | Avisos al dueño y al cliente, y hora de poco uso registrados antes del despliegue (A0, filas 3, 3b, 4 y 5) | Se desplegó sin que esas filas estén informadas en esta evidencia. **Registradas el 2026-11-28, después del despliegue y del cierre** [dicho]: el aviso al dueño (fila 3) fue posterior al despliegue; de la fila 3b no consta si fue anterior; de las respuestas del cliente (fila 4) no consta la fecha; la hora (fila 5) se fijó en febrero de 2026 | Sin efecto observado: 0 RUT vacíos y 0 folios en cero o repetidos (C, filas 9 a 11). ~~Si los avisos se dieron, no consta~~ Los avisos constan como dichos por el desarrollador, no comprobados |
 
 ## Hallazgos nuevos
 
@@ -422,7 +434,7 @@ Se llena durante la ejecución: qué estaba previsto, qué pasó y qué efecto t
 ## Qué no consta (se completa al cerrar)
 
 - Lo que el desarrollador no informe queda aquí, con su motivo.
-- **A0, filas 3, 3b, 4 y 5:** aviso al dueño, aviso de no crear clientes ni cotizaciones, respuesta del cliente y hora elegida. No se informaron (desviación 2).
+- ~~**A0, filas 3, 3b, 4 y 5:** aviso al dueño, aviso de no crear clientes ni cotizaciones, respuesta del cliente y hora elegida. No se informaron (desviación 2).~~ **Registradas el 2026-11-28 [dicho]** (ver A0). Lo que **no consta**: la hora del aviso al dueño (decisión del desarrollador: la conversación sigue abierta); si el aviso de no crear clientes ni cotizaciones (fila 3b) fue anterior al despliegue; el día exacto de la conversación de febrero de 2026; el texto de los avisos; y la fecha de las respuestas del cliente respecto del despliegue.
 - **B3, filas 1 y 3:** el texto de `git describe` y el `git status` después del checkout. Consta el cambio de `HEAD` de `37527b9` a `d8be534`.
 - **C, filas 5 y 6:** el nombre del archivo PDF y el RUT en el detalle de la cotización. Consta el PDF (folio 1000 y RUT visibles, pantalla).
 - **Pruebas sobre `d8be534`:** no se repitieron; constan las del 2026-11-28 sobre `e82c9cf`.
