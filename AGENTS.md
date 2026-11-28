@@ -44,7 +44,8 @@ Si algo de lo anterior está en conflicto, detente y pregunta.
 - **Base de datos:** MySQL 8.0 en producción; MySQL 8.0 en un contenedor Docker en local, con la misma versión, conjunto de caracteres, colación y zona horaria que producción.
 - **Dependencias Python:** fijadas con versión exacta (`==`) en `requirements.txt`. Las principales: `mysqlclient`, `dj-database-url`, `python-dotenv`, `django-widget-tweaks` y `weasyprint`.
 - **Interfaz:** plantillas en `pedidos/templates/`, estilos con Tailwind CSS, JavaScript propio en `pedidos/static/pedidos/js/index.js`, jQuery, Select2, Summernote y SweetAlert2.
-- **Herramientas de Node:** solo `pnpm`, con versiones exactas y archivo de bloqueo versionado.
+- **Herramientas de Node:** solo `pnpm`, con versiones exactas y archivo de bloqueo versionado. Hoy `package.json` tiene una sola dependencia de desarrollo, `@playwright/mcp` (RDA-025); la 08-05 agrega Tailwind. Node no se usa en PythonAnywhere.
+- **Navegador del agente (solo desarrollo, RDA-025):** Playwright MCP, configurado en `.mcp.json` y `.claude/mcp/playwright.config.json`, con Microsoft Edge sin ventana. Trabaja solo contra `http://127.0.0.1:8001` con la base inventada `manzagrafica_e2e`. Instalación y uso en `docs/operacion/pruebas.md`, sección 11.
 - **IDE y repositorio:** PyCharm Pro; GitHub, rama única `main` con etiquetas anotadas antes de cada despliegue.
 - **Hosting:** PythonAnywhere, plan gratuito: 512 MiB de disco compartidos entre archivos y MySQL, un solo worker uWSGI de un núcleo, una tarea programada diaria, 100 segundos de CPU diarios para consolas y tareas, acceso saliente restringido a lista blanca, hibernación por inactividad y expiración de la web app si la cuenta no registra actividad.
 
@@ -76,9 +77,24 @@ docker compose up -d
 docker compose stop
 # Nunca `docker compose down -v` ni `docker volume rm mysql_data`.
 # Réplica de producción y su refresco: docs/operacion/replica-local.md
+
+# Servidor de pruebas para Playwright MCP (solo Bash; base inventada, nunca la réplica)
+DATABASE_URL= DB_NAME=manzagrafica_e2e python manage.py runserver 127.0.0.1:8001
 ```
 
 Usa siempre `pip` para Python y `pnpm` para Node. Nunca `npm`, `yarn` ni `npx`. No dejes servidores de desarrollo corriendo al terminar.
+
+### Revisión de pantallas con Playwright MCP
+
+Si el servidor `playwright` aparece conectado (`/mcp` en Claude Code), úsalo para la revisión de pantallas de la sección 10, paso 5:
+
+1. Levanta el servidor de pruebas en segundo plano con el comando de arriba, tal cual. El puerto 8001 es solo de la base inventada `manzagrafica_e2e`.
+2. Navega solo a `http://127.0.0.1:8001/...`. Entra escribiendo `E2E_USUARIO` y `E2E_CLAVE` en el formulario de acceso: Playwright pone los valores.
+3. Revisa a 360 × 800 (el tamaño de partida) y a 1280 × 800, en modo claro y oscuro.
+4. Detén el servidor al terminar.
+5. En la bitácora registra qué pantallas revisaste, a qué ancho, en qué modo y el resultado. No copies capturas ni contenido de `.playwright-mcp/`.
+
+Si el MCP no está disponible, la revisión sigue siendo manual y la hace el desarrollador. Los datos reales (la réplica, en el puerto 8000) y producción los revisa siempre el desarrollador.
 
 ### Scripts y comandos largos
 
@@ -100,7 +116,9 @@ En Claude Code, el hook `.claude/hooks/bloquear_comandos_fragiles.py` bloquea es
 - Desplegar o tocar PythonAnywhere de cualquier forma: consolas, SSH, recarga de la web app, tarea programada, variables de entorno del servidor, base de datos de producción.
 - Ejecutar comandos contra cualquier base de datos que no sea la local en Docker.
 - Leer, abrir o copiar respaldos (`backups/`, la carpeta de respaldos descargados que el desarrollador guarda fuera del repositorio y cualquier volcado de la base): contienen nombres, teléfonos y montos de clientes reales.
-- Leer o editar `.env`, editar los documentos protegidos (sección 2), `.claude/` o `.git/`.
+- Leer o editar `.env` y sus variantes (`.env.local`, `.env.production`...), editar los documentos protegidos (sección 2), `.claude/`, `.mcp.json` o `.git/`. `.env.example` sí se puede leer; editarlo lo hace el desarrollador.
+- Usar el navegador de Playwright MCP contra cualquier dirección que no sea `http://127.0.0.1:8001`: ni la réplica (puerto 8000, datos reales), ni PythonAnywhere, ni sitios externos. Levantar el puerto 8001 contra otra base que no sea `manzagrafica_e2e`.
+- Instalar, actualizar o configurar Playwright, ejecutar `node` o `pnpm exec`, leer `../playwright-e2e/` (credenciales del usuario de pruebas), subir archivos o ejecutar código en el proceso de Playwright (`browser_run_code_unsafe`, `browser_file_upload`, `browser_drop`).
 - Escribir una migración de Clase 3 (sección 8, regla 1).
 
 **Requiere consulta previa:**
@@ -165,7 +183,7 @@ La aplicación no expone una API pública. Tiene endpoints internos JSON que el 
 2. Trabaja sobre `main`. No crees ramas salvo que el desarrollador lo pida.
 3. Implementa solo lo descrito en los criterios de aceptación. Si detectas trabajo fuera de alcance, anótalo como propuesta en `registro-pendientes.md`; no lo hagas. **Un despliegue, un propósito:** no mezcles en una iteración correcciones que pertenecen a fases distintas.
 4. Ejecuta la iteración completa. Resuelve por tu cuenta todo lo que puedas en local. Lo que exige mirar producción (PythonAnywhere, datos reales, registros del servidor) no lo puedes hacer tú: sigue la sección «Evidencia de producción» de `_planificacion/README.md` y entrega al desarrollador los pasos exactos.
-5. Verifica: `python manage.py test pedidos` en verde (salvo las pruebas de regresión que la iteración declara como fallidas a propósito), `python manage.py check` sin errores, `python manage.py makemigrations --check --dry-run` sin cambios no previstos, `sqlmigrate` de cada migración nueva con su clase, y revisión manual de las pantallas tocadas contra la réplica local, en escritorio y en un ancho de 360 px.
+5. Verifica: `python manage.py test pedidos` en verde (salvo las pruebas de regresión que la iteración declara como fallidas a propósito), `python manage.py check` sin errores, `python manage.py makemigrations --check --dry-run` sin cambios no previstos, `sqlmigrate` de cada migración nueva con su clase, y revisión de las pantallas tocadas en escritorio y en un ancho de 360 px: con Playwright MCP contra el servidor de pruebas, si está disponible (sección 5, «Revisión de pantallas con Playwright MCP»); si no, la revisión manual del desarrollador contra la réplica local. Lo que dependa de los datos reales de la réplica lo revisa siempre el desarrollador.
 6. Escribe la bitácora en `_planificacion/99_bitacora/<epica>/` con la plantilla de `_planificacion/README.md`.
 7. Actualiza el estado en `registro-pendientes.md` (historial de una línea con enlace a la bitácora) y, si corresponde, `decisiones.md` y `auditoria-tecnica.md`.
 8. Deja la iteración en `En revisión` y entrega al desarrollador un resumen con los archivos modificados, si el despliegue requiere respaldo previo y un mensaje de commit sugerido con el formato `Épica N - Iteración NN-NN: descripción`, en una sola línea de máximo 200 caracteres y en español de Chile; cuenta los caracteres antes de entregarlo. Por ejemplo: `Épica 0 - Iteración 00-06: difiere la carga de WeasyPrint y publica robots.txt`. El commit, la etiqueta y el despliegue los hace el desarrollador.

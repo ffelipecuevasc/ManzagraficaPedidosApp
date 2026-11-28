@@ -1,0 +1,46 @@
+{
+  "browser": {
+    "browserName": "chromium",
+    "isolated": true,
+    "launchOptions": {
+      "channel": "msedge",
+      "headless": true
+    },
+    "contextOptions": {
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "serviceWorkers": "block",
+      "locale": "es-CL",
+      "timezoneId": "America/Santiago"
+    }
+  },
+  "network": {
+    "allowedOrigins": [
+      "http://127.0.0.1:8001",
+      "http://localhost:8001",
+      "https://cdn.tailwindcss.com",
+      "https://cdn.jsdelivr.net",
+      "https://code.jquery.com",
+      "https://fonts.googleapis.com",
+      "https://fonts.gstatic.com"
+    ],
+    "blockedOrigins": [
+      "https://manzagrafica.pythonanywhere.com",
+      "http://manzagrafica.pythonanywhere.com",
+      "https://www.pythonanywhere.com",
+      "https://pythonanywhere.com"
+    ]
+  },
+  "saveSession": false,
+  "imageResponses": "allow",
+  "console": {
+    "level": "warning"
+  },
+  "codegen": "none",
+  "timeouts": {
+    "action": 5000,
+    "navigation": 30000
+  }
+}

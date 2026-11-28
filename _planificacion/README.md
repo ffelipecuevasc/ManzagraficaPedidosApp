@@ -82,7 +82,7 @@ Una subcarpeta por épica, con el mismo nombre que la carpeta de la épica en `1
 
 1. El desarrollador marca la iteración como `En curso` en `registro-pendientes.md` (o pide al agente que lo haga).
 2. El agente lee `AGENTS.md`, el registro, la iteración, la subfase correspondiente de `plan-de-trabajo.md` y las RDA relacionadas.
-3. El agente ejecuta **la iteración completa en local**: implementa, verifica contra la réplica local y escribe la bitácora.
+3. El agente ejecuta **la iteración completa en local**: implementa, verifica contra la réplica local y escribe la bitácora. La revisión de pantallas puede hacerla con Playwright MCP, solo contra el servidor de pruebas (`http://127.0.0.1:8001`, base inventada `manzagrafica_e2e`; RDA-025 y `docs/operacion/pruebas.md`, sección 11). Lo que dependa de los datos reales de la réplica lo revisa el desarrollador.
 4. Si un criterio de aceptación depende de producción (PythonAnywhere, datos reales, registro del servidor), el agente prepara los pasos exactos en un archivo de evidencia (sección 5.5). El agente nunca accede a producción.
 5. El agente deja la iteración en `En revisión` e indica si el despliegue necesita respaldo previo y qué migraciones incluye, con su clase.
 6. El desarrollador revisa, hace commit y push, descarga y verifica el respaldo si corresponde, crea la etiqueta y despliega.
@@ -122,7 +122,7 @@ Una subcarpeta por épica, con el mismo nombre que la carpeta de la épica en `1
 
 **Por defecto, una iteración se ejecuta completa y sin fases.** El agente resuelve todo lo que se puede resolver en local, con la réplica local restaurada desde un respaldo real de producción.
 
-En este proyecto el agente tiene **prohibido** acceder a PythonAnywhere y a la base de producción (`AGENTS.md`, sección 6). Por eso el archivo de evidencia es el único canal con producción, y corresponde cuando se cumplen las dos condiciones:
+En este proyecto el agente tiene **prohibido** acceder a PythonAnywhere y a la base de producción (`AGENTS.md`, sección 6). Eso incluye el navegador de Playwright MCP, que solo trabaja contra el servidor local de pruebas y no puede abrir la aplicación publicada (RDA-025). Por eso el archivo de evidencia es el único canal con producción, y corresponde cuando se cumplen las dos condiciones:
 
 1. Un criterio de aceptación depende de información que solo existe en producción: cifras del servidor, el registro de uWSGI, el panel de PythonAnywhere, el comportamiento de la aplicación publicada o una medición después del despliegue.
 2. El agente comprobó que esa información no se puede obtener ni reproducir en local (la réplica, los registros versionados, la documentación pública de PythonAnywhere).
@@ -196,7 +196,7 @@ Qué se hizo, en tres a cinco líneas.
 
 - (comando o medición): resultado
 - Pruebas: `python manage.py test pedidos` → N pruebas, resultado
-- Revisión de pantallas en escritorio y a 360 px contra la réplica local: …
+- Revisión de pantallas en escritorio y a 360 px: … (quién la hizo: el agente con Playwright MCP contra el servidor de pruebas, o el desarrollador contra la réplica; pantallas, anchos, modo claro u oscuro y resultado, sin capturas)
 
 ## Migraciones
 

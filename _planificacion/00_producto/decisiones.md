@@ -30,6 +30,7 @@ Las RDA-002 a RDA-010 registran las nueve decisiones D1 a D9 que el plan de trab
 | RDA-022 | Las fallas se corrigen según su gravedad, y la Épica 14 pasa a ser «Mantenimiento», sin AWS | Aceptada |
 | RDA-023 | Lista de clientes: arreglo mínimo en la Épica 14, funciones reales y teléfonos internacionales en la Épica 10 ampliada | Aceptada |
 | RDA-024 | La Épica 14 pasa a ser «Mantenimiento: errores y mejoras puntuales» | Aceptada; enmienda a RDA-022 (solo el alcance de la Épica 14) |
+| RDA-025 | Playwright MCP solo en desarrollo local, contra una base inventada y nunca contra producción | Aceptada |
 
 ---
 
@@ -385,3 +386,34 @@ La lista blanca es exactamente lo que ofrece la barra del editor: `p`, `br`, `b`
 - Cada mejora puntual que agrega un dato del negocio necesita la decisión del desarrollador o del cliente registrada en su iteración; si cambia una regla vigente, además una RDA.
 - Una mejora puntual compite en el orden de despliegue con las iteraciones del plan: su posición la fija el desarrollador en el registro.
 - `_planificacion/README.md` (protegido) menciona la Épica 14: si describe la épica solo como fallas, se entrega una propuesta de texto al desarrollador (bitácora de la 14-04).
+
+## RDA-025 · Playwright MCP solo en desarrollo local, contra una base inventada y nunca contra producción
+
+- **Fecha:** 2026-11-28
+- **Estado:** Aceptada (decisión del desarrollador, dicha por él el 2026-11-28)
+- **Relacionadas:** RDA-002 (réplica local), RDA-010 (pnpm con versiones exactas), RDA-014 (numeración de épicas)
+
+**Contexto:** `AGENTS.md` (sección 10, paso 5) exige revisar las pantallas tocadas en escritorio y a 360 px, pero el agente no tiene navegador: las bitácoras de la 03-04, la 04-04 y la 04-05 dejan esa revisión al desarrollador («no hecha por el agente, no abrió el navegador»), y la Épica 08 necesita medir el navegador en la 08-01 y la 08-09. El servidor MCP de Playwright (`@playwright/mcp`, de Microsoft) le da al agente un navegador que controla con herramientas. Usarlo sin límites tiene cuatro riesgos propios de este proyecto: la réplica local tiene datos reales de clientes, que viajarían al modelo en cada lectura de página o captura; la aplicación publicada está a una dirección de distancia; las guías instalan el paquete con `npx …@latest`, que contradice la regla de versiones exactas; y el navegador puede abrir archivos locales. Las listas de orígenes de Playwright no sirven como barrera: su propia ayuda advierte que no son un límite de seguridad y que no aplican a las redirecciones.
+
+**Decisión:**
+
+1. **Solo desarrollo.** El MCP corre únicamente en el equipo del desarrollador. Nunca se instala, configura ni usa en PythonAnywhere, y nunca navega a producción: todo lo de producción lo revisa el desarrollador (`AGENTS.md`, sección 6; `_planificacion/README.md`, sección 5.5).
+2. **Base inventada, no la réplica.** El navegador del agente trabaja solo contra `http://127.0.0.1:8001`, un `runserver` levantado contra la base `manzagrafica_e2e` del mismo MySQL de Docker, con datos ficticios y un usuario común (no superusuario, así que las vistas de la base de datos responden 302). El puerto 8000 sigue siendo el de la réplica y el agente no lo abre con el navegador. El servidor se levanta desde Bash con `DATABASE_URL= DB_NAME=manzagrafica_e2e python manage.py runserver 127.0.0.1:8001`: `DATABASE_URL` vacía obliga a `settings.py` a usar `DB_NAME` aunque `.env` defina `DATABASE_URL`, porque `load_dotenv` no pisa una variable que ya existe.
+3. **Instalación fijada con pnpm.** `@playwright/mcp` entra como dependencia de desarrollo con versión exacta (`0.0.86`, la publicada el 2026-11-28) en un `package.json` y un `pnpm-lock.yaml` versionados, creados por el desarrollador **antes de la 08-05**. La 08-05 sumará Tailwind al mismo `package.json` (RDA-010). El servidor se lanza con `node node_modules/@playwright/mcp/cli.js` desde `.mcp.json`, nunca con `npx` ni `pnpm dlx`. Usa el Microsoft Edge instalado en Windows (`channel: msedge`), así que no descarga navegadores.
+4. **Tres capas de control:**
+   - **Playwright** (`.claude/mcp/playwright.config.json` y argumentos de `.mcp.json`): perfil en memoria (`isolated`), sin ventana (`headless`), ventana de 360 × 800, service workers bloqueados, sin herramientas que registre la página (`--no-webmcp`), `file://` bloqueado (valor por defecto), lista blanca con el puerto 8001 y los cinco CDN que las plantillas aún cargan, y lista negra con los dominios de PythonAnywhere. Es la capa de comodidad.
+   - **Permisos de Claude Code** (`.claude/settings.json`): solo el servidor `playwright` de `.mcp.json` queda aprobado; las herramientas de lectura y de interacción, en `allow`; `browser_evaluate`, `browser_network_request` y `browser_drag`, en `ask`; `browser_run_code_unsafe` (ejecuta código en el proceso de Node), `browser_file_upload` y `browser_drop` (suben archivos locales), en `deny`. También quedan en `deny` `node`, `pnpm exec` y todo comando que nombre `playwright`, para que el agente no lance un navegador por fuera del MCP ni cambie la instalación.
+   - **Hooks** (`.claude/hooks/`): `limitar_playwright_a_local.py` bloquea toda dirección que no sea `http://127.0.0.1:8001` (o `localhost` o `[::1]` en ese puerto), toda mención de `pythonanywhere` y el `runserver` del puerto 8001 sin `DB_NAME=manzagrafica_e2e` y `DATABASE_URL=` vacía; `bloquear_lectura_env.py` impide que una herramienta MCP reciba una ruta a `.env`. Es la capa que hace cumplir la decisión.
+5. **Credenciales del usuario de pruebas fuera del repositorio.** Viven en `../playwright-e2e/credenciales.txt` (formato dotenv, junto al proyecto, como `../respaldos/`), que lee el servidor MCP con `--secrets`. El agente escribe el nombre (`E2E_USUARIO`, `E2E_CLAVE`) y Playwright pone el valor y lo oculta en sus respuestas; el agente tiene prohibido leer el archivo (`Read(../playwright-e2e/**)`).
+6. **Salidas fuera de Git.** Las lecturas de página y las capturas van a `.playwright-mcp/`, excluida en `.gitignore`. Una bitácora registra qué se revisó, a qué ancho y el resultado; no copia capturas ni contenido de pantallas.
+
+**Alternativas consideradas:** `npx @playwright/mcp@latest` (descartada: versión sin fijar, sin archivo de bloqueo, y `npx` está prohibido); imagen oficial de Playwright MCP en Docker (descartada por ahora: aísla mejor los archivos, pero exige agregar `host.docker.internal` a `ALLOWED_HOSTS` y `CSRF_TRUSTED_ORIGINS`, que es configuración); instalación global (descartada: no queda versionada); usar la réplica con datos reales (descartada: datos personales hacia el modelo, contra `AGENTS.md` 7.4); seguir solo con la revisión manual (sigue siendo válida si el MCP no está disponible).
+
+**Consecuencias:**
+
+- `package.json` y `pnpm-lock.yaml` existen antes de la 08-05; la 08-05 parte de ellos en vez de crearlos.
+- La revisión manual de pantallas del paso 5 puede hacerla el agente con Playwright contra la base inventada; la revisión contra la réplica, con datos reales, sigue siendo del desarrollador.
+- Mientras las plantillas carguen recursos desde CDN, la lista blanca los incluye; la 08-06 y la 08-07 los retiran a medida que se autoalojan.
+- Una versión nueva de `@playwright/mcp` se instala solo con consulta y con `--save-exact`; 0.0.86 depende de `playwright` `1.66.0-alpha-2026-11-18`, que queda fijado en el archivo de bloqueo.
+- La protección es de Claude Code. Otro agente (Antigravity, Codex) no lee `.claude/` ni sus hooks: si usa un MCP de navegador, rigen solo las reglas escritas de `AGENTS.md`.
+- Límite conocido: las listas de orígenes no detienen una redirección, y la ocultación de secretos de Playwright es una comodidad. Por eso el usuario de pruebas no tiene permisos de superusuario y sus credenciales no sirven fuera de la base inventada.

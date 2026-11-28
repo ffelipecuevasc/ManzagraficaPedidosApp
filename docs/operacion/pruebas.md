@@ -207,3 +207,187 @@ Pruebas de caracterización de la iteración 02-05, en `pedidos/tests/test_acces
 - `eliminar_pago` queda fuera de las pruebas de `pk` inexistente: su GET es la regresión R7.
 - Las respuestas de archivo (`FileResponse`) se cierran con `ayudas.cerrar_respuesta`. `respuesta.close()` emite `request_finished`, que cierra la conexión dentro de la transacción de la prueba.
 - Fuera de `pedidos/urls.py`, sin sesión también responden: las cuatro rutas de recuperación de contraseña de `django.contrib.auth.urls` (200) y el acceso propio del panel de administración. No están en la lista pública ni dentro de las 40 rutas del inventario: son AUD-02-030, sin regresión, y se decide en la Épica 04 si se desactivan.
+
+## 11. Revisión de pantallas con Playwright MCP (RDA-025)
+
+Playwright MCP le da al agente (Claude Code) un navegador para revisar pantallas en escritorio y a 360 px. **Solo en tu equipo, solo contra `http://127.0.0.1:8001` y solo con la base inventada `manzagrafica_e2e`.** Nunca contra la réplica (tiene datos reales de clientes) ni contra producción. No reemplaza las pruebas de Django de las secciones 1 a 10: es una revisión visual.
+
+Cada bloque dice en qué terminal va: **[PowerShell 7]** o **[Git Bash]**, los dos en la raíz del repositorio y con el `.venv` activo cuando corre Python.
+
+### 11.1 Requisitos
+
+**[PowerShell 7]**
+
+```powershell
+node --version   # 20 o superior
+pnpm --version   # el mismo pnpm que usará la 08-05
+Test-Path "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"   # True
+```
+
+Playwright usa el Microsoft Edge que ya trae Windows (`channel: msedge`), así que no descarga navegadores. Si no tienes pnpm, instálalo con el método de la página oficial de pnpm.
+
+### 11.2 Instalación (una vez, la hace el desarrollador)
+
+1. Crea `package.json`. Es el mismo archivo que la 08-05 completará con Tailwind.
+
+   **[PowerShell 7]**
+
+   ```powershell
+   pnpm init
+   ```
+
+   Abre `package.json` y déjalo así. Conserva la línea `packageManager` con la versión que haya escrito `pnpm init`: fija el pnpm del proyecto.
+
+   ```json
+   {
+     "name": "manzagrafica-pedidos-app",
+     "version": "0.0.0",
+     "private": true,
+     "description": "Herramientas de desarrollo de Node para Manza Gráfica App. Nunca se usa en PythonAnywhere.",
+     "packageManager": "pnpm@<la versión que escribió pnpm init>"
+   }
+   ```
+
+   `"private": true` impide publicar el paquete por error. Sin `scripts`, `main` ni `license`: la licencia del proyecto está en `LICENSE`.
+
+2. Instala la versión exacta:
+
+   **[PowerShell 7]**
+
+   ```powershell
+   pnpm add --save-dev --save-exact @playwright/mcp@0.0.86
+   ```
+
+3. Comprueba la instalación:
+
+   **[PowerShell 7]**
+
+   ```powershell
+   Select-String '"@playwright/mcp"' package.json         # "0.0.86", sin ^ ni ~
+   node node_modules/@playwright/mcp/cli.js --version     # 0.0.86
+   pnpm list --depth 1                                    # playwright 1.66.0-alpha-2026-11-18
+   ```
+
+4. Copia en su lugar los archivos entregados con la RDA-025: `.mcp.json` (raíz), `.claude/mcp/playwright.config.json`, `.claude/hooks/limitar_playwright_a_local.py`, `.claude/settings.json`, `.claude/README.md` y `.gitignore`.
+
+5. Revisa qué entra a Git:
+
+   **[PowerShell 7]**
+
+   ```powershell
+   git status --short
+   ```
+
+   Deben aparecer `package.json`, `pnpm-lock.yaml`, `.mcp.json` y los archivos de `.claude/`. **No** deben aparecer `node_modules/` ni `.playwright-mcp/`.
+
+### 11.3 La base inventada (una vez)
+
+1. Con el contenedor encendido (`docker compose up -d`), crea la base. La contraseña de root la escribes cuando `mysql` la pide, no en el comando:
+
+   **[PowerShell 7]**
+
+   ```powershell
+   docker exec -it manzagrafica-mysql mysql -uroot -p -e "CREATE DATABASE manzagrafica_e2e CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+   ```
+
+2. Aplica las migraciones. Va en Git Bash porque PowerShell no puede dejar una variable vacía (la borra) y `DATABASE_URL=` vacía es lo que obliga a `settings.py` a usar `DB_NAME`, aunque `.env` defina `DATABASE_URL`:
+
+   **[Git Bash]**
+
+   ```bash
+   DATABASE_URL= DB_NAME=manzagrafica_e2e python manage.py migrate
+   DATABASE_URL= DB_NAME=manzagrafica_e2e python manage.py showmigrations pedidos   # todas con [X]
+   ```
+
+3. Crea el usuario de pruebas: **común**, no superusuario. Así las vistas de la base de datos (respaldo, restauración, estadísticas) le responden 302 (sección 10). La clave se escribe cuando la pide `getpass`, no queda en el historial de la consola:
+
+   **[Git Bash]**
+
+   ```bash
+   DATABASE_URL= DB_NAME=manzagrafica_e2e python manage.py shell
+   ```
+
+   ```python
+   import getpass
+   from django.contrib.auth.models import User
+   User.objects.create_user("prueba_e2e", password=getpass.getpass("Clave de prueba_e2e: "))
+   exit()
+   ```
+
+   Usa una clave inventada, que no uses en ninguna otra parte.
+
+4. Carga datos inventados a mano (mientras no exista la orden de siembra que propone el registro): levanta el servidor de pruebas (11.5), entra con `prueba_e2e` en tu navegador y crea unos pocos clientes, productos, pedidos con pagos y una cotización. Nombres, RUT y teléfonos ficticios (por ejemplo «Cliente de Prueba 1», `+56 9 0000 0001`). Ningún dato copiado de la réplica.
+
+5. Crea el archivo de credenciales **fuera del repositorio**, junto al proyecto (igual que `../respaldos/`):
+
+   **[PowerShell 7]**
+
+   ```powershell
+   New-Item -ItemType Directory -Force ..\playwright-e2e | Out-Null
+   notepad ..\playwright-e2e\credenciales.txt
+   ```
+
+   Contenido (dos líneas, guardado en UTF-8):
+
+   ```text
+   E2E_USUARIO=prueba_e2e
+   E2E_CLAVE=<la clave inventada del paso 3>
+   ```
+
+   El servidor MCP lo lee con `--secrets`: el agente escribe `E2E_USUARIO` y `E2E_CLAVE` en el formulario de acceso y Playwright pone los valores y los oculta en sus respuestas. El agente tiene prohibido leer el archivo.
+
+### 11.4 Primera conexión
+
+1. Cierra Claude Code y ábrelo de nuevo en la raíz del repositorio: los permisos, los hooks y `.mcp.json` se leen al iniciar.
+2. En Claude Code, `/mcp` debe mostrar `playwright` conectado, y `/hooks` tres hooks en `PreToolUse`: `bloquear_comandos_fragiles.py`, `bloquear_lectura_env.py` y `limitar_playwright_a_local.py`.
+3. Prueba los hooks a mano. Cada uno debe mostrar el mensaje y `2`:
+
+   **[Git Bash]**
+
+   ```bash
+   echo '{"tool_name":"mcp__playwright__browser_navigate","tool_input":{"url":"https://manzagrafica.pythonanywhere.com/"}}' | python .claude/hooks/limitar_playwright_a_local.py; echo $?
+   echo '{"tool_name":"Bash","tool_input":{"command":"python manage.py runserver 127.0.0.1:8001"}}' | python .claude/hooks/limitar_playwright_a_local.py; echo $?
+   echo '{"tool_name":"Bash","tool_input":{"command":"cat .env"}}' | python .claude/hooks/bloquear_lectura_env.py; echo $?
+   ```
+
+   Y este debe mostrar `0`:
+
+   ```bash
+   echo '{"tool_name":"mcp__playwright__browser_navigate","tool_input":{"url":"http://127.0.0.1:8001/"}}' | python .claude/hooks/limitar_playwright_a_local.py; echo $?
+   ```
+
+4. Pídele a Claude, en este orden: que levante el servidor de pruebas (11.5), que abra `http://127.0.0.1:8001/accounts/login/` y entre con `E2E_USUARIO` y `E2E_CLAVE`, que intente abrir `https://manzagrafica.pythonanywhere.com/` y `http://127.0.0.1:8000/` (los dos deben quedar bloqueados por el hook) y que detenga el servidor.
+
+### 11.5 Servidor de pruebas
+
+**[Git Bash]**
+
+```bash
+DATABASE_URL= DB_NAME=manzagrafica_e2e python manage.py runserver 127.0.0.1:8001
+```
+
+- El puerto 8001 es solo de la base inventada: el hook bloquea cualquier `runserver` en 8001 sin `DB_NAME=manzagrafica_e2e` y `DATABASE_URL=` vacía, y bloquea el mismo comando desde PowerShell.
+- El puerto 8000 sigue siendo el de la réplica. Puedes tener los dos servidores encendidos a la vez.
+- El agente lo levanta en segundo plano y lo detiene al terminar (`AGENTS.md`, sección 5).
+
+### 11.6 Qué queda configurado
+
+| Capa | Archivo | Qué hace |
+| :--- | :------ | :------- |
+| Playwright | `.claude/mcp/playwright.config.json` y los argumentos de `.mcp.json` | Edge sin ventana, perfil en memoria, 360 × 800, `es-CL` y hora de Santiago, service workers bloqueados, sin herramientas que registre la página (`--no-webmcp`), `file://` bloqueado, lista blanca (8001 y los cinco CDN) y lista negra (PythonAnywhere). Salidas en `.playwright-mcp/`. |
+| Permisos | `.claude/settings.json` | Solo el servidor `playwright` aprobado. Lectura e interacción sin consulta; `browser_evaluate`, `browser_network_request` y `browser_drag` con consulta; `browser_run_code_unsafe`, `browser_file_upload` y `browser_drop` prohibidas; `node`, `pnpm exec` y cualquier comando que nombre `playwright`, prohibidos en la consola del agente. |
+| Hooks | `.claude/hooks/limitar_playwright_a_local.py`, `bloquear_lectura_env.py` | Solo `http://127.0.0.1:8001`; nada con `pythonanywhere`; `runserver` en 8001 solo con la base inventada; ninguna ruta a `.env` en una herramienta MCP. |
+
+Para ver el navegador mientras trabaja el agente, cambia `"headless": true` por `false` en `.claude/mcp/playwright.config.json` y reinicia Claude Code.
+
+### 11.7 Mantenimiento
+
+- **Actualizar** (con consulta, nunca por iniciativa del agente): `pnpm add --save-dev --save-exact @playwright/mcp@<versión>`, revisar con `node node_modules/@playwright/mcp/cli.js --help` que siguen existiendo `--config`, `--output-dir`, `--secrets` y `--no-webmcp`, revisar que las herramientas prohibidas no cambiaron de nombre, y repetir 11.4.
+- **Retirar un CDN** de `allowedOrigins` cuando la Épica 08 lo autoaloje (08-05 a 08-07).
+- **Desinstalar:** `pnpm remove @playwright/mcp`, borrar `.mcp.json` y `.claude/mcp/`, y quitar de `.claude/settings.json` los permisos `mcp__playwright__*`, `enabledMcpjsonServers` y el hook. `package.json` se queda si la 08-05 ya agregó Tailwind.
+
+### 11.8 Límites
+
+- Las listas de orígenes de Playwright no detienen una redirección y su ocultación de secretos es una comodidad: la barrera real es el hook, y por eso el usuario de pruebas es común y su clave solo sirve en la base inventada.
+- Los hooks y permisos son de Claude Code. Otro agente que use un MCP de navegador solo tiene las reglas escritas de `AGENTS.md`.
+- Las bitácoras registran qué pantallas se revisaron, a qué ancho y el resultado; nunca copian capturas ni contenido de `.playwright-mcp/`.

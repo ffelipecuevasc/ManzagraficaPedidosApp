@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "node_modules/@playwright/mcp/cli.js",
+        "--config",
+        ".claude/mcp/playwright.config.json",
+        "--output-dir",
+        ".playwright-mcp",
+        "--secrets",
+        "../playwright-e2e/credenciales.txt",
+        "--no-webmcp"
+      ],
+      "env": {}
+    }
+  }
+}

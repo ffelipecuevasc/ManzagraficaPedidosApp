@@ -4,7 +4,8 @@
 - **Fase del plan:** 7 (`plan-de-trabajo.md`, «FASE 7»). Era la Épica 07 hasta el 2026-10-27; pasa a ser la 13 para que su número coincida con su orden (RDA-014, decisión del desarrollador).
 - **Objetivo:** sostener lo construido. Esta épica no termina: sus iteraciones instalan rutinas que se repiten.
 - **Precondición:** cada iteración tiene la suya (ver `registro-pendientes.md`). La vigilancia de la expiración (13-01) puede empezar apenas exista la línea base, porque el riesgo de apagado silencioso existe hoy; el desarrollador decidió el 2026-10-27 mantenerla en el orden de la épica.
-- **Última revisión:** 2026-10-27 (renumerada de 07 a 13 y ampliada con las rutinas que agregan las épicas 06, 08, 11 y 14).
+- **Última revisión:** 2026-11-28 (exclusión de Playwright en las rutinas de producción, RDA-025). El 2026-10-27 fue renumerada de 07 a 13 y ampliada con las rutinas que agregan las épicas 06, 08, 11 y 14.
+- **Sin Playwright en producción (RDA-025, 2026-11-28):** todas las rutinas de esta épica que miran producción (la visita rutinaria y la renovación de la 13-01, el despliegue de la 13-02, la lectura de registros de la 13-03) las hace el desarrollador. El navegador del agente (Playwright MCP) solo trabaja contra `http://127.0.0.1:8001` con la base inventada, y su hook bloquea cualquier dirección de PythonAnywhere. Si una rutina necesita una comprobación automática de producción, eso es una decisión nueva con su RDA, no un uso de Playwright.
 
 ## Alcance
 

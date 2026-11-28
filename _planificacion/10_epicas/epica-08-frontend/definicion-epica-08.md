@@ -4,7 +4,7 @@
 - **Fase del plan:** subfases 5.4 y 5.5 (`plan-de-trabajo.md`, «FASE 5») más trabajo nuevo; anexo del plan del 2026-10-27 (RDA-014)
 - **Objetivo:** que el navegador reciba una página liviana, sin compiladores ni librerías desde CDN, y que las plantillas tengan una estructura ordenada y reutilizable con el lenguaje de plantillas de Django (DTL).
 - **Precondición:** Épica 07 completa (las vistas ya están por dominio, así que mover plantillas toca módulos pequeños) y 04-09 desplegada (la política de seguridad de contenido en observación muestra qué recursos externos quedan).
-- **Última revisión:** 2026-10-27 (creada a pedido del desarrollador).
+- **Última revisión:** 2026-11-28 (nota sobre la revisión y la medición con Playwright, RDA-025). Creada el 2026-10-27 a pedido del desarrollador.
 
 ## Por qué esta épica (contexto para quien llega)
 
@@ -43,6 +43,16 @@ Node.js y pnpm se usan **solo en la máquina del desarrollador** para compilar e
 ## Para la redacción (iteración por definir) · nota del 2026-11-04
 
 - **Columna ACCIONES del listado de cotizaciones (AUD-05-001):** a pantalla completa queda fuera de vista y exige desplazamiento horizontal. Revisar el listado de cotizaciones y, con la medición de la 08-01, los demás listados. Iteración que lo corrige: `PENDIENTE_DESARROLLADOR`. La nota no cambia el alcance ni las iteraciones de la épica.
+
+## Revisión y medición con Playwright · nota del 2026-11-28 (RDA-025)
+
+La nota no cambia el alcance ni las iteraciones de la épica; fija con qué herramienta y contra qué datos se revisa y se mide, si Playwright MCP ya está en marcha (`docs/operacion/pruebas.md`, sección 11).
+
+- **Dónde:** solo `http://127.0.0.1:8001`, con la base inventada `manzagrafica_e2e`. Nunca la réplica (datos reales) ni producción. Lo que solo se ve en producción (por ejemplo, el mapeo de estáticos de la pestaña **Web** en la 08-02) sigue yendo en un archivo de evidencia que responde el desarrollador.
+- **Revisión de pantallas:** en cada iteración que toque plantillas, el agente recorre las pantallas tocadas a 360 × 800 (el tamaño de partida) y a 1280 × 800 (`browser_resize`), en modo claro y oscuro (`browser_emulate_media`: el perfil en memoria no guarda `color-theme` en `localStorage`, así que manda `prefers-color-scheme`, como dice `DESIGN.md`), y registra en la bitácora qué revisó y el resultado, sin capturas ni contenido de pantallas.
+- **08-01 y 08-09:** la redacción de la 08-01 decide si la medición del navegador (tiempo hasta el primer contenido pintado, peso transferido, número de peticiones) se toma con Playwright (`browser_network_requests` y, con consulta, `browser_evaluate` sobre la API de rendimiento del navegador) o con las herramientas de desarrollo del navegador del desarrollador. **La 08-09 repite el mismo método que haya usado la 08-01**: si cambia la herramienta, las cifras no se comparan. `PENDIENTE_DESARROLLADOR`, se decide al redactar la 08-01.
+- **Lista blanca de orígenes:** `.claude/mcp/playwright.config.json` permite hoy los cinco CDN que cargan las plantillas (`cdn.tailwindcss.com`, `cdn.jsdelivr.net`, `code.jquery.com`, `fonts.googleapis.com`, `fonts.gstatic.com`), para que las pantallas se vean con estilos. Cada iteración que retira un CDN (08-05, 08-06, 08-07) propone al desarrollador quitar su origen de la lista (`.claude/` no la editan los agentes). Al terminar la épica, la lista queda solo con el servidor local, lo que además sirve de comprobación: si algo sigue pidiendo un CDN, el navegador lo bloquea.
+- **08-05:** `package.json` y `pnpm-lock.yaml` ya existen (los creó el desarrollador para `@playwright/mcp`, RDA-025). La 08-05 agrega Tailwind al mismo archivo, con versión exacta, y no lo crea de nuevo.
 
 ## Iteraciones
 
