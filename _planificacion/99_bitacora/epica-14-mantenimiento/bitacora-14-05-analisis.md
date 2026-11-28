@@ -196,7 +196,7 @@ Ninguna que impida la iteración [doc]:
 
 **Efecto de las decisiones:**
 
-1. **Fechas perdidas (A):** el desarrollador corre 4.1 a 4.4 y, solo si 4.2 o 4.3 dan más de 0, compara con el respaldo más antiguo (4.5) y avisa al dueño con los números de pedido. Un paso único que restituya fechas **no está en el alcance** y exigiría su propia decisión.
+1. **Fechas perdidas (A):** ~~el desarrollador corre 4.1 a 4.4 y, solo si 4.2 o 4.3 dan más de 0, compara con el respaldo más antiguo (4.5) y avisa al dueño con los números de pedido.~~ **Reemplazado el 2026-11-28 (D2, [bitacora-14-05](bitacora-14-05.md)):** las consultas 4.1 a 4.4 ya se corrieron (22 sin fecha; 1 con edición registrada; 4 activos sin fecha; 13 ediciones); no se compara con respaldos dentro de la iteración: el desarrollador revisa aparte el pedido con edición registrada y avisa al dueño si hace falta. Un paso único que restituya fechas **no está en el alcance**.
 2. **Ícono (A):** `.dark input[type="date"] { color-scheme: dark; }` en `index.css`, sin `form` delante.
 3. **Fecha en UTC (A):** no se toca; se anotó en AUD-02-003 (`auditoria-tecnica.md`) y queda para la 06-01.
 4. **Respaldo previo (A):** de rutina, verificado con el script vigente (20 tablas), antes del checkout.
@@ -206,7 +206,8 @@ Queda decidido por mí, sin consultar, como trabajo de implementación: widget c
 ## Qué falta para redactar la iteración
 
 - ~~Resolver las decisiones de arriba.~~ Resueltas el 2026-11-28 [dicho].
-- Que el desarrollador corra las consultas 4.1 a 4.4 y las deje en la evidencia (y la 4.5 solo si 4.2 o 4.3 dan más de 0), según la decisión 1.
+- ~~Que el desarrollador corra las consultas 4.1 a 4.4 y las deje en la evidencia (y la 4.5 solo si 4.2 o 4.3 dan más de 0), según la decisión 1.~~ Hecho el 2026-11-28 [consola]; la 4.5 no se corre dentro de la iteración (D2) ([bitacora-14-05](bitacora-14-05.md)).
+- ~~Redactar `iteracion-14-05-…md`~~ Redactada el 2026-11-28: [iteracion-14-05-fecha-de-entrega-e-icono-de-calendario](../../10_epicas/epica-14-mantenimiento/iteracion-14-05-fecha-de-entrega-e-icono-de-calendario.md).
 - Redactar `iteracion-14-05-…md` (nombre propuesto: `iteracion-14-05-fecha-de-entrega.md`) con alcance, criterios con medición, pruebas, despliegue y retroceso; y `evidencia-14-05.md` con los pasos de producción (el agente no accede a PythonAnywhere).
 
 ## Archivos de este análisis
