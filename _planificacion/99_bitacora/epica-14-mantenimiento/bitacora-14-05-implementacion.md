@@ -109,6 +109,36 @@ Sin migraciones, `models.py`, `settings.py`, `requirements.txt`, plantillas ni `
 
 **Cierre:** modo claro restaurado con el botón «Modo Claro»; navegador cerrado; servidor detenido; `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8001/accounts/login/` → **`000`** (sin conexión).
 
+## Despliegue en producción (2026-11-28)
+
+**Registro documental** de lo que informó el desarrollador; el agente no tocó producción. Detalle, tablas y «Qué no consta» en [evidencia-14-05](../../10_epicas/epica-14-mantenimiento/evidencia-14-05.md). Rótulos: **[consola]** salida informada; **[dicho]** sin salida; **[inferido]** del agente. Chile = UTC−3.
+
+**Estado:** desplegada, día 0 correcto, **pendiente de cierre**. La iteración sigue **En revisión** y AUD-05-025 y AUD-05-026 siguen abiertos; este registro no los cierra.
+
+| Dato | Resultado |
+| :--- | :-------- |
+| Etiqueta y commit | `v14.4-fecha-entrega`, `5e174a7`; etiqueta anotada «desplegada el 2026-11-28», `[new tag]` [consola] |
+| Respaldo previo (A3) | `respaldo_28-11-2026_21-51-05.sql`, 1.604.648 bytes, SHA-256 `488c1376…a391`, `VÁLIDO` 20 de 20, `CUMPLE D2`, código 0; rotación en `error.log` a las 00:51:09 UTC, anterior al checkout (~00:58 UTC) [consola] |
+| Antes (PC) | Árbol limpio; `HEAD` = `origin/main` = `5e174a7`; `git diff --stat` de 33 archivos (+2750 −117) [consola] |
+| Antes (servidor) | `(venv)`, árbol limpio, `v14.3-rut-y-folio`; sin `rev-parse` (`d8be534` consta en el mensaje del checkout) [consola] |
+| Checkout y estáticos | `fetch` de `d8be534..5e174a7` y la etiqueta; checkout; `describe` y `HEAD` informados como `5e174a7`; árbol limpio; `collectstatic`: `1 static file copied, 132 unmodified` (`index.css` [inferido]) [consola] |
+| Revisión antes del Reload | `migrate --plan` sin operaciones (y `mysql.W002`, AUD-02-020); `check --deploy` solo W005 y W021 [consola] |
+| Reload | `DESDE_CL=2026-11-28 21:58:51` válido; **un solo** `Starting uWSGI` a las **22:00:26** (01:00:26 UTC) [consola] |
+| Día 0 (casos 1 a 9) | Correctos [dicho]: fecha llena al editar y sin aviso `does not conform`; guardar sin tocar la fecha la conserva; ícono visible en oscuro; pedidos y cliente de prueba borrados en orden. **No informado:** ventana privada, `Ctrl+F5`, hora del último uso, valor de la fecha sugerida. El nombre del cliente de prueba (ficticio) no se anota |
+| Errores | Conteo a las 22:09:38 (01:09:38 UTC): **0** coincidencias; `error.log` sin entradas posteriores al arranque (la última, 00:51:09 UTC, es la rotación); último `OSError`: 2026-11-18 18:40:18 UTC [consola]. Línea antigua repetida en el `tail` (2026-11-19 04:29:34,131, dentro del bloque del 2026-10-23), como en la 04-07; sin interpretar |
+| Retroceso | No: la regla D7 no se cumplió. PythonAnywhere seguía en `v14.4-fecha-entrega` a las 01:09 UTC [consola] |
+| Aparte (D2) | Revisión del pedido con edición registrada y aviso al dueño: **No informado** |
+
+**Desviaciones.**
+
+1. **El diff trajo el equipamiento de Playwright MCP** (RDA-025: `.mcp.json`, `.claude/`, `package.json`, `pnpm-lock.yaml`, `.gitignore`), que el paso 6 y la fila B1.3 de la evidencia no preveían. Sin efecto en el código que corre: no hay `requirements.txt`, migraciones, `models.py`, `settings.py`, plantillas ni `index.js`.
+2. Sin `rev-parse` antes del checkout; sin efecto.
+3. No se informaron ventana privada, `Ctrl+F5`, hora del último uso ni el valor de la fecha sugerida.
+
+**Aviso, sin decidir.** La RDA-025, punto 1, dice que el MCP «nunca se instala, configura ni usa en PythonAnywhere». Los archivos del equipamiento llegaron al árbol del servidor con el checkout. Son solo archivos: no consta que se haya instalado nada; no hay `pnpm` ni Node en el servidor [inferido]. Queda registrado como `PENDIENTE_DESARROLLADOR`.
+
+**Pruebas previas:** 514, `OK (expected failures=3)`, en local sobre el árbol anterior al commit; no se repitieron sobre `5e174a7` (la equivalencia es [inferido]). **Desde aquí, el destino de retroceso del despliegue siguiente es `v14.4-fecha-entrega`** (previo `v14.3-rut-y-folio`, con `collectstatic`).
+
 ## Migraciones
 
 Ninguna. `makemigrations --check --dry-run` → `No changes detected`; no hay `sqlmigrate` que clasificar.

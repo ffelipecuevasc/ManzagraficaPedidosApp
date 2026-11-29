@@ -2,9 +2,10 @@
 
 - **Fecha del pedido:** 2026-11-28
 - **Pedido por:** Claude Code (Sonnet 5.5), para que el desarrollador la complete y el agente la dé por registrada.
-- **Iteración:** [14-05](iteracion-14-05-fecha-de-entrega-e-icono-de-calendario.md). Etiqueta propuesta **`v14.4-fecha-entrega`**; partida y **destino de retroceso `v14.3-rut-y-folio`** (`d8be534`).
+- **Iteración:** [14-05](iteracion-14-05-fecha-de-entrega-e-icono-de-calendario.md). Etiqueta **`v14.4-fecha-entrega`** (`5e174a7`); partida y **destino de retroceso `v14.3-rut-y-folio`** (`d8be534`).
 - **Criterios que dependen de esta evidencia:** 3 (en producción), 5 (en producción), 8 y 9 de la iteración.
-- **Estado (2026-11-28):** **Pendiente.** La parte del agente (A1) está hecha en local; todo lo demás espera al desarrollador. Lo que no se informe queda como «No informado»: nada se completa por inferencia.
+- **Estado (2026-11-28, tras el despliegue):** **Desplegada, día 0 correcto; pendiente de cierre.** `v14.4-fecha-entrega` (`5e174a7`); un solo «Starting uWSGI» a las 22:00:26 (hora de Chile). Partes A3, B, C y D registradas; sin retroceso. Siguen «No informado» la revisión de la réplica (A2) y lo «Aparte (D2)». El cierre de la iteración va aparte: la iteración sigue **En revisión**, y AUD-05-025 y AUD-05-026 siguen abiertos.
+- ~~**Estado (2026-11-28):** **Pendiente.** La parte del agente (A1) está hecha en local; todo lo demás espera al desarrollador.~~
 
 > Este archivo existe porque el agente no puede tocar producción ni la réplica, crear etiquetas ni abrir respaldos. Responde solo lo que se pide. **Sin datos de clientes:** nada de nombres, teléfonos ni RUT reales (usa solo los sintéticos `12.345.678-5` y `11.111.111-1`); solo conteos, horas, códigos y tipos de error. Nunca pegues el texto completo de una línea del registro.
 >
@@ -13,6 +14,8 @@
 > **Terminales** (`docs/operacion/despliegue.md`, sección 0): **[PC · PowerShell 7]** en la raíz del repositorio con `.venv` activo; **[PA · Bash]** consola Bash de PythonAnywhere con el entorno virtual activo (`source "$VENV/bin/activate"`, prompt `(venv)`); **[PA · Panel]**; **[Navegador]**. Pasos completos en `despliegue.md`, sección 3.18.
 >
 > **Horas:** `server.log` está en **hora de Chile**; `error.log` y la consola de PythonAnywhere, en **UTC** (en noviembre, Chile = UTC−3).
+>
+> **Rótulos:** **[consola]** salida informada por el desarrollador; **[dicho]** dicho por el desarrollador, sin salida; **[inferido]** conclusión del agente, no comprobada. Lo no informado queda como «No informado».
 
 ## Qué intentó el agente
 
@@ -37,7 +40,7 @@
 
 | Dato | Valor | Origen |
 | :--- | :---- | :----- |
-| Versión en producción | `v14.3-rut-y-folio`, `d8be534` | [doc] 14-04 |
+| Versión en producción | `v14.3-rut-y-folio`, `d8be534` | [doc] 14-04; [consola] B2.3 |
 | Última migración aplicada | `0012_folio_unico` | [doc] 14-04 |
 | Tablas del respaldo vigente | 20 | [doc] `verificar_respaldo.py` |
 | Pedidos sin fecha de entrega | 22 (4 `EN_PROCESO`, 18 `TERMINADO`) | [consola] 2026-11-28 |
@@ -83,15 +86,13 @@ Get-FileHash "<ruta del respaldo descargado>" -Algorithm SHA256
 
 | Dato | Esperado | Resultado | Estado |
 | :--- | :------- | :-------- | :----- |
-| Nombre del archivo | | | No informado |
-| Tamaño (bytes) | | | No informado |
-| SHA-256 | | | No informado |
-| `verificar_respaldo.py` | `VÁLIDO`, **20 de 20** (script vigente) | | No informado |
-| `revisar_volcado_d2.py` | `RESULTADO: CUMPLE D2` | | No informado |
-| Código de salida | `0` | | No informado |
-| Hora (rotación en `error.log`, UTC) | Anterior al checkout | | No informado |
-
-Si algo no cumple, no sigas.
+| Nombre del archivo | | `respaldo_28-11-2026_21-51-05.sql` | Comprobado (consola) |
+| Tamaño (bytes) | | 1.604.648 | Comprobado (consola) |
+| SHA-256 | | `488c1376…a391` | Comprobado (consola) |
+| `verificar_respaldo.py` | `VÁLIDO`, **20 de 20** (script vigente) | `VÁLIDO`, 20 de 20 | Comprobado (consola) |
+| `revisar_volcado_d2.py` | `RESULTADO: CUMPLE D2` | `CUMPLE D2` | Comprobado (consola) |
+| Código de salida | `0` | `0` | Comprobado (consola) |
+| Hora (rotación en `error.log`, UTC) | Anterior al checkout | 00:51:09 UTC (21:51:09, hora de Chile), anterior al checkout de ~00:58 UTC | Comprobado (consola) |
 
 ## Parte B · Etiqueta y servidor
 
@@ -113,11 +114,11 @@ git push origin v14.4-fecha-entrega
 
 | # | Comprobación | Esperado | Resultado | Estado |
 | :- | :----------- | :------- | :-------- | :----- |
-| 1 | `git status --short` | Sin salida | | No informado |
-| 2 | `HEAD` y `origin/main` | El mismo hash | | No informado |
-| 3 | `git diff --stat` | `pedidos/forms.py`, `pedidos/static/pedidos/css/index.css`, `pedidos/tests/ayudas.py`, `pedidos/tests/test_fechas.py` y documentos; **no** `requirements.txt`, `pedidos/migrations/`, `pedidos/models.py`, `PedidosApp/settings.py`, plantillas ni `index.js` | | No informado |
-| 4 | `git tag -n` | `Iteración 14-05 · desplegada el <fecha de hoy>` | | No informado |
-| 5 | `push` | `[new tag]`; si dice `already exists` o `rejected`, **no fuerces**: usa el correlativo siguiente | | No informado |
+| 1 | `git status --short` | Sin salida | Árbol limpio | Comprobado (consola) |
+| 2 | `HEAD` y `origin/main` | El mismo hash | `5e174a7` en ambos | Comprobado (consola) |
+| 3 | `git diff --stat` | `pedidos/forms.py`, `pedidos/static/pedidos/css/index.css`, `pedidos/tests/ayudas.py`, `pedidos/tests/test_fechas.py` y documentos; **no** `requirements.txt`, `pedidos/migrations/`, `pedidos/models.py`, `PedidosApp/settings.py`, plantillas ni `index.js` | **33 archivos (+2750 −117)**, sin `requirements.txt`, migraciones, `models.py`, `settings.py`, plantillas ni `index.js`, **pero con el equipamiento de Playwright MCP (RDA-025): `.mcp.json`, `.claude/`, `package.json`, `pnpm-lock.yaml` y `.gitignore`**, que esta fila no preveía (desviación 1) | Comprobado (consola), con desviación 1 |
+| 4 | `git tag -n` | `Iteración 14-05 · desplegada el <fecha de hoy>` | Etiqueta anotada «desplegada el 2026-11-28» | Comprobado (consola) |
+| 5 | `push` | `[new tag]`; si dice `already exists` o `rejected`, **no fuerces**: usa el correlativo siguiente | `[new tag]` | Comprobado (consola) |
 
 ### B2. Servidor antes
 
@@ -134,9 +135,9 @@ git describe --tags
 
 | # | Comprobación | Esperado | Resultado | Estado |
 | :- | :----------- | :------- | :-------- | :----- |
-| 1 | Prompt `(venv)` y `which python` | El entorno virtual | | No informado |
-| 2 | `git status --short` | Sin salida | | No informado |
-| 3 | `git describe --tags` | `v14.3-rut-y-folio` (`d8be534`) | | No informado |
+| 1 | Prompt `(venv)` y `which python` | El entorno virtual | `(venv)`; `which python` apunta al entorno virtual | Comprobado (consola) |
+| 2 | `git status --short` | Sin salida | Árbol limpio | Comprobado (consola) |
+| 3 | `git describe --tags` | `v14.3-rut-y-folio` (`d8be534`) | `v14.3-rut-y-folio`. Sin `rev-parse`; `d8be534` consta en el mensaje del checkout (desviación 2) | Comprobado (consola), salvo el `rev-parse` |
 
 ### B3. Checkout y estáticos
 
@@ -153,10 +154,10 @@ python manage.py collectstatic --noinput
 
 | # | Comprobación | Esperado | Resultado | Estado |
 | :- | :----------- | :------- | :-------- | :----- |
-| 1 | `describe` | `v14.4-fecha-entrega` | | No informado |
-| 2 | `rev-parse` | El hash de la etiqueta | | No informado |
-| 3 | `git status --short` | Sin salida | | No informado |
-| 4 | `collectstatic` | `1 static file copied` (`index.css`), sin errores | | No informado |
+| 1 | `describe` | `v14.4-fecha-entrega` | `describe` y `HEAD` informados como `5e174a7`; el texto literal de `describe` no se informó por separado | Comprobado (consola), salvo el texto de `describe` |
+| 2 | `rev-parse` | El hash de la etiqueta | `5e174a7`; el `fetch` trajo `d8be534..5e174a7` y la etiqueta | Comprobado (consola) |
+| 3 | `git status --short` | Sin salida | Árbol limpio | Comprobado (consola) |
+| 4 | `collectstatic` | `1 static file copied` (`index.css`), sin errores | `1 static file copied, 132 unmodified`; que el archivo copiado sea `index.css` es [inferido] (la salida no lo nombra) | Comprobado (consola) |
 
 ### B4. Revisión antes del Reload
 
@@ -169,10 +170,8 @@ python manage.py check --deploy
 
 | # | Comprobación | Esperado | Resultado | Estado |
 | :- | :----------- | :------- | :-------- | :----- |
-| 1 | `migrate --plan` | `No planned migration operations.` | | No informado |
-| 2 | `check --deploy` | Solo W005 y W021 | | No informado |
-
-Si sale otra cosa, **no recargues**: `git checkout v14.3-rut-y-folio`.
+| 1 | `migrate --plan` | `No planned migration operations.` | Sin operaciones planificadas; además la advertencia `mysql.W002` (modo estricto, AUD-02-020: esperada, no se silencia) | Comprobado (consola) |
+| 2 | `check --deploy` | Solo W005 y W021 | Solo W005 y W021 | Comprobado (consola) |
 
 ### B5. Un solo Reload
 
@@ -195,26 +194,28 @@ for f in "$S" "$S".*; do [ -f "$f" ] && zcat -f "$f"; done \
 
 | # | Dato | Esperado | Resultado | Estado |
 | :- | :--- | :------- | :-------- | :----- |
-| 1 | `DESDE_CL` y «válido» | Hora de Chile de un minuto antes y `DESDE_CL válido` | | No informado |
-| 2 | «Starting uWSGI» | **Una** línea; anota su hora (es la hora oficial del Reload) | | No informado |
+| 1 | `DESDE_CL` y «válido» | Hora de Chile de un minuto antes y `DESDE_CL válido` | `DESDE_CL=2026-11-28 21:58:51` y `DESDE_CL válido` | Comprobado (consola) |
+| 2 | «Starting uWSGI» | **Una** línea; anota su hora (es la hora oficial del Reload) | Una sola, a las **22:00:26** (hora de Chile; 01:00:26 UTC) | Comprobado (consola) |
 
-Después del Reload, **`Ctrl+F5`** en cada equipo (carga el `index.css` nuevo).
+Después del Reload, **`Ctrl+F5`** en cada equipo (carga el `index.css` nuevo): **No informado** si se hizo (ver C).
 
 ## Parte C · Día 0 (el mismo día, RDA-021)
 
 Sin esperas de 3, 5 ni 7 días. **[Navegador]** en ventana privada. **No guardes cambios en clientes reales ni en pedidos reales.** **No crees ninguna cotización de prueba** (consumiría un folio que no se reutiliza). Para escribir un RUT usa solo los sintéticos.
 
+Los casos 1 a 9 los informó el desarrollador como **correctos [dicho]**. El nombre del cliente de prueba (ficticio) no se anota. **No informado:** si se usó ventana privada, si se hizo `Ctrl+F5`, la hora del último uso de las pantallas y el valor de la fecha sugerida en la pantalla de conversión.
+
 | # | Caso | Esperado | Resultado | Estado |
 | :- | :--- | :------- | :-------- | :----- |
-| 1 | Acceso y panel | Sin 500 | | No informado |
-| 2 | Crear un **cliente de prueba** (RUT `11.111.111-1`) y, con él, un **pedido de prueba con fecha** | Se crea | | No informado |
-| 3 | Abrir la edición del pedido de prueba | La fecha aparece **llena**; sin aviso `does not conform` en la consola (`F12`) | | No informado |
-| 4 | Guardar **sin tocar la fecha** y abrir el detalle | El detalle muestra la misma fecha | | No informado |
-| 5 | Abrir (**sin guardar**) la edición de un pedido real con fecha | Aparece llena (solo lectura; no se anota nada del pedido) | | No informado |
-| 6 | Modo oscuro (botón «Modo Oscuro»): nuevo pedido, edición y reabrir | El ícono del calendario se distingue | | No informado |
-| 7 | Abrir (**sin enviar**) la pantalla de conversión de una cotización existente | Fecha sugerida y el ícono visible en modo oscuro | | No informado |
-| 8 | Reabrir el pedido de prueba (crea otro) y **borrar los dos pedidos** con el aviso de confirmación, y **después** el cliente de prueba (`PROTECT` impide el orden inverso) | Los tres borrados | | No informado |
-| 9 | Consola del navegador (`F12`) en esas pantallas | Sin el aviso `does not conform to the required format` | | No informado |
+| 1 | Acceso y panel | Sin 500 | Correcto | Comprobado (dicho) |
+| 2 | Crear un **cliente de prueba** (RUT `11.111.111-1`) y, con él, un **pedido de prueba con fecha** | Se crea | Correcto | Comprobado (dicho) |
+| 3 | Abrir la edición del pedido de prueba | La fecha aparece **llena**; sin aviso `does not conform` en la consola (`F12`) | Fecha llena y sin aviso `does not conform` | Comprobado (dicho) |
+| 4 | Guardar **sin tocar la fecha** y abrir el detalle | El detalle muestra la misma fecha | Guardar sin tocar conservó la fecha | Comprobado (dicho) |
+| 5 | Abrir (**sin guardar**) la edición de un pedido real con fecha | Aparece llena (solo lectura; no se anota nada del pedido) | Correcto | Comprobado (dicho) |
+| 6 | Modo oscuro (botón «Modo Oscuro»): nuevo pedido, edición y reabrir | El ícono del calendario se distingue | Ícono visible | Comprobado (dicho) |
+| 7 | Abrir (**sin enviar**) la pantalla de conversión de una cotización existente | Fecha sugerida y el ícono visible en modo oscuro | Correcto; el valor de la fecha sugerida no se informó | Comprobado (dicho); el valor, no informado |
+| 8 | Reabrir el pedido de prueba (crea otro) y **borrar los dos pedidos** con el aviso de confirmación, y **después** el cliente de prueba (`PROTECT` impide el orden inverso) | Los tres borrados | Pedidos y cliente de prueba borrados en ese orden | Comprobado (dicho) |
+| 9 | Consola del navegador (`F12`) en esas pantallas | Sin el aviso `does not conform to the required format` | Sin el aviso | Comprobado (dicho) |
 
 **Registros desde el último «Starting uWSGI»**, contados **después** de usar las pantallas (anota la hora del conteo, en Chile). **[PA · Bash]**:
 
@@ -228,9 +229,9 @@ tail -n 80 "$E"
 
 | # | Dato | Esperado | Resultado | Estado |
 | :- | :--- | :------- | :-------- | :----- |
-| 10 | Hora del conteo (Chile) | Anotar | | No informado |
-| 11 | `coincidencias desde el arranque` | `0` | | No informado |
-| 12 | `error.log` desde la hora UTC del arranque | Sin entradas nuevas (salvo, a lo más, el `INFO` «Respaldo antiguo eliminado» de la rotación del respaldo previo) | | No informado |
+| 10 | Hora del conteo (Chile) | Anotar | 22:09:38 (01:09:38 UTC). Que haya sido después del último uso de las pantallas: no se informó la hora de ese uso | Comprobado (consola) |
+| 11 | `coincidencias desde el arranque` | `0` | `0` | Comprobado (consola) |
+| 12 | `error.log` desde la hora UTC del arranque | Sin entradas nuevas (salvo, a lo más, el `INFO` «Respaldo antiguo eliminado» de la rotación del respaldo previo) | Sin entradas posteriores al arranque; la última, 00:51:09 UTC, es la rotación del respaldo A3 [inferido por la hora]. Último `OSError`: 2026-11-18 18:40:18 UTC. **Observación sin interpretar:** en el `tail` apareció repetida una línea antigua (2026-11-19 04:29:34,131) dentro del bloque del 2026-10-23, como ya ocurrió en el despliegue de la 04-07 | Comprobado (consola) |
 
 ## Parte D · Retroceso (solo si se cumple la regla)
 
@@ -240,23 +241,23 @@ tail -n 80 "$E"
 
 | # | Dato | Resultado | Estado |
 | :- | :--- | :-------- | :----- |
-| 1 | ¿Se retrocedió? (sí/no y por qué) | | No informado |
-| 2 | Caso de `retroceso.md` aplicado y hora (Chile) | | No informado |
-| 3 | Etiqueta de destino y `git describe` posterior | | No informado |
-| 4 | Resultado de la verificación posterior | | No informado |
+| 1 | ¿Se retrocedió? (sí/no y por qué) | No: no se cumplió la regla D7. PythonAnywhere seguía en `v14.4-fecha-entrega` a las 01:09 UTC (22:09, hora de Chile) | Comprobado (consola) |
+| 2 | Caso de `retroceso.md` aplicado y hora (Chile) | No aplica | No aplica |
+| 3 | Etiqueta de destino y `git describe` posterior | No aplica | No aplica |
+| 4 | Resultado de la verificación posterior | No aplica | No aplica |
 
 ## Parte E · Datos para la fila de `despliegue.md`, sección 5
 
 | Campo | Valor | Estado |
 | :---- | :---- | :----- |
-| Fecha y hora del Reload (`Starting uWSGI`, Chile) | | No informado |
-| Etiqueta | `v14.4-fecha-entrega` | No informado |
-| Commit de la etiqueta | | No informado |
-| Iteración | 14-05 (fecha de entrega e ícono de calendario; partida y retroceso `v14.3-rut-y-folio`); sin migraciones ni `pip`, con `collectstatic` (`index.css`) y `Ctrl+F5` | |
-| Respaldo previo (nombre, tamaño, SHA-256, resultado) | | No informado |
-| Resultado general | | No informado |
-| Pruebas previas | Las de A1 (514 o más, `OK (expected failures=3)`, en local) | |
-| Retroceso del despliegue siguiente | `v14.4-fecha-entrega` (previo `v14.3-rut-y-folio`) | |
+| Fecha y hora del Reload (`Starting uWSGI`, Chile) | 2026-11-28 22:00:26 (un solo arranque; 01:00:26 UTC); checkout hacia las 00:58 UTC (21:58 en Chile) | Comprobado (consola) |
+| Etiqueta | `v14.4-fecha-entrega` | Comprobado (consola) |
+| Commit de la etiqueta | `5e174a7` | Comprobado (consola) |
+| Iteración | 14-05 (fecha de entrega e ícono de calendario, AUD-05-026 y AUD-05-025; partida y retroceso `v14.3-rut-y-folio`); sin migraciones ni `pip`, **con `collectstatic`** (`1 static file copied, 132 unmodified`; `index.css` [inferido]) y `Ctrl+F5` | |
+| Respaldo previo (nombre, tamaño, SHA-256, resultado) | `respaldo_28-11-2026_21-51-05.sql`, 1.604.648 bytes, `488c1376…a391`, `VÁLIDO` 20 de 20, `CUMPLE D2`, código 0; con `v14.3` activo, antes del checkout | Comprobado (consola) |
+| Resultado general | Correcto, sin retroceso. Día 0 correcto [dicho]; 0 coincidencias de error desde el arranque, contadas a las 22:09:38 (consola). Desviación sin efecto en el código que corre: el diff trajo el equipamiento de Playwright MCP | Comprobado (consola y dicho) |
+| Pruebas previas | 514, `OK (expected failures=3)`, en local (agente), sobre el árbol de trabajo anterior al commit. Que `5e174a7` tenga el mismo código es [inferido]: el diff trae además los archivos de Playwright MCP; no se repitieron sobre la etiqueta | Hecho (agente); la equivalencia, [inferido] |
+| Retroceso del despliegue siguiente | `v14.4-fecha-entrega` (previo `v14.3-rut-y-folio`), con `collectstatic` | |
 
 ## Aparte de la iteración (D2): lo que decide el desarrollador
 
@@ -268,11 +269,15 @@ tail -n 80 "$E"
 
 ## Desviaciones de la ejecución
 
-Se llena durante la ejecución: qué estaba previsto, qué pasó y qué efecto tuvo.
-
 | # | Estaba previsto | Pasó | Efecto |
 | :- | :-------------- | :--- | :----- |
-| | | | |
+| 1 | B1, fila 3: el diff mostraría solo `forms.py`, `index.css`, las pruebas y documentos | El diff fue de 33 archivos (+2750 −117) y trajo además el equipamiento de Playwright MCP (RDA-025): `.mcp.json`, `.claude/`, `package.json`, `pnpm-lock.yaml` y `.gitignore` [consola] | Sin efecto en el código que corre: no hay `requirements.txt`, migraciones, `models.py`, `settings.py`, plantillas ni `index.js`. Los archivos del MCP llegaron al árbol del servidor con el checkout (ver «Avisos») |
+| 2 | B2, fila 3: `rev-parse` antes del checkout | Se informó `describe` (`v14.3-rut-y-folio`) y no el `rev-parse`; `d8be534` consta en el mensaje del checkout [consola] | Ninguno: consta el cambio `d8be534..5e174a7` |
+| 3 | C: ventana privada, `Ctrl+F5`, hora del último uso y valor de la fecha sugerida registrados | No se informaron | No se sabe si el conteo de errores fue posterior al último uso. Que el día 0 se hizo con el CSS nuevo es [inferido] de que el ícono se vio en oscuro |
+
+## Avisos (sin decidir)
+
+- **RDA-025, punto 1, frente a los archivos del MCP en el servidor.** La decisión dice que el MCP «nunca se instala, configura ni usa en PythonAnywhere». El `checkout` de `v14.4-fecha-entrega` dejó en el árbol de PythonAnywhere los archivos del equipamiento de Playwright MCP (`.mcp.json`, `.claude/`, `package.json`, `pnpm-lock.yaml`, `.gitignore`), porque están versionados en `main`. Son **solo archivos**: no consta que se haya instalado nada, no hay `pnpm` ni Node en el servidor y el despliegue no los ejecuta [inferido]. Sin decidir: si basta con que estén en el árbol, si se excluyen del servidor, o si la RDA se aclara. Registrado en el registro de pendientes (`PENDIENTE_DESARROLLADOR`).
 
 ## Hallazgos nuevos
 
@@ -284,5 +289,10 @@ Se llena durante la ejecución: qué estaba previsto, qué pasó y qué efecto t
 
 ## Qué no consta (se completa al cerrar)
 
-- Lo que el desarrollador no informe queda aquí, con su motivo.
+- **A2:** la revisión de la réplica (casos 1 a 3): no se informó.
+- **«Aparte (D2)»:** si se revisó el pedido con edición registrada, si se avisó al dueño y qué pasa con los 4 activos sin fecha: no se informó.
+- **B2, fila 3:** el `rev-parse` antes del checkout (consta `d8be534` en el mensaje del checkout). **B3, fila 1:** el texto literal de `git describe` después del checkout.
+- **B3, fila 4:** el nombre del archivo estático copiado (`index.css` es inferido).
+- **C:** ventana privada, `Ctrl+F5`, hora del último uso de las pantallas, valor de la fecha sugerida y nombre del cliente de prueba (ficticio, no se anota por decisión).
+- **Pruebas sobre `5e174a7`:** no se repitieron; constan las del árbol de trabajo anterior al commit.
 - La revisión a 360 px del ícono en las cuatro pantallas **no es evaluable** por el menú lateral (ver «Hallazgos nuevos»).
