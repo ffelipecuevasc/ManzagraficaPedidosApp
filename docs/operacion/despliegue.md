@@ -979,6 +979,30 @@ La 14-04 agrega `Cliente.rut` (obligatorio, los existentes reciben `00.000.000-0
 
 - `retroceso.md`, **con restauración del respaldo previo** (hay migraciones con datos y una tabla nueva), y checkout de `v4.11-csp-observacion`. La alternativa `migrate pedidos 0009` deshace las tres (la `0011` tiene reversa) pero **borra los RUT y folios escritos después del despliegue**: decide el desarrollador (evidencia, parte D).
 
+### 3.18 Despliegue de la 14-05 (`v14.4-fecha-entrega`): formato de la fecha y estáticos
+
+La 14-05 corrige AUD-05-026 (al editar un pedido, el campo «Fecha de Entrega» se pintaba `dd/mm/aaaa`, el navegador lo descartaba y guardar sin tocarlo dejaba la fecha en `None`) y AUD-05-025 (ícono del calendario casi invisible en modo oscuro). Cambia `pedidos/forms.py` y `pedidos/static/pedidos/css/index.css`: **sin migraciones y sin `pip`, con `collectstatic`**. Sin ventana entre `migrate` y el Reload: no hay `migrate`, así que no hace falta pedir al dueño que no cree datos. El paso a paso con las tablas que se anotan está en [evidencia-14-05](../../_planificacion/10_epicas/epica-14-mantenimiento/evidencia-14-05.md). Retroceso: `v14.3-rut-y-folio`.
+
+#### A. Antes (en tu PC)
+
+1. `python manage.py test pedidos` → la cuenta de la evidencia (A1), `OK (expected failures=3)`; `makemigrations --check --dry-run` → `No changes detected`.
+2. Revisión de la réplica (puerto 8000, datos reales; no la hace el agente): un pedido real con fecha aparece **lleno** al editar (sin guardar) y el ícono del calendario se distingue en modo oscuro.
+
+#### B. Orden del despliegue
+
+1. **Respaldo de producción ANTES del checkout**, con `v14.3-rut-y-folio` activo, como en 3.16 B paso 1 (respaldo de rutina): `VÁLIDO` con **20 de 20** (script vigente), `RESULTADO: CUMPLE D2` y `0`. Anota nombre, tamaño, SHA-256 y la hora de la rotación en `error.log` (UTC), anterior al checkout. **No hay respaldo posterior:** no cambia el esquema ni se migran datos.
+2. **Etiqueta** anotada `v14.4-fecha-entrega` y `git push` (sección 1). Antes, en el PC, `git diff --stat v14.3-rut-y-folio HEAD` debe mostrar `pedidos/forms.py`, `pedidos/static/pedidos/css/index.css`, `pedidos/tests/ayudas.py`, `pedidos/tests/test_fechas.py` y documentos. **No** debe mostrar `requirements.txt`, `pedidos/migrations/`, `pedidos/models.py`, `PedidosApp/settings.py`, plantillas ni `index.js`.
+3. **Checkout** (3.2): `git fetch origin --tags` y `git checkout v14.4-fecha-entrega`; nunca `git pull`. `git describe` → `v14.4-fecha-entrega`.
+4. **`python manage.py collectstatic --noinput`** (cambia `index.css`): se espera `1 static file copied`.
+5. **Revisión, antes del Reload:** `python manage.py migrate --plan` → `No planned migration operations.`; `python manage.py check --deploy` → solo W005 y W021. Si sale otra cosa, no recargues: `git checkout v14.3-rut-y-folio`.
+6. **UN solo Reload**, con `DESDE_CL` calculado, mostrado y validado en la misma consola justo antes (3.14 B, paso 6) y confirmado con «Detectar reinicios de uWSGI» (3.6): **una** línea `Starting uWSGI`. Anota su hora. Después, `Ctrl+F5` en cada equipo (el CSS queda en la memoria del navegador).
+7. **Verificaciones del mismo día (RDA-021):** evidencia, parte C. Con un **cliente de prueba** creado antes (RUT sintético `11.111.111-1`): un pedido de prueba con fecha, su edición con la fecha **llena**, guardar sin tocarla y ver la misma fecha en el detalle; el ícono del calendario visible en modo oscuro; reabrir el pedido de prueba; borrar los dos pedidos y **después** el cliente de prueba (`PROTECT`). **No se crea una cotización de prueba:** consumiría un folio. Registros desde el último `Starting uWSGI` con el conteo de 3.12 B, paso 6.3, contado **después** de usar las pantallas.
+
+#### C. Retroceso
+
+- `retroceso.md`, **caso 1** (sin migraciones): `git checkout v14.3-rut-y-folio`, **`python manage.py collectstatic --noinput`** (cambió un estático), `python manage.py check` y un Reload. Regla (D7 de la iteración): se retrocede si editar un pedido con fecha **la deja vacía al guardar**, si `/pedido/editar/<id>/` responde `5xx` o si algún formulario queda roto o ilegible en modo oscuro.
+- No hay datos que deshacer ni respaldo que restaurar. Las fechas guardadas con el arreglo son datos válidos. Al retroceder vuelve el defecto de AUD-05-026: el campo se pinta vacío al editar.
+
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
 El paso a paso exacto, con las salidas que hay que anotar, está en `_planificacion/10_epicas/epica-00-blindaje/evidencia-00-05.md`, parte B. Resume lo propio de este despliegue (punto 8 de la lista):

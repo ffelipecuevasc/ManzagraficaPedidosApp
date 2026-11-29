@@ -3,6 +3,8 @@
 - `items_json`: arma el campo oculto `items_json` que envía el JavaScript de los formularios.
 - `cambiar_estado` y `duplicar`: concentran el método HTTP de esas rutas (POST desde la 04-01).
   `duplicar` envía además la fecha de entrega que exige la 14-02 (`datos_reabrir`).
+- `valor_que_envia_un_input_date`, `campos_input` y `valor_pintado`: emulan el navegador en las
+  pruebas de fechas (14-05): lo que se pinta en un `<input>` y lo que de verdad se envía.
 - `congelar_hora`: fija `timezone.now()` donde lo buscan las vistas (decisión D3 de la 02-02).
   Es la única definición: `test_dinero.py` la importa desde aquí (tarea 0 de la 02-04).
 - `cerrar_respuesta`: cierra un `FileResponse` sin romper la transacción de la prueba (02-05).
@@ -10,6 +12,8 @@
 """
 import json
 import re
+from datetime import date
+from html.parser import HTMLParser
 from unittest import mock
 
 from django.core.signals import request_finished
@@ -45,6 +49,49 @@ def datos_reabrir():
 def duplicar(client, pedido):
     # Solo escribe por POST (04-01, AUD-02-006). Desde la 14-02 (D4) el POST exige la fecha de entrega.
     return client.post(f'/pedido/duplicar/{pedido.pk}/', datos_reabrir())
+
+
+def valor_que_envia_un_input_date(valor):
+    """Lo que envía el navegador por un `<input type="date">` que se pintó con `valor` (14-05).
+
+    Regla del estándar HTML: si el valor no es una fecha `aaaa-mm-dd` válida, el navegador lo
+    descarta, deja el campo vacío y envía una cadena vacía (el aviso de consola dice «does not
+    conform to the required format, "yyyy-MM-dd"»). Con ella las pruebas emulan el navegador.
+    """
+    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', valor or ''):
+        return ''
+    try:
+        date.fromisoformat(valor)
+    except ValueError:
+        return ''
+    return valor
+
+
+class _BuscadorDeCampos(HTMLParser):
+    """Junta los atributos de cada `<input>` de una página."""
+
+    def __init__(self):
+        super().__init__()
+        self.campos = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'input':
+            self.campos.append(dict(attrs))
+
+
+def campos_input(html):
+    """Lista de diccionarios con los atributos de cada `<input>` del HTML (14-05)."""
+    buscador = _BuscadorDeCampos()
+    buscador.feed(html)
+    return buscador.campos
+
+
+def valor_pintado(html, nombre):
+    """El `value` del `<input name="nombre">` que pinta la página; `''` si no lo trae (14-05)."""
+    coincidencias = [campo for campo in campos_input(html) if campo.get('name') == nombre]
+    if len(coincidencias) != 1:
+        raise AssertionError(f'Se esperaba un campo «{nombre}» y hay {len(coincidencias)}.')
+    return coincidencias[0].get('value') or ''
 
 
 def congelar_hora(momento=MEDIODIA):

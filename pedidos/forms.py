@@ -10,6 +10,20 @@ from .models import Pedido, Cliente, Cotizacion, Producto, Pago
 from .sanitizar import sanitizar_html
 
 
+class FechaInput(forms.DateInput):
+    """Campo de fecha del navegador (`<input type="date">`) que pinta `aaaa-mm-dd` (14-05, AUD-05-026).
+
+    Con `es-cl`, un `DateInput` sin `format` pinta `dd/mm/aaaa`; el navegador exige `aaaa-mm-dd` en
+    un `type="date"`, descarta el valor y deja el campo vacío, y guardar sin retocar la fecha la
+    borra. Todo campo de fecha con calendario del navegador usa este widget. La lectura no cambia:
+    el servidor acepta ISO además de los formatos de `es-cl`.
+    """
+    input_type = 'date'
+
+    def __init__(self, attrs=None):
+        super().__init__(attrs=attrs, format='%Y-%m-%d')
+
+
 class LimiteAccesoMixin:
     """Revisa el bloqueo ANTES de autenticar (04-08, D1 y D2).
 
@@ -65,8 +79,8 @@ class CotizacionForm(ErroresAccesiblesMixin, forms.ModelForm):
         model = Cotizacion
         fields = ['cliente', 'resumen', 'detalles', 'valor_total', 'validez', 'fecha_emision']
         widgets = {
-            # Solo definimos el TIPO de input para que el navegador sepa qué calendario mostrar
-            'fecha_emision': forms.DateInput(attrs={'type': 'date'}),
+            # Calendario del navegador, con la fecha en `aaaa-mm-dd` (14-05)
+            'fecha_emision': FechaInput(),
         }
 
     def clean_detalles(self):
@@ -93,8 +107,9 @@ class PedidoForm(ErroresAccesiblesMixin, forms.ModelForm):
                 attrs={'class': 'form-control', 'placeholder': 'Ej: Tarjetas de Presentación'}),
             'detalles_pedido': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
 
-            # Aseguramos que sea DateInput para que coincida con tu BD DateField
-            'fecha_entrega': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
+            # Calendario del navegador, con la fecha en `aaaa-mm-dd`: sin esto, al editar el campo
+            # salía vacío y guardar sin retocarlo borraba la fecha (14-05, AUD-05-026)
+            'fecha_entrega': FechaInput(attrs={'class': 'form-control'}),
 
             'valor_venta': forms.NumberInput(attrs={'class': 'form-control'}),
             # 'estado' y 'prioridad' se eliminan de widgets porque ya no están en el form
@@ -200,7 +215,7 @@ class ReabrirPedidoForm(ErroresAccesiblesMixin, forms.Form):
     fecha_entrega = forms.DateField(
         label="Fecha de entrega del pedido nuevo",
         validators=[FechaDesdeMananaValidator()],
-        widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+        widget=FechaInput(),
         error_messages={
             'required': "Indica para cuándo es el pedido nuevo.",
             'invalid': "Escribe una fecha de entrega válida.",

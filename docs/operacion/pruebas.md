@@ -59,12 +59,13 @@ Paquete `pedidos/tests/`, un archivo por dominio:
 | `test_eventos_negocio.py` | Un evento por operación del inventario y lecturas sin eventos |
 | `test_admin_eventos.py` | Admin de eventos: solo lectura, solo superusuarios, filtros, búsqueda y consultas |
 | `test_dinero.py` | Lógica de dinero: IVA, saldos, ítems, abono inicial y cifras del panel con oráculo (02-02) |
-| `ayudas.py` | Ayudas de los flujos: `items_json`, `cambiar_estado` y `duplicar` (método HTTP actual) y `congelar_hora` (02-03) |
+| `ayudas.py` | Ayudas de los flujos: `items_json`, `cambiar_estado` y `duplicar` (método HTTP actual) y `congelar_hora` (02-03); `valor_que_envia_un_input_date`, `campos_input` y `valor_pintado` (14-05) |
 | `test_pedidos.py` | Flujos de pedidos y pagos: crear, editar, cambiar estado, duplicar, clasificación, detalle, ingresar y editar pago (02-03) |
 | `test_cotizaciones.py` | Flujos de cotizaciones: crear, editar y convertir en pedido (02-03) |
 | `test_contrato_error.py` | Contrato de error hacia el usuario (03-04): mensajes de error visibles, avisos que no se acumulan, formulario con lo escrito (ítems, método de pago y abono) y errores accesibles |
 | `test_envio_unico.py` | Token de envío único en la sesión (03-04): envío repetido, token ausente o vencido, token que no se gasta |
 | `test_bloqueo_envio.py` | Bloqueo del botón al enviar (03-04): cada formulario de escritura lo declara |
+| `test_fechas.py` | Fecha de entrega y de emisión (14-05): el formulario pinta `aaaa-mm-dd`, guardar sin tocar la fecha la conserva (con la regla del navegador emulada por `ayudas.valor_que_envia_un_input_date`), guardia de todo campo `type="date"` y regla de `index.css` para el ícono del calendario en modo oscuro |
 
 Las iteraciones siguientes agregan los archivos que necesiten (por ejemplo `test_regresiones.py`, `test_acceso.py`). No se crean archivos vacíos.
 

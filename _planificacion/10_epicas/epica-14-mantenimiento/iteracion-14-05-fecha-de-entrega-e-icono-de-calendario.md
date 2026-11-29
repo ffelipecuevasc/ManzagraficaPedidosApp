@@ -1,7 +1,7 @@
 # Iteración 14-05 · Fecha de entrega e ícono de calendario
 
 - **Épica:** 14 · Mantenimiento
-- **Estado:** **Pendiente (redactada el 2026-11-28; análisis hecho).** Decisiones D1 a D7 resueltas por el desarrollador el 2026-11-28 (sección «Decisiones resueltas»). Sin código, sin migración y sin pruebas escritas todavía. No empieza sin indicación del desarrollador.
+- **Estado:** **En revisión (2026-11-28): implementada en local, pendiente de revisión en la réplica y de despliegue.** Detalle y salidas en [bitacora-14-05-implementacion](../../99_bitacora/epica-14-mantenimiento/bitacora-14-05-implementacion.md). ~~**Pendiente (redactada el 2026-11-28; análisis hecho).** Sin código, sin migración y sin pruebas escritas todavía. No empieza sin indicación del desarrollador.~~ Decisiones D1 a D7 resueltas por el desarrollador el 2026-11-28 (sección «Decisiones resueltas»). Evidencia de producción: [evidencia-14-05](evidencia-14-05.md).
 - **Origen:** dos fallas que comparten el campo «Fecha de Entrega» y se vieron en la revisión manual de la 04-09 (2026-11-27, dicho por el desarrollador):
   - **AUD-05-026** (Media): al editar un pedido el campo aparece vacío y, si se guarda sin volver a elegir la fecha, `fecha_entrega` queda en `None` sin aviso. **Comprobado el 2026-11-27** con una prueba efímera y el navegador emulado ([bitacora-14-04-analisis](../../99_bitacora/epica-14-mantenimiento/bitacora-14-04-analisis.md), sección 1).
   - **AUD-05-025** (Baja): en modo oscuro, el ícono del calendario de los campos de fecha sale oscuro sobre fondo `#262626` y casi no se ve.
@@ -172,7 +172,7 @@ Rige `AGENTS.md` (sección 5, «Revisión de pantallas con Playwright MCP», y s
 | Convertir cotización | `/cotizaciones/convertir/<id>/` | Fecha sugerida (hoy + 7); ícono visible en oscuro |
 | Editar cotización | `/cotizaciones/editar/<id>/` | Sin cambios: «Fecha Emisión» de solo lectura |
 
-**Contraste del ícono:** debe quedar visible sobre `#262626` (componente de interfaz, contraste mínimo de 3:1, WCAG 2.2 1.4.11; `DESIGN.md`). Se anota a ojo, sin capturas. **Foco visible:** el campo de fecha conserva su anillo amarillo al enfocarlo con teclado. La advertencia de consola de `index.js:738` es un hallazgo ya registrado (2026-11-28) y no cuenta para esta iteración.
+**Contraste del ícono:** debe quedar visible sobre `#262626` (componente de interfaz, contraste mínimo de 3:1, WCAG 2.2 1.4.11; `DESIGN.md`). Se anota a ojo, sin capturas. ~~**Foco visible:** el campo de fecha conserva su anillo amarillo al enfocarlo con teclado.~~ **Foco visible:** el campo de fecha se ve enfocado. **Corrección del 2026-11-28 (revisión de la ejecución):** el borde y el anillo son **azules**, no amarillos, y un campo de texto se ve igual: es general y anterior a la 14-05; `DESIGN.md` deja el estilo de foco como `PENDIENTE_DESARROLLADOR`. No se corrige aquí ([bitacora-14-05-implementacion](../../99_bitacora/epica-14-mantenimiento/bitacora-14-05-implementacion.md), paso 7). La advertencia de consola de `index.js:738` es un hallazgo ya registrado (2026-11-28) y no cuenta para esta iteración.
 
 **Datos en la base `manzagrafica_e2e`.** La orden que siembra la base **sigue pendiente** (registro, sección 4; sin destino). Se necesita al menos: un cliente y un producto ficticios, **un pedido con fecha de entrega**, un pedido sin fecha, un pedido para reabrir y una cotización convertible. Propuesta, **sin implementarla** (decide el desarrollador):
 

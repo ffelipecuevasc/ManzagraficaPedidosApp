@@ -74,6 +74,12 @@ form label,
     color: #ffffff !important;
 }
 
+/* Campo de fecha: el ícono del calendario sale oscuro sobre #262626 y casi no se ve; con
+   color-scheme: dark el navegador lo pinta claro (14-05, AUD-05-025). Solo el campo de fecha. */
+.dark input[type="date"] {
+    color-scheme: dark;
+}
+
 .dark form label,
 .dark .custom-label {
     color: #cbd5e1; /* text-slate-300 */
