@@ -4,7 +4,8 @@
 - **Pedido por:** Claude Code (Sonnet 5.5), para que el desarrollador la complete y el agente la dé por registrada.
 - **Iteración:** [14-05](iteracion-14-05-fecha-de-entrega-e-icono-de-calendario.md). Etiqueta **`v14.4-fecha-entrega`** (`5e174a7`); partida y **destino de retroceso `v14.3-rut-y-folio`** (`d8be534`).
 - **Criterios que dependen de esta evidencia:** 3 (en producción), 5 (en producción), 8 y 9 de la iteración.
-- **Estado (2026-11-28, tras el despliegue):** **Desplegada, día 0 correcto; pendiente de cierre.** `v14.4-fecha-entrega` (`5e174a7`); un solo «Starting uWSGI» a las 22:00:26 (hora de Chile). Partes A3, B, C y D registradas; sin retroceso. Siguen «No informado» la revisión de la réplica (A2) y lo «Aparte (D2)». El cierre de la iteración va aparte: la iteración sigue **En revisión**, y AUD-05-025 y AUD-05-026 siguen abiertos.
+- **Estado (2026-11-28, cierre):** **cerrada.** La iteración quedó **Terminada · verificada en producción** el 2026-11-28 ([bitacora-14-05-cierre](../../99_bitacora/epica-14-mantenimiento/bitacora-14-05-cierre.md)). `v14.4-fecha-entrega` (`5e174a7`); un solo «Starting uWSGI» a las 22:00:26 (hora de Chile); sin retroceso. Registradas todas las partes; A2 (réplica) quedó informado [dicho]. Lo que sigue «No informado» se conserva así y queda en el registro: ventana privada, `Ctrl+F5` en producción, hora del último uso, valor de la fecha sugerida y lo «Aparte (D2)».
+- ~~**Estado (2026-11-28, tras el despliegue):** **Desplegada, día 0 correcto; pendiente de cierre.** Siguen «No informado» la revisión de la réplica (A2) y lo «Aparte (D2)». El cierre de la iteración va aparte: la iteración sigue **En revisión**, y AUD-05-025 y AUD-05-026 siguen abiertos.~~
 - ~~**Estado (2026-11-28):** **Pendiente.** La parte del agente (A1) está hecha en local; todo lo demás espera al desarrollador.~~
 
 > Este archivo existe porque el agente no puede tocar producción ni la réplica, crear etiquetas ni abrir respaldos. Responde solo lo que se pide. **Sin datos de clientes:** nada de nombres, teléfonos ni RUT reales (usa solo los sintéticos `12.345.678-5` y `11.111.111-1`); solo conteos, horas, códigos y tipos de error. Nunca pegues el texto completo de una línea del registro.
@@ -59,8 +60,8 @@ Son una **cota**, no una prueba de pérdida (el campo es opcional).
 | 1 | Línea base antes de tocar nada | 500, `OK (expected failures=3)` | `Ran 500 tests in 1076.442s`, `OK (expected failures=3)` | Hecho (agente) |
 | 2 | `test_fechas` antes del arreglo | Fallan exactamente la 1, 2, 3, 8, 10 y 12 (la 10 con dos subcasos); pasan las otras 8 | `Ran 15 tests`, `FAILED (failures=7)`: las 6 rojas (7 fallos por los dos subcasos de la 10); las otras 8 y la medición, `ok` | Hecho (agente) |
 | 3 | `test_fechas` después del arreglo | Las 14 en verde | `Ran 15 tests`, `OK` | Hecho (agente) |
-| 4 | Suite completa | 514, `OK (expected failures=3)` | `Ran 514 tests in 750.781s`, `OK (expected failures=3)` | Hecho (agente) |
-| 5 | `check` y `makemigrations --check --dry-run` | Sin problemas; `No changes detected` | Sin problemas; `No changes detected` | Hecho (agente) |
+| 4 | Suite completa | 514, `OK (expected failures=3)` | Agente: `Ran 514 tests in 750.781s`, `OK (expected failures=3)`. **Desarrollador (2026-11-28):** 514, `OK (expected failures=3)` | Hecho (agente); comprobado (consola del desarrollador, 2026-11-28) |
+| 5 | `check` y `makemigrations --check --dry-run` | Sin problemas; `No changes detected` | Agente: sin problemas; `No changes detected`. **Desarrollador:** `makemigrations --check` sin cambios | Hecho (agente); `makemigrations`, comprobado (consola del desarrollador) |
 | 6 | Consultas de `GET /pedido/editar/<id>/` (pedido con 3 ítems) | Iguales antes y después | 9 antes y 9 después | Hecho (agente) |
 
 ### A2. Réplica (puerto 8000, datos reales): solo la hace el desarrollador
@@ -69,9 +70,9 @@ Son una **cota**, no una prueba de pérdida (el campo es opcional).
 
 | # | Caso | Esperado | Resultado | Estado |
 | :- | :--- | :------- | :-------- | :----- |
-| 1 | Abrir `/pedido/editar/<id>/` de un pedido real **con** fecha | La fecha aparece **llena** (`dd-mm-aaaa` en pantalla); sin aviso `does not conform` en la consola (`F12`) | | No informado |
-| 2 | Abrir la edición de uno de los pedidos **sin** fecha | El campo aparece vacío; no se guarda | | No informado |
-| 3 | Modo oscuro (botón «Modo Oscuro») en esos formularios | El ícono del calendario se distingue | | No informado |
+| 1 | Abrir `/pedido/editar/<id>/` de un pedido real **con** fecha | La fecha aparece **llena** (`dd-mm-aaaa` en pantalla); sin aviso `does not conform` en la consola (`F12`) | Fecha llena en un pedido real con fecha. El aviso de consola no se informó en la réplica | Comprobado (dicho); la consola, no informada |
+| 2 | Abrir la edición de uno de los pedidos **sin** fecha | El campo aparece vacío; no se guarda | Vacía en uno sin fecha | Comprobado (dicho) |
+| 3 | Modo oscuro (botón «Modo Oscuro») en esos formularios | El ícono del calendario se distingue | Ícono visible en oscuro, **también a 360 px** (lo vio el desarrollador). Playwright **no** pudo evaluar el ícono a 360 px, porque el menú lateral deja el campo en unos 35 px; el menú lateral es el hallazgo ya registrado. Ambas cosas constan; no se afirma por qué el desarrollador lo vio bien a 360 px. Hizo falta `Ctrl+F5` | Comprobado (dicho) |
 
 ### A3. Respaldo de producción ANTES (con `v14.3-rut-y-folio` activo)
 
@@ -154,7 +155,7 @@ python manage.py collectstatic --noinput
 
 | # | Comprobación | Esperado | Resultado | Estado |
 | :- | :----------- | :------- | :-------- | :----- |
-| 1 | `describe` | `v14.4-fecha-entrega` | `describe` y `HEAD` informados como `5e174a7`; el texto literal de `describe` no se informó por separado | Comprobado (consola), salvo el texto de `describe` |
+| 1 | `describe` | `v14.4-fecha-entrega` | `git describe --tags` en PythonAnywhere = **`v14.4-fecha-entrega`** (texto literal, informado el 2026-11-28 tras el cierre). ~~`describe` y `HEAD` informados como `5e174a7`; el texto literal de `describe` no se informó por separado~~ | Comprobado (consola) |
 | 2 | `rev-parse` | El hash de la etiqueta | `5e174a7`; el `fetch` trajo `d8be534..5e174a7` y la etiqueta | Comprobado (consola) |
 | 3 | `git status --short` | Sin salida | Árbol limpio | Comprobado (consola) |
 | 4 | `collectstatic` | `1 static file copied` (`index.css`), sin errores | `1 static file copied, 132 unmodified`; que el archivo copiado sea `index.css` es [inferido] (la salida no lo nombra) | Comprobado (consola) |
@@ -256,7 +257,7 @@ tail -n 80 "$E"
 | Iteración | 14-05 (fecha de entrega e ícono de calendario, AUD-05-026 y AUD-05-025; partida y retroceso `v14.3-rut-y-folio`); sin migraciones ni `pip`, **con `collectstatic`** (`1 static file copied, 132 unmodified`; `index.css` [inferido]) y `Ctrl+F5` | |
 | Respaldo previo (nombre, tamaño, SHA-256, resultado) | `respaldo_28-11-2026_21-51-05.sql`, 1.604.648 bytes, `488c1376…a391`, `VÁLIDO` 20 de 20, `CUMPLE D2`, código 0; con `v14.3` activo, antes del checkout | Comprobado (consola) |
 | Resultado general | Correcto, sin retroceso. Día 0 correcto [dicho]; 0 coincidencias de error desde el arranque, contadas a las 22:09:38 (consola). Desviación sin efecto en el código que corre: el diff trajo el equipamiento de Playwright MCP | Comprobado (consola y dicho) |
-| Pruebas previas | 514, `OK (expected failures=3)`, en local (agente), sobre el árbol de trabajo anterior al commit. Que `5e174a7` tenga el mismo código es [inferido]: el diff trae además los archivos de Playwright MCP; no se repitieron sobre la etiqueta | Hecho (agente); la equivalencia, [inferido] |
+| Pruebas previas | 514, `OK (expected failures=3)`, en local (agente), sobre el árbol de trabajo anterior al commit. Que `5e174a7` tenga el mismo código es [inferido]: el diff trae además los archivos de Playwright MCP; no se repitieron sobre la etiqueta. ~~Solo la corrida del agente~~ **Tras el despliegue (2026-11-28) el desarrollador informó 514, `OK (expected failures=3)`** [consola]; sobre qué commit, no se informó | Hecho (agente); comprobado (consola del desarrollador); la equivalencia con `5e174a7`, [inferido] |
 | Retroceso del despliegue siguiente | `v14.4-fecha-entrega` (previo `v14.3-rut-y-folio`), con `collectstatic` | |
 
 ## Aparte de la iteración (D2): lo que decide el desarrollador
@@ -272,7 +273,7 @@ tail -n 80 "$E"
 | # | Estaba previsto | Pasó | Efecto |
 | :- | :-------------- | :--- | :----- |
 | 1 | B1, fila 3: el diff mostraría solo `forms.py`, `index.css`, las pruebas y documentos | El diff fue de 33 archivos (+2750 −117) y trajo además el equipamiento de Playwright MCP (RDA-025): `.mcp.json`, `.claude/`, `package.json`, `pnpm-lock.yaml` y `.gitignore` [consola] | Sin efecto en el código que corre: no hay `requirements.txt`, migraciones, `models.py`, `settings.py`, plantillas ni `index.js`. Los archivos del MCP llegaron al árbol del servidor con el checkout (ver «Avisos») |
-| 2 | B2, fila 3: `rev-parse` antes del checkout | Se informó `describe` (`v14.3-rut-y-folio`) y no el `rev-parse`; `d8be534` consta en el mensaje del checkout [consola] | Ninguno: consta el cambio `d8be534..5e174a7` |
+| 2 | B2, fila 3: `rev-parse` antes del checkout | Se informó `describe` (`v14.3-rut-y-folio`) y no el `rev-parse`; `d8be534` consta en el mensaje del checkout [consola] | Ninguno: consta el cambio `d8be534..5e174a7`. El texto de `describe` posterior al checkout se informó después del despliegue: `v14.4-fecha-entrega` |
 | 3 | C: ventana privada, `Ctrl+F5`, hora del último uso y valor de la fecha sugerida registrados | No se informaron | No se sabe si el conteo de errores fue posterior al último uso. Que el día 0 se hizo con el CSS nuevo es [inferido] de que el ícono se vio en oscuro |
 
 ## Avisos (sin decidir)
@@ -289,10 +290,10 @@ tail -n 80 "$E"
 
 ## Qué no consta (se completa al cerrar)
 
-- **A2:** la revisión de la réplica (casos 1 a 3): no se informó.
-- **«Aparte (D2)»:** si se revisó el pedido con edición registrada, si se avisó al dueño y qué pasa con los 4 activos sin fecha: no se informó.
-- **B2, fila 3:** el `rev-parse` antes del checkout (consta `d8be534` en el mensaje del checkout). **B3, fila 1:** el texto literal de `git describe` después del checkout.
+- ~~**A2:** la revisión de la réplica (casos 1 a 3): no se informó.~~ **Informada el 2026-11-28 [dicho]** (ver A2). Sigue sin constar el aviso de consola en la réplica (caso 1).
+- **«Aparte (D2)»:** si se revisó el pedido con edición registrada (el pedido 1014 [dicho]), si se avisó al dueño y qué pasa con los 4 activos sin fecha: no se informó.
+- **B2, fila 3:** el `rev-parse` antes del checkout (consta `d8be534` en el mensaje del checkout). ~~**B3, fila 1:** el texto literal de `git describe` después del checkout.~~ Informado el 2026-11-28: `v14.4-fecha-entrega`.
 - **B3, fila 4:** el nombre del archivo estático copiado (`index.css` es inferido).
 - **C:** ventana privada, `Ctrl+F5`, hora del último uso de las pantallas, valor de la fecha sugerida y nombre del cliente de prueba (ficticio, no se anota por decisión).
-- **Pruebas sobre `5e174a7`:** no se repitieron; constan las del árbol de trabajo anterior al commit.
-- La revisión a 360 px del ícono en las cuatro pantallas **no es evaluable** por el menú lateral (ver «Hallazgos nuevos»).
+- **Pruebas sobre `5e174a7`:** ~~no se repitieron; constan las del árbol de trabajo anterior al commit~~ el desarrollador informó el 2026-11-28 514, `OK (expected failures=3)` y `makemigrations --check` sin cambios [consola] (A1, filas 4 y 5); sobre qué commit las corrió no se informó.
+- La revisión a 360 px del ícono con Playwright **no es evaluable** por el menú lateral (ver «Hallazgos nuevos»); el desarrollador lo vio bien a 360 px en la réplica [dicho]. No se afirma la causa de la diferencia.
