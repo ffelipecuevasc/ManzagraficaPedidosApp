@@ -163,3 +163,48 @@ Nunca se registra la clave, solo estas dos respuestas.
 | :------ | :---- | :---------------- | :----- |
 | ¿La clave de producción empieza con `django-insecure-`? (sí o no) | No | 2026-10-20 | Clave (paso 3 de la evidencia) |
 | ¿Coincide con la clave del commit `713260c`? (sí o no) | No | 2026-10-20 | Clave (paso 3 de la evidencia) |
+
+## 10. Rendimiento del servidor (05-00) · AUD-04-004 · AUD-04-005
+
+Medición de la iteración 05-00 sobre los registros de PythonAnywhere: **solo cifras de producción**, sin datos personales. Detalle, salvedades y lo que no se informó en `99_bitacora/epica-05-rendimiento/bitacora-05-00-produccion.md` y `10_epicas/epica-05-rendimiento/evidencia-05-00.md`. «Consola» = cifra que el desarrollador sacó de los registros y pasó al agente; «Cálculo» = división o suma hecha con esas cifras. **Consultas por pantalla: ver `bitacora-05-00`** (no son una cifra de producción). Las tres vistas fijadas el 2026-11-30 son detalle de pedido, listado de pedidos y trabajo semanal.
+
+Ventana: 2026-10-28 a 2026-11-30 (`access.log` en UTC, `server.log` en hora de Chile), sin estáticos y sin cadena de consulta ni IP. Medida y entregada el 2026-11-30.
+
+### Peticiones y desconexiones por ruta
+
+| Métrica | Valor | Fecha de medición | Fuente |
+| :------ | :---- | :---------------- | :----- |
+| Peticiones en la ventana (sin estáticos) | 3.518 | 2026-11-30 | Consola (`access.log`) |
+| Desconexiones (499 = `Broken pipe` = `OSError: write error`; coinciden por día y ruta) | 16 (0,45 %; unas 0,47 por día) | 2026-11-30 | Consola; tasa y promedio: cálculo |
+| Peticiones y desconexiones, detalle de pedido `GET /N/` | 971 · 1 (0,10 %) | 2026-11-30 | Consola; tasa: cálculo |
+| Peticiones y desconexiones, listado de pedidos `GET /pedidos/lista/` | 893 · 5 (0,56 %) | 2026-11-30 | Consola; tasa: cálculo |
+| Peticiones y desconexiones, trabajo semanal `GET /pedidos/trabajo-semanal/` | 146 · 2 (1,37 %) | 2026-11-30 | Consola; tasa: cálculo |
+| Peticiones y desconexiones, formulario de pago `GET /pagos/ingresar/` y `/pagos/ingresar/N/` | 88 · 1 (1,14 %) | 2026-11-30 | Consola; tasa: cálculo |
+| Peticiones y desconexiones, panel `GET /` | 81 · 2 (2,47 %) | 2026-11-30 | Consola; tasa: cálculo |
+| Peticiones y desconexiones, detalle de pago `GET /pagos/detalle/N/` | 3 · 0 | 2026-11-30 | Consola |
+| Peticiones y desconexiones, estadísticas de pagos `GET /pagos/estadisticas/` | 1 · 0 | 2026-11-30 | Consola |
+| Peticiones y desconexiones, admin, lista de pedidos | 0 · 0 (sin uso) | 2026-11-30 | Consola |
+| Desconexiones en rutas fuera de las siete pantallas | 5 de 1.335 peticiones (0,37 %); rutas no informadas | 2026-11-30 | Cálculo (3.518 − 2.183; 16 − 11) |
+| ¿Se concentran las desconexiones en alguna ruta? | No concluyente: 16 < 20 (umbral decidido el 2026-11-30) | 2026-11-30 | Decisión del desarrollador |
+
+### Tiempo de respuesta del servidor (`response-time`, solo respuestas 200, segundos)
+
+| Métrica | Valor (mediana · p95 · máximo) | Fecha de medición | Fuente |
+| :------ | :----------------------------- | :---------------- | :----- |
+| Detalle de pedido | 0,114 · 0,392 · 2,2 | 2026-11-30 | Consola (`access.log`) |
+| Listado de pedidos | 0,105 · 0,827 · 5,659 | 2026-11-30 | Consola (`access.log`) |
+| Trabajo semanal | 0,145 · 0,739 · 1,906 | 2026-11-30 | Consola (`access.log`) |
+| Panel | 0,442 · 1,792 · 5,288 | 2026-11-30 | Consola (`access.log`) |
+| Formulario de pago | 0,120 · 1,114 · 6,643 (máximo anterior a la 14-01) | 2026-11-30 | Consola (`access.log`) |
+| Estadísticas de pagos y detalle de pago | Estadísticas: 1 respuesta, sin valor; detalle de pago: no informado | 2026-11-30 | Consola |
+| Respuestas del listado de más de 2 s | 6, todas coinciden con arranques sin clic de recarga | 2026-11-30 | Consola |
+
+### Arranques y costo de una recarga
+
+| Métrica | Valor | Fecha de medición | Fuente |
+| :------ | :---- | :---------------- | :----- |
+| Arranques (`Starting uWSGI`) en la ventana | 35 | 2026-11-30 | Consola (`server.log`) |
+| …precedidos de un clic de recarga · primera respuesta | 22 · de 0,15 a 1,1 s | 2026-11-30 | Consola (`server.log`, `access.log`) |
+| …sin clic de recarga · primera petición | 13 · de 4,5 a 8,0 s, mediana ≈ 5,5 s | 2026-11-30 | Consola (`server.log`, `access.log`) |
+| Primera petición atípica tras un arranque | 56,8 s el 2026-11-23, sin explicar | 2026-11-30 | Consola |
+| Respuestas 502 en la ventana | 1 | 2026-11-30 | Consola (`access.log`) |

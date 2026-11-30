@@ -4,7 +4,8 @@
 - **Pedido por:** Claude Code (Sonnet 5.5), para que el desarrollador la complete y el agente la consolide en [bitacora-05-00-produccion](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-produccion.md) (todavía no existe: se crea al responder).
 - **Iteración:** [05-00](iteracion-05-00-medicion-inicial-del-servidor.md). **No hay despliegue ni etiqueta.** Versión estable vigente en producción: `v14.4-fecha-entrega`.
 - **Criterios que dependen de esta evidencia:** 1, 3, 4, 5 y 6 de la iteración (y el 2, en la parte E).
-- **Estado (2026-11-28):** **Pendiente.** Todas las partes esperan al desarrollador. Ninguna cifra de este archivo se ha medido.
+- **Estado (2026-11-30):** **Partes A a D informadas por el desarrollador el 2026-11-30, resumidas** (no pegó las tablas crudas de cada comando); lo no informado consta como «No informado». **Parte E: pendiente** (el script no existe). **Parte F: «pendiente de dato»** (decisión del 2026-11-30). La parte G de la iteración se retiró (no tiene sección aquí). Antes (2026-11-28): Pendiente, sin cifras.
+- **Consolidación:** [bitacora-05-00-produccion](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-produccion.md) (2026-11-30).
 
 > Este archivo existe porque el agente no puede acceder a PythonAnywhere ni a los registros del servidor, y porque no se puede reproducir en local lo que ahí ocurre (`_planificacion/README.md`, 5.5). Responde solo lo que se pide.
 >
@@ -16,7 +17,7 @@
 >
 > **Horas:** `access.log` está en **UTC**; `server.log`, en **hora de Chile** (en noviembre, Chile = UTC−3; en invierno, UTC−4). Convierte con cuidado al cruzar.
 >
-> **Rótulos:** **[consola]** salida informada por el desarrollador; **[dicho]** dicho por el desarrollador, sin salida; **[inferido]** conclusión del agente, no comprobada. Lo no informado queda como «No informado».
+> **Rótulos:** **[consola]** cifra que el desarrollador sacó de los registros de producción y pasó al agente (el agente no vio la salida cruda); **[dicho]** decisión o dato dicho por el desarrollador, sin salida; **[inferido]** cálculo o conclusión del agente, no comprobada. Lo no informado queda como «No informado».
 >
 > **CPU:** la cuota de las consolas es de 100 s diarios. Los recorridos de los registros son livianos (unas 96 peticiones por día en el panel el 2026-10-20 [doc]); la 00-01 gastó de 3 a 5 s. Anota el uso del Dashboard antes y después (parte F). Si el día va justo, hazlo al siguiente.
 >
@@ -37,8 +38,11 @@
 | Tema | Decisión | Dónde se aplica |
 | :--- | :------- | :-------------- |
 | Premisa | Se mide por ruta; no se afirma que sea el listado (D1) | C |
-| Tres vistas | Propuesta: panel, listado de pedidos y trabajo semanal; **las fija el conteo de la parte B** (D2) | B |
-| Pantallas | Las tres y cinco complementarias: ocho en total (D3) | B, C, E |
+| Tres vistas | ~~Propuesta: panel, listado de pedidos y trabajo semanal; las fija el conteo de la parte B (D2)~~ **Fijadas el 2026-11-30 [dicho]: detalle de pedido, listado de pedidos y trabajo semanal** (D8) | B |
+| Pantallas | ~~Las tres y cinco complementarias: ocho en total (D3)~~ **Las tres y cuatro complementarias (panel, estadísticas de pagos, detalle de pago y formulario de pago): siete.** El admin de pedidos queda fuera, «sin uso» (D8) | B, C, E |
+| Umbral | No se concluye con menos de 20 desconexiones en la ventana (D9, 2026-11-30) | C |
+| Playwright en 8001 | Parte G fuera de la 05-00 (D10, 2026-11-30) | — |
+| CPU del Dashboard | Parte F «pendiente de dato» (D11, 2026-11-30) | F |
 | Recarga | Con los `Starting uWSGI` ya registrados; **no se recarga** (D6) | D |
 | Sin despliegue | No hay etiqueta, respaldo previo ni retroceso (D7) | — |
 
@@ -73,7 +77,9 @@ Imprime tamaño, fecha, hora y nombre de cada archivo (los rotados y comprimidos
 
 | Archivo | Bytes | Fecha y hora de modificación |
 | :------ | :---- | :--------------------------- |
-| *(una fila por archivo)* | | |
+| *(una fila por archivo)* | No informado | No informado |
+
+**Respuesta (2026-11-30):** la lista de archivos no se pegó. **[consola]** La ventana que cubren los registros leídos es del **2026-10-28 al 2026-11-30**.
 
 ### A2. Muestra recortada del formato
 
@@ -99,6 +105,8 @@ Si un comando no imprime nada, anótalo («sin líneas»). Antes de pegar, revis
 | `server.log`, `SIGPIPE` (2.ª) | |
 | `server.log`, `Starting uWSGI` | |
 
+**Respuesta (2026-11-30):** **No informado.** Las muestras no se pegaron; el formato de las líneas sigue sin constar en ningún documento. Por eso tampoco consta si la línea de `Broken pipe` trae la ruta (C3). Lo que se pudo medir muestra que `access.log` trae el código y `response-time` en segundos [inferido: los valores de la parte C4, de 0,1 a 6,6, son coherentes con segundos].
+
 **Qué se decide con esta muestra:** (a) dónde queda el código y la ruta en la línea de `access.log`, (b) si `response-time` está al final y en qué unidad, (c) **si la línea de `Broken pipe` de `server.log` trae la ruta** (`GET /...`); si no la trae, C3 no sirve y se cruza por el segundo (C1 y C2), (d) con qué prefijo empiezan las líneas de `server.log`. Con eso corrijo los comandos de C y D antes de que los corras.
 
 ### A3. Cobertura de `response-time`
@@ -109,7 +117,9 @@ zcat -f $L/$D.access.log* | awk '/"(GET|POST|HEAD) /{n++} /response-time=/{r++} 
 
 | Peticiones | Con `response-time` |
 | :--------- | :------------------ |
-| | |
+| **3.518** sin estáticos [consola] (la cuenta de A3 incluye estáticos; no se informó) | No informado |
+
+**Respuesta (2026-11-30):** la cobertura de `response-time` no se informó. El campo existe y trae valores (la parte C4 los usa) [inferido].
 
 ### A4. Días con registro
 
@@ -122,8 +132,10 @@ Cada línea es «cantidad de líneas, día». No se pegan las líneas, solo el c
 
 | Registro | Primera fecha | Última fecha | Días con líneas | Líneas totales (suma) |
 | :------- | :------------ | :----------- | :-------------- | :-------------------- |
-| `access.log` | | | | |
-| `server.log` | | | | |
+| `access.log` | 2026-10-28 [consola] | 2026-11-30 [consola] | No informado | No informado |
+| `server.log` | 2026-10-28 [consola] | 2026-11-30 [consola] | No informado | No informado |
+
+La primera y la última fecha son la ventana informada; no consta que cada registro cubra la ventana completa.
 
 ## Parte B · Peticiones por ruta (fija las tres vistas)
 
@@ -151,31 +163,35 @@ Columnas: **total de peticiones**, **499**, **5xx**, método y ruta.
 | 3 | | | | |
 | … | | | | *(hasta 80 filas)* |
 
-El total de peticiones consideradas (`TOTAL`): ______.
+El total de peticiones consideradas (`TOTAL`): **3.518** [consola], sin estáticos.
 
-### B2. Las ocho pantallas en ese conteo
+**Respuesta (2026-11-30):** el ranking de las 80 rutas **no se pegó** (No informado). Solo constan las cifras de las siete pantallas (B2). **No consta si hay una ruta fuera de las siete más pedida que el trabajo semanal** (146 peticiones): en las siete suman 2.183 de las 3.518 peticiones.
 
-Rellénala **a partir de B1** (si una no aparece entre las 80, anótala como «fuera de las 80», no como 0). Los 499 y 5xx por pantalla, con su total, son el denominador de la parte C.
+### B2. Las siete pantallas en ese conteo
+
+Los 499 y 5xx por pantalla, con su total, son el denominador de la parte C. **Respuesta (2026-11-30):** peticiones y 499 son **[consola]**; los 5xx por ruta no se informaron (solo consta **un 502** en toda la ventana). El admin de pedidos tuvo 0 peticiones: queda fuera, «sin uso».
 
 | Pantalla | Método y ruta normalizada | Total | 499 | 5xx |
 | :------- | :------------------------ | ----: | --: | --: |
-| Panel (propuesta 1.ª) | `GET /` | | | |
-| Listado de pedidos (propuesta 2.ª) | `GET /pedidos/lista/` | | | |
-| Trabajo semanal (propuesta 3.ª) | `GET /pedidos/trabajo-semanal/` | | | |
-| Estadísticas de pagos | `GET /pagos/estadisticas/` | | | |
-| Detalle de pedido | `GET /N/` | | | |
-| Detalle de pago | `GET /pagos/detalle/N/` | | | |
-| Formulario de pago | `GET /pagos/ingresar/` y `GET /pagos/ingresar/N/` (suma) | | | |
-| Admin, lista de pedidos | `GET …/pedidos/pedido/` | | | |
+| **Detalle de pedido (vista 1.ª)** | `GET /N/` | 971 | 1 | No informado |
+| **Listado de pedidos (vista 2.ª)** | `GET /pedidos/lista/` | 893 | 5 | No informado |
+| **Trabajo semanal (vista 3.ª)** | `GET /pedidos/trabajo-semanal/` | 146 | 2 | No informado |
+| Panel (complementaria; era la propuesta 1.ª) | `GET /` | 81 | 2 | No informado |
+| Formulario de pago (complementaria) | `GET /pagos/ingresar/` y `GET /pagos/ingresar/N/` (suma) | 88 | 1 | No informado |
+| Detalle de pago (complementaria) | `GET /pagos/detalle/N/` | 3 | 0 | No informado |
+| Estadísticas de pagos (complementaria) | `GET /pagos/estadisticas/` | 1 | 0 | No informado |
+| ~~Admin, lista de pedidos~~ (fuera, sin uso) | `GET …/pedidos/pedido/` | 0 | 0 | — |
+| **Suma de las siete** [inferido] | | **2.183** | **11** | |
+| Otras rutas, por resta de 3.518 y 16 [inferido] | no informadas | 1.335 | 5 | |
 
 ### B3. Decisión de las tres vistas (la llenan el desarrollador y el agente)
 
 | Pregunta | Respuesta |
 | :------- | :-------- |
-| ¿Las tres rutas más pedidas **entre las pantallas de la lista** coinciden con la propuesta (panel, listado, trabajo semanal)? | |
-| Si no coinciden: ¿cuáles son las tres que se fijan? (D2: decide el desarrollador) | |
-| ¿Hay una ruta mucho más pedida que no está en la lista de ocho? (se anota; **no** entra sin decisión) | |
-| Fecha de la decisión | |
+| ¿Las tres rutas más pedidas **entre las pantallas de la lista** coinciden con la propuesta (panel, listado, trabajo semanal)? | **No.** Entre las siete, las tres más pedidas son detalle de pedido (971), listado (893) y trabajo semanal (146); el panel tuvo 81, menos que el formulario de pago (88) [consola, cálculo del agente] |
+| Si no coinciden: ¿cuáles son las tres que se fijan? (D2: decide el desarrollador) | **Detalle de pedido, listado de pedidos y trabajo semanal** [dicho, 2026-11-30]. Complementarias: panel, estadísticas de pagos, detalle de pago y formulario de pago |
+| ¿Hay una ruta mucho más pedida que no está en la lista? (se anota; **no** entra sin decisión) | **No informado** (el ranking B1 no se pegó). 1.335 peticiones fueron a rutas fuera de las siete |
+| Fecha de la decisión | 2026-11-30 |
 
 ## Parte C · Desconexiones por ruta y tiempo de respuesta
 
@@ -193,7 +209,9 @@ Cada línea: hora **UTC**, método y ruta con `N`. Sin IP ni cadena de consulta.
 
 | Hora (UTC) | Método y ruta |
 | :--------- | :------------ |
-| *(una fila por 499; o «sin 499»)* | |
+| *(una fila por 499; o «sin 499»)* | No informado (horas y rutas una por una) |
+
+**Respuesta (2026-11-30):** **16 desconexiones (499)** en 3.518 peticiones, 0,45 % [consola]. Por ruta (desconexiones de peticiones): listado 5 de 893; detalle de pedido 1 de 971; trabajo semanal 2 de 146; panel 2 de 81; formulario de pago 1 de 88; detalle de pago 0 de 3; estadísticas 0 de 1; admin 0 de 0 [consola]. Suman 11: **las otras 5 ocurrieron en rutas fuera de las siete, no informadas** [inferido: 16 − 11]. Los 499, los `Broken pipe` y los `OSError: write error` **coinciden por día y por ruta** [consola].
 
 ### C2. `Broken pipe` y `SIGPIPE` por día (`server.log`, hora de Chile)
 
@@ -205,8 +223,10 @@ Cuenta por **fecha de cada línea** (el método de la 00-06, `linea-base-producc
 
 | Día (Chile) | `Broken pipe` | `SIGPIPE` | `write error` |
 | :---------- | ------------: | --------: | ------------: |
-| *(una fila por día con líneas)* | | | |
-| **Total de la ventana** | | | |
+| *(una fila por día con líneas)* | No informado | No informado | No informado |
+| **Total de la ventana** | 16 [consola], iguales a los 499 | No informado | 16 [consola], iguales a los 499 |
+
+**Respuesta (2026-11-30):** el conteo por día no se pegó. Solo consta el total y que coincide con los 499 por día y por ruta. **`SIGPIPE`: No informado.** [inferido] Unas 0,47 desconexiones por día en 34 días, frente a 0,44 de la línea base (39 en 89 días) y 0,69 del 2026-10-24 al 2026-11-18.
 
 ### C2b. Hora de cada desconexión (para cruzar con C1 por el segundo)
 
@@ -218,7 +238,9 @@ Imprime solo la fecha y la hora (Chile) de cada línea. Yo convierto a UTC (+3 h
 
 | Hora (Chile) |
 | :----------- |
-| *(una por línea; hasta 400)* |
+| No informado |
+
+**Respuesta (2026-11-30):** no se pegaron las horas. El desarrollador informa que los 499 y los `Broken pipe` coinciden por día y por ruta; **no consta cómo se hizo la atribución** (si la línea de `Broken pipe` trae la ruta o se cruzó por el segundo con `access.log`).
 
 ### C3. Desconexiones por ruta, **solo si la muestra A2 mostró la ruta** en la línea de `Broken pipe`
 
@@ -230,7 +252,7 @@ Si A2 no mostró la ruta, **no lo corras**: anota «no aplica».
 
 | Cantidad | Método y ruta |
 | -------: | :------------ |
-| | |
+| No informado | No consta si se corrió: la cuenta por ruta de la respuesta de C1 puede venir de C1 y C2b |
 
 ### C4. `response-time` por ruta (`access.log`)
 
@@ -255,14 +277,16 @@ La unidad se supone en **segundos** (`evidencia-03-05.md:606`: «si todas salen 
 
 | Pantalla | Respuestas (n) | Mediana | p95 | Máximo |
 | :------- | -------------: | ------: | --: | -----: |
-| Panel `/` | | | | |
-| Listado de pedidos | | | | |
-| Trabajo semanal | | | | |
-| Estadísticas de pagos | | | | |
-| Detalle de pedido | | | | |
-| Detalle de pago | | | | |
-| Formulario de pago | | | | |
-| Admin, lista de pedidos | | | | |
+| **Detalle de pedido (vista)** | No informado | 0,114 | 0,392 | 2,2 |
+| **Listado de pedidos (vista)** | No informado | 0,105 | 0,827 | 5,659 |
+| **Trabajo semanal (vista)** | No informado | 0,145 | 0,739 | 1,906 |
+| Panel `/` | No informado | 0,442 | 1,792 | 5,288 |
+| Formulario de pago | No informado | 0,120 | 1,114 | 6,643 (anterior a la 14-01) |
+| Estadísticas de pagos | 1 | sin valor | sin valor | sin valor |
+| Detalle de pago | No informado (3 peticiones) | No informado | No informado | No informado |
+| ~~Admin, lista de pedidos~~ | 0 (sin uso) | — | — | — |
+
+**Respuesta (2026-11-30):** cifras **[consola]**, **solo respuestas 200**, en segundos. No se informó el número de respuestas por ruta ni la cobertura del campo. **Salvedad:** el máximo del detalle de pedido (2,2 s) está por sobre los 2 s; ver la afirmación de C5.
 
 ### C5. Respuestas de más de 2 s (con hora y ruta)
 
@@ -274,7 +298,9 @@ zcat -f $L/$D.access.log* | awk '{ if (match($0,/response-time=[0-9.]+/)) { rt=s
 
 | Hora (UTC) | Método y ruta | Código | Segundos |
 | :--------- | :------------ | :----- | -------: |
-| *(una fila por respuesta; o «ninguna»)* | | | |
+| *(una fila por respuesta; o «ninguna»)* | No informado (una por una) | | | |
+
+**Respuesta (2026-11-30):** **[consola]** Las **6 respuestas del listado de pedidos de más de 2 s coinciden con arranques sin clic de recarga**; fuera de esos arranques, **ninguna de las tres vistas superó 2 s**. **Salvedad sin resolver:** el máximo del detalle de pedido es 2,2 s (C4); o esa respuesta también cae en un arranque sin clic, o la afirmación no vale para el detalle. `PENDIENTE_DESARROLLADOR`: confirmarlo. De las pantallas complementarias (panel, máximo 5,288 s; formulario de pago, 6,643 s) no se informó si sus respuestas de más de 2 s coinciden con arranques.
 
 Yo separo después las que caen en los 60 s posteriores a un arranque (parte D) de las que no.
 
@@ -297,10 +323,12 @@ Solo imprime la fecha, la hora y una etiqueta fija; nunca la línea del registro
 
 | Fecha y hora (Chile) | Etiqueta |
 | :------------------- | :------- |
-| *(una fila por línea)* | |
-| **Arranques en total** | |
-| **…de ellos, precedidos por un `clic_de_recarga` (recarga o despliegue)** | |
-| **…sin clic previo (hibernación u otro reinicio)** | |
+| *(una fila por línea)* | No informado (la lista de las 35 horas no se pegó) |
+| **Arranques en total** | **35** [consola] |
+| **…de ellos, precedidos por un `clic_de_recarga` (recarga o despliegue)** | **22** [consola] |
+| **…sin clic previo (hibernación u otro reinicio)** | **13** [consola] |
+
+**Respuesta (2026-11-30):** la clasificación la hizo el desarrollador, no el agente. **Salvedad:** el patrón del clic de recarga (`received message 0 from emperor`) no tenía el prefijo probado (`despliegue.md:247`); que 22 arranques lo traigan indica que el patrón funciona [inferido]. **Aparte [consola, dicho por el desarrollador]:** los dos arranques del 2026-10-27 (14:35:47 y 14:42:44) **no tienen clic de recarga previo**; esa fecha es anterior a la ventana informada (2026-10-28), y no consta si estos dos arranques están entre los 35 (hallazgo AUD-05-035).
 
 La clasificación («precedido por un clic en los segundos anteriores») la hago yo al consolidar; no hace falta que la hagas tú.
 
@@ -326,7 +354,17 @@ No escribe ningún archivo: la lista de horas de arranque queda en la variable `
 
 | Arranque (Chile) | Primeras respuestas (hora UTC, método y ruta, código, `response-time`) |
 | :--------------- | :--------------------------------------------------------------------- |
-| *(un bloque por arranque)* | |
+| *(un bloque por arranque)* | No informado (bloque por bloque). Resumen abajo |
+
+**Respuesta (2026-11-30), resumen [consola]:**
+
+| Grupo | Arranques | Primera respuesta o primera petición |
+| :---- | --------: | :----------------------------------- |
+| Con clic de recarga | 22 | 0,15 a 1,1 s (mediana y máximo por separado: No informado) |
+| Sin clic de recarga | 13 | 4,5 a 8,0 s, mediana ≈ 5,5 s |
+| Atípico | 1 | 56,8 s el 2026-11-23, **sin explicar** (no consta si es uno de los 13; el rango de arriba lo excluye) |
+
+Las 6 respuestas del listado de más de 2 s coinciden con arranques sin clic (C5).
 
 ### D3. Respuestas 502 (`access.log`, UTC)
 
@@ -338,7 +376,9 @@ zcat -f $L/$D.access.log* | grep -E '" 502 ' \
 
 | Hora (UTC) | Método y ruta |
 | :--------- | :------------ |
-| *(una fila por 502; o «ninguno»)* | |
+| *(una fila por 502; o «ninguno»)* | **Un solo 502** en la ventana [consola]; hora y ruta: No informado |
+
+**Respuesta (2026-11-30):** no consta si ese 502 coincide con un arranque. [inferido] Frente a la referencia de la Auditoría 04 (unos 10 s de 502 por recarga, 2 casos del 2026-10-27), con 22 arranques con clic y un solo 502 en la ventana, **ese costo ya no aparece**; el desarrollador debe confirmarlo mirando D1 y D3 juntos.
 
 ## Parte E · Tu PC: consultas en la réplica
 
@@ -361,9 +401,11 @@ Remove-Item Env:DB_NAME
 | Detalle de pedido | | | | | |
 | Detalle de pago | | | | | |
 | Formulario de pago | | | | | |
-| Admin, lista de pedidos (solo si la cuenta es de superusuario) | | | | | |
+| ~~Admin, lista de pedidos~~ (fuera de la medición: 0 peticiones, «sin uso», D8) | — | — | — | — | — |
 
-Notas que se anotan, no se infieren: nº de deudores de la réplica; si el panel hizo su escritura del día en la 1.ª llamada; si el admin no se pudo medir y por qué.
+**Estado de la parte E (2026-11-30): pendiente.** Siguen siendo **siete** pantallas (las tres vistas y cuatro complementarias).
+
+Notas que se anotan, no se infieren: nº de deudores de la réplica; si el panel hizo su escritura del día en la 1.ª llamada.
 
 ## Parte F · CPU de las consolas
 
@@ -371,8 +413,10 @@ Como en la 00-01 (`linea-base-produccion.md:140`), en **[PA · Panel]**, Dashboa
 
 | Momento | CPU de las consolas (cuota 100 s) |
 | :------ | :-------------------------------- |
-| Antes de las partes A a D | |
-| Después de las partes A a D | |
+| Antes de las partes A a D | **Pendiente de dato** (decisión del desarrollador, 2026-11-30): no se informó y no se inventa |
+| Después de las partes A a D | **Pendiente de dato** (ídem) |
+
+Esta parte no bloquea el cierre de la iteración.
 
 ## Lo que no se pudo verificar (de partida)
 
@@ -380,9 +424,11 @@ Como en la 00-01 (`linea-base-produccion.md:140`), en **[PA · Panel]**, Dashboa
 - **La cobertura de `response-time`** (A3) y su unidad.
 - **Si la línea de `Broken pipe` trae la ruta** (A2).
 - **La ventana de registros** que conserva PythonAnywhere (A1 y A4).
-- **Las cifras de consultas de las ocho pantallas** son estimaciones del agente leyendo el código; se miden en el alcance D de la iteración.
+- **Las cifras de consultas de las siete pantallas** son estimaciones del agente leyendo el código; se miden en el alcance D de la iteración.
+- **Lo que quedó sin informar el 2026-11-30:** A1 a A4 (archivos, muestras, cobertura, días); B1 (ranking; no consta si hay una ruta fuera de las siete más pedida que el trabajo semanal); los 5xx por ruta; el número de respuestas por ruta; el tiempo del detalle de pago; las rutas de las 5 desconexiones restantes; `SIGPIPE`; cómo se atribuyó cada desconexión a una ruta; la lista de los 35 arranques; la mediana y el máximo de las primeras respuestas con clic; el CPU del Dashboard (F).
+- **Dos puntos de lo informado que no cuadran entre sí** (`PENDIENTE_DESARROLLADOR`): (1) el máximo del detalle de pedido (2,2 s) frente a «ninguna vista superó 2 s fuera de arranques sin clic»; (2) los arranques del 2026-10-27 (AUD-05-035) frente a la ventana que empieza el 2026-10-28. Además, no consta si el atípico de 56,8 s es parte de los 13 arranques sin clic.
 - Que un arranque sea una recarga y no una hibernación: lo decide la presencia del `clic_de_recarga` (D1); si no alcanza, se informan juntos.
 
 ## Resultado
 
-*(Se llena al responder; las partes no informadas se dejan como «No informado».)*
+**2026-11-30 · Partes A a D informadas (resumen).** Ventana 2026-10-28 a 2026-11-30; 3.518 peticiones sin estáticos; 16 desconexiones (0,45 %), **no concluyente por ruta** (16 < 20); tres vistas fijadas (detalle de pedido, listado de pedidos y trabajo semanal); `response-time` de las cinco pantallas con datos; 35 arranques (22 con clic de recarga y 13 sin él, de 4,5 a 8,0 s); un solo 502. Consolidación, comparación con la referencia del 2026-10-27 y salvedades en [bitacora-05-00-produccion](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-produccion.md). **Parte E pendiente; parte F pendiente de dato.** Hallazgos nuevos que salen de estas cifras (el PDF de cotización y el acceso no tenían parte propia en este archivo): AUD-05-032 a AUD-05-035 en [auditoria-tecnica](../../00_producto/auditoria-tecnica.md).
