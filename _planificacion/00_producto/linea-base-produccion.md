@@ -184,20 +184,24 @@ Ventana: 2026-10-28 a 2026-11-30 (`access.log` en UTC, `server.log` en hora de C
 | Peticiones y desconexiones, detalle de pago `GET /pagos/detalle/N/` | 3 · 0 | 2026-11-30 | Consola |
 | Peticiones y desconexiones, estadísticas de pagos `GET /pagos/estadisticas/` | 1 · 0 | 2026-11-30 | Consola |
 | Peticiones y desconexiones, admin, lista de pedidos | 0 · 0 (sin uso) | 2026-11-30 | Consola |
-| Desconexiones en rutas fuera de las siete pantallas | 5 de 1.335 peticiones (0,37 %); rutas no informadas | 2026-11-30 | Cálculo (3.518 − 2.183; 16 − 11) |
+| Desconexiones en rutas fuera de las siete pantallas | 5 de 1.335 peticiones (0,37 %): cambio de estado 2, descarga de respaldo 2 y editar pedido 1 | 2026-11-30 | Consola (rutas, corrección del 2026-11-30); cálculo (3.518 − 2.183; 16 − 11) |
+| Peticiones de cambio de estado del pedido (acción con redirección, no es una pantalla) | 202 · 2 desconexiones (0,99 %); más que el trabajo semanal (146), pero no entra en las tres vistas | 2026-11-30 | Consola; tasa: cálculo |
+| `OSError: write error` en `error.log` | 16 desde el 2026-10-28 (tercera fuente de las 16) | 2026-11-30 | Consola (`error.log`) |
+| `SIGPIPE` en `server.log` | 63; **no son parte de las 16** (ventana no precisada) | 2026-11-30 | Consola (`server.log`) |
 | ¿Se concentran las desconexiones en alguna ruta? | No concluyente: 16 < 20 (umbral decidido el 2026-11-30) | 2026-11-30 | Decisión del desarrollador |
 
 ### Tiempo de respuesta del servidor (`response-time`, solo respuestas 200, segundos)
 
 | Métrica | Valor (mediana · p95 · máximo) | Fecha de medición | Fuente |
 | :------ | :----------------------------- | :---------------- | :----- |
-| Detalle de pedido | 0,114 · 0,392 · 2,2 | 2026-11-30 | Consola (`access.log`) |
+| Detalle de pedido | 0,114 · 0,392 · 2,2. Las respuestas de 2,2 s (2026-11-06) y de 5,51 s (2026-11-07) cayeron en arranques solos; el código de la de 5,51 s no se informó (si fue un 200, el máximo sería 5,51 s) | 2026-11-30 | Consola (`access.log`) |
 | Listado de pedidos | 0,105 · 0,827 · 5,659 | 2026-11-30 | Consola (`access.log`) |
 | Trabajo semanal | 0,145 · 0,739 · 1,906 | 2026-11-30 | Consola (`access.log`) |
 | Panel | 0,442 · 1,792 · 5,288 | 2026-11-30 | Consola (`access.log`) |
 | Formulario de pago | 0,120 · 1,114 · 6,643 (máximo anterior a la 14-01) | 2026-11-30 | Consola (`access.log`) |
 | Estadísticas de pagos y detalle de pago | Estadísticas: 1 respuesta, sin valor; detalle de pago: no informado | 2026-11-30 | Consola |
 | Respuestas del listado de más de 2 s | 6, todas coinciden con arranques sin clic de recarga | 2026-11-30 | Consola |
+| Respuestas de más de 2 s de las tres vistas fuera de arranques solos | Ninguna (confirmado para las tres) | 2026-11-30 | Consola |
 
 ### Arranques y costo de una recarga
 
@@ -205,6 +209,17 @@ Ventana: 2026-10-28 a 2026-11-30 (`access.log` en UTC, `server.log` en hora de C
 | :------ | :---- | :---------------- | :----- |
 | Arranques (`Starting uWSGI`) en la ventana | 35 | 2026-11-30 | Consola (`server.log`) |
 | …precedidos de un clic de recarga · primera respuesta | 22 · de 0,15 a 1,1 s | 2026-11-30 | Consola (`server.log`, `access.log`) |
-| …sin clic de recarga · primera petición | 13 · de 4,5 a 8,0 s, mediana ≈ 5,5 s | 2026-11-30 | Consola (`server.log`, `access.log`) |
-| Primera petición atípica tras un arranque | 56,8 s el 2026-11-23, sin explicar | 2026-11-30 | Consola |
+| …sin clic de recarga · primera petición | 13 · de 4,5 a 8,0 s, mediana ≈ 5,5 s. Limitación: `access.log` ordena por hora de término, así que el rango puede no incluir a la petición que llegó primero | 2026-11-30 | Consola (`server.log`, `access.log`) |
+| Caso aparte (no es uno de los 13) | `GET` al listado con 302, 56,8 s, el 2026-11-23: llegó ≈ 2 s antes del arranque (13:08:48 UTC), se respondió a las 13:09:43 y otras peticiones se atendían desde las 13:09:09; causa sin explicar. No fue la primera petición de un arranque | 2026-11-30 | Consola |
+| CPU del Dashboard (cuota 100 s) durante las partes A a D | 0 % antes · 5 % después; es un tope, porque incluye la app web | 2026-11-30 | Panel (Dashboard) |
+
+### PDF de cotización y acceso (todos los registros disponibles, no solo la ventana)
+
+| Métrica | Valor | Fecha de medición | Fuente |
+| :------ | :---- | :---------------- | :----- |
+| Descarga del PDF de cotización | n = 15 · mediana 5,0 s · máximo 12,2 s · 12 de 15 sobre 2 s | 2026-11-30 | Consola (`access.log`) |
+| Acceso: `GET` de la página | n = 10 · mediana 0,003 s | 2026-11-30 | Consola (`access.log`) |
+| Acceso: `POST` aceptado (302) | n = 10 · mediana 1,84 s · máximo 6,20 s · 3 sobre 2 s | 2026-11-30 | Consola (`access.log`) |
+| Acceso: `POST` rechazado (200) | n = 26 · mediana 1,18 s · máximo 2,50 s | 2026-11-30 | Consola (`access.log`) |
+| Acceso: `POST` rechazados sobre el total de `POST` | 26 de 36 (72 %) | 2026-11-30 | Consola; porcentaje: cálculo |
 | Respuestas 502 en la ventana | 1 | 2026-11-30 | Consola (`access.log`) |

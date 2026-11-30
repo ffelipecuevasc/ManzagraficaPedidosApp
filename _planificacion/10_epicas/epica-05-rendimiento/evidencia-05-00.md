@@ -4,8 +4,8 @@
 - **Pedido por:** Claude Code (Sonnet 5.5), para que el desarrollador la complete y el agente la consolide en [bitacora-05-00-produccion](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-produccion.md) (todavía no existe: se crea al responder).
 - **Iteración:** [05-00](iteracion-05-00-medicion-inicial-del-servidor.md). **No hay despliegue ni etiqueta.** Versión estable vigente en producción: `v14.4-fecha-entrega`.
 - **Criterios que dependen de esta evidencia:** 1, 3, 4, 5 y 6 de la iteración (y el 2, en la parte E).
-- **Estado (2026-11-30):** **Partes A a D informadas por el desarrollador el 2026-11-30, resumidas** (no pegó las tablas crudas de cada comando); lo no informado consta como «No informado». **Parte E: pendiente** (el script no existe). **Parte F: «pendiente de dato»** (decisión del 2026-11-30). La parte G de la iteración se retiró (no tiene sección aquí). Antes (2026-11-28): Pendiente, sin cifras.
-- **Consolidación:** [bitacora-05-00-produccion](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-produccion.md) (2026-11-30).
+- **Estado (2026-11-30):** **Partes A a D informadas por el desarrollador el 2026-11-30, resumidas** (no pegó las tablas crudas de cada comando); lo no informado consta como «No informado». **Parte E: pendiente** (el script no existe). ~~**Parte F: «pendiente de dato»** (decisión del 2026-11-30).~~ **Parte F: informada el 2026-11-30 (corrección): 0 % antes y 5 % después.** La parte G de la iteración se retiró (no tiene sección aquí). **Corregida el 2026-11-30** con las aclaraciones del desarrollador: detalle de pedido y 2 s resuelto; atípico de 56,8 s aparte; desconexiones atribuidas. Antes (2026-11-28): Pendiente, sin cifras.
+- **Consolidación:** [bitacora-05-00-produccion](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-produccion.md) (2026-11-30) y su corrección, [bitacora-05-00-correccion](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-correccion.md), que **prevalece** donde difieran.
 
 > Este archivo existe porque el agente no puede acceder a PythonAnywhere ni a los registros del servidor, y porque no se puede reproducir en local lo que ahí ocurre (`_planificacion/README.md`, 5.5). Responde solo lo que se pide.
 >
@@ -42,7 +42,7 @@
 | Pantallas | ~~Las tres y cinco complementarias: ocho en total (D3)~~ **Las tres y cuatro complementarias (panel, estadísticas de pagos, detalle de pago y formulario de pago): siete.** El admin de pedidos queda fuera, «sin uso» (D8) | B, C, E |
 | Umbral | No se concluye con menos de 20 desconexiones en la ventana (D9, 2026-11-30) | C |
 | Playwright en 8001 | Parte G fuera de la 05-00 (D10, 2026-11-30) | — |
-| CPU del Dashboard | Parte F «pendiente de dato» (D11, 2026-11-30) | F |
+| CPU del Dashboard | ~~Parte F «pendiente de dato» (D11, 2026-11-30)~~ **Informada el 2026-11-30 (corrección): 0 % y 5 %, como tope** | F |
 | Recarga | Con los `Starting uWSGI` ya registrados; **no se recarga** (D6) | D |
 | Sin despliegue | No hay etiqueta, respaldo previo ni retroceso (D7) | — |
 
@@ -182,7 +182,12 @@ Los 499 y 5xx por pantalla, con su total, son el denominador de la parte C. **Re
 | Estadísticas de pagos (complementaria) | `GET /pagos/estadisticas/` | 1 | 0 | No informado |
 | ~~Admin, lista de pedidos~~ (fuera, sin uso) | `GET …/pedidos/pedido/` | 0 | 0 | — |
 | **Suma de las siete** [inferido] | | **2.183** | **11** | |
-| Otras rutas, por resta de 3.518 y 16 [inferido] | no informadas | 1.335 | 5 | |
+| Otras rutas, por resta de 3.518 y 16 [inferido] | cambio de estado, descarga de respaldo, editar pedido y otras | 1.335 | 5 | |
+| …de ellas, **cambio de estado** (acción con redirección, **no es una pantalla**) | ruta de cambio de estado del pedido | **202** [consola] | 2 [consola] | |
+| …de ellas, descarga de respaldo | ruta de la descarga del respaldo | No informado | 2 [consola] | |
+| …de ellas, editar pedido | ruta de edición del pedido | No informado | 1 [consola] | |
+
+**Corrección del 2026-11-30:** las 5 desconexiones «fuera de las siete» ya están atribuidas (2 + 2 + 1). Los **202** cambios de estado son más que el trabajo semanal (146), pero se trata de una acción y no de una pantalla: **no cambian las tres vistas fijadas**.
 
 ### B3. Decisión de las tres vistas (la llenan el desarrollador y el agente)
 
@@ -211,7 +216,7 @@ Cada línea: hora **UTC**, método y ruta con `N`. Sin IP ni cadena de consulta.
 | :--------- | :------------ |
 | *(una fila por 499; o «sin 499»)* | No informado (horas y rutas una por una) |
 
-**Respuesta (2026-11-30):** **16 desconexiones (499)** en 3.518 peticiones, 0,45 % [consola]. Por ruta (desconexiones de peticiones): listado 5 de 893; detalle de pedido 1 de 971; trabajo semanal 2 de 146; panel 2 de 81; formulario de pago 1 de 88; detalle de pago 0 de 3; estadísticas 0 de 1; admin 0 de 0 [consola]. Suman 11: **las otras 5 ocurrieron en rutas fuera de las siete, no informadas** [inferido: 16 − 11]. Los 499, los `Broken pipe` y los `OSError: write error` **coinciden por día y por ruta** [consola].
+**Respuesta (2026-11-30):** **16 desconexiones (499)** en 3.518 peticiones, 0,45 % [consola]. Por ruta (desconexiones de peticiones): listado 5 de 893; detalle de pedido 1 de 971; trabajo semanal 2 de 146; panel 2 de 81; formulario de pago 1 de 88; detalle de pago 0 de 3; estadísticas 0 de 1; admin 0 de 0 [consola]. Suman 11: las otras 5 ocurrieron fuera de las siete pantallas [inferido: 16 − 11]; ~~las rutas no se informaron~~ **corrección del 2026-11-30 [consola]: cambio de estado 2, descarga de respaldo 2 y editar pedido 1.** Los 499, los `Broken pipe` y los `OSError: write error` **coinciden por día y por ruta** [consola].
 
 ### C2. `Broken pipe` y `SIGPIPE` por día (`server.log`, hora de Chile)
 
@@ -224,9 +229,9 @@ Cuenta por **fecha de cada línea** (el método de la 00-06, `linea-base-producc
 | Día (Chile) | `Broken pipe` | `SIGPIPE` | `write error` |
 | :---------- | ------------: | --------: | ------------: |
 | *(una fila por día con líneas)* | No informado | No informado | No informado |
-| **Total de la ventana** | 16 [consola], iguales a los 499 | No informado | 16 [consola], iguales a los 499 |
+| **Total de la ventana** | 16 [consola], iguales a los 499 | 63 [consola], **aparte de las 16** (ventana no precisada) | 16 [consola], iguales a los 499; `error.log` tiene otros 16 `OSError: write error` desde el 2026-10-28 |
 
-**Respuesta (2026-11-30):** el conteo por día no se pegó. Solo consta el total y que coincide con los 499 por día y por ruta. **`SIGPIPE`: No informado.** [inferido] Unas 0,47 desconexiones por día en 34 días, frente a 0,44 de la línea base (39 en 89 días) y 0,69 del 2026-10-24 al 2026-11-18.
+**Respuesta (2026-11-30):** el conteo por día no se pegó. Solo consta el total y que coincide con los 499 por día y por ruta. ~~**`SIGPIPE`: No informado.**~~ **Corrección del 2026-11-30 [consola]: 63 `SIGPIPE`, que NO son parte de las 16** (ventana no precisada); **tercera fuente:** `error.log` tiene **16** `OSError: write error` desde el 2026-10-28. [inferido] Unas 0,47 desconexiones por día en 34 días, frente a 0,44 de la línea base (39 en 89 días) y 0,69 del 2026-10-24 al 2026-11-18.
 
 ### C2b. Hora de cada desconexión (para cruzar con C1 por el segundo)
 
@@ -286,7 +291,7 @@ La unidad se supone en **segundos** (`evidencia-03-05.md:606`: «si todas salen 
 | Detalle de pago | No informado (3 peticiones) | No informado | No informado | No informado |
 | ~~Admin, lista de pedidos~~ | 0 (sin uso) | — | — | — |
 
-**Respuesta (2026-11-30):** cifras **[consola]**, **solo respuestas 200**, en segundos. No se informó el número de respuestas por ruta ni la cobertura del campo. **Salvedad:** el máximo del detalle de pedido (2,2 s) está por sobre los 2 s; ver la afirmación de C5.
+**Respuesta (2026-11-30):** cifras **[consola]**, **solo respuestas 200**, en segundos. No se informó el número de respuestas por ruta ni la cobertura del campo. ~~**Salvedad:** el máximo del detalle de pedido (2,2 s) está por sobre los 2 s; ver la afirmación de C5.~~ **Resuelta el 2026-11-30 [consola]:** la respuesta de 2,2 s del detalle de pedido (2026-11-06) cayó en un arranque solo y fue espera en cola tras la primera petición, no costo del detalle. **Queda anotado un punto sin cerrar:** consta otra respuesta del detalle de **5,51 s** (2026-11-07, también en un arranque solo) y esta tabla (solo respuestas 200) trae como máximo 2,2 s; **no se informó el código de la de 5,51 s** (`PENDIENTE_DESARROLLADOR`). Si fue un 200, el máximo del detalle sería 5,51 s.
 
 ### C5. Respuestas de más de 2 s (con hora y ruta)
 
@@ -300,7 +305,7 @@ zcat -f $L/$D.access.log* | awk '{ if (match($0,/response-time=[0-9.]+/)) { rt=s
 | :--------- | :------------ | :----- | -------: |
 | *(una fila por respuesta; o «ninguna»)* | No informado (una por una) | | | |
 
-**Respuesta (2026-11-30):** **[consola]** Las **6 respuestas del listado de pedidos de más de 2 s coinciden con arranques sin clic de recarga**; fuera de esos arranques, **ninguna de las tres vistas superó 2 s**. **Salvedad sin resolver:** el máximo del detalle de pedido es 2,2 s (C4); o esa respuesta también cae en un arranque sin clic, o la afirmación no vale para el detalle. `PENDIENTE_DESARROLLADOR`: confirmarlo. De las pantallas complementarias (panel, máximo 5,288 s; formulario de pago, 6,643 s) no se informó si sus respuestas de más de 2 s coinciden con arranques.
+**Respuesta (2026-11-30):** **[consola]** Las **6 respuestas del listado de pedidos de más de 2 s coinciden con arranques sin clic de recarga**; fuera de esos arranques, **ninguna de las tres vistas superó 2 s**. ~~**Salvedad sin resolver:** el máximo del detalle de pedido es 2,2 s (C4); o esa respuesta también cae en un arranque sin clic, o la afirmación no vale para el detalle. `PENDIENTE_DESARROLLADOR`: confirmarlo.~~ **Resuelta el 2026-11-30 [consola]:** las respuestas del detalle de 2,2 s (2026-11-06) y de 5,51 s (2026-11-07) cayeron **ambas en arranques solos** (sin clic de recarga); el 2,2 s fue espera en cola tras la primera petición. **La afirmación «fuera de los arranques solos, ninguna de las tres vistas superó 2 s» queda confirmada para las tres.** De las pantallas complementarias (panel, máximo 5,288 s; formulario de pago, 6,643 s) no se informó si sus respuestas de más de 2 s coinciden con arranques.
 
 Yo separo después las que caen en los 60 s posteriores a un arranque (parte D) de las que no.
 
@@ -362,7 +367,9 @@ No escribe ningún archivo: la lista de horas de arranque queda en la variable `
 | :---- | --------: | :----------------------------------- |
 | Con clic de recarga | 22 | 0,15 a 1,1 s (mediana y máximo por separado: No informado) |
 | Sin clic de recarga | 13 | 4,5 a 8,0 s, mediana ≈ 5,5 s |
-| Atípico | 1 | 56,8 s el 2026-11-23, **sin explicar** (no consta si es uno de los 13; el rango de arriba lo excluye) |
+| ~~Atípico~~ **Caso aparte (no es uno de los 13)** | 1 | ~~56,8 s el 2026-11-23, sin explicar (no consta si es uno de los 13; el rango de arriba lo excluye)~~ **Corrección del 2026-11-30 [consola]:** 56,8 s el 2026-11-23; fue un `GET` al listado con **302**, **no la primera petición** de un arranque. Llegó ≈ 2 s antes del arranque (13:08:48 UTC) y se respondió a las 13:09:43; otras peticiones se atendían desde las 13:09:09 (la primera, 0,09 s). **Causa sin explicar** |
+
+**Limitación [dicho]:** `access.log` ordena por la hora de **término** de cada petición; el rango de 4,5 a 8,0 s de los 13 arranques solos puede no incluir a la petición que llegó primero. **Reparto de la espera de un arranque solo [inferido]:** Django carga en ≈ 2 s y el resto lo pone la plataforma al despertar (AUD-05-032).
 
 Las 6 respuestas del listado de más de 2 s coinciden con arranques sin clic (C5).
 
@@ -413,10 +420,10 @@ Como en la 00-01 (`linea-base-produccion.md:140`), en **[PA · Panel]**, Dashboa
 
 | Momento | CPU de las consolas (cuota 100 s) |
 | :------ | :-------------------------------- |
-| Antes de las partes A a D | **Pendiente de dato** (decisión del desarrollador, 2026-11-30): no se informó y no se inventa |
-| Después de las partes A a D | **Pendiente de dato** (ídem) |
+| Antes de las partes A a D | ~~Pendiente de dato~~ **0 %** [consola] (corrección del 2026-11-30) |
+| Después de las partes A a D | ~~Pendiente de dato~~ **5 %** [consola] (≈ 5 s de la cuota de 100 s [inferido]) |
 
-Esta parte no bloquea el cierre de la iteración.
+**Se registra como tope, no como costo exacto:** el Dashboard suma también la app web, así que el 5 % incluye lo que gastó el sitio durante los comandos. Esta parte no bloquea el cierre de la iteración.
 
 ## Lo que no se pudo verificar (de partida)
 
@@ -425,10 +432,12 @@ Esta parte no bloquea el cierre de la iteración.
 - **Si la línea de `Broken pipe` trae la ruta** (A2).
 - **La ventana de registros** que conserva PythonAnywhere (A1 y A4).
 - **Las cifras de consultas de las siete pantallas** son estimaciones del agente leyendo el código; se miden en el alcance D de la iteración.
-- **Lo que quedó sin informar el 2026-11-30:** A1 a A4 (archivos, muestras, cobertura, días); B1 (ranking; no consta si hay una ruta fuera de las siete más pedida que el trabajo semanal); los 5xx por ruta; el número de respuestas por ruta; el tiempo del detalle de pago; las rutas de las 5 desconexiones restantes; `SIGPIPE`; cómo se atribuyó cada desconexión a una ruta; la lista de los 35 arranques; la mediana y el máximo de las primeras respuestas con clic; el CPU del Dashboard (F).
-- **Dos puntos de lo informado que no cuadran entre sí** (`PENDIENTE_DESARROLLADOR`): (1) el máximo del detalle de pedido (2,2 s) frente a «ninguna vista superó 2 s fuera de arranques sin clic»; (2) los arranques del 2026-10-27 (AUD-05-035) frente a la ventana que empieza el 2026-10-28. Además, no consta si el atípico de 56,8 s es parte de los 13 arranques sin clic.
+- **Lo que quedó sin informar el 2026-11-30:** A1 a A4 (archivos, muestras, cobertura, días); B1 (ranking; no consta si hay una ruta fuera de las siete más pedida que el trabajo semanal); los 5xx por ruta; el número de respuestas por ruta; el tiempo del detalle de pago; ~~las rutas de las 5 desconexiones restantes; `SIGPIPE`;~~ (corrección del 2026-11-30: ya informados) los denominadores de la descarga de respaldo y de editar pedido; cómo se atribuyó cada desconexión a una ruta; la fecha de cada desconexión; la lista de los 35 arranques; la mediana y el máximo de las primeras respuestas con clic; ~~el CPU del Dashboard (F)~~ (informado).
+- **Puntos que no cuadraban** (`PENDIENTE_DESARROLLADOR`): (1) ~~el máximo del detalle de pedido (2,2 s) frente a «ninguna vista superó 2 s fuera de arranques sin clic»~~ **resuelto el 2026-11-30**, con un resto: el código de la respuesta de 5,51 s del detalle; (2) los arranques del 2026-10-27 (AUD-05-035) frente a la ventana que empieza el 2026-10-28: **sigue abierto**; (3) ~~si el atípico de 56,8 s es parte de los 13 arranques sin clic~~ **resuelto: es un caso aparte**.
 - Que un arranque sea una recarga y no una hibernación: lo decide la presencia del `clic_de_recarga` (D1); si no alcanza, se informan juntos.
 
 ## Resultado
 
-**2026-11-30 · Partes A a D informadas (resumen).** Ventana 2026-10-28 a 2026-11-30; 3.518 peticiones sin estáticos; 16 desconexiones (0,45 %), **no concluyente por ruta** (16 < 20); tres vistas fijadas (detalle de pedido, listado de pedidos y trabajo semanal); `response-time` de las cinco pantallas con datos; 35 arranques (22 con clic de recarga y 13 sin él, de 4,5 a 8,0 s); un solo 502. Consolidación, comparación con la referencia del 2026-10-27 y salvedades en [bitacora-05-00-produccion](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-produccion.md). **Parte E pendiente; parte F pendiente de dato.** Hallazgos nuevos que salen de estas cifras (el PDF de cotización y el acceso no tenían parte propia en este archivo): AUD-05-032 a AUD-05-035 en [auditoria-tecnica](../../00_producto/auditoria-tecnica.md).
+**2026-11-30 · Partes A a D informadas (resumen).** Ventana 2026-10-28 a 2026-11-30; 3.518 peticiones sin estáticos; 16 desconexiones (0,45 %), **no concluyente por ruta** (16 < 20); tres vistas fijadas (detalle de pedido, listado de pedidos y trabajo semanal); `response-time` de las cinco pantallas con datos; 35 arranques (22 con clic de recarga y 13 sin él, de 4,5 a 8,0 s); un solo 502. Consolidación, comparación con la referencia del 2026-10-27 y salvedades en [bitacora-05-00-produccion](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-produccion.md). ~~**Parte E pendiente; parte F pendiente de dato.**~~ **Parte E pendiente.** Hallazgos nuevos que salen de estas cifras (el PDF de cotización y el acceso no tenían parte propia en este archivo): AUD-05-032 a AUD-05-035 en [auditoria-tecnica](../../00_producto/auditoria-tecnica.md).
+
+**2026-11-30 · Corrección** ([bitacora-05-00-correccion](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-correccion.md), que prevalece): el detalle de pedido cumple «ninguna vista superó 2 s fuera de arranques solos» (sus respuestas de 2,2 s y 5,51 s cayeron en arranques solos); el atípico de 56,8 s es un caso aparte, no uno de los 13; las 16 desconexiones quedan atribuidas (11 en las siete pantallas y 5 en cambio de estado, descarga de respaldo y editar pedido); los 63 `SIGPIPE` no son parte de las 16 y `error.log` tiene otros 16 `OSError: write error`; parte F informada (0 % y 5 %, tope).

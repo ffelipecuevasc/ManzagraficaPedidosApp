@@ -1,7 +1,7 @@
 # Iteración 05-00 · Medición inicial del servidor
 
 - **Épica:** 05 · Rendimiento del servidor
-- **Estado:** **Pendiente (redactada el 2026-11-28; decisiones D1 a D7 resueltas por el desarrollador).** **Actualización 2026-11-30:** el desarrollador informó la evidencia de producción de las partes A a D (pasos 2 a 4) y decidió D8 a D11; **siguen faltando** el script, la medición de consultas en fábrica y en la réplica y el cierre, así que la iteración **sigue Pendiente**; pasarla a «En curso» lo indica el desarrollador. Sin código ni scripts todavía. Análisis previo: [bitacora-05-00-analisis](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-analisis.md). Evidencia de producción: [evidencia-05-00](evidencia-05-00.md); consolidación: [bitacora-05-00-produccion](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-produccion.md).
+- **Estado:** **Pendiente (redactada el 2026-11-28; decisiones D1 a D7 resueltas por el desarrollador).** **Actualización 2026-11-30:** el desarrollador informó la evidencia de producción de las partes A a D (pasos 2 a 4) y decidió D8 a D11; **siguen faltando** el script, la medición de consultas en fábrica y en la réplica y el cierre, ~~así que la iteración sigue Pendiente; pasarla a «En curso» lo indica el desarrollador.~~ **Corrección del 2026-11-30: la iteración pasa a `En curso`** por indicación del desarrollador (el glosario de `_planificacion/README.md`, sección 3, lo permite y no define un estado «parcial»). Corrección de la evidencia en [bitacora-05-00-correccion](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-correccion.md). Sin código ni scripts todavía. Análisis previo: [bitacora-05-00-analisis](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-analisis.md). Evidencia de producción: [evidencia-05-00](evidencia-05-00.md); consolidación: [bitacora-05-00-produccion](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-produccion.md).
 - **Origen:** primera mitad de la subfase 5.6 del plan (`plan-de-trabajo.md`, «5.6. Medición») y los puntos «costo de una recarga» (AUD-04-002 y AUD-04-005) agregados el 2026-10-27 [doc].
 - **Tipo:** **medición.** No corrige nada: deja las cifras «antes» con las que la 05-01, la 05-02 y la 05-03 demuestran que una optimización funcionó, y las compara la 05-06.
 - **Depende de:** Épica 02 y Épica 04, Terminadas [doc]. La 14-05 está Terminada (`v14.4-fecha-entrega`, versión estable vigente) [doc].
@@ -28,7 +28,7 @@ Que el equipo sepa, con cifras y con un método que se pueda repetir, **cuánto 
 
 Detalle y razonamiento en [bitacora-05-00-analisis](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-analisis.md); aquí solo lo que condiciona la ejecución.
 
-**La premisa.** «Desconexiones concentradas en el listado de pedidos» nace en un párrafo del plan sin cifras (`plan-de-trabajo.md:440`) y no tiene respaldo: todos los conteos son por día o por archivo, nunca por ruta (`linea-base-produccion.md:150-155`); los 3 casos con ruta conocida son `GET /`, el cambio de estado y la descarga del respaldo, ninguno el listado (`auditoria-tecnica.md:237`) [doc]. Con unos 0,5 `Broken pipe` por día (39 en 89 días; 0,69 por día del 2026-10-24 al 2026-11-18) hay pocos eventos [doc]. **«0 en 89 días» vale solo para `write error`;** hubo 39 `Broken pipe` y 152 `SIGPIPE` en ese periodo [doc]. **Medido el 2026-11-30 [consola]:** 16 desconexiones (499 = `Broken pipe` = `OSError: write error`) en 3.518 peticiones del 2026-10-28 al 2026-11-30 (0,45 %); con el umbral de 20, la premisa queda **no concluyente por ruta** (D9).
+**La premisa.** «Desconexiones concentradas en el listado de pedidos» nace en un párrafo del plan sin cifras (`plan-de-trabajo.md:440`) y no tiene respaldo: todos los conteos son por día o por archivo, nunca por ruta (`linea-base-produccion.md:150-155`); los 3 casos con ruta conocida son `GET /`, el cambio de estado y la descarga del respaldo, ninguno el listado (`auditoria-tecnica.md:237`) [doc]. Con unos 0,5 `Broken pipe` por día (39 en 89 días; 0,69 por día del 2026-10-24 al 2026-11-18) hay pocos eventos [doc]. **«0 en 89 días» vale solo para `write error`;** hubo 39 `Broken pipe` y 152 `SIGPIPE` en ese periodo [doc]. **Medido el 2026-11-30 [consola]:** 16 desconexiones (499 = `Broken pipe` = `OSError: write error`) en 3.518 peticiones del 2026-10-28 al 2026-11-30 (0,45 %); con el umbral de 20, la premisa queda **no concluyente por ruta** (D9). **Corrección del 2026-11-30 [consola]:** las 16 quedan atribuidas (11 en las siete pantallas; 5 en cambio de estado, 2; descarga de respaldo, 2; y editar pedido, 1); `error.log` tiene otros 16 `OSError: write error` desde el 2026-10-28; los **63 `SIGPIPE` no son parte de las 16**; y hubo **202 peticiones de cambio de estado** (más que el trabajo semanal, 146), que son una acción con redirección y **no una pantalla**.
 
 **Registros** [doc]:
 
@@ -68,7 +68,7 @@ Los archivos rotan de forma irregular y se cuentan **por fecha de cada línea**,
 | Primera respuesta tras la recarga | de 5,6 a 9 s | Ídem |
 | Resto del día | de 0,03 a 1,13 s | Un solo día |
 
-**Medido el 2026-11-30 [consola]** (2026-10-28 a 2026-11-30, sin provocar recargas): 35 arranques. **22 con clic de recarga:** primera respuesta de 0,15 a 1,1 s. **13 sin clic:** primera petición de 4,5 a 8,0 s (mediana ≈ 5,5 s), más un atípico de 56,8 s el 2026-11-23, sin explicar. Un solo 502. Los arranques sin clic se parecen a la cifra de referencia (de 5,6 a 9 s); los con clic, no. Detalle y salvedades en [bitacora-05-00-produccion](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-produccion.md).
+**Medido el 2026-11-30 [consola]** (2026-10-28 a 2026-11-30, sin provocar recargas): 35 arranques. **22 con clic de recarga:** primera respuesta de 0,15 a 1,1 s. **13 sin clic:** primera petición de 4,5 a 8,0 s (mediana ≈ 5,5 s), ~~más un atípico de 56,8 s el 2026-11-23, sin explicar~~ (rango con una **limitación**: `access.log` ordena por hora de término y puede no incluir a la petición que llegó primero). **Caso aparte (no es uno de los 13), corrección del 2026-11-30:** el 2026-11-23 un `GET` al listado con 302 respondió en 56,8 s; no fue la primera petición de un arranque, llegó ≈ 2 s antes de este y su causa está sin explicar. **Reparto de la espera de un arranque solo [inferido]:** Django carga en ≈ 2 s; el resto lo pone la plataforma al despertar. Un solo 502. Los arranques sin clic se parecen a la cifra de referencia (de 5,6 a 9 s); los con clic, no. Detalle y salvedades en [bitacora-05-00-produccion](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-produccion.md).
 
 ## Alcance
 
@@ -167,11 +167,11 @@ Un script en `scripts/diagnostico/` (permitido sin consulta, `AGENTS.md`, secci�
 - **D8 · Tres vistas y siete pantallas.** Vistas: **detalle de pedido, listado de pedidos y trabajo semanal.** Complementarias: **panel, estadísticas de pagos, detalle de pago y formulario de pago.** El admin de pedidos queda fuera, anotado «sin uso». La lista no cambia hasta la 05-06.
 - **D9 · Umbral 20.** No se concluye con menos de 20 desconexiones en la ventana. Hubo 16 (< 20): la premisa «desconexiones concentradas en el listado de pedidos» queda **«no concluyente por ruta»**.
 - **D10 · Parte G fuera.** El conteo de consultas en el servidor 8001 con Playwright no se hace en la 05-00.
-- **D11 · Parte F pendiente de dato.** El CPU del Dashboard no se informó; no se inventan cifras. No bloquea el cierre.
+- **D11 · Parte F.** ~~Pendiente de dato: el CPU del Dashboard no se informó; no se inventan cifras.~~ **Corregida el 2026-11-30: informada, 0 % antes y 5 % después de las partes A a D [consola]**, como **tope** (el Dashboard suma también la app web), no como costo exacto. No bloquea el cierre.
 
 **Decide la ejecución, sin consultar:** el nombre y la estructura interna del script, el formato de su tabla de salida, el orden de las columnas, los nombres de las tablas de la bitácora y cómo se agrupan las pantallas en la salida.
 
-**Quedan por resolver, sin bloquear:** (b) quién ejecuta el modo réplica (alcance D), propuesta: el desarrollador. ~~(a) el umbral de desconexiones: resuelto, D9;~~ ~~(c) el mecanismo de la parte G: retirado, D10;~~ ~~(d) la ventana de registros: informada, del 2026-10-28 al 2026-11-30 (qué archivos la componen, no informado).~~ Además, dos salvedades de los datos que el desarrollador debe aclarar (detalle de pedido de 2,2 s y arranques del 2026-10-27 frente a la ventana: [bitacora-05-00-produccion](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-produccion.md), «Salvedades»).
+**Quedan por resolver, sin bloquear:** (b) quién ejecuta el modo réplica (alcance D), propuesta: el desarrollador. ~~(a) el umbral de desconexiones: resuelto, D9;~~ ~~(c) el mecanismo de la parte G: retirado, D10;~~ ~~(d) la ventana de registros: informada, del 2026-10-28 al 2026-11-30 (qué archivos la componen, no informado).~~ Además, ~~dos salvedades de los datos que el desarrollador debe aclarar (detalle de pedido de 2,2 s y arranques del 2026-10-27 frente a la ventana:~~ **de las tres salvedades de los datos, dos se resolvieron el 2026-11-30 (el detalle de pedido y el atípico de 56,8 s) y quedan dos puntos abiertos: los arranques del 2026-10-27 frente a la ventana y el código de la respuesta de 5,51 s del detalle** ([bitacora-05-00-correccion](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-correccion.md), «Lo que sigue abierto»).
 
 ## Pasos de ejecución
 
@@ -232,7 +232,7 @@ Resumen; los comandos están en [evidencia-05-00](evidencia-05-00.md). **Sin dat
 | **C · Desconexiones y tiempo** | 499 con hora y ruta (C1); `Broken pipe` y `SIGPIPE` por día (C2) y, si la línea trae la ruta, por ruta (C3); `response-time` por ruta (C4); respuestas de más de 2 s (C5). **Informada el 2026-11-30 en resumen** |
 | **D · Arranques** | `Starting uWSGI` y clics de recarga (D1); primeras respuestas y 502 en los 5 minutos siguientes (D2). **Informada el 2026-11-30 en resumen** (35 arranques) |
 | **E · Réplica** | La tabla del script, modo réplica. **Pendiente** (el script no existe) |
-| **F · CPU de las consolas** | El uso de CPU del Dashboard antes y después, como en la 00-01. **Pendiente de dato (D11)** |
+| **F · CPU de las consolas** | El uso de CPU del Dashboard antes y después, como en la 00-01. ~~**Pendiente de dato (D11)**~~ **Informada el 2026-11-30 (corrección): 0 % antes y 5 % después, como tope (D11)** |
 
 ## Riesgos
 
@@ -250,7 +250,7 @@ Resumen; los comandos están en [evidencia-05-00](evidencia-05-00.md). **Sin dat
 - **Un cambio en `pedidos/`** (por ejemplo, un middleware de medición) convertiría la 05-00 en un despliegue y mezclaría propósitos (RDA-007). La parte G, que habría sido la única en acercarse a esto, se retiró (D10).
 - **El cliente de pruebas** usa el host `testserver`; si el modo réplica recibe un rechazo por `ALLOWED_HOSTS` o una redirección a HTTPS, se resuelve dentro del script (por ejemplo, con `setup_test_environment()`), sin tocar `settings.py` [inferido; se comprueba con una petición de prueba al ensayar].
 - ~~**Playwright y la base `manzagrafica_e2e`** (parte G)~~ Retirado con la parte G (D10, 2026-11-30).
-- **Cifras de producción resumidas:** el desarrollador entregó la evidencia A a D en resumen, sin las tablas crudas, y dos puntos no cuadran entre sí (detalle de pedido de 2,2 s frente a «ninguna vista superó 2 s fuera de arranques sin clic»; arranques del 2026-10-27 frente a la ventana que empieza el 2026-10-28). La 05-06 repite el método con datos pegados completos (`bitacora-05-00-produccion`, «Salvedades»).
+- **Cifras de producción resumidas:** el desarrollador entregó la evidencia A a D en resumen, sin las tablas crudas, y dos puntos no cuadraban entre sí. ~~(detalle de pedido de 2,2 s frente a «ninguna vista superó 2 s fuera de arranques sin clic»; arranques del 2026-10-27 frente a la ventana que empieza el 2026-10-28)~~ **El del detalle de pedido se resolvió el 2026-11-30**; sigue abierto el de los arranques del 2026-10-27 frente a la ventana que empieza el 2026-10-28. La 05-06 repite el método con datos pegados completos (`bitacora-05-00-produccion`, «Salvedades»).
 
 ## Archivos de la redacción
 
@@ -266,9 +266,10 @@ Resumen; los comandos están en [evidencia-05-00](evidencia-05-00.md). **Sin dat
 | Archivo | Cambio |
 | :------ | :----- |
 | `_planificacion/99_bitacora/epica-05-rendimiento/bitacora-05-00-produccion.md` | Nuevo: consolidación de las partes A a D, premisa, comparación con la referencia y salvedades |
-| `_planificacion/10_epicas/epica-05-rendimiento/evidencia-05-00.md` | Partes A a D completadas; parte F «pendiente de dato»; siete pantallas |
+| `_planificacion/10_epicas/epica-05-rendimiento/evidencia-05-00.md` | Partes A a D completadas; ~~parte F «pendiente de dato»~~ parte F informada (corrección del mismo día); siete pantallas |
 | `_planificacion/00_producto/linea-base-produccion.md` | Sección 10 nueva (solo cifras de producción) |
 | `_planificacion/10_epicas/epica-05-rendimiento/definicion-epica-05.md` | Tres vistas, siete pantallas, umbral, premisa y parte G retirada (E6 sin tocar) |
 | Esta iteración | D8 a D11; siete pantallas; parte G retirada; pasos 2 a 4 hechos |
 | `_planificacion/00_producto/auditoria-tecnica.md` | AUD-05-032 a AUD-05-035 y nota de origen; ningún estado existente cambia |
 | `_planificacion/00_producto/registro-pendientes.md` | Iteración activa, próximo hito, pendientes, historial |
+| `_planificacion/99_bitacora/epica-05-rendimiento/bitacora-05-00-correccion.md` | **Nuevo (corrección del mismo día):** corrige la evidencia A a D; estado `En curso` |
