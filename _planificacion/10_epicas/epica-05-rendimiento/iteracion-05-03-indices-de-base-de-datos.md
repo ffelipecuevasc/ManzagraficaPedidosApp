@@ -1,7 +1,7 @@
 # Iteración 05-03 · Índices de base de datos
 
 - **Épica:** 05 · Rendimiento del servidor
-- **Estado:** **Pendiente (redactada el 2026-12-01; decisiones D1 a D7 abiertas, `PENDIENTE_DESARROLLADOR`).** No se ejecuta hasta que el desarrollador resuelva las decisiones, entregue las cifras de la parte A de la réplica y lo indique. Análisis: [bitacora-05-03-analisis](../../99_bitacora/epica-05-rendimiento/bitacora-05-03-analisis.md).
+- **Estado:** ~~**Pendiente (redactada el 2026-12-01; decisiones D1 a D7 abiertas, `PENDIENTE_DESARROLLADOR`).** No se ejecuta hasta que el desarrollador resuelva las decisiones, entregue las cifras de la parte A de la réplica y lo indique.~~ **Terminada (2026-12-01) · «cero índices, documentado» (D1 = A).** Ningún candidato llega a 5 ms en la réplica (mediana de 1,34 a 1,90 ms) [consola]. Sin código, migración, etiqueta ni despliegue; retroceso no aplica. Cierre: [bitacora-05-03-cierre](../../99_bitacora/epica-05-rendimiento/bitacora-05-03-cierre.md); [evidencia-05-03](evidencia-05-03.md). Análisis: [bitacora-05-03-analisis](../../99_bitacora/epica-05-rendimiento/bitacora-05-03-analisis.md).
 - **Origen:** subfase 5.3 del plan («No indexar por reflejo», `plan-de-trabajo.md:461-468`) y alcance 4 de la épica [doc]. **Ningún hallazgo AUD** pide un índice [doc, búsqueda de «índice» en `auditoria-tecnica.md`].
 - **Tipo:** medición primero; cambio de esquema **solo si** un candidato cumple el criterio medible (Clase 2, aditiva). **Cero cambios en lo que ve el usuario.**
 - **Depende de:** 05-02 Terminada (2026-12-01, `v5.2-consultas-por-fila`) [doc]. **La 05-06 depende de esta.**
@@ -80,7 +80,7 @@ Peticiones: ventana 2026-10-28 a 2026-11-30 [doc, `linea-base-produccion.md`, se
 | D2 | Umbral que justifica un índice (en la réplica, `EXPLAIN ANALYZE`) | **A.** Tiempo real de la consulta ≥ **5 ms** **y** filas examinadas ≥ 10 veces las devueltas. **B.** Tiempo de la consulta ≥ **20 %** del tiempo de su página (tabla de la réplica de la 05-02). **C.** Cualquier `Table scan` + `Sort` en una pantalla de las tres vistas | **A + B** (las dos): A evita indexar consultas que ya son instantáneas; B evita indexar algo que no se notaría en la página. C es «por reflejo» |
 | D3 | Dónde se mide | **A.** Solo la réplica (MySQL 8.0 igual, 1.049 pedidos frente a 1.051 en producción el 2026-11-27 [doc]). **B.** Réplica y, si un candidato queda al borde, `EXPLAIN` (sin `ANALYZE`) en producción | **A**, y B solo si D2 queda a menos de un 20 % del umbral. La consola de PythonAnywhere gasta CPU de la cuota (RDA-004) |
 | D4 | Forma del índice, si hay | **A.** `Meta.indexes` con nombre explícito, como `RegistroEvento`. **B.** `db_index=True` en el campo | **A.** Nombre fijo, visible en `models.py` y en `SHOW INDEX`; permite compuestos |
-| D5 | Crecimiento futuro | **A.** No se indexa por proyección; se deja escrito el disparador para revisar (por ejemplo, 10.000 pedidos o p95 del listado > 1 s fuera de arranques) en la 13-03. **B.** Se mide en fábrica con 10.000 pedidos y se decide con eso | **A.** Con ≈ 1.000 pedidos y su ritmo actual, 10.000 está lejos [inferido; el ritmo no se ha medido]. B agrega trabajo sin decisión que tomar hoy |
+| D5 | Crecimiento futuro | **A.** No se indexa por proyección; se deja escrito el disparador para revisar ~~(por ejemplo, 10.000 pedidos o p95 del listado > 1 s fuera de arranques)~~ **(corrección del cierre, 2026-12-01: esas cifras eran inventadas; el disparador es repetir el SQL del análisis y aplicar los umbrales de D2)** en la 13-03. **B.** Se mide en fábrica con 10.000 pedidos y se decide con eso | **A.** Con ≈ 1.000 pedidos y su ritmo actual, 10.000 está lejos [inferido; el ritmo no se ha medido]. B agrega trabajo sin decisión que tomar hoy |
 | D6 | Etiqueta y despliegue | Si cero índices: sin etiqueta ni despliegue (como la 05-00). Si hay índice: `v5.3-indices` u otra | La que elija el desarrollador |
 | D7 | C9 (`HistorialBD`, `__date`) | **A.** Fuera: va con la 06-01 (AUD-01-006). **B.** Se corrige aquí el filtro y se indexa | **A.** Corregir el filtro es otro propósito (RDA-007) y la tabla tiene ≈ 200 filas |
 
@@ -122,6 +122,21 @@ Peticiones: ventana 2026-10-28 a 2026-11-30 [doc, `linea-base-produccion.md`, se
 | 6 | **Si hay índice:** día 0 con respaldo previo `VÁLIDO`, `migrate --plan` solo con la 0013, un `Starting uWSGI`, 0 errores nuevos [consola] |
 | 7 | **Si cero índices:** la bitácora deja la medición que lo sostiene y el disparador de revisión (D5); sin cambios en `pedidos/` (`git diff --stat`) |
 | 8 | Alcance 4 de la épica y registro alineados con D1 |
+
+## Resultado del cierre (2026-12-01)
+
+Decisiones aplicadas: D1 = A y D2 = A + B [dicho]; D3 = A (solo réplica), D4 y D6 sin efecto (no hay índice), D5 = A y D7 = A.
+
+| # | Resultado |
+| :- | :-------- |
+| 1 | **Cumple.** C1, C2 y C5a/b/c: `Table scan` de 1.049 filas con `Filter` y `Sort`; mediana de 1,34 a 1,90 ms (máximo 2,16) [consola]; veredicto: ninguno llega a 5 ms. C6 (1,9 ms) y C9 (0,5 ms) medidos como control, una vez |
+| 2 | **Cumple en parte.** `pedidos_pedido`: 1.552 KB de datos y 96 KB de índices [consola]; las demás tablas no se informaron y no cambian el veredicto. «Después» no aplica |
+| 3 | **No aplica:** sin índice, sin migración |
+| 4 | **No aplica:** sin índice, sin prueba nueva |
+| 5 | **Cumple:** ningún archivo de `pedidos/`, `settings.py` ni `requirements.txt` cambió; sin cambios que verificar con `test`, `check` ni `makemigrations` (la iteración solo tocó `_planificacion/`) |
+| 6 | **No aplica:** sin despliegue |
+| 7 | **Cumple:** medición en [bitacora-05-03-cierre](../../99_bitacora/epica-05-rendimiento/bitacora-05-03-cierre.md) y disparador de revisión (D5) anotado para la 13-03 |
+| 8 | **Cumple:** alcance 4 de la épica y registro alineados con D1 |
 
 ## Regresiones
 

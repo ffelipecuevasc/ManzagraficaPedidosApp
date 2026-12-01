@@ -36,6 +36,7 @@
 - **Guía de lectura de `access.log`** (derivada de la 01-06, evidencia del 2026-10-27): hora en UTC (Chile, UTC−3), qué significan 502 (aplicación reiniciando) y 499 (el navegador cerró antes de la respuesta), cómo leer `response-time` y cómo cruzar con `server.log` (hora de Chile). Sin datos personales: la cadena de consulta de las búsquedas no se copia a ningún documento (AUD-04-003).
 - **Filtro de desconexiones (AUD-04-004):** `SIGPIPE`, `Broken pipe` y `OSError: write error` los escribe uWSGI y no se pueden bajar de nivel; la guía los separa de los errores reales. Vigilar la tendencia de `write error`, que estuvo en 0 durante 89 días (línea base al 2026-10-20) y aparece desde el 2026-10-23.
 - **Conteo de `Starting uWSGI` y de 502** por semana (AUD-04-002): recargas fuera de un despliegue.
+- **Reevaluación de índices (05-03, D5 = A; 2026-12-01):** en una revisión periódica o a demanda (RDA-021), repetir en una réplica refrescada el SQL de la sección 6 de [bitacora-05-03-analisis](../../99_bitacora/epica-05-rendimiento/bitacora-05-03-analisis.md), con 7 corridas y la mediana de la 3 a la 7. Si una consulta cumple los umbrales de la 05-03 (≥ 5 ms, ≥ 10× filas examinadas frente a devueltas y ≥ 20 % de su página), se abre una iteración de índices. Primer candidato: el trabajo semanal (sus tres consultas suman ≈ 22 % de la página).
 - **P1, P3 y P5:** la guía debe permitir distinguir un arranque en frío, una recarga y un error real.
 
 ## Iteraciones
