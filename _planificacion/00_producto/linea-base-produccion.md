@@ -166,7 +166,7 @@ Nunca se registra la clave, solo estas dos respuestas.
 
 ## 10. Rendimiento del servidor (05-00) · AUD-04-004 · AUD-04-005
 
-Medición de la iteración 05-00 sobre los registros de PythonAnywhere: **solo cifras de producción**, sin datos personales. Detalle, salvedades y lo que no se informó en `99_bitacora/epica-05-rendimiento/bitacora-05-00-produccion.md` y `10_epicas/epica-05-rendimiento/evidencia-05-00.md`. «Consola» = cifra que el desarrollador sacó de los registros y pasó al agente; «Cálculo» = división o suma hecha con esas cifras. **Consultas por pantalla: ver `bitacora-05-00`** (no son una cifra de producción). Las tres vistas fijadas el 2026-11-30 son detalle de pedido, listado de pedidos y trabajo semanal.
+Medición de la iteración 05-00 sobre los registros de PythonAnywhere: **solo cifras de producción**, sin datos personales. Detalle, salvedades y lo que no se informó en `99_bitacora/epica-05-rendimiento/bitacora-05-00-produccion.md` y `10_epicas/epica-05-rendimiento/evidencia-05-00.md`. «Consola» = cifra que el desarrollador sacó de los registros y pasó al agente; «Cálculo» = división o suma hecha con esas cifras. **Consultas por pantalla: ver `99_bitacora/epica-05-rendimiento/bitacora-05-00.md`** (consolidada; el detalle, en `bitacora-05-00-fabrica.md` y `bitacora-05-00-replica.md`). No son una cifra de producción: son una propiedad del código con un volumen dado. La bitácora consolidada reúne todas las de la iteración. Las tres vistas fijadas el 2026-11-30 son detalle de pedido, listado de pedidos y trabajo semanal.
 
 Ventana: 2026-10-28 a 2026-11-30 (`access.log` en UTC, `server.log` en hora de Chile), sin estáticos y sin cadena de consulta ni IP. Medida y entregada el 2026-11-30.
 
@@ -185,6 +185,11 @@ Ventana: 2026-10-28 a 2026-11-30 (`access.log` en UTC, `server.log` en hora de C
 | Peticiones y desconexiones, estadísticas de pagos `GET /pagos/estadisticas/` | 1 · 0 | 2026-11-30 | Consola |
 | Peticiones y desconexiones, admin, lista de pedidos | 0 · 0 (sin uso) | 2026-11-30 | Consola |
 | Desconexiones en rutas fuera de las siete pantallas | 5 de 1.335 peticiones (0,37 %): cambio de estado 2, descarga de respaldo 2 y editar pedido 1 | 2026-11-30 | Consola (rutas, corrección del 2026-11-30); cálculo (3.518 − 2.183; 16 − 11) |
+| Peticiones y desconexiones, editar pedido | 18 · 1 (5,6 %) | 2026-11-30 | Consola (cierre de la 05-00); tasa: cálculo |
+| Peticiones y desconexiones, descarga de respaldo | 5 · 2 (40 %; con 5 peticiones no permite concluir) | 2026-11-30 | Consola (cierre de la 05-00); tasa: cálculo |
+| Peticiones y desconexiones, formulario de pago `GET` (según el desarrollador) | 7 · 1; **no cuadra con las 88 · 1 de la fila del formulario de pago** (`PENDIENTE_DESARROLLADOR`: ¿es una de las dos rutas?) | 2026-11-30 | Consola (cierre de la 05-00) |
+| Desconexiones por tipo de registro | 16 `OSError: write error` en `error.log` desde 2026-10-28 (tercera fuente); 63 `SIGPIPE` en `server.log`, **no son parte de las 16** y no se midieron por ruta | 2026-11-30 | Consola |
+| Cobertura de `response-time` | 3.568 de 3.568 líneas (100 %) | 2026-11-30 | Consola (`access.log`, todos los registros disponibles) |
 | Peticiones de cambio de estado del pedido (acción con redirección, no es una pantalla) | 202 · 2 desconexiones (0,99 %); más que el trabajo semanal (146), pero no entra en las tres vistas | 2026-11-30 | Consola; tasa: cálculo |
 | `OSError: write error` en `error.log` | 16 desde el 2026-10-28 (tercera fuente de las 16) | 2026-11-30 | Consola (`error.log`) |
 | `SIGPIPE` en `server.log` | 63; **no son parte de las 16** (ventana no precisada) | 2026-11-30 | Consola (`server.log`) |
@@ -194,7 +199,7 @@ Ventana: 2026-10-28 a 2026-11-30 (`access.log` en UTC, `server.log` en hora de C
 
 | Métrica | Valor (mediana · p95 · máximo) | Fecha de medición | Fuente |
 | :------ | :----------------------------- | :---------------- | :----- |
-| Detalle de pedido | 0,114 · 0,392 · 2,2. Las respuestas de 2,2 s (2026-11-06) y de 5,51 s (2026-11-07) cayeron en arranques solos; el código de la de 5,51 s no se informó (si fue un 200, el máximo sería 5,51 s) | 2026-11-30 | Consola (`access.log`) |
+| Detalle de pedido | 0,114 · 0,392 · 2,2. Las respuestas de 2,2 s (2026-11-06) y de 5,51 s (2026-11-07) cayeron en arranques solos; la de 5,51 s fue un **499** (corrección del cierre de la 05-00), así que el máximo de 2,2 s de las respuestas 200 es válido | 2026-11-30 | Consola (`access.log`) |
 | Listado de pedidos | 0,105 · 0,827 · 5,659 | 2026-11-30 | Consola (`access.log`) |
 | Trabajo semanal | 0,145 · 0,739 · 1,906 | 2026-11-30 | Consola (`access.log`) |
 | Panel | 0,442 · 1,792 · 5,288 | 2026-11-30 | Consola (`access.log`) |
@@ -208,8 +213,8 @@ Ventana: 2026-10-28 a 2026-11-30 (`access.log` en UTC, `server.log` en hora de C
 | Métrica | Valor | Fecha de medición | Fuente |
 | :------ | :---- | :---------------- | :----- |
 | Arranques (`Starting uWSGI`) en la ventana | 35 | 2026-11-30 | Consola (`server.log`) |
-| …precedidos de un clic de recarga · primera respuesta | 22 · de 0,15 a 1,1 s | 2026-11-30 | Consola (`server.log`, `access.log`) |
-| …sin clic de recarga · primera petición | 13 · de 4,5 a 8,0 s, mediana ≈ 5,5 s. Limitación: `access.log` ordena por hora de término, así que el rango puede no incluir a la petición que llegó primero | 2026-11-30 | Consola (`server.log`, `access.log`) |
+| …precedidos de un clic de recarga · primera respuesta | 22. De ellos, 16 con petición en los 5 minutos siguientes: **mediana 0,50 s, rango de 0,10 a 1,08 s** (el 0,10 es un 302); los otros 6 no tuvieron peticiones. ~~De 0,15 a 1,1 s~~ (cifra anterior, superada) | 2026-11-30 | Consola (`server.log`, `access.log`; cierre de la 05-00) |
+| …sin clic de recarga · primera línea de cada arranque, en orden de término | 13. **9 con espera visible: 5,00 · 5,21 · 5,29 · 5,51 · 5,66 · 6,12 · 6,25 · 6,97 · 7,97 s, mediana 5,66 s**; 4 sin espera en la primera línea: 0,84 · 1,72 · 0,10 (2026-11-23) · un 502 de 0,00 s (2026-10-31). **6 de los 13 fallaron al primer intento:** 5 fueron 499 (5,21; 6,25; 5,51; 6,97 y 6,12 s, mínimos) y 1 fue 502. ~~De 4,5 a 8,0 s, mediana ≈ 5,5 s~~ (cifra anterior, superada: el 4,5 s no se pudo reconciliar; la mediana de los 13 mezclados, 5,29 s, no se usa). Limitación: `access.log` ordena por hora de término, así que la primera línea puede no ser la petición que llegó primero | 2026-11-30 | Consola (`server.log`, `access.log`; cierre de la 05-00) |
 | Caso aparte (no es uno de los 13) | `GET` al listado con 302, 56,8 s, el 2026-11-23: llegó ≈ 2 s antes del arranque (13:08:48 UTC), se respondió a las 13:09:43 y otras peticiones se atendían desde las 13:09:09; causa sin explicar. No fue la primera petición de un arranque | 2026-11-30 | Consola |
 | CPU del Dashboard (cuota 100 s) durante las partes A a D | 0 % antes · 5 % después; es un tope, porque incluye la app web | 2026-11-30 | Panel (Dashboard) |
 
