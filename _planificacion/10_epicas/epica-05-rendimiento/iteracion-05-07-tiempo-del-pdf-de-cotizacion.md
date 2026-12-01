@@ -1,8 +1,8 @@
-# Iteración 05-04 · Tiempo del PDF de cotización (borrador)
+# Iteración 05-07 · Tiempo del PDF de cotización
 
 - **Épica:** 05 · Rendimiento del servidor
-- **Estado:** **Pendiente (redactada el 2026-12-01; decisiones D1 a D6 abiertas, `PENDIENTE_DESARROLLADOR`).** Es un **borrador condicionado**: si el desarrollador elige D1 = D («no abrir»), este archivo queda sin efecto y se anota así; si elige D2 = B, la iteración se llama **05-07** y el archivo se renombra (lo hace el desarrollador: mover archivos pide consulta, `AGENTS.md`, sección 6). No se ejecuta hasta que el desarrollador resuelva las decisiones y lo indique.
-- **Origen:** pedido del desarrollador del 2026-12-01 de reasignar el número 05-04, con tema sin definir [dicho]. El tema propuesto sale de **AUD-05-033** (Baja propuesta, destino `PENDIENTE_DESARROLLADOR`: «Épica 14, tema Cotizaciones, o 05-01») [doc, `auditoria-tecnica.md`]. Análisis: [bitacora-05-04-analisis](../../99_bitacora/epica-05-rendimiento/bitacora-05-04-analisis.md).
+- **Estado:** ~~Pendiente (redactada el 2026-12-01 como borrador 05-04; D1 a D6 abiertas)~~ **En revisión (2026-12-01).** D1 a D6 resueltas por el desarrollador [dicho]; medida en la réplica; sin código de la aplicación, etiqueta ni despliegue. Resultado: [evidencia-05-07](evidencia-05-07.md) y [bitacora-05-07](../../99_bitacora/epica-05-rendimiento/bitacora-05-07.md). **Número:** se redactó como 05-04 y se renombró a 05-07 por D2 = B (RDA-014 sin cambio; el renombre lo autorizó el desarrollador).
+- **Origen:** pedido del desarrollador del 2026-12-01 [dicho]; tema: **AUD-05-033**, con destino **Épica 05 por excepción explícita a la RDA-022** (D3). Análisis: [bitacora-05-07-analisis](../../99_bitacora/epica-05-rendimiento/bitacora-05-07-analisis.md).
 - **Tipo:** **medición primero**, como la 05-03. Cambio de código **solo si** la medición señala una causa corregible con un cambio pequeño, y entonces con decisión aparte (D5). **Cero cambios en lo que ve el usuario** en la parte de medición.
 - **Depende de:** 05-03 Terminada (2026-12-01) [doc]. **No cambia las tres vistas ni las siete pantallas de la 05-06** (fijas desde la 05-00) [doc].
 - **Versión estable vigente y destino de retroceso:** `v5.2-consultas-por-fila` [doc].
@@ -33,7 +33,11 @@ Saber, con números de la réplica, **dónde se van los segundos** de la descarg
 
 **Cómo se refuta:** si la medición muestra que una parte distinta (consultas por ítem, `render_to_string`, fuentes o imágenes embebidas) pesa ≥ 20 % del total, esa parte es candidata a corrección (D5).
 
-## Decisiones pendientes del desarrollador (`PENDIENTE_DESARROLLADOR`)
+## Decisiones (resueltas el 2026-12-01 por el desarrollador [dicho])
+
+**D1 = A** (medir AUD-05-033) · **D2 = B** (05-07; RDA-014 sin cambio) · **D3 = A** (Épica 05 por excepción explícita a la RDA-022) · **D4 = A** (script en `scripts/diagnostico/`, 7 corridas) · **D5 = A** (una causa corregible va a una iteración aparte) · **D6:** sin etiqueta ni despliegue. **Precisión de la ejecución:** el encargo prohibió tocar `pedidos/`, así que el script **no tiene prueba** en `pedidos/tests/` (ver aviso 1 de la bitácora).
+
+Tabla original de opciones (se conserva):
 
 | # | Tema | Opciones | Recomendada |
 | :- | :--- | :------- | :---------- |
@@ -70,6 +74,18 @@ Saber, con números de la réplica, **dónde se van los segundos** de la descarg
 | 3 | Veredicto: «costo de WeasyPrint, documentado» o «causa candidata» con la parte que pesa ≥ 20 % |
 | 4 | Si hay script: su prueba pasa; `test pedidos` en verde salvo las fallas esperadas vigentes; `check` sin errores; `git diff --stat` sin `views.py`, plantillas, `settings.py` ni `requirements.txt` |
 | 5 | AUD-05-033 con nota y destino decidido (D3); definición y registro alineados con D1 y D2 |
+
+## Resultado de la ejecución (2026-12-01)
+
+| # | Resultado |
+| :- | :-------- |
+| 1 | **Cumple (2 tamaños, no 3):** el encargo de ejecución pidió la cotización de más ítems (5) y la de menos (1). Generar el PDF: mediana 421 ms (83 %) y 373 ms (94 %); consultas 9 y 5 ms; render 6 y 3 ms [local] |
+| 2 | **Cumple:** importación de WeasyPrint 709 ms (880 ms en la primera corrida del script) [local] |
+| 3 | **«Costo de WeasyPrint, documentado».** Ninguna parte distinta de `write_pdf()` llega al 20 %. Sin causa corregible en código |
+| 4 | **Cumple en parte:** suite en verde (ver bitácora); `git diff --stat` sin `pedidos/`; **sin prueba del script** (prohibido tocar `pedidos/`) |
+| 5 | **Cumple:** nota en AUD-05-033, definición y registro alineados con D1 y D2 |
+
+Falta para `Terminada`: la decisión del desarrollador y, opcional, la parte B (producción).
 
 ## Regresiones y riesgos
 

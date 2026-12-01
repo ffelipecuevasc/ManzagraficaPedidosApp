@@ -1,8 +1,9 @@
-# Bitácora 05-04 · Análisis: reasignación del número y tema candidato
+# Bitácora 05-07 · Análisis: reasignación del número y tema candidato
 
+- **Nota del 2026-12-01 (renombre):** este análisis se escribió como `bitacora-05-04-analisis.md`. Con D2 = B la iteración es la **05-07** y el archivo se renombró; el texto de abajo no se reescribe y habla de «05-04» porque así se llamaba el borrador. **D1 a D6 resueltas** (D1 = A, D2 = B, D3 = A, D4 = A, D5 = A, D6 sin despliegue) [dicho].
 - **Fecha:** 2026-12-01 (hora de Chile)
 - **Agente:** Claude Code (Opus 5.5)
-- **Estado final:** 05-04 **redactada como borrador, `Pendiente`**, con D1 a D6 abiertas ([iteración](../../10_epicas/epica-05-rendimiento/iteracion-05-04-tiempo-del-pdf-de-cotizacion.md)). Solo documentos de `_planificacion/`; sin código, sin `decisiones.md`.
+- **Estado final:** 05-04 **redactada como borrador, `Pendiente`**, con D1 a D6 abiertas ([iteración](../../10_epicas/epica-05-rendimiento/iteracion-05-07-tiempo-del-pdf-de-cotizacion.md)). Solo documentos de `_planificacion/`; sin código, sin `decisiones.md`.
 - **Rótulos:** [doc] leído en un documento; [código] leído en el código; [consola] cifra entregada por el desarrollador; [dicho] afirmación del desarrollador; [inferido] conclusión del agente.
 
 ## 1. Qué se leyó y qué no
@@ -38,6 +39,8 @@ Alcance de la épica: arranque en frío, consultas por fila, índices, costo de 
 - **Aviso 5 (criterio de término):** **la 05-04 no lo resuelve.** Ningún candidato toca el listado ni el trabajo semanal, y la 05-03 mostró que su tiempo en base es de 1 a 2 ms por consulta [consola]. Hay que decidir antes de la 05-06 cómo se lee «reducción en las tres vistas» cuando dos no cambiaron: por ejemplo, «reducción en la vista que cambió y sin empeorar en las otras dos, con la explicación medida». Eso es un cambio de la definición de la épica que decide el desarrollador en el análisis de la 05-06, no aquí.
 
 ## 5. Texto propuesto para RDA-014 (solo si D2 = A; no se editó `decisiones.md`)
+
+**No aplicada (D2 = B, 2026-12-01):** la RDA-014 no cambia y el número 05-04 sigue sin uso.
 
 Agregar al final de la sección «RDA-014», como actualización fechada:
 
