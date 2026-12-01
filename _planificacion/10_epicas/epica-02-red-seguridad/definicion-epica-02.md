@@ -119,7 +119,7 @@ La columna «La vuelve verde» usa la numeración vigente, con la anterior entre
 | R12 | AUD-02-004 | Mover un pago de pedido deja el anterior en `PAGADO` | 03-03 |
 | R13 | AUD-02-005 | Convertir dos veces la misma cotización crea 2 pedidos | 03-03 |
 | R14 | AUD-02-001 | Eliminar un cliente con pedidos no lanza `ProtectedError` (borra en cascada) | 04-06 |
-| R15 | AUD-02-025 | `porcentaje_pagado` da 28 en vez de 29 (`float`) | 07-02 (antes 06-05), junto con AUD-02-015 |
+| R15 | AUD-02-025 | `porcentaje_pagado` da 28 en vez de 29 (`float`) | ~~07-02 (antes 06-05), junto con AUD-02-015~~ **05-02 (verde desde el 2026-12-01; excepción a RDA-007)** |
 | R18 | AUD-02-027 | Convertir sin fecha de entrega responde 500 (`ValidationError`) | 03-04 |
 | R19 | AUD-02-028 | El duplicado queda con `creado_por` nulo | `PENDIENTE_DESARROLLADOR` |
 | R20 | AUD-02-029 | Con un `pk` inexistente, 12 vistas responden 500 en vez de 404 | 03-01 |
@@ -131,7 +131,7 @@ La columna «La vuelve verde» usa la numeración vigente, con la anterior entre
 
 | ID | Severidad | Hallazgo | Estado |
 | :- | :-------- | :------- | :----- |
-| AUD-02-025 | Baja | Porcentaje pagado con `float` | Abierto; R15; 07-02 (antes 06-05) |
+| AUD-02-025 | Baja | Porcentaje pagado con `float` | ~~Abierto; R15; 07-02 (antes 06-05)~~ **Resuelto (05-02, 2026-12-01); R15 verde** |
 | AUD-02-026 | Baja | Pedido de $0 en `estadisticas_pagos` cuenta como pagado y sin abono | Abierto; sin regresión hasta que el cliente responda |
 | AUD-02-027 | Baja | Fecha de entrega vacía al convertir: 500 | Abierto; R18; 03-04 |
 | AUD-02-028 | Baja | Duplicado con `creado_por` nulo | Abierto; R19; iteración `PENDIENTE_DESARROLLADOR` |
