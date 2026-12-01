@@ -179,7 +179,7 @@ Ventana: 2026-10-28 a 2026-11-30 (`access.log` en UTC, `server.log` en hora de C
 | Peticiones y desconexiones, detalle de pedido `GET /N/` | 971 · 1 (0,10 %) | 2026-11-30 | Consola; tasa: cálculo |
 | Peticiones y desconexiones, listado de pedidos `GET /pedidos/lista/` | 893 · 5 (0,56 %) | 2026-11-30 | Consola; tasa: cálculo |
 | Peticiones y desconexiones, trabajo semanal `GET /pedidos/trabajo-semanal/` | 146 · 2 (1,37 %) | 2026-11-30 | Consola; tasa: cálculo |
-| Peticiones y desconexiones, formulario de pago `GET /pagos/ingresar/` y `/pagos/ingresar/N/` | 88 · 1 (1,14 %) | 2026-11-30 | Consola; tasa: cálculo |
+| Peticiones y desconexiones, formulario de pago `GET /pagos/ingresar/` y `/pagos/ingresar/N/` | 88 · 1 (1,14 %) = **81 con pedido · 0** + **7 sin pedido (selector general) · 1** (1 de 7); además 85 `POST` (84 + 1), que no entran en las 88 | 2026-11-30 (desglose: noche del 2026-11-30) | Consola; tasa: cálculo |
 | Peticiones y desconexiones, panel `GET /` | 81 · 2 (2,47 %) | 2026-11-30 | Consola; tasa: cálculo |
 | Peticiones y desconexiones, detalle de pago `GET /pagos/detalle/N/` | 3 · 0 | 2026-11-30 | Consola |
 | Peticiones y desconexiones, estadísticas de pagos `GET /pagos/estadisticas/` | 1 · 0 | 2026-11-30 | Consola |
@@ -187,9 +187,13 @@ Ventana: 2026-10-28 a 2026-11-30 (`access.log` en UTC, `server.log` en hora de C
 | Desconexiones en rutas fuera de las siete pantallas | 5 de 1.335 peticiones (0,37 %): cambio de estado 2, descarga de respaldo 2 y editar pedido 1 | 2026-11-30 | Consola (rutas, corrección del 2026-11-30); cálculo (3.518 − 2.183; 16 − 11) |
 | Peticiones y desconexiones, editar pedido | 18 · 1 (5,6 %) | 2026-11-30 | Consola (cierre de la 05-00); tasa: cálculo |
 | Peticiones y desconexiones, descarga de respaldo | 5 · 2 (40 %; con 5 peticiones no permite concluir) | 2026-11-30 | Consola (cierre de la 05-00); tasa: cálculo |
-| Peticiones y desconexiones, formulario de pago `GET` (según el desarrollador) | 7 · 1; **no cuadra con las 88 · 1 de la fila del formulario de pago** (`PENDIENTE_DESARROLLADOR`: ¿es una de las dos rutas?) | 2026-11-30 | Consola (cierre de la 05-00) |
+| ~~Peticiones y desconexiones, formulario de pago `GET` (según el desarrollador)~~ | ~~7 · 1; no cuadra con las 88 · 1 (`PENDIENTE_DESARROLLADOR`)~~ **Resuelto: eran los 7 `GET` sin pedido (1 desconexión); ver la fila del formulario de pago** | 2026-11-30 (noche) | Consola |
+| Cambio de estado, desglose | 106 + 96 = 202 peticiones (re-corrida de B1) | 2026-11-30 (noche) | Consola (re-corrida) |
+| Admin: peticiones | Lista de pedidos: **0** (confirmado). Otras pantallas del admin: 3 en `registroevento` y 3 en la portada | 2026-11-30 (noche) | Consola |
+| Verificación: re-corrida de B1 (02:16, hora de Chile) | `TOTAL` 3.547 (la línea base sigue siendo 3.518; los 29 de diferencia son uso posterior) y **las mismas 16 desconexiones** (11 en las siete pantallas + 5: cambio de estado 2, descarga de respaldo 2, editar pedido 1). **No se mezcla con las cifras de arriba** | 2026-11-30 (noche) | Consola (re-corrida) |
 | Desconexiones por tipo de registro | 16 `OSError: write error` en `error.log` desde 2026-10-28 (tercera fuente); 63 `SIGPIPE` en `server.log`, **no son parte de las 16** y no se midieron por ruta | 2026-11-30 | Consola |
-| Cobertura de `response-time` | 3.568 de 3.568 líneas (100 %) | 2026-11-30 | Consola (`access.log`, todos los registros disponibles) |
+| Cobertura de `response-time` | 3.568 de 3.568 líneas (100 %). La diferencia con las 3.518 de B1 **no son «estáticos»**: el script de la cobertura excluye solo `/static` y `/media`, y B1 además `favicon` y `robots.txt`; frente a la re-corrida (3.547), los 21 de diferencia son `favicon` y `robots.txt` [inferido] | 2026-11-30 | Consola (`access.log`, todos los registros disponibles) |
+| n de respuestas 200 por ruta (base de las medianas) | detalle de pedido 969 · listado 884 · trabajo semanal 144 · panel 62 · formulario de pago 87 · detalle de pago 3 · estadísticas de pagos 1 | 2026-11-30 (noche) | Consola (`access.log`) |
 | Peticiones de cambio de estado del pedido (acción con redirección, no es una pantalla) | 202 · 2 desconexiones (0,99 %); más que el trabajo semanal (146), pero no entra en las tres vistas | 2026-11-30 | Consola; tasa: cálculo |
 | `OSError: write error` en `error.log` | 16 desde el 2026-10-28 (tercera fuente de las 16) | 2026-11-30 | Consola (`error.log`) |
 | `SIGPIPE` en `server.log` | 63; **no son parte de las 16** (ventana no precisada) | 2026-11-30 | Consola (`server.log`) |

@@ -119,7 +119,7 @@ zcat -f $L/$D.access.log* | awk '/"(GET|POST|HEAD) /{n++} /response-time=/{r++} 
 | :--------- | :------------------ |
 | **3.568** [consola, cierre de la 05-00; todos los registros disponibles] (3.518 sin estáticos en la parte B) | **3.568 (100 %)** [consola] |
 
-**Respuesta (2026-11-30):** ~~la cobertura de `response-time` no se informó~~ **Cierre de la 05-00 [consola]: cobertura de `response-time` 3.568 de 3.568 (100 %).** El campo existe en todas las líneas. La diferencia de 50 entre 3.568 y las 3.518 de la parte B sería la de las peticiones a estáticos que B1 descarta [inferido].
+**Respuesta (2026-11-30):** ~~la cobertura de `response-time` no se informó~~ **Cierre de la 05-00 [consola]: cobertura de `response-time` 3.568 de 3.568 (100 %).** El campo existe en todas las líneas. ~~La diferencia de 50 entre 3.568 y las 3.518 de la parte B sería la de las peticiones a estáticos que B1 descarta [inferido].~~ **Corrección (noche del 2026-11-30) [inferido]:** la diferencia **no es «de estáticos»**. El script de la cobertura excluye solo `/static` y `/media`; B1 excluye además `favicon` y `robots.txt`. Frente a la re-corrida de B1 (**3.547**), la diferencia de **21** (3.568 − 3.547) son las peticiones a `favicon` y `robots.txt`; y los otros **29** (3.547 − 3.518) son uso posterior a la primera corrida. Las 50 de la diferencia total (3.568 − 3.518) se explican con las dos cosas [inferido].
 
 ### A4. Días con registro
 
@@ -165,6 +165,8 @@ Columnas: **total de peticiones**, **499**, **5xx**, método y ruta.
 
 El total de peticiones consideradas (`TOTAL`): **3.518** [consola], sin estáticos.
 
+**Re-corrida de B1 como verificación (02:16, noche del 2026-11-30, hora de Chile) [consola]:** `TOTAL` **3.547**. **La línea base sigue siendo 3.518** (la corrida original, con la que se calcularon todas las cifras de las partes B y C); la re-corrida **no se mezcla con ella**. Los **29** de diferencia (3.547 − 3.518) son **uso posterior** a la primera corrida [dicho]. La re-corrida dio **las mismas 16 desconexiones** (11 en las siete pantallas y 5: cambio de estado 2, descarga de respaldo 2 y editar pedido 1) y desglosó los cambios de estado: **106 + 96 = 202**.
+
 **Respuesta (2026-11-30):** el ranking de las 80 rutas **no se pegó** (No informado). Solo constan las cifras de las siete pantallas (B2). **No consta si hay una ruta fuera de las siete más pedida que el trabajo semanal** (146 peticiones): en las siete suman 2.183 de las 3.518 peticiones.
 
 ### B2. Las siete pantallas en ese conteo
@@ -177,17 +179,19 @@ Los 499 y 5xx por pantalla, con su total, son el denominador de la parte C. **Re
 | **Listado de pedidos (vista 2.ª)** | `GET /pedidos/lista/` | 893 | 5 | No informado |
 | **Trabajo semanal (vista 3.ª)** | `GET /pedidos/trabajo-semanal/` | 146 | 2 | No informado |
 | Panel (complementaria; era la propuesta 1.ª) | `GET /` | 81 | 2 | No informado |
-| Formulario de pago (complementaria) | `GET /pagos/ingresar/` y `GET /pagos/ingresar/N/` (suma) | 88 | 1 | No informado |
+| Formulario de pago (complementaria) | `GET /pagos/ingresar/` y `GET /pagos/ingresar/N/` (suma) | 88 (= **81** con pedido + **7** sin pedido, el selector general) | 1 (**del `GET` sin pedido: 1 de 7**; con pedido, 0 de 81) | No informado |
 | Detalle de pago (complementaria) | `GET /pagos/detalle/N/` | 3 | 0 | No informado |
 | Estadísticas de pagos (complementaria) | `GET /pagos/estadisticas/` | 1 | 0 | No informado |
-| ~~Admin, lista de pedidos~~ (fuera, sin uso) | `GET …/pedidos/pedido/` | 0 | 0 | — |
+| ~~Admin, lista de pedidos~~ (fuera, sin uso; **0 peticiones confirmado** en la re-corrida) | `GET …/pedidos/pedido/` | 0 | 0 | — |
 | **Suma de las siete** [inferido] | | **2.183** | **11** | |
 | Otras rutas, por resta de 3.518 y 16 [inferido] | cambio de estado, descarga de respaldo, editar pedido y otras | 1.335 | 5 | |
 | …de ellas, **cambio de estado** (acción con redirección, **no es una pantalla**) | ruta de cambio de estado del pedido | **202** [consola] | 2 [consola] | |
 | …de ellas, descarga de respaldo | ruta de la descarga del respaldo | ~~No informado~~ **5** [consola, cierre] | 2 [consola] | |
 | …de ellas, editar pedido | ruta de edición del pedido | ~~No informado~~ **18** [consola, cierre] | 1 [consola] | |
 
-**Cierre de la 05-00 (2026-11-30) [consola; todos los registros disponibles]:** denominadores de las rutas fuera de las siete pantallas, peticiones y desconexiones: **editar pedido 18 y 1; descarga de respaldo 5 y 2; cambio de estado 202 y 2**. Tasas [inferido]: 5,6 %, 40 % y 0,99 %. Con 5 peticiones, la de la descarga de respaldo **no permite concluir**. El desarrollador también informó **«formulario de pago `GET`: 7 peticiones y 1 desconexión»**; **no cuadra con las 88 peticiones y 1 desconexión** de la fila del formulario de pago (que suma `/pagos/ingresar/` y `/pagos/ingresar/N/`): puede ser una de las dos rutas. Se deja 88 y `PENDIENTE_DESARROLLADOR` confirma qué son los 7.
+**Cierre de la 05-00 (2026-11-30) [consola; todos los registros disponibles]:** denominadores de las rutas fuera de las siete pantallas, peticiones y desconexiones: **editar pedido 18 y 1; descarga de respaldo 5 y 2; cambio de estado 202 y 2**. Tasas [inferido]: 5,6 %, 40 % y 0,99 %. Con 5 peticiones, la de la descarga de respaldo **no permite concluir**. ~~El desarrollador también informó «formulario de pago `GET`: 7 peticiones y 1 desconexión»; no cuadra con las 88 peticiones y 1 desconexión de la fila del formulario de pago: puede ser una de las dos rutas. Se deja 88 y `PENDIENTE_DESARROLLADOR` confirma qué son los 7.~~ **Resuelto (noche del 2026-11-30) [consola]:** las **88** son **81 `GET` con pedido** (`/pagos/ingresar/N/`) **+ 7 `GET` sin pedido** (`/pagos/ingresar/`, el selector general); **la única desconexión es del `GET` sin pedido (1 de 7)**; además hubo **85 `POST`** (84 + 1), que no entran en las 88. Los «7 y 1» eran, entonces, la fila del `GET` sin pedido. No queda ningún `PENDIENTE_DESARROLLADOR` por esto.
+
+**Admin [consola, noche del 2026-11-30]:** el admin de **pedidos** tuvo **0 peticiones** (confirmado). El admin **sí tuvo uso** en otras pantallas: **3** en `registroevento` y **3** en la portada. Por eso «sin uso» vale solo para la lista de pedidos, que es la que se descartó.
 
 **Corrección del 2026-11-30:** las 5 desconexiones «fuera de las siete» ya están atribuidas (2 + 2 + 1). Los **202** cambios de estado son más que el trabajo semanal (146), pero se trata de una acción y no de una pantalla: **no cambian las tres vistas fijadas**.
 
@@ -284,16 +288,16 @@ La unidad se supone en **segundos** (`evidencia-03-05.md:606`: «si todas salen 
 
 | Pantalla | Respuestas (n) | Mediana | p95 | Máximo |
 | :------- | -------------: | ------: | --: | -----: |
-| **Detalle de pedido (vista)** | No informado | 0,114 | 0,392 | 2,2 |
-| **Listado de pedidos (vista)** | No informado | 0,105 | 0,827 | 5,659 |
-| **Trabajo semanal (vista)** | No informado | 0,145 | 0,739 | 1,906 |
-| Panel `/` | No informado | 0,442 | 1,792 | 5,288 |
-| Formulario de pago | No informado | 0,120 | 1,114 | 6,643 (anterior a la 14-01) |
+| **Detalle de pedido (vista)** | ~~No informado~~ **969** | 0,114 | 0,392 | 2,2 |
+| **Listado de pedidos (vista)** | ~~No informado~~ **884** | 0,105 | 0,827 | 5,659 |
+| **Trabajo semanal (vista)** | ~~No informado~~ **144** | 0,145 | 0,739 | 1,906 |
+| Panel `/` | ~~No informado~~ **62** | 0,442 | 1,792 | 5,288 |
+| Formulario de pago | ~~No informado~~ **87** | 0,120 | 1,114 | 6,643 (anterior a la 14-01) |
 | Estadísticas de pagos | 1 | sin valor | sin valor | sin valor |
-| Detalle de pago | No informado (3 peticiones) | No informado | No informado | No informado |
+| Detalle de pago | ~~No informado (3 peticiones)~~ **3** | No informado | No informado | No informado |
 | ~~Admin, lista de pedidos~~ | 0 (sin uso) | — | — | — |
 
-**Respuesta (2026-11-30):** cifras **[consola]**, **solo respuestas 200**, en segundos. No se informó el número de respuestas por ruta ni la cobertura del campo. ~~**Salvedad:** el máximo del detalle de pedido (2,2 s) está por sobre los 2 s; ver la afirmación de C5.~~ **Resuelta el 2026-11-30 [consola]:** la respuesta de 2,2 s del detalle de pedido (2026-11-06) cayó en un arranque solo y fue espera en cola tras la primera petición, no costo del detalle. **Punto que quedó abierto y se cerró el 2026-11-30 [consola]:** consta otra respuesta del detalle de **5,51 s** (2026-11-07, también en un arranque solo); ~~no se informó su código~~ **fue un 499** (el navegador cortó antes), así que **no es un 200 y el máximo de 2,2 s de esta tabla (solo respuestas 200) sigue siendo válido**.
+**Respuesta (2026-11-30):** cifras **[consola]**, **solo respuestas 200**, en segundos. ~~No se informó el número de respuestas por ruta ni la cobertura del campo.~~ **Cierre (noche del 2026-11-30) [consola]:** **n de respuestas 200** por ruta: detalle de pedido 969, listado 884, trabajo semanal 144, panel 62, formulario de pago 87, detalle de pago 3 y estadísticas de pagos 1; **cobertura del campo 100 %**. Son menos que las peticiones de la parte B porque el n cuenta solo respuestas 200 (el resto son redirecciones, 499 u otros códigos; el desglose no se informó). **Límite que queda:** los tiempos del detalle de pago (3 respuestas) no se informaron y los de estadísticas de pagos (1) no tienen valor. ~~**Salvedad:** el máximo del detalle de pedido (2,2 s) está por sobre los 2 s; ver la afirmación de C5.~~ **Resuelta el 2026-11-30 [consola]:** la respuesta de 2,2 s del detalle de pedido (2026-11-06) cayó en un arranque solo y fue espera en cola tras la primera petición, no costo del detalle. **Punto que quedó abierto y se cerró el 2026-11-30 [consola]:** consta otra respuesta del detalle de **5,51 s** (2026-11-07, también en un arranque solo); ~~no se informó su código~~ **fue un 499** (el navegador cortó antes), así que **no es un 200 y el máximo de 2,2 s de esta tabla (solo respuestas 200) sigue siendo válido**.
 
 ### C5. Respuestas de más de 2 s (con hora y ruta)
 
@@ -466,7 +470,7 @@ Como en la 00-01 (`linea-base-produccion.md:140`), en **[PA · Panel]**, Dashboa
 - **Si la línea de `Broken pipe` trae la ruta** (A2).
 - **La ventana de registros** que conserva PythonAnywhere (A1 y A4).
 - **Las cifras de consultas de las siete pantallas:** ~~son estimaciones del agente leyendo el código; se miden en el alcance D de la iteración~~ **medidas en modo fábrica el 2026-11-30** (datos ficticios; [bitacora-05-00-fabrica](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-fabrica.md)). **Con los datos reales de la réplica, medidas el 2026-11-30 a las 21:56** (parte E; el panel con el defecto de la hora).
-- **Lo que quedó sin informar el 2026-11-30:** A1 a A4 (archivos, muestras, ~~cobertura~~ [la cobertura se informó en el cierre: 100 %], días); B1 (ranking; no consta si hay una ruta fuera de las siete más pedida que el trabajo semanal); los 5xx por ruta; el número de respuestas por ruta; el tiempo del detalle de pago; ~~las rutas de las 5 desconexiones restantes; `SIGPIPE`;~~ (corrección del 2026-11-30: ya informados) ~~los denominadores de la descarga de respaldo y de editar pedido~~ (informados en el cierre); cómo se atribuyó cada desconexión a una ruta; la fecha de cada desconexión; la lista de los 35 arranques; ~~la mediana y el máximo de las primeras respuestas con clic~~ (informados en el cierre: mediana 0,50 s, rango de 0,10 a 1,08 s); ~~el CPU del Dashboard (F)~~ (informado).
+- **Lo que quedó sin informar el 2026-11-30:** A1 a A4 (archivos, muestras, ~~cobertura~~ [la cobertura se informó en el cierre: 100 %], días); B1 (ranking; no consta si hay una ruta fuera de las siete más pedida que el trabajo semanal); los 5xx por ruta; ~~el número de respuestas por ruta~~ (informado en el cierre, noche del 2026-11-30); el tiempo del detalle de pago (3 respuestas; sigue sin informar); ~~las rutas de las 5 desconexiones restantes; `SIGPIPE`;~~ (corrección del 2026-11-30: ya informados) ~~los denominadores de la descarga de respaldo y de editar pedido~~ (informados en el cierre); cómo se atribuyó cada desconexión a una ruta; la fecha de cada desconexión; la lista de los 35 arranques; ~~la mediana y el máximo de las primeras respuestas con clic~~ (informados en el cierre: mediana 0,50 s, rango de 0,10 a 1,08 s); ~~el CPU del Dashboard (F)~~ (informado).
 - **Puntos que no cuadraban** (`PENDIENTE_DESARROLLADOR`): (1) ~~el máximo del detalle de pedido (2,2 s) frente a «ninguna vista superó 2 s fuera de arranques sin clic»~~ **resuelto el 2026-11-30**; el resto (el código de la respuesta de 5,51 s del detalle) **también se resolvió en el cierre: fue 499**; (2) los arranques del 2026-10-27 (AUD-05-035) frente a la ventana que empieza el 2026-10-28: **sigue abierto**; (3) ~~si el atípico de 56,8 s es parte de los 13 arranques sin clic~~ **resuelto: es un caso aparte**.
 - Que un arranque sea una recarga y no una hibernación: lo decide la presencia del `clic_de_recarga` (D1); si no alcanza, se informan juntos.
 
@@ -475,3 +479,5 @@ Como en la 00-01 (`linea-base-produccion.md:140`), en **[PA · Panel]**, Dashboa
 **2026-11-30 · Partes A a D informadas (resumen).** Ventana 2026-10-28 a 2026-11-30; 3.518 peticiones sin estáticos; 16 desconexiones (0,45 %), **no concluyente por ruta** (16 < 20); tres vistas fijadas (detalle de pedido, listado de pedidos y trabajo semanal); `response-time` de las cinco pantallas con datos; 35 arranques (22 con clic de recarga y 13 sin él; ~~de 4,5 a 8,0 s~~ cifras de los 13 corregidas al cierre: 9 con espera visible de 5,00 a 7,97 s, mediana 5,66 s); un solo 502. Consolidación, comparación con la referencia del 2026-10-27 y salvedades en [bitacora-05-00-produccion](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-produccion.md). ~~**Parte E pendiente; parte F pendiente de dato.**~~ ~~**Parte E pendiente.**~~ **Parte E informada el 2026-11-30 (réplica, 21:56).** Hallazgos nuevos que salen de estas cifras (el PDF de cotización y el acceso no tenían parte propia en este archivo): AUD-05-032 a AUD-05-035 en [auditoria-tecnica](../../00_producto/auditoria-tecnica.md).
 
 **2026-11-30 · Corrección** ([bitacora-05-00-correccion](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-correccion.md), que prevalece): el detalle de pedido cumple «ninguna vista superó 2 s fuera de arranques solos» (sus respuestas de 2,2 s y 5,51 s cayeron en arranques solos); el atípico de 56,8 s es un caso aparte, no uno de los 13; las 16 desconexiones quedan atribuidas (11 en las siete pantallas y 5 en cambio de estado, descarga de respaldo y editar pedido); los 63 `SIGPIPE` no son parte de las 16 y `error.log` tiene otros 16 `OSError: write error`; parte F informada (0 % y 5 %, tope).
+
+**2026-11-30, noche · Cierre** ([bitacora-05-00-cierre](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-cierre.md)) [consola de producción]: `git describe --tags --exact-match` devolvió `v14.4-fecha-entrega` y **no hubo despliegue** (criterio 8); re-corrida de B1 (3.547, **línea base 3.518**, mismas 16 desconexiones); el formulario de pago (88 = 81 con pedido + 7 sin pedido; la desconexión es del `GET` sin pedido; 85 `POST` aparte) y el n de respuestas 200 por ruta quedan informados; la diferencia 3.568 − 3.518 se explica por `favicon` y `robots.txt` y por uso posterior, no por «estáticos». **No queda ningún punto `PENDIENTE_DESARROLLADOR` de esta evidencia** salvo lo no bloqueante: AUD-05-035 (arranques del 2026-10-27 frente a la ventana).
