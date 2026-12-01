@@ -181,7 +181,7 @@ Un script en `scripts/diagnostico/` (permitido sin consulta, `AGENTS.md`, secci�
 4. **Evidencia de producción, partes C y D (desarrollador).** **Hecho el 2026-11-30 (resumen).** Desconexiones por ruta, `response-time` por ruta, arranques y primeras respuestas. (Los comandos no se ajustaron a una muestra del formato: A2 no se pegó.)
 5. **El script (agente).** **Hecho el 2026-11-30:** `scripts/diagnostico/consultas_por_pagina.py` con los dos modos (alcance D), sin tocar `pedidos/` ni `settings.py`; encabezado con uso y código de salida; prueba de la negativa de `--replica` en `pedidos/tests/test_script_consultas.py`. Ensayado en modo fábrica; el modo réplica **no** lo ejecutó el agente.
 6. **Medición en fábrica (agente).** N = 10 y 3N = 30 en las siete pantallas; dos llamadas por pantalla; tabla en la bitácora con el volumen de cada fila y la conclusión «fijo» o «crece con las filas» por pantalla. Contrastar con las estimaciones de «Qué hay hoy»: si alguna difiere, se anota cuál y por qué (probablemente `limite_acceso.py` o `base.html`). **Hecho el 2026-11-30** ([bitacora-05-00-fabrica](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-fabrica.md)): `limite_acceso.py` y `base.html` **no** suman consultas; difiere solo el detalle de pedido, que **crece 1 consulta por ítem** (`item.producto`), no es «fijo».
-7. **Medición en la réplica (desarrollador).** **Pendiente.** Comando exacto en la parte E de [evidencia-05-00](evidencia-05-00.md): `$env:DB_NAME = "manzagrafica_replica"` y `python scripts/diagnostico/consultas_por_pagina.py --replica --salida …` (opción confirmada). Pega la tabla en la evidencia, parte E. Sin datos de clientes en lo pegado.
+7. **Medición en la réplica (desarrollador).** **Hecho el 2026-11-30 a las 21:56** (código de salida 0, 0 filas confirmadas; [bitacora-05-00-replica](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-replica.md)). Comando que se usó, en la parte E de [evidencia-05-00](evidencia-05-00.md): `$env:DB_NAME = "manzagrafica_replica"` y `python scripts/diagnostico/consultas_por_pagina.py --replica --salida …` (opción confirmada). Pega la tabla en la evidencia, parte E. Sin datos de clientes en lo pegado.
 8. **Consolidación (agente).** `bitacora-05-00.md` y `bitacora-05-00-produccion.md`; sección 10 de `linea-base-produccion.md` con las cifras de producción y la referencia a las consultas; notas en la auditoría; **conclusión sobre la premisa** (¿se concentran las desconexiones? ¿en qué ruta?, ¿alcanzan los eventos para concluir?). Si la medición refuta la premisa, se dice sin suavizarla.
 9. ~~**Parte G (opcional).**~~ **Retirada (D10, 2026-11-30): no se hace.** El paso conserva su número para no mover los siguientes.
 10. **Verificación.** `python manage.py test pedidos` → 514, `OK (expected failures=3)` [doc, 14-05]; `python manage.py check`; `python manage.py makemigrations --check --dry-run` → `No changes detected`; `git diff --stat` solo con `scripts/diagnostico/consultas_por_pagina.py` y documentos (criterio 7); revisar que ninguna tabla pegada tenga nombres, teléfonos, IP, cadenas de consulta ni montos.
@@ -218,6 +218,8 @@ Un script en `scripts/diagnostico/` (permitido sin consulta, `AGENTS.md`, secci�
 8. **Sin etiqueta ni despliegue.** `git describe --tags` en producción sigue en `v14.4-fecha-entrega` (lo confirma el desarrollador si hace falta).
 9. `definicion-epica-05.md` y `registro-pendientes.md` alineados con lo medido; las notas en la auditoría sin cambiar estados.
 10. ~~**La parte G, si se hace,** tiene su mecanismo elegido por el desarrollador, con consulta previa y sin tocar código desplegado; si no se hace, consta «no hecha» y no impide cerrar.~~ **No aplica: la parte G se retiró (D10, 2026-11-30).**
+
+**Estado de los criterios al 2026-11-30, tras la réplica** (detalle y razones en [bitacora-05-00-replica](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-replica.md)): **cumplidos** 1, 2 (fábrica y réplica; el panel de la réplica trae el defecto de la hora), 5 (falta la mediana de los arranques con clic) y 6; **parciales o pendientes** 3 (denominadores de la descarga de respaldo y de editar pedido; `Broken pipe` y `SIGPIPE` por ruta), 4 (n por ruta, cobertura de `response-time`, tiempo del detalle de pago, código de la respuesta de 5,51 s), 7 y 8 (verificación final con `git diff --stat`), 9 (faltan las notas de AUD-04-004, AUD-04-005 y AUD-01-008); **no aplica** 10. **La iteración sigue `En curso`.**
 
 **No son criterios:** reducir ninguna cifra (eso es de la 05-01 a 05-03), medir el navegador (08-01) ni cerrar AUD-04-005 completo.
 
@@ -273,6 +275,15 @@ Resumen; los comandos están en [evidencia-05-00](evidencia-05-00.md). **Sin dat
 | `_planificacion/00_producto/auditoria-tecnica.md` | AUD-05-032 a AUD-05-035 y nota de origen; ningún estado existente cambia |
 | `_planificacion/00_producto/registro-pendientes.md` | Iteración activa, próximo hito, pendientes, historial |
 | `_planificacion/99_bitacora/epica-05-rendimiento/bitacora-05-00-correccion.md` | **Nuevo (corrección del mismo día):** corrige la evidencia A a D; estado `En curso` |
+
+## Archivos del paso 7 (2026-11-30, réplica)
+
+| Archivo | Cambio |
+| :------ | :----- |
+| `_planificacion/99_bitacora/epica-05-rendimiento/consultas-replica-05-00.txt` | Nuevo, del desarrollador: salida cruda del modo réplica, solo cifras |
+| `_planificacion/99_bitacora/epica-05-rendimiento/bitacora-05-00-replica.md` | Nuevo: análisis de la réplica, comparación con fábrica, revisión del código del formulario de pago, cruce con la auditoría y estado de los criterios |
+| `_planificacion/10_epicas/epica-05-rendimiento/evidencia-05-00.md` | Parte E informada |
+| Esta iteración y `registro-pendientes.md` | Paso 7 hecho; estado de los criterios |
 
 ## Archivos de los pasos 5 y 6 (2026-11-30, script y modo fábrica)
 

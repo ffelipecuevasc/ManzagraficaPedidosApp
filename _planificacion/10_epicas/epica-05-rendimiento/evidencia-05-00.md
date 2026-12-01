@@ -4,7 +4,7 @@
 - **Pedido por:** Claude Code (Sonnet 5.5), para que el desarrollador la complete y el agente la consolide en [bitacora-05-00-produccion](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-produccion.md) (todavía no existe: se crea al responder).
 - **Iteración:** [05-00](iteracion-05-00-medicion-inicial-del-servidor.md). **No hay despliegue ni etiqueta.** Versión estable vigente en producción: `v14.4-fecha-entrega`.
 - **Criterios que dependen de esta evidencia:** 1, 3, 4, 5 y 6 de la iteración (y el 2, en la parte E).
-- **Estado (2026-11-30):** **Partes A a D informadas por el desarrollador el 2026-11-30, resumidas** (no pegó las tablas crudas de cada comando); lo no informado consta como «No informado». **Parte E: pendiente** (el script no existe). ~~**Parte F: «pendiente de dato»** (decisión del 2026-11-30).~~ **Parte F: informada el 2026-11-30 (corrección): 0 % antes y 5 % después.** La parte G de la iteración se retiró (no tiene sección aquí). **Corregida el 2026-11-30** con las aclaraciones del desarrollador: detalle de pedido y 2 s resuelto; atípico de 56,8 s aparte; desconexiones atribuidas. Antes (2026-11-28): Pendiente, sin cifras.
+- **Estado (2026-11-30):** **Partes A a D informadas por el desarrollador el 2026-11-30, resumidas** (no pegó las tablas crudas de cada comando); lo no informado consta como «No informado». ~~**Parte E: pendiente** (el script no existe).~~ **Parte E: informada el 2026-11-30 a las 21:56** (script `consultas_por_pagina.py`, modo réplica). ~~**Parte F: «pendiente de dato»** (decisión del 2026-11-30).~~ **Parte F: informada el 2026-11-30 (corrección): 0 % antes y 5 % después.** La parte G de la iteración se retiró (no tiene sección aquí). **Corregida el 2026-11-30** con las aclaraciones del desarrollador: detalle de pedido y 2 s resuelto; atípico de 56,8 s aparte; desconexiones atribuidas. Antes (2026-11-28): Pendiente, sin cifras.
 - **Consolidación:** [bitacora-05-00-produccion](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-produccion.md) (2026-11-30) y su corrección, [bitacora-05-00-correccion](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-correccion.md), que **prevalece** donde difieran.
 
 > Este archivo existe porque el agente no puede acceder a PythonAnywhere ni a los registros del servidor, y porque no se puede reproducir en local lo que ahí ocurre (`_planificacion/README.md`, 5.5). Responde solo lo que se pide.
@@ -408,16 +408,28 @@ Pega la tabla de abajo. El panel puede traer su escritura del día en la 1.ª ll
 
 | Pantalla | Volumen (filas de la página, deudores…) | Consultas, 1.ª llamada | Consultas, 2.ª llamada | `SELECT` / `INSERT` / `UPDATE` (2.ª) | Tiempo (mediana y máximo de 10, sin la primera) |
 | :------- | :-------------------------------------- | ---------------------: | ---------------------: | :----------------------------------- | :---------------------------------------------- |
-| Panel `/` | | | | | |
-| Listado de pedidos | | | | | |
-| Trabajo semanal | | | | | |
-| Estadísticas de pagos (peor caso y mejor caso) | | | | | |
-| Detalle de pedido | | | | | |
-| Detalle de pago | | | | | |
-| Formulario de pago | | | | | |
+| Panel `/` | 1.049 pedidos | 11 | 11 | 10 / 1 / 0 (+0 otras) | 20 / 25 ms |
+| Listado de pedidos | 10 filas en la página | 5 | 5 | 5 / 0 / 0 | 12 / 13 ms |
+| Trabajo semanal | 44 pedidos activos | 8 | 8 | 8 / 0 / 0 | 23 / 28 ms |
+| Estadísticas de pagos (peor caso: 49 de 49 deudores con WhatsApp; el mejor caso no se puede medir en la réplica) | 49 deudores | 104 | 104 | 104 / 0 / 0 | 146 / 154 ms |
+| Detalle de pedido, sin pagos | 0 pagos | 9 | 9 | 9 / 0 / 0 | 11 / 15 ms |
+| Detalle de pedido, con más pagos | 3 pagos y 1 ítem | 10 | 10 | 10 / 0 / 0 | 13 / 15 ms |
+| Detalle de pedido, con más ítems | 4 ítems | 13 | 13 | 13 / 0 / 0 | 16 / 21 ms |
+| Detalle de pago | 3 pagos del pedido | 8 | 8 | 8 / 0 / 0 | 10 / 11 ms |
+| Formulario de pago, con pedido | 3 pagos del pedido | 9 | 9 | 6 / 0 / 1 (+2 otras) | 12 / 13 ms |
+| Formulario de pago, selector general | 1.049 pedidos | 6 | 6 | 3 / 0 / 1 (+2 otras) | 110 / 242 ms |
 | ~~Admin, lista de pedidos~~ (fuera de la medición: 0 peticiones, «sin uso», D8) | — | — | — | — | — |
 
-**Estado de la parte E (2026-11-30): pendiente del desarrollador** (el comando está arriba; falta que lo corra y pegue la salida). Siguen siendo **siete** pantallas (las tres vistas y cuatro complementarias).
+**Respuesta de la parte E (2026-11-30, 21:56 hora de Chile) [consola local; dicho]:** código de salida 0; **filas confirmadas 0, 0** (la transacción se deshizo). Réplica: 1.049 pedidos (44 activos), 1.268 pagos y 49 deudores, todos con WhatsApp; el pedido con más pagos tiene 3 pagos y 1 ítem; el de más ítems, 4. Fecha de carga de la réplica: **No informado** (el último volcado documentado es el del 2026-11-27, [doc] `replica-local.md`). Las cifras completas están en [consultas-replica-05-00.txt](../../99_bitacora/epica-05-rendimiento/consultas-replica-05-00.txt) y el análisis en [bitacora-05-00-replica](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-replica.md).
+
+**Limitaciones:**
+
+- **Panel de noche:** se corrió a las 21:56, cuando la fecha UTC ya es la del día siguiente. El panel escribió en las **dos** llamadas (`INSERT` en cada una): es el defecto AUD-01-006 / AUD-02-003. La cifra limpia del panel (5) viene de fábrica de día; repetir la réplica **antes de las 21:00** es opcional.
+- **Los tiempos son de tu PC con Docker:** solo comparan pantallas entre sí, no son de producción.
+- **El `UPDATE` y las 2 «otras» del formulario de pago** son la sesión (token de envío único) y el control de su transacción [código]; ver la bitácora de la réplica.
+- **Un caso por pantalla** con filas reales; no se midió la distribución de pedidos.
+
+**Estado de la parte E (2026-11-30): informada.** Siguen siendo **siete** pantallas (las tres vistas y cuatro complementarias). La 05-00 **no se cierra** con esto (criterios 3, 4, 7, 8 y 9 pendientes).
 
 **Lo ya medido en modo fábrica** (base de pruebas efímera, datos ficticios; no es la réplica). Consultas de la **2.ª llamada**, con N = 10 y 3N = 30 pedidos; volumen y cifras completas en [bitacora-05-00-fabrica](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-fabrica.md):
 
@@ -451,13 +463,13 @@ Como en la 00-01 (`linea-base-produccion.md:140`), en **[PA · Panel]**, Dashboa
 - **La cobertura de `response-time`** (A3) y su unidad.
 - **Si la línea de `Broken pipe` trae la ruta** (A2).
 - **La ventana de registros** que conserva PythonAnywhere (A1 y A4).
-- **Las cifras de consultas de las siete pantallas:** ~~son estimaciones del agente leyendo el código; se miden en el alcance D de la iteración~~ **medidas en modo fábrica el 2026-11-30** (datos ficticios; [bitacora-05-00-fabrica](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-fabrica.md)). **Con los datos reales de la réplica siguen sin medirse** (parte E).
+- **Las cifras de consultas de las siete pantallas:** ~~son estimaciones del agente leyendo el código; se miden en el alcance D de la iteración~~ **medidas en modo fábrica el 2026-11-30** (datos ficticios; [bitacora-05-00-fabrica](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-fabrica.md)). **Con los datos reales de la réplica, medidas el 2026-11-30 a las 21:56** (parte E; el panel con el defecto de la hora).
 - **Lo que quedó sin informar el 2026-11-30:** A1 a A4 (archivos, muestras, cobertura, días); B1 (ranking; no consta si hay una ruta fuera de las siete más pedida que el trabajo semanal); los 5xx por ruta; el número de respuestas por ruta; el tiempo del detalle de pago; ~~las rutas de las 5 desconexiones restantes; `SIGPIPE`;~~ (corrección del 2026-11-30: ya informados) los denominadores de la descarga de respaldo y de editar pedido; cómo se atribuyó cada desconexión a una ruta; la fecha de cada desconexión; la lista de los 35 arranques; la mediana y el máximo de las primeras respuestas con clic; ~~el CPU del Dashboard (F)~~ (informado).
 - **Puntos que no cuadraban** (`PENDIENTE_DESARROLLADOR`): (1) ~~el máximo del detalle de pedido (2,2 s) frente a «ninguna vista superó 2 s fuera de arranques sin clic»~~ **resuelto el 2026-11-30**, con un resto: el código de la respuesta de 5,51 s del detalle; (2) los arranques del 2026-10-27 (AUD-05-035) frente a la ventana que empieza el 2026-10-28: **sigue abierto**; (3) ~~si el atípico de 56,8 s es parte de los 13 arranques sin clic~~ **resuelto: es un caso aparte**.
 - Que un arranque sea una recarga y no una hibernación: lo decide la presencia del `clic_de_recarga` (D1); si no alcanza, se informan juntos.
 
 ## Resultado
 
-**2026-11-30 · Partes A a D informadas (resumen).** Ventana 2026-10-28 a 2026-11-30; 3.518 peticiones sin estáticos; 16 desconexiones (0,45 %), **no concluyente por ruta** (16 < 20); tres vistas fijadas (detalle de pedido, listado de pedidos y trabajo semanal); `response-time` de las cinco pantallas con datos; 35 arranques (22 con clic de recarga y 13 sin él, de 4,5 a 8,0 s); un solo 502. Consolidación, comparación con la referencia del 2026-10-27 y salvedades en [bitacora-05-00-produccion](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-produccion.md). ~~**Parte E pendiente; parte F pendiente de dato.**~~ **Parte E pendiente.** Hallazgos nuevos que salen de estas cifras (el PDF de cotización y el acceso no tenían parte propia en este archivo): AUD-05-032 a AUD-05-035 en [auditoria-tecnica](../../00_producto/auditoria-tecnica.md).
+**2026-11-30 · Partes A a D informadas (resumen).** Ventana 2026-10-28 a 2026-11-30; 3.518 peticiones sin estáticos; 16 desconexiones (0,45 %), **no concluyente por ruta** (16 < 20); tres vistas fijadas (detalle de pedido, listado de pedidos y trabajo semanal); `response-time` de las cinco pantallas con datos; 35 arranques (22 con clic de recarga y 13 sin él, de 4,5 a 8,0 s); un solo 502. Consolidación, comparación con la referencia del 2026-10-27 y salvedades en [bitacora-05-00-produccion](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-produccion.md). ~~**Parte E pendiente; parte F pendiente de dato.**~~ ~~**Parte E pendiente.**~~ **Parte E informada el 2026-11-30 (réplica, 21:56).** Hallazgos nuevos que salen de estas cifras (el PDF de cotización y el acceso no tenían parte propia en este archivo): AUD-05-032 a AUD-05-035 en [auditoria-tecnica](../../00_producto/auditoria-tecnica.md).
 
 **2026-11-30 · Corrección** ([bitacora-05-00-correccion](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-correccion.md), que prevalece): el detalle de pedido cumple «ninguna vista superó 2 s fuera de arranques solos» (sus respuestas de 2,2 s y 5,51 s cayeron en arranques solos); el atípico de 56,8 s es un caso aparte, no uno de los 13; las 16 desconexiones quedan atribuidas (11 en las siete pantallas y 5 en cambio de estado, descarga de respaldo y editar pedido); los 63 `SIGPIPE` no son parte de las 16 y `error.log` tiene otros 16 `OSError: write error`; parte F informada (0 % y 5 %, tope).
