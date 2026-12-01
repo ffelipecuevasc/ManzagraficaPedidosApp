@@ -1,0 +1,84 @@
+# Iteración 05-04 · Tiempo del PDF de cotización (borrador)
+
+- **Épica:** 05 · Rendimiento del servidor
+- **Estado:** **Pendiente (redactada el 2026-12-01; decisiones D1 a D6 abiertas, `PENDIENTE_DESARROLLADOR`).** Es un **borrador condicionado**: si el desarrollador elige D1 = D («no abrir»), este archivo queda sin efecto y se anota así; si elige D2 = B, la iteración se llama **05-07** y el archivo se renombra (lo hace el desarrollador: mover archivos pide consulta, `AGENTS.md`, sección 6). No se ejecuta hasta que el desarrollador resuelva las decisiones y lo indique.
+- **Origen:** pedido del desarrollador del 2026-12-01 de reasignar el número 05-04, con tema sin definir [dicho]. El tema propuesto sale de **AUD-05-033** (Baja propuesta, destino `PENDIENTE_DESARROLLADOR`: «Épica 14, tema Cotizaciones, o 05-01») [doc, `auditoria-tecnica.md`]. Análisis: [bitacora-05-04-analisis](../../99_bitacora/epica-05-rendimiento/bitacora-05-04-analisis.md).
+- **Tipo:** **medición primero**, como la 05-03. Cambio de código **solo si** la medición señala una causa corregible con un cambio pequeño, y entonces con decisión aparte (D5). **Cero cambios en lo que ve el usuario** en la parte de medición.
+- **Depende de:** 05-03 Terminada (2026-12-01) [doc]. **No cambia las tres vistas ni las siete pantallas de la 05-06** (fijas desde la 05-00) [doc].
+- **Versión estable vigente y destino de retroceso:** `v5.2-consultas-por-fila` [doc].
+- **RDA relacionadas:** RDA-004 (disco y CPU escasos; un solo núcleo), RDA-007 (un despliegue, un propósito), **RDA-014 (los números 05-04 y 05-05 no se reasignan; el libre es la 05-07) → D2**, RDA-021 (día 0 y lecturas a demanda, sin esperas), **RDA-022 (las Baja van a la Épica 14 por tema) → D3**.
+- **Hallazgos que toca:** AUD-05-033 (medición y, si D5 lo permite, corrección). **No toca** AUD-05-034 (acceso), AUD-05-035 (documental), AUD-05-036 (Épica 14, decidido sin excepción) ni AUD-01-010, AUD-02-017 y AUD-02-018 (Épica 08).
+- **Cambio de esquema:** ninguno (la generación del PDF no lee columnas nuevas ni filtra por fecha) [inferido, código].
+- **Respaldo, etiqueta y despliegue:** **si solo medición:** sin código de la aplicación, sin etiqueta y sin despliegue (como la 05-00 y la 05-03). **Si D5 lleva a un cambio:** despliegue pequeño sin migración; etiqueta `PENDIENTE_DESARROLLADOR` (D6); retroceso `v5.2-consultas-por-fila`.
+- **Archivos que tocará la ejecución:** **si solo medición:** `_planificacion/` y, si D4 = A, un script nuevo en `scripts/diagnostico/` con su prueba en `pedidos/tests/` (como `consultas_por_pagina.py` en la 05-00). **Sin** `views.py`, plantillas, `settings.py` ni `requirements.txt`.
+
+## Objetivo
+
+Saber, con números de la réplica, **dónde se van los segundos** de la descarga del PDF de cotización (mediana 5,0 s, máximo 12,2 s, 12 de 15 descargas sobre 2 s en producción [consola, AUD-05-033]) y dejar escrito si hay algo corregible con un cambio pequeño o si es el costo de WeasyPrint en un núcleo.
+
+## Lo que se sabe y lo que no
+
+| Dato | Valor | Fuente |
+| :--- | :---- | :----- |
+| Descargas medidas | n = 15, todos los registros disponibles (no solo la ventana de la 05-00) | [consola, AUD-05-033] |
+| Mediana / máximo | 5,0 s / 12,2 s | [consola] |
+| Sobre 2 s | 12 de 15 | [consola] |
+| Ruta | **No informada** | [doc] |
+| Cuántas fueron la primera tras un arranque | **No medido** | — |
+| Vista | `exportar_cotizacion_pdf` (`views.py:1099-1124`): `render_to_string`, `import weasyprint` diferido (00-06), `HTML(…).write_pdf()` | [código] |
+| Recursos externos en la plantilla del PDF | **Ninguno** (sin `http`, `src`, `href` ni `{% static %}` en `cotizacion_pdf.html`), así que no espera red | [código] |
+| Consultas | No medidas; la plantilla recibe solo `cotizacion` (los ítems se leen en la plantilla) | [código; inferido] |
+
+**Hipótesis a probar (no se da por hecha):** el tiempo es casi todo `write_pdf()` (maquetado de WeasyPrint en CPU) más, en la primera descarga tras un arranque, la importación de WeasyPrint [inferido, como dice AUD-05-033]. Si es así, **no hay cambio pequeño** y el cierre válido es «medido y documentado» (como la 05-01).
+
+**Cómo se refuta:** si la medición muestra que una parte distinta (consultas por ítem, `render_to_string`, fuentes o imágenes embebidas) pesa ≥ 20 % del total, esa parte es candidata a corrección (D5).
+
+## Decisiones pendientes del desarrollador (`PENDIENTE_DESARROLLADOR`)
+
+| # | Tema | Opciones | Recomendada |
+| :- | :--- | :------- | :---------- |
+| D1 | Alcance | **A.** AUD-05-033: medir el PDF en la réplica (este borrador). **B.** AUD-05-034: medir el acceso (`POST` aceptado, mediana 1,84 s). **C.** Lecturas pendientes del arranque (hora UTC del banner, caso de 56,8 s, despliegues del 2026-11-19, AUD-05-035). **D.** No abrir la 05-04 | **A**, con medición primero. Es el único candidato con cifras de producción (n = 15) y tiempos sobre 2 s en la mayoría de los casos. B mide algo deliberado (el hash de la contraseña) que no se propone cambiar; C son lecturas de `server.log` que la 05-06 o una lectura a demanda ya cubren (RDA-021). Si el desarrollador no ve valor en medir un hallazgo Baja ahora, **D** es igual de válida (ver análisis, sección 3) |
+| D2 | Numeración | **A.** Reasignar la 05-04 (pedido del desarrollador): exige cambiar RDA-014 (texto propuesto en el análisis, sección 5). **B.** Usar la **05-07**, el número libre según RDA-014 | **B.** `auditoria-tecnica.md` **todavía dice «Iteración 05-04»** en AUD-01-010, AUD-02-017 y AUD-02-018 (compilación de Tailwind, hoy 08-05) [doc]; reasignar el número haría que esas filas apunten a otra cosa, que es justo lo que RDA-014 evita. Si el desarrollador prefiere A, la RDA se edita primero |
+| D3 | Destino de AUD-05-033 | **A.** Épica 05 (esta iteración), **por excepción explícita a RDA-022** (como AUD-05-032 → 05-01). **B.** Épica 14, tema Cotizaciones, sin excepción | **A** si D1 = A; si no, **B** |
+| D4 | Cómo se mide | **A.** Script en `scripts/diagnostico/` que llama la vista con el cliente de pruebas sobre la réplica, separa con `time.perf_counter` las cuatro partes (consultas, `render_to_string`, importación, `write_pdf`) y cuenta consultas con `CaptureQueriesContext`, 7 corridas, mediana de la 3 a la 7 (método de la 05-03). **B.** Medición manual del desarrollador con el navegador sobre la réplica | **A.** Repetible y sin dependencia nueva; la importación se mide aparte en un proceso nuevo. La cifra local es referencia: el núcleo de PythonAnywhere es otro [inferido] |
+| D5 | Qué pasa si aparece una causa corregible | **A.** Se cierra la medición y la corrección va a una iteración aparte (RDA-007). **B.** Se corrige aquí si es de pocas líneas y sin migración | **A.** Un propósito por iteración; la medición sola ya cierra el hallazgo como «acotado» |
+| D6 | Etiqueta y despliegue | Si solo medición: sin etiqueta ni despliegue. Si hay cambio (D5 = B): la que elija el desarrollador | Sin despliegue |
+
+## Pasos de ejecución (suponen D1 = A, D2 = B, D3 = A, D4 = A, D5 = A)
+
+**Parte A · medición local (agente, réplica en Docker; sin datos personales en la salida).**
+
+1. Elegir **3 cotizaciones de la réplica** por cantidad de ítems (mínima, mediana y máxima) con una consulta de conteo; la bitácora guarda solo el número de ítems, nunca nombres ni montos. *Por qué:* el tiempo de WeasyPrint puede crecer con el largo del documento [inferido].
+2. Script de D4 con su prueba en `pedidos/tests/` (con datos de fábrica). *Por qué:* `AGENTS.md`, regla 8.15, y el precedente de la 05-00.
+3. Correr el script: tiempo total y por parte, consultas, tamaño del PDF en bytes. Medir aparte la importación de WeasyPrint en un proceso nuevo (`-X importtime` o `perf_counter` alrededor del `import`).
+4. Comparar cada parte con el total (umbral de la hipótesis: 20 %).
+
+**Parte B · lectura en producción (desarrollador, opcional, a demanda, RDA-021).**
+
+5. Contar, de las descargas del PDF en `access.log`, cuántas fueron la primera petición tras un `Starting uWSGI` (método de `arranque-en-frio.md`). Solo conteos y tiempos. *Por qué:* separa «primera descarga tras arranque» de «descarga en caliente».
+
+**Parte C · cierre documental.**
+
+6. Bitácora, nota en AUD-05-033 (acotado o con causa candidata), registro y definición de la épica.
+
+## Criterios de cierre (medibles)
+
+| # | Criterio |
+| :- | :------- |
+| 1 | Tabla con tiempo total y por parte (mediana de las corridas 3 a 7) para 3 tamaños de cotización, con consultas y tamaño del PDF [local] |
+| 2 | Tiempo de importación de WeasyPrint en un proceso nuevo [local] |
+| 3 | Veredicto: «costo de WeasyPrint, documentado» o «causa candidata» con la parte que pesa ≥ 20 % |
+| 4 | Si hay script: su prueba pasa; `test pedidos` en verde salvo las fallas esperadas vigentes; `check` sin errores; `git diff --stat` sin `views.py`, plantillas, `settings.py` ni `requirements.txt` |
+| 5 | AUD-05-033 con nota y destino decidido (D3); definición y registro alineados con D1 y D2 |
+
+## Regresiones y riesgos
+
+- **Sin cambio de código de la aplicación:** sin riesgo de regresión en producción.
+- **La cifra local no es la de producción:** otra CPU. Se dice así en la bitácora; la parte B es la única cifra del servidor.
+- **CPU de la réplica:** generar PDF repetidas veces es carga local, no de PythonAnywhere.
+
+## Qué NO incluye
+
+- Cambiar WeasyPrint por otra biblioteca, generar el PDF fuera de la petición o guardarlo en caché (sería una iteración con RDA, regla 8.10 y disco, RDA-004).
+- AUD-05-034, AUD-05-035, AUD-05-036 y cualquier cambio en las tres vistas.
+- La medición final (05-06).
