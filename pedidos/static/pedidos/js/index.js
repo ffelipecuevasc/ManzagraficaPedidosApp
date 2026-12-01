@@ -141,6 +141,8 @@ function initPedidoForm() {
 
     const sectionProductos = document.getElementById('section-productos');
     const sectionDetalles = document.getElementById('section-detalles-pedido');
+    // Paso 4 del pedido (14-06): pago inicial al crear, pagos en solo lectura al editar. No existe en cotizaciones.
+    const sectionPago = document.getElementById('section-pago-pedido');
     const tituloTabla = document.getElementById('titulo-tabla-items');
 
     const sectionBuscar = document.getElementById('section-buscar-cliente');
@@ -180,6 +182,12 @@ function initPedidoForm() {
                     sectionDetalles.classList.remove('opacity-0');
                 }, 300);
             }
+            if (sectionPago) {
+                sectionPago.classList.remove('hidden');
+                setTimeout(() => {
+                    sectionPago.classList.remove('opacity-0');
+                }, 500);
+            }
         } else {
             if (sectionProductos) {
                 sectionProductos.classList.add('opacity-0');
@@ -188,6 +196,10 @@ function initPedidoForm() {
             if (sectionDetalles) {
                 sectionDetalles.classList.add('opacity-0');
                 setTimeout(() => sectionDetalles.classList.add('hidden'), 500);
+            }
+            if (sectionPago) {
+                sectionPago.classList.add('opacity-0');
+                setTimeout(() => sectionPago.classList.add('hidden'), 500);
             }
         }
     }

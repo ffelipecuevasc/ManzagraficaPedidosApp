@@ -12,7 +12,7 @@ from django.utils import timezone
 from django.template.loader import render_to_string
 from django.db import transaction
 from .models import Pedido, Cliente, Cotizacion, Producto, ItemPedido, ItemCotizacion, HistorialBD, Pago
-from .forms import PedidoForm, ClienteForm, CotizacionForm, ProductoForm, PagoForm, ConversionCotizacionForm, ReabrirPedidoForm
+from .forms import PedidoForm, PedidoEdicionForm, ClienteForm, CotizacionForm, ProductoForm, PagoForm, ConversionCotizacionForm, ReabrirPedidoForm
 from .eventos import registrar_evento
 from .consultas import con_saldos
 from . import envio_unico
@@ -42,6 +42,8 @@ TEXTO_ITEM_FALLIDO = ('No pudimos guardar el detalle de productos. Lo que escrib
                       'revísalo y vuelve a guardar. Si el problema sigue, avisa en qué pantalla estabas y a qué hora.')
 TEXTO_IMAGEN = 'Vuelve a elegir la imagen de referencia: el navegador no la conserva.'
 TEXTO_FORMULARIO_VENCIDO = 'Este formulario venció y no se guardó. Revisa los datos y vuelve a guardar.'
+# Aprobado por el desarrollador el 2026-12-01 (14-06, D1 A, AUD-05-037).
+TEXTO_ABONO_AL_EDITAR = 'Los pagos no se registran al editar. Usa "Ingresar Pago" en el detalle del pedido'
 
 
 def _avisar_formulario_vencido(request):
@@ -318,12 +320,19 @@ def crear_pedido(request):
 
 @login_required
 def editar_pedido(request, pk):
-    pedido = get_object_or_404(Pedido, pk=pk)
+    # Pagado y saldo anotados en la misma consulta del pedido (05-02), para mostrarlos en solo lectura (14-06, D3 A).
+    pedido = get_object_or_404(con_saldos(Pedido.objects.all()), pk=pk)
     productos_disponibles = Producto.objects.all().order_by('nombre')
 
     if request.method == 'POST':
-        form = PedidoForm(request.POST, request.FILES, instance=pedido)
-        if form.is_valid():
+        form = PedidoEdicionForm(request.POST, request.FILES, instance=pedido)
+        if _abono_devuelto(request):
+            # 14-06 (D1 A, AUD-05-037): la edición no registra pagos. Un abono mayor que 0 (una página
+            # abierta antes del despliegue) se rechaza con aviso y no se guarda nada: antes se perdía
+            # en silencio. Vacío, 0 o un valor no numérico no lo activan y el pedido se guarda.
+            logger.info('Edición de pedido con abono; no se guardó nada', extra={'request': request})
+            messages.error(request, TEXTO_ABONO_AL_EDITAR)
+        elif form.is_valid():
             # El pedido, el borrado y la recreación de ítems y el estado financiero son una sola
             # unidad (03-03, RDA-019). Si algo falla, la excepción sale del bloque atomic: quedan los
             # ítems y el valor anteriores y no se escribe el evento. Las causas conocidas de un ítem
@@ -358,7 +367,7 @@ def editar_pedido(request, pk):
                 messages.error(request, TEXTO_ITEM_FALLIDO)
         _avisar_si_se_pierde_la_imagen(request)
     else:
-        form = PedidoForm(instance=pedido)
+        form = PedidoEdicionForm(instance=pedido)
 
     # --- NUEVO: PRE-CARGA DE ÍTEMS PARA EL FRONTEND ---
     items_list = []
@@ -380,7 +389,10 @@ def editar_pedido(request, pk):
     return render(request, 'pedidos/pedido_form.html', {
         'form': form,
         'productos_disponibles': productos_disponibles,
-        'items_json': items_json  # ¡Aquí enviamos los datos al HTML!
+        'items_json': items_json,  # ¡Aquí enviamos los datos al HTML!
+        # Solo lectura (14-06, D3 A): una consulta para todos los pagos, sin importar cuántos sean.
+        'pedido_finanzas': pedido,
+        'pagos': list(pedido.pagos.all()),
     })
 
 @login_required

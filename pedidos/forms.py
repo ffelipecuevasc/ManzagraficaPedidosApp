@@ -136,6 +136,19 @@ class PedidoForm(ErroresAccesiblesMixin, forms.ModelForm):
             raise forms.ValidationError("El abono inicial no puede ser mayor al valor total del pedido.")
         return abono
 
+
+class PedidoEdicionForm(PedidoForm):
+    """El pedido al editar, sin `abono_inicial` (14-06, D2 A, AUD-05-037).
+
+    La edición nunca creó pagos: el campo se mostraba y lo escrito se perdía en silencio. Los pagos
+    posteriores se registran con «Ingresar Pago». Si un envío trae igual un abono (una página
+    abierta antes del despliegue), `editar_pedido` lo revisa en `request.POST` y lo rechaza (D1 A).
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        del self.fields['abono_inicial']
+
 class PagoForm(ErroresAccesiblesMixin, forms.ModelForm):
     class Meta:
         model = Pago

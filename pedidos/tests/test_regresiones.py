@@ -10,6 +10,8 @@ marcas: R20 (retirada en la 03-01), R3 (03-02), R1, R2, R4, R10, R11, R12, R13 y
 R6a, R6b, R6c, R7 y R19 (04-01) y R14 (04-06). Siguen marcadas R8, R9 y R15.
 R16 está reservado para AUD-02-021 y R17 está libre. R6 son tres pruebas. R5 no se escribió: el
 defecto no se reprodujo como estaba descrito (ver su sección).
+Fuera de esta lista: R21 (AUD-04-001, 03-04) es la clase `EnvioUnicoTests` de este archivo; R22 y R23
+(AUD-05-037, 14-06) están en `test_abono_edicion.py`, sin marcas porque se corrigen en la misma iteración.
 
 Contrato de R1 a R4 (decisión D1): «todo o nada». Si falla un ítem, no queda rastro en la
 base: ni pedido o cotización a medias, ni ítems anteriores borrados.

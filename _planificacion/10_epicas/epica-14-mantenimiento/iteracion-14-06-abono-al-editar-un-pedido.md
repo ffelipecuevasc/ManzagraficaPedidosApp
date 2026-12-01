@@ -1,7 +1,7 @@
 # Iteración 14-06 · Arreglo urgente: abono al editar un pedido
 
 - **Épica:** 14 · Mantenimiento
-- **Estado:** **Pendiente (redactada, decisiones abiertas).** Redactada el 2026-12-01 ([bitacora-14-06-redaccion](../../99_bitacora/epica-14-mantenimiento/bitacora-14-06-redaccion.md)). No se ejecuta hasta que el desarrollador resuelva D1 a D5.
+- **Estado:** **En revisión (2026-12-01): implementada en local**, pendiente de la revisión del desarrollador con la réplica y del día 0 en producción ([bitacora-14-06](../../99_bitacora/epica-14-mantenimiento/bitacora-14-06.md)). Decisiones del desarrollador (2026-12-01): **D1 A, D2 A, D3 A** (se mantiene «Ingresar Pago»), **D4: se toca `index.js` en esta iteración** (consultado: D4-B no se cumplía porque los pasos 2 y 3 se muestran por JavaScript; el desarrollador eligió hacerlo aquí), **D5 `v14.5-abono-edicion`** (propuesta; la fija el desarrollador). ~~Pendiente (redactada, decisiones abiertas).~~ Redactada el 2026-12-01 ([bitacora-14-06-redaccion](../../99_bitacora/epica-14-mantenimiento/bitacora-14-06-redaccion.md)).
 - **Subfase del plan:** ninguna (arreglo urgente, RDA-022).
 - **Depende de:** ninguna. Por ser Crítica, va **antes de cualquier otra iteración pendiente** (tabla de gravedades de la Épica 14). Versión estable vigente: `v5.1-arranque-medido` (la 05-07 no desplegó; dato del registro, sin verificar en el servidor).
 - **RDA relacionadas:** RDA-007 (un despliegue, un propósito; aviso al cliente), RDA-021 (sin esperas: día 0 y plan de retroceso), RDA-022 (Crítica = arreglo urgente), RDA-024 (alcance de la Épica 14).

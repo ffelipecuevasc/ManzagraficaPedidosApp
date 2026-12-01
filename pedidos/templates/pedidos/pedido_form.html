@@ -1,6 +1,7 @@
 {% extends 'pedidos/base.html' %}
 {% load widget_tweaks %}
 {% load l10n %}
+{% load humanize %}
 
 {% block title %}
     {% if form.instance.pk %}Editar Pedido #{{ form.instance.id }}{% else %}Nuevo Pedido{% endif %} - Manza Gráfica
@@ -377,13 +378,59 @@
                                         {% endif %}
                                     </div>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-                                <div class="pt-4 border-t border-slate-200 dark:border-neutral-700">
-                                    <h4 class="text-xs font-bold text-slate-500 uppercase mb-3 flex items-center gap-2">
-                                        <span class="material-icons-round text-primary text-lg">payments</span>
-                                        Pago Inicial (Opcional)
-                                    </h4>
-
+                {# 14-06 (D4, AUD-05-037): paso 4 propio. Al crear, el pago inicial; al editar, los pagos en solo lectura (D3 A). #}
+                <div id="section-pago-pedido"
+                     class="hidden opacity-0 transition-all duration-700 bg-white dark:bg-card-dark rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm overflow-hidden mt-6 relative">
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-slate-300 dark:bg-neutral-700"></div>
+                    <div class="p-6 md:p-8">
+                        <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-6 flex items-center">
+                            <span class="bg-slate-200 dark:bg-neutral-700 text-slate-600 dark:text-slate-300 w-6 h-6 rounded-full flex items-center justify-center text-xs mr-3 font-bold">4</span>
+                            {% if form.instance.pk %}Pagos del Pedido{% else %}Pago Inicial (Opcional){% endif %}
+                        </h2>
+                        {% if form.instance.pk %}
+                            <div id="pagos-del-pedido" class="space-y-4">
+                                <p class="text-sm text-slate-600 dark:text-slate-300 flex items-start gap-2">
+                                    <span class="material-icons-round text-primary text-lg" aria-hidden="true">info</span>
+                                    Los pagos no se registran al editar. Para abonar, usa «Ingresar Pago».
+                                </p>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                    <div class="bg-slate-50 dark:bg-neutral-900/50 p-4 rounded-lg border border-slate-100 dark:border-neutral-800">
+                                        <p class="text-xs text-slate-600 dark:text-slate-300 uppercase font-bold mb-1">Valor Total</p>
+                                        <p class="text-lg font-black font-mono text-slate-900 dark:text-white">${{ pedido_finanzas.valor_venta|intcomma }}</p>
+                                    </div>
+                                    <div class="bg-green-50 dark:bg-green-900/10 p-4 rounded-lg border border-green-100 dark:border-green-900/20">
+                                        <p class="text-xs text-green-700 dark:text-green-400 uppercase font-bold mb-1">Pagado</p>
+                                        <p class="text-lg font-black font-mono text-green-700 dark:text-green-400">${{ pedido_finanzas.pagado_db|intcomma }}</p>
+                                    </div>
+                                    <div class="bg-red-50 dark:bg-red-900/10 p-4 rounded-lg border border-red-100 dark:border-red-900/20">
+                                        <p class="text-xs text-red-700 dark:text-red-400 uppercase font-bold mb-1">Pendiente</p>
+                                        <p class="text-lg font-black font-mono text-red-700 dark:text-red-400">${{ pedido_finanzas.saldo_db|intcomma }}</p>
+                                    </div>
+                                </div>
+                                {% if pagos %}
+                                    <ul class="divide-y divide-slate-100 dark:divide-neutral-800 rounded-lg border border-slate-200 dark:border-neutral-800 text-sm">
+                                        {% for pago in pagos %}
+                                            <li data-pago="{{ pago.pk|unlocalize }}" class="px-4 py-3 flex items-center justify-between gap-3 text-slate-700 dark:text-slate-300">
+                                                <span class="font-mono text-xs">{{ pago.fecha|date:"d/m/Y" }}</span>
+                                                <span class="flex-1">{{ pago.get_metodo_display }}</span>
+                                                <span class="font-mono font-bold">${{ pago.monto|intcomma }}</span>
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                {% else %}
+                                    <p class="text-sm text-slate-600 dark:text-slate-300">Este pedido aún no tiene pagos.</p>
+                                {% endif %}
+                                <a href="{% url 'ingresar_pago' form.instance.pk|unlocalize %}"
+                                   class="inline-flex items-center gap-1 bg-primary hover:bg-yellow-400 text-black px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wide transition-all shadow-sm">
+                                    <span class="material-icons-round text-sm" aria-hidden="true">add</span> Ingresar Pago
+                                </a>
+                            </div>
+                        {% else %}
                                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <div>
                                             <label class="custom-label text-yellow-700 dark:text-primary" for="id_valor_abonado">Monto a Abonar</label>
@@ -417,9 +464,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                </div>
-                            </div>
-                        </div>
+                        {% endif %}
 
                         <div class="mt-8 pt-6 border-t border-slate-100 dark:border-neutral-800 flex items-center justify-end gap-3">
                             <button type="submit"
