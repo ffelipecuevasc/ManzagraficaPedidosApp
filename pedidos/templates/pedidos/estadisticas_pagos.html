@@ -230,7 +230,7 @@
                                 </span>
                             </td>
                             <td class="py-3 px-4 text-right font-bold text-red-600 dark:text-red-400 font-mono">
-                                ${{ pedido.saldo_pendiente|intcomma }}
+                                ${{ pedido.saldo_db|intcomma }}
                             </td>
                             <td class="py-3 px-4 text-center">
                                 {% if pedido.fecha_entrega < hoy %}
@@ -250,7 +250,7 @@
                             </td>
                             <td class="py-3 px-4 text-right">
                                 {% if pedido.cliente.telefono_whatsapp %}
-                                    <a href="https://wa.me/{{ pedido.cliente.telefono_whatsapp }}?text=Hola {{ pedido.cliente.nombre }}! Te escribimos de Manza Gráfica. Tu pedido #{{ pedido.id }} ({{ pedido.resumen_pedido }}) está TERMINADO y listo para retiro. El saldo pendiente es de ${{ pedido.saldo_pendiente|intcomma }}."
+                                    <a href="https://wa.me/{{ pedido.cliente.telefono_whatsapp }}?text=Hola {{ pedido.cliente.nombre }}! Te escribimos de Manza Gráfica. Tu pedido #{{ pedido.id }} ({{ pedido.resumen_pedido }}) está TERMINADO y listo para retiro. El saldo pendiente es de ${{ pedido.saldo_db|intcomma }}."
                                        target="_blank"
                                        class="bg-green-600 hover:bg-green-500 text-white px-3 py-1.5 rounded-lg flex items-center ml-auto text-xs font-bold transition-colors shadow-sm w-fit">
                                         <span class="material-icons-round text-sm mr-1">chat</span>

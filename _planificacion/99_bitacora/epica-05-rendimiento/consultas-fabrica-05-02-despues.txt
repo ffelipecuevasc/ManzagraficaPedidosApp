@@ -1,0 +1,53 @@
+Consultas por pantalla · iteración 05-00 · modo fábrica
+Fecha: 2026-12-01 · Python 3.13.0 · Django 6.0.1 · MySQL 8.0.46
+Base de pruebas efímera (se crea y se destruye). N = 10 y 3N = 30 pedidos generales: cada uno con su cliente, 1 ítem y 1 pago parcial de $4.000 (datos ficticios de las factorías).
+Cada pantalla se pide dos veces; «1.ª» y «2.ª» son las consultas de cada llamada. La pendiente usa la 2.ª llamada. Veredicto «constante»: la cuenta no cambió al crecer el volumen.
+
+Consultas por pantalla (volumen de N → 3N)
+| Pantalla              | Caso                      | Ruta                      | Volumen                    | 1.ª N | 2.ª N | 1.ª 3N | 2.ª 3N | Pendiente por fila | Veredicto   |
+| :-------------------- | :------------------------ | :------------------------ | :------------------------- | ----: | ----: | -----: | -----: | -----------------: | :---------- |
+| Panel                 | sin filtros               | /                         | 10 → 30 pedidos            |    11 |     5 |     11 |      5 |              +0.00 | constante   |
+| Listado de pedidos    | página completa           | /pedidos/lista/           | 10 → 10 filas en la página |     5 |     5 |      5 |      5 |                  — | constante   |
+| Listado de pedidos    | filtrado por estado       | /pedidos/lista/           | 2 → 6 filas en la página   |     5 |     5 |      5 |      5 |              +0.00 | constante   |
+| Trabajo semanal       | sin filtros               | /pedidos/trabajo-semanal/ | 6 → 18 pedidos activos     |     8 |     8 |      8 |      8 |              +0.00 | constante   |
+| Estadísticas de pagos | peor caso (con WhatsApp)  | /pagos/estadisticas/      | 4 → 12 deudores            |     6 |     6 |      6 |      6 |              +0.00 | constante   |
+| Estadísticas de pagos | mejor caso (sin WhatsApp) | /pagos/estadisticas/      | 4 → 12 deudores            |     6 |     6 |      6 |      6 |              +0.00 | constante   |
+| Formulario de pago    | selector general          | /pagos/ingresar/          | 10 → 30 pedidos            |     6 |     6 |      6 |      6 |              +0.00 | constante   |
+| Detalle de pedido     | sin pagos ni ítems        | /N/                       | 0 → 0 pagos e ítems        |     6 |     6 |      6 |      6 |                  — | constante   |
+| Detalle de pedido     | 3 pagos y 3 ítems         | /N/                       | 3 → 3 pagos e ítems        |     9 |     9 |      9 |      9 |                  — | constante   |
+| Detalle de pedido     | N pagos y N ítems         | /N/                       | 10 → 30 pagos e ítems      |    16 |    16 |     36 |     36 |              +1.00 | crece con N |
+| Detalle de pedido     | N ítems y 0 pagos         | /N/                       | 10 → 30 ítems              |    16 |    16 |     36 |     36 |              +1.00 | crece con N |
+| Detalle de pedido     | N pagos y 0 ítems         | /N/                       | 10 → 30 pagos              |     6 |     6 |      6 |      6 |              +0.00 | constante   |
+| Detalle de pago       | de un pedido con N pagos  | /pagos/detalle/N/         | 10 → 30 pagos del pedido   |     5 |     5 |      5 |      5 |              +0.00 | constante   |
+| Formulario de pago    | con pedido (N pagos)      | /pagos/ingresar/N/        | 10 → 30 pagos del pedido   |     7 |     7 |      7 |      7 |              +0.00 | constante   |
+
+Consultas por tipo, 2.ª llamada (SELECT / INSERT / UPDATE / otras)
+| Pantalla              | Caso                      | Con N          | Con 3N         |
+| :-------------------- | :------------------------ | :------------- | :------------- |
+| Panel                 | sin filtros               | 5 / 0 / 0 / 0  | 5 / 0 / 0 / 0  |
+| Listado de pedidos    | página completa           | 5 / 0 / 0 / 0  | 5 / 0 / 0 / 0  |
+| Listado de pedidos    | filtrado por estado       | 5 / 0 / 0 / 0  | 5 / 0 / 0 / 0  |
+| Trabajo semanal       | sin filtros               | 8 / 0 / 0 / 0  | 8 / 0 / 0 / 0  |
+| Estadísticas de pagos | peor caso (con WhatsApp)  | 6 / 0 / 0 / 0  | 6 / 0 / 0 / 0  |
+| Estadísticas de pagos | mejor caso (sin WhatsApp) | 6 / 0 / 0 / 0  | 6 / 0 / 0 / 0  |
+| Formulario de pago    | selector general          | 3 / 0 / 1 / 2  | 3 / 0 / 1 / 2  |
+| Detalle de pedido     | sin pagos ni ítems        | 6 / 0 / 0 / 0  | 6 / 0 / 0 / 0  |
+| Detalle de pedido     | 3 pagos y 3 ítems         | 9 / 0 / 0 / 0  | 9 / 0 / 0 / 0  |
+| Detalle de pedido     | N pagos y N ítems         | 16 / 0 / 0 / 0 | 36 / 0 / 0 / 0 |
+| Detalle de pedido     | N ítems y 0 pagos         | 16 / 0 / 0 / 0 | 36 / 0 / 0 / 0 |
+| Detalle de pedido     | N pagos y 0 ítems         | 6 / 0 / 0 / 0  | 6 / 0 / 0 / 0  |
+| Detalle de pago       | de un pedido con N pagos  | 5 / 0 / 0 / 0  | 5 / 0 / 0 / 0  |
+| Formulario de pago    | con pedido (N pagos)      | 4 / 0 / 1 / 2  | 4 / 0 / 1 / 2  |
+
+Veredicto por pantalla
+| Pantalla              | Veredicto   |
+| :-------------------- | :---------- |
+| Panel                 | constante   |
+| Listado de pedidos    | constante   |
+| Trabajo semanal       | constante   |
+| Estadísticas de pagos | constante   |
+| Formulario de pago    | constante   |
+| Detalle de pedido     | crece con N |
+| Detalle de pago       | constante   |
+
+Panel: en la 1.ª llamada se vació el historial diario, así que incluye la escritura de la primera visita del día (INSERT en la 1.ª llamada: 1; en la 2.ª: 0).

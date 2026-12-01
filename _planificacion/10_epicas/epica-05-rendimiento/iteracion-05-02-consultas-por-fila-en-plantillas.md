@@ -1,15 +1,17 @@
 # Iteración 05-02 · Consultas por fila en plantillas
 
 - **Épica:** 05 · Rendimiento del servidor
-- **Estado:** **Pendiente (redactada el 2026-12-01; decisiones D1 a D6 abiertas, `PENDIENTE_DESARROLLADOR`).** No se ejecuta hasta que el desarrollador resuelva las decisiones y lo indique. Análisis: [bitacora-05-02-analisis](../../99_bitacora/epica-05-rendimiento/bitacora-05-02-analisis.md).
+- **Estado:** ~~**Pendiente (redactada el 2026-12-01; decisiones D1 a D6 abiertas, `PENDIENTE_DESARROLLADOR`).** No se ejecuta hasta que el desarrollador resuelva las decisiones y lo indique.~~ **En revisión (2026-12-01): ejecutada en local con D1 = C, D2 = A, D3 = C, D4 = A, D5 = A (dichas por el desarrollador); falta el día 0 ([evidencia-05-02](evidencia-05-02.md)).** Ejecución: [bitacora-05-02](../../99_bitacora/epica-05-rendimiento/bitacora-05-02.md). Análisis: [bitacora-05-02-analisis](../../99_bitacora/epica-05-rendimiento/bitacora-05-02-analisis.md).
+- **Excepción explícita a RDA-007 (decisión del desarrollador, 2026-12-01):** este despliegue lleva **dos propósitos**: consultas por fila (AUD-01-008) y el redondeo de `porcentaje_pagado` (AUD-02-025, R15, que estaba asignado a la 07-02). **Retroceso todo-o-nada:** volver a `v5.1-arranque-medido` deshace los dos; no se puede revertir uno solo sin una iteración nueva.
 - **Origen:** subfase 5.2 del plan y **AUD-01-008 (Alta)** [doc]. Por RDA-022, una Alta va en «la siguiente iteración que se ejecute»: la 05-02 lo es [doc].
-- **Tipo:** corrección de rendimiento con prueba primero. **Cero cambios en las cifras que ve el usuario.**
+- **Tipo:** corrección de rendimiento con prueba primero. **Cero cambios en las cifras que ve el usuario** ~~.~~ **en pantalla (saldos y pagado). Con D3 = C cambia una cifra que ninguna pantalla muestra: `porcentaje_pagado` da 1 punto más en los casos que el `float` truncaba mal (por ejemplo 29 en vez de 28).**
 - **Depende de:** 05-00 Terminada (línea base de consultas) [doc]. Versión estable vigente: `v5.1-arranque-medido` [doc].
 - **RDA relacionadas:** RDA-007 (un despliegue, un propósito), RDA-014 (05-04 y 05-05 no se reasignan; una iteración nueva sería la 05-07), RDA-021 (sin esperas: día 0 y retroceso), RDA-022 (gravedad: Alta aquí; Media y Baja a la Épica 14).
-- **Hallazgos que toca:** AUD-01-008 (pasa a Resuelto si se cumplen los criterios). **No toca** AUD-05-036 (destino Épica 14; ver D2), AUD-02-025 (07-02; ver D3), AUD-05-011 (ya resuelto en la 14-01).
+- **Hallazgos que toca:** AUD-01-008 (pasa a Resuelto si se cumplen los criterios) **y AUD-02-025 (D3 = C; sale de la 07-02)**. **No toca** AUD-05-036 (destino Épica 14; ver D2), ~~AUD-02-025 (07-02; ver D3),~~ AUD-05-011 (ya resuelto en la 14-01).
 - **Cambio de esquema:** ninguno. Las anotaciones no crean columnas; `makemigrations --check --dry-run` lo confirma.
 - **Respaldo previo, etiqueta y despliegue:** **sí, un despliegue pequeño** (cambia código de vistas y plantillas). Etiqueta propuesta `v5.2-consultas-por-fila`: `PENDIENTE_DESARROLLADOR` (la elige el desarrollador). **Retroceso a `v5.1-arranque-medido`.** Respaldo previo: según `despliegue.md` (no hay migración; lo decide el desarrollador).
-- **Archivos que tocará la ejecución (según D1 recomendada):** un módulo nuevo con la anotación reutilizable (D4), `pedidos/views.py` (`estadisticas_pagos` y `detalle_pedido`), `pedidos/templates/pedidos/estadisticas_pagos.html`, `pedidos/templates/pedidos/pedido_detail.html`, una prueba nueva en `pedidos/tests/` y `_planificacion/`. **Sin** `models.py` (las propiedades se quedan; ver «Conceptos»), `settings.py`, `requirements.txt`, migraciones, `index.js` ni `admin.py` (salvo D5).
+- ~~**Archivos que tocará la ejecución (según D1 recomendada):** un módulo nuevo con la anotación reutilizable (D4), `pedidos/views.py` (`estadisticas_pagos` y `detalle_pedido`), `pedidos/templates/pedidos/estadisticas_pagos.html`, `pedidos/templates/pedidos/pedido_detail.html`, una prueba nueva en `pedidos/tests/` y `_planificacion/`. **Sin** `models.py` (las propiedades se quedan; ver «Conceptos»), `settings.py`, `requirements.txt`, migraciones, `index.js` ni `admin.py` (salvo D5).~~
+- **Archivos que tocó la ejecución (2026-12-01):** `pedidos/consultas.py` (nuevo, `con_saldos`), `pedidos/views.py` (`detalle_pedido`, `ingresar_pago`, `editar_pago`, `detalle_pago`, `estadisticas_pagos`), las plantillas `estadisticas_pagos.html`, `pedido_detail.html`, `pago_detail.html` y `pago_form.html`, **`pedidos/models.py` solo en `porcentaje_pagado` (D3 = C)**, `pedidos/tests/test_consultas_por_fila.py` (nuevo), `test_dinero.py` (un caso), `test_regresiones.py` (R15) y `_planificacion/`. **Sin** `settings.py`, `requirements.txt`, migraciones, `index.js` ni `admin.py`.
 
 ## Objetivo
 
@@ -70,7 +72,18 @@ with self.assertNumQueries(len(con_uno)):
     self.client.get(url)               # 5 deudores: mismas consultas
 ```
 
-## Decisiones pendientes del desarrollador (`PENDIENTE_DESARROLLADOR`)
+## Decisiones resueltas (desarrollador, 2026-12-01, dichas)
+
+| # | Decisión |
+| :- | :------- |
+| D1 | **C:** estadísticas de pagos, detalle de pedido, detalle de pago y formulario de pago (incluye `editar_pago`, que pinta el mismo `pago_form.html`) |
+| D2 | **A:** AUD-05-036 sigue en la Épica 14; pruebas sin ítems |
+| D3 | **C:** se corrige el redondeo de `porcentaje_pagado` con enteros (`pagado * 100 // valor`), **excepción explícita a RDA-007**, retroceso todo-o-nada; R15 pasa a verde |
+| D4 | **A:** `con_saldos(queryset)` en `pedidos/consultas.py`, con `pagado_db` y `saldo_db` |
+| D5 | **A:** admin fuera |
+| D6 | Etiqueta propuesta `v5.2-consultas-por-fila` (`PENDIENTE_DESARROLLADOR`); retroceso `v5.1-arranque-medido` |
+
+## ~~Decisiones pendientes del desarrollador (`PENDIENTE_DESARROLLADOR`)~~ (resueltas arriba; se conserva la tabla del análisis)
 
 | # | Tema | Opciones | Recomendada |
 | :- | :--- | :------- | :---------- |
@@ -110,17 +123,18 @@ with self.assertNumQueries(len(con_uno)):
 | # | Criterio |
 | :- | :------- |
 | 1 | Estadísticas de pagos: número de consultas **constante** respecto del número de deudores (prueba con 1 y 5); en la réplica, de 104 a una cifra fija ≈ 6 [inferido hasta medir] |
-| 2 | Detalle de pedido sin ítems: de 9 a la cifra fija medida (esperado 7 [inferido]), igual con 0 y 3 pagos (si D1 = B) |
-| 3 | Las pruebas del paso 3 de consultas fallan antes y pasan después; la de cifra pasa antes y después; `python manage.py test pedidos` en verde salvo R8, R9 y R15 (fallas esperadas) |
+| 2 | Detalle de pedido sin ítems: de 9 a la cifra fija medida (~~esperado 7 [inferido]~~ **medido 6**), igual con 0 y 3 pagos ~~(si D1 = B)~~. **Con D1 = C, además:** detalle de pago de 8 a 5 y formulario con pedido de 9 a 7, fijos |
+| 3 | Las pruebas del paso 3 de consultas fallan antes y pasan después; la de cifra pasa antes y después; `python manage.py test pedidos` en verde salvo R8, R9 ~~y R15~~ (fallas esperadas: **2**; **R15 pasa a verde por D3 = C**) |
+| 3b | **(D3 = C)** `porcentaje_pagado` con enteros: R15 en verde sin `@expectedFailure`; en `test_matriz_de_saldos` cambia **solo** el caso «error de float al truncar» (28 → 29); valor 0 sigue en 100 y el pago de más en 120. `models.py` cambia **solo** en `porcentaje_pagado` |
 | 4 | Tabla antes/después en la bitácora (fábrica y réplica), con el mismo script de la 05-00 |
-| 5 | `check` sin errores; `makemigrations --check --dry-run` sin cambios; sin cambios en `models.py`, `settings.py`, `requirements.txt` ni migraciones (`git diff --stat`) |
+| 5 | `check` sin errores; `makemigrations --check --dry-run` sin cambios; sin cambios en ~~`models.py`,~~ `settings.py`, `requirements.txt` ni migraciones (`git diff --stat`); **`models.py` solo en `porcentaje_pagado`** |
 | 6 | Revisión de pantallas registrada (Playwright o manual del desarrollador): mismas cifras, sin cambio visual |
 | 7 | Día 0 [consola]: un Reload, un `Starting uWSGI`, sin errores nuevos; las dos pantallas abren |
 | 8 | AUD-01-008 Resuelto con nota; alcance 3 de la épica corregido; registro alineado |
 
 ## Regresiones
 
-- **Ninguna regresión de `test_regresiones.py` pasa a verde.** R15 (`porcentaje_pagado`) sigue en fallo esperado: la corrige la 07-02 (D3).
+- ~~**Ninguna regresión de `test_regresiones.py` pasa a verde.** R15 (`porcentaje_pagado`) sigue en fallo esperado: la corrige la 07-02 (D3).~~ **R15 pasa a verde (D3 = C, 2026-12-01):** se quita `@expectedFailure` y su comentario «06-05» se corrige (es la 07-02, que ya no la recibe). Fallas esperadas: de 3 a 2 (R8 y R9).
 - Vigilar: `test_dinero.py` (las propiedades no cambian); que los KPI de estadísticas den lo mismo (usan la misma anotación); que el orden de deudores (`fecha_entrega`) no cambie.
 
 ## Riesgos
@@ -131,7 +145,7 @@ with self.assertNumQueries(len(con_uno)):
 
 ## Reversión
 
-Retroceso a `v5.1-arranque-medido` y un Reload (`retroceso.md`, caso 1). Sin migraciones ni datos que revertir: solo cambia cómo se lee.
+Retroceso a `v5.1-arranque-medido` y un Reload (`retroceso.md`, caso 1). Sin migraciones ni datos que revertir: solo cambia cómo se lee. **Todo-o-nada (D3 = C):** el retroceso deshace también la corrección de `porcentaje_pagado`; como ninguna pantalla lo muestra, el usuario no nota esa parte.
 
 ## Qué NO incluye
 

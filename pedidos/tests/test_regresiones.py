@@ -386,8 +386,9 @@ class HistorialClienteTests(TestCase):
 # R15 · Porcentaje pagado con float (AUD-02-025)
 # ---------------------------------------------------------------------------
 class PorcentajePagadoTests(TestCase):
+    # R15 · AUD-02-025: int(29 / 100 * 100) daba 28 por el float. Asignada a la 07-02 (antes «06-05»,
+    # renumerada por RDA-014); la corrigió la 05-02 por excepción a RDA-007 (2026-12-01).
     @tag('regresion')
-    @expectedFailure  # R15 · AUD-02-025: int(29 / 100 * 100) da 28 por el float. Lo corrige la 06-05, junto con AUD-02-015.
     def test_r15_porcentaje_pagado_con_enteros(self):
         pedido = crear_pedido(valor_venta=100)
         crear_pago(pedido, monto=29)

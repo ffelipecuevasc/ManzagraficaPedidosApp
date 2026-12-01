@@ -14,6 +14,7 @@ from django.db import transaction
 from .models import Pedido, Cliente, Cotizacion, Producto, ItemPedido, ItemCotizacion, HistorialBD, Pago
 from .forms import PedidoForm, ClienteForm, CotizacionForm, ProductoForm, PagoForm, ConversionCotizacionForm, ReabrirPedidoForm
 from .eventos import registrar_evento
+from .consultas import con_saldos
 from . import envio_unico
 from .utils import (generar_respaldo_mysql, restaurar_bd_mysql, registrar_metricas_diarias,
                     volcado_valido, TOPE_VOLCADO_BYTES, PREFIJO_EMERGENCIA)
@@ -419,7 +420,8 @@ def eliminar_pedido(request, pk):
 
 @login_required
 def detalle_pedido(request, pk):
-    pedido = get_object_or_404(Pedido, pk=pk)
+    # 05-02: el pagado y el saldo vienen anotados en la misma consulta (antes, 3 consultas extra).
+    pedido = get_object_or_404(con_saldos(Pedido.objects.all()), pk=pk)
     return render(request, 'pedidos/pedido_detail.html', {'pedido': pedido})
 
 @login_required
@@ -1588,10 +1590,11 @@ def ingresar_pago(request, pedido_id=None):
 
     # 1. Lógica GET (Pre-llenado)
     if pedido_id:
-        pedido_obj = get_object_or_404(Pedido, pk=pedido_id)
+        # 05-02: saldo anotado; la vista y la plantilla lo leen sin consultar de nuevo.
+        pedido_obj = get_object_or_404(con_saldos(Pedido.objects.all()), pk=pedido_id)
         initial_data = {
             'pedido': pedido_obj,
-            'monto': pedido_obj.saldo_pendiente  # Sugerimos pagar el total restante
+            'monto': pedido_obj.saldo_db  # Sugerimos pagar el total restante
         }
 
     estado_envio, token = None, None
@@ -1636,7 +1639,9 @@ def editar_pago(request, pk):
     Recalcula la deuda del pedido al guardar.
     """
     pago = get_object_or_404(Pago, pk=pk)
-    pedido_asociado = pago.pedido
+    # 05-02: `pago_form.html` lee `saldo_db`; el pedido se trae anotado (misma cantidad de
+    # consultas que `pago.pedido`). Al escribir, `actualizar_estado_pago_pedido` relee la base.
+    pedido_asociado = con_saldos(Pedido.objects.all()).get(pk=pago.pedido_id)
 
     if request.method == 'POST':
         form = PagoForm(request.POST, instance=pago)
@@ -1696,6 +1701,9 @@ def detalle_pago(request, pk):
     Vista para ver el comprobante/detalle de un pago específico.
     """
     pago = get_object_or_404(Pago, pk=pk)
+    # 05-02: se deja en `pago.pedido` el pedido anotado, para que la plantilla lea `saldo_db`
+    # sin una consulta por cada lectura del saldo.
+    pago.pedido = con_saldos(Pedido.objects.all()).get(pk=pago.pedido_id)
     return render(request, 'pedidos/pago_detail.html', {'pago': pago})
 
 @login_required
@@ -1708,11 +1716,8 @@ def estadisticas_pagos(request):
     # =========================================================================
     # PASO 0: PREPARAR EL TERRENO (La "Query Maestra")
     # =========================================================================
-    pedidos_financieros = Pedido.objects.annotate(
-        pagado_db=Coalesce(Sum('pagos__monto'), Value(0), output_field=IntegerField())
-    ).annotate(
-        saldo_db=F('valor_venta') - F('pagado_db')
-    )
+    # 05-02: la misma anotación de siempre, ahora en `pedidos/consultas.py` para reutilizarla.
+    pedidos_financieros = con_saldos(Pedido.objects.all())
 
     # =========================================================================
     # SECCIÓN 1: KPIs (TARJETAS SUPERIORES) - Optimizado de 5 queries a 1

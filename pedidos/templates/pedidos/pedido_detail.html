@@ -270,7 +270,7 @@
                         Finanzas y Pagos
                     </h3>
 
-                    {% if pedido.saldo_pendiente > 0 %}
+                    {% if pedido.saldo_db > 0 %}
                         <a href="{% url 'ingresar_pago' pedido.id %}"
                            class="bg-primary hover:bg-yellow-400 text-black px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wide transition-all shadow-sm flex items-center gap-1">
                             <span class="material-icons-round text-sm">add</span> Ingresar Pago
@@ -293,13 +293,13 @@
                         <p class="text-[10px] text-green-600 dark:text-green-400 uppercase font-bold mb-1 tracking-wider">
                             Pagado</p>
                         <p class="text-xl md:text-2xl font-black font-mono text-green-700 dark:text-green-400">
-                            ${{ pedido.total_pagado_real|intcomma }}</p>
+                            ${{ pedido.pagado_db|intcomma }}</p>
                     </div>
                     <div class="bg-red-50 dark:bg-red-900/10 p-4 rounded-xl border border-red-100 dark:border-red-900/20">
                         <p class="text-[10px] text-red-600 dark:text-red-400 uppercase font-bold mb-1 tracking-wider">
                             Pendiente</p>
                         <p class="text-xl md:text-2xl font-black font-mono text-red-700 dark:text-red-400">
-                            ${{ pedido.saldo_pendiente|intcomma }}</p>
+                            ${{ pedido.saldo_db|intcomma }}</p>
                     </div>
                 </div>
 

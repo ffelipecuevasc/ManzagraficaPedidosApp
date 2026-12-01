@@ -89,9 +89,13 @@ class Pedido(models.Model):
 
     @property
     def porcentaje_pagado(self):
-        """Para barras de progreso."""
+        """Para barras de progreso.
+
+        Con enteros (05-02, AUD-02-025): `int(29 / 100 * 100)` daba 28 por el error del `float`;
+        `29 * 100 // 100` da 29. Sigue truncando (no redondea) y con valor 0 sigue dando 100.
+        """
         if self.valor_venta == 0: return 100
-        return int((self.total_pagado_real / self.valor_venta) * 100)
+        return self.total_pagado_real * 100 // self.valor_venta
 
 # Clase de Pagos (Nueva)
 class Pago(models.Model):

@@ -109,8 +109,9 @@ class SaldoPedidoTests(TestCase):
         ('un tercio', 3_000, [1_000], 1_000, 2_000, 33),
         ('dos tercios', 3_000, [2_000], 2_000, 1_000, 66),
         ('99,9 %', 1_000, [999], 999, 1, 99),
-        # Hallazgo propuesto: 29/100 en float da 28,999… y el truncado entrega 28, no 29.
-        ('error de float al truncar', 100, [29], 29, 71, 28),
+        # AUD-02-025: con float, 29/100 daba 28,999… y el truncado entregaba 28. Desde la 05-02
+        # se calcula con enteros y da 29 (R15).
+        ('error de float al truncar', 100, [29], 29, 71, 29),
     ]
 
     def test_matriz_de_saldos(self):
