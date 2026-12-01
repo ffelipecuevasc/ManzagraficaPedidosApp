@@ -2,7 +2,7 @@
 
 Qué pasa cuando la aplicación se despierta, cuánto cuesta, qué parte depende del código y qué parte no, y cómo leerlo en el registro del servidor. Sirve para no volver a perseguir un límite que es de la plataforma.
 
-- **Creado en:** iteración 05-01 (2026-12-01).
+- **Creado en:** iteración 05-01 (2026-12-01). **Actualizado** el mismo día con el día 0 (secciones 2.4, 4 y 5).
 - **Lo usa:** el desarrollador. Los agentes no acceden a PythonAnywhere.
 - **Fuentes:** **[consola]** cifra que el desarrollador sacó de producción; **[local]** medida por el agente en su equipo; **[doc]** escrita en otro documento del repositorio; **[inferido]** conclusión no comprobada.
 
@@ -59,6 +59,23 @@ uWSGI escribe en cada arranque `WSGI app 0 (mountpoint='') ready in N seconds �
 
 **Lectura:** de una espera típica de 5,66 s, la parte que depende del código es ≈ 1 a 2 s. El resto es la plataforma.
 
+**Advertencia del 2026-12-01:** este reparto usa la hora del prefijo de `Starting uWSGI`. El día 0 de la 05-01 mostró que las líneas de un arranque pueden compartir el prefijo aunque entre ellas haya ≈ 2 s (sección 2.4) [consola]. Si el prefijo es la hora en que se escribió el bloque [inferido], `Starting uWSGI` pudo empezar antes de lo que dice su prefijo, y entonces el tramo 1 sería más corto y los tramos 2 + 3 más largos. Para confirmarlo hay que comparar con la hora UTC que el banner trae entre corchetes. Queda para la 05-06 o para una lectura a demanda.
+
+### 2.4 Día 0 de la 05-01 [consola, 2026-12-01]
+
+Primer arranque con la línea nueva, después del Reload del despliegue `v5.1-arranque-medido`:
+
+| Línea | Hora (prefijo) | Cifra |
+| :---- | :------------- | :---- |
+| `Starting uWSGI` | 10:12:48 | — |
+| `aplicacion_lista` | 10:12:48 | **0,33 s** |
+| `ready in` | 10:12:48 | **2 s** |
+
+- **La línea mide una fracción de la carga:** 0,33 s de los ≈ 2 s de uWSGI. El resto es lo que la línea deja fuera por diseño: importar Django, leer `settings.py` y cargar el middleware (sección 4) [inferido]. En local la proporción fue parecida: 0,15 de 0,53 s [local].
+- **Una de cada una**, también después de abrir las pantallas: la línea no se repite por petición [consola].
+- **Las tres líneas llevan el mismo prefijo de hora** pese a `ready_in=2s`. Por eso el prefijo no sirve para medir tiempos *dentro* de un arranque [consola; la causa, que sea la hora de escritura del bloque, es inferida].
+- En la consola, `migrate --plan` y `check --deploy` escribieron 1,08 y 0,20 s: son del proceso de la consola, no del worker [consola].
+
 ## 3. Reparto medido en local (05-01) [local]
 
 Equipo del desarrollador (Windows, Python 3.13.0), 2026-12-01. Cada repetición es un proceso nuevo que importa `PedidosApp/wsgi.py` como lo hace uWSGI y después `PedidosApp.urls` como en la primera petición; 1 calentamiento que no cuenta y 10 repeticiones. **Son cifras de otro equipo:** sirven para el orden de magnitud y para comparar antes y después, no como cifra del servidor.
@@ -90,6 +107,8 @@ Equipo del desarrollador (Windows, Python 3.13.0), 2026-12-01. Cada repetición 
 
 **Orden esperado:** `Starting uWSGI` → `aplicacion_lista` → `ready in`. La línea de la aplicación sale **antes** que la de uWSGI porque `ready()` corre mientras uWSGI todavía está cargando el archivo WSGI.
 
+**El prefijo de hora no mide tiempos dentro de un arranque.** El día 0 de la 05-01, las tres líneas llevaron la misma hora (10:12:48) aunque `ready in` fue de 2 s [consola]. Para la duración usa las cifras (`ready in` y `aplicacion_lista`), nunca la resta de los prefijos. El prefijo sí sirve para ubicar el arranque en el día. La resolución de 1 s que la tabla da para `Starting uWSGI` es la de la hora de escritura, no necesariamente la del evento [inferido].
+
 **Qué queda fuera de `aplicacion_lista`:** su cuenta empieza cuando Python importa `pedidos/__init__.py`. Eso ocurre cuando Django configura el registro (`settings.LOGGING` apunta a `pedidos.registro`), **después** de importar Django y de leer `PedidosApp/settings.py`. Quedan fuera: el arranque de uWSGI, importar Django, leer `settings.py`, cargar el middleware (después de `ready()`) y la primera petición (URL y vistas).
 
 **Por eso `aplicacion_lista` siempre mide una parte de `ready in`** y debe dar un valor menor o igual que el tiempo real que mide uWSGI. Como uWSGI escribe segundos enteros, la comparación válida es `aplicacion_lista < ready_in + 1` [inferido: no consta si uWSGI redondea o trunca]. Un `ready in 0` significa menos de un segundo.
@@ -104,44 +123,45 @@ Equipo del desarrollador (Windows, Python 3.13.0), 2026-12-01. Cada repetición 
 
 ## 5. Cómo leerlo en producción (solo lectura)
 
+**El primer comando de esta sección (2026-12-01, una fila por arranque con `lista_a` y `ready_a`) no sirvió:** en el servidor salió **vacío**, por una causa que no se conoce [consola]. Funcionó uno simplificado que escribió el desarrollador: lee `server.log` y los rotados, filtra las tres líneas e imprime solo la hora y la cifra de cada una [consola]. El de abajo es un **equivalente** de ese simplificado escrito por el agente: **[local]; el simplificado original sí corrió en el servidor, este no se ha probado allí tal cual.** Si sale vacío, usa el del desarrollador y avisa.
+
 **[PA · Bash]** Define `DESDE_CL` en hora de Chile, como en `despliegue.md`, 3.6:
 
 ```bash
 S=/var/log/manzagrafica.pythonanywhere.com.server.log
 DESDE_CL="2026-12-01 00:00:00"
-echo "$DESDE_CL" | grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$' && echo "DESDE_CL válido"
+echo "$DESDE_CL" | grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$' && echo "DESDE_CL válido: $DESDE_CL"
 for f in "$S" "$S".*; do [ -f "$f" ] && zcat -f "$f"; done \
-  | grep -aE '^20[0-9]{2}-[0-9]{2}-[0-9]{2} [0-9:]{8} .*(\*\*\* Starting uWSGI|WSGI app 0 .*ready in [0-9]+ seconds|aplicacion_lista)' \
-  | awk -v d="$DESDE_CL" 'substr($0,1,19) >= d' \
-  | sort -s -k1,2 \
-  | awk '
-      function seg(h) { return substr(h,12,2)*3600 + substr(h,15,2)*60 + substr(h,18,2) }
-      function dif(t) { if (t == "") return "-"; x = seg(t) - seg(ini); if (x < 0) x += 86400; return "+" x "s" }
-      function fin() { if (ini == "") return
-        print ini " | ready_in=" (r == "" ? "-" : r "s") " | aplicacion_lista=" (a == "" ? "-" : a) " | lista_a=" dif(hl) " | ready_a=" dif(hr) }
-      { h = substr($0,1,19) }
-      /\*\*\* Starting uWSGI/ { fin(); ini = h; r = ""; a = ""; hl = ""; hr = ""; next }
-      /ready in [0-9]+ seconds/ { s = $0; sub(/.*ready in /, "", s); sub(/ seconds.*/, "", s); r = s; hr = h; next }
-      /aplicacion_lista segundos=/ { s = $0; sub(/.*aplicacion_lista segundos=/, "", s); sub(/[^0-9.].*/, "", s); a = s "s"; hl = h; next }
-      /aplicacion_lista sin_cifra/ { a = "sin_cifra"; hl = h; next }
-      END { fin() }'
+  | grep -aE 'Starting uWSGI|ready in [0-9]+ seconds|aplicacion_lista' \
+  | awk -v d="$DESDE_CL" 'substr($0,1,19) >= d {
+      h = substr($0,1,19); s = $0
+      if (s ~ /Starting uWSGI/)              { print h " | Starting uWSGI"; next }
+      if (s ~ /ready in [0-9]+ seconds/)     { sub(/.*ready in /, "", s); sub(/ seconds.*/, "", s); print h " | ready_in=" s "s"; next }
+      if (s ~ /aplicacion_lista segundos=/)  { sub(/.*aplicacion_lista segundos=/, "", s); sub(/[^0-9.].*/, "", s); print h " | aplicacion_lista=" s "s"; next }
+      if (s ~ /aplicacion_lista sin_cifra/)  { print h " | aplicacion_lista=sin_cifra" }
+    }' \
+  | sort -s -k1,2
 ```
 
-- **Solo imprime horas y cifras**, nunca la línea del registro. Recorre también los archivos rotados (`zcat -f` lee los comprimidos y los normales) y los ordena por hora antes de unir las líneas.
-- **Una fila por arranque:** `inicio` (hora de `Starting uWSGI`, del prefijo de la línea) | `ready_in` (uWSGI) | `aplicacion_lista` (la aplicación) | `lista_a` y `ready_a` (segundos desde `Starting uWSGI` hasta la línea de la aplicación y hasta la de `ready in`, según el prefijo de hora, con resolución de 1 s).
-- **La hora sale del prefijo de cada línea, que está en hora de Chile.** El banner `*** Starting uWSGI … on [Tue Dec  2 01:00:26 2026] ***` trae entre corchetes su hora interna en **UTC**: el comando no la usa.
-- **Probado** el 2026-12-01 en el equipo del agente contra un `server.log` armado con el **formato real** que entregó el desarrollador [consola]: banner de `Starting uWSGI` con hora UTC, `WSGI app 0 (mountpoint='') ready in N seconds on interpreter … pid: 1 (default app)`, líneas de la aplicación con emoji y `clave=valor`, otras líneas de uWSGI (una con una dirección IP inventada), un archivo rotado y uno comprimido. Unió bien 6 arranques (uno anterior a la 05-01, uno con `sin_cifra`, uno fallido sin `ready in`), cruzó la medianoche, respetó `DESDE_CL` y **no imprimió ninguna IP, `pid` ni dirección del intérprete**. **No probado en el servidor.**
+- **Solo imprime la hora y la cifra**, nunca la línea del registro. Recorre también los archivos rotados (`zcat -f` lee los comprimidos y los normales). Al final ordena por hora; las líneas con la misma hora conservan su orden en el archivo.
+- **Una línea por evento**, no una fila por arranque: `Starting uWSGI`, `aplicacion_lista=X.XXs` y `ready_in=Ns`. Un arranque son las líneas que siguen a cada `Starting uWSGI`.
+- **La hora sale del prefijo de cada línea, que está en hora de Chile**. Sirve para ubicar el arranque, **no para medir su duración** (sección 4). El banner `*** Starting uWSGI … on [Tue Dec  2 01:00:26 2026] ***` trae entre corchetes su hora interna en **UTC**: el comando no la usa.
+- **Sin columnas de diferencia:** se quitaron `lista_a` y `ready_a` (segundos entre los prefijos). No eran fiables: el día 0 las tres líneas tuvieron el mismo prefijo con `ready_in=2s` [consola].
+- **Probado [local]** el 2026-12-01, con GNU Awk 5.0.0 en el equipo del agente, contra un `server.log` armado con el formato real [consola]. Incluía el arranque del día 0 (tres líneas con el mismo prefijo), un arranque anterior a la 05-01 que cruza la medianoche, uno con `sin_cifra`, un archivo rotado, uno comprimido y una línea con una dirección IP inventada. Con `DESDE_CL` 2026-12-01 10:11:21 imprimió exactamente `Starting uWSGI`, `aplicacion_lista=0.33s` y `ready_in=2s`; con un `DESDE_CL` anterior, los 4 arranques en orden. **No imprimió ninguna IP, `pid`, dirección del intérprete ni texto de mensaje.** No consta si el `awk` del servidor es el mismo.
 
-**Cómo leer una fila:**
+**Salida del día 0 (2026-12-01) [consola, con el simplificado]:** `10:12:48 Starting uWSGI` · `aplicacion_lista=0.33s` · `ready_in=2s`.
+
+**Cómo leer las líneas de un arranque:**
 
 | Ves | Significa |
 | :-- | :-------- |
-| `ready_in=1s`, `aplicacion_lista=0.84s` | Normal: la aplicación midió 0,84 s dentro de ≈ 1 s de uWSGI |
+| `ready_in=2s` y `aplicacion_lista=0.33s` | Normal (día 0 de la 05-01): la aplicación midió 0,33 s dentro de ≈ 2 s de uWSGI |
 | `aplicacion_lista` ≥ `ready_in` + 1 | No debería pasar: revisa que las dos líneas sean del mismo arranque |
-| `ready_a` mucho mayor que `ready_in` | uWSGI tardó en **empezar** a cargar la aplicación después de `Starting uWSGI` (tramo 2): no es código. Así se lee el registro de despliegues del 2026-11-19, que anota de 7 a 27 s entre «Starting» y «listo» [doc] |
-| `aplicacion_lista=-` | Arranque anterior a la 05-01, o la aplicación no llegó a cargar (busca un error en esa hora) |
-| `ready_in=-` con `aplicacion_lista` con cifra | El formato de la línea de uWSGI no es el esperado: avisa con el texto desde «WSGI app 0» hasta «seconds» |
+| ~~`ready_a` mucho mayor que `ready_in`~~ | ~~uWSGI tardó en empezar a cargar la aplicación (tramo 2). Así se lee el registro de despliegues del 2026-11-19~~ **Quitada el 2026-12-01:** el prefijo no mide tiempos dentro de un arranque. La diferencia del 2026-11-19 (de 7 a 27 s entre «Starting» y «listo») **sigue sin explicar** |
+| `Starting uWSGI` sin `aplicacion_lista` | Arranque anterior a la 05-01, o la aplicación no llegó a cargar (busca un error en esa hora) |
+| `aplicacion_lista` sin `ready_in` | El formato de la línea de uWSGI no es el esperado: avisa con el texto desde «WSGI app 0» hasta «seconds» |
 | `aplicacion_lista=sin_cifra` | El cálculo falló; la aplicación arrancó igual. Avisa |
+| Más de una `aplicacion_lista` tras un mismo `Starting uWSGI` | La línea se estaría repitiendo: no debería pasar (el día 0 salió una sola, también después de abrir pantallas) |
 
 **Espera del usuario en un arranque solo:** compara la hora de `Starting uWSGI` con la de la primera petición de `access.log` después de esa hora (la petición que despertó la aplicación entra antes de `Starting uWSGI`). La diferencia es el tramo 1.
 
@@ -166,6 +186,6 @@ Criterios del plan de trabajo para reconsiderar el plan de pago (7.6) [doc]: el 
 
 ## 8. Cuándo volver a mirar
 
-- **Día 0 de cada despliegue:** una fila con `aplicacion_lista` (evidencia de la 05-01, paso B6).
+- **Día 0 de cada despliegue:** ~~una fila con `aplicacion_lista` (evidencia de la 05-01, paso B6)~~ un `Starting uWSGI` seguido de **una** `aplicacion_lista` con cifra y su `ready_in`, con el comando de la sección 5 (referencia: 0,33 s y 2 s el 2026-12-01).
 - **A demanda o en la 05-06:** los arranques solos, con el comando de la sección 5 y `access.log`. No se espera a que ocurran (RDA-021).
 - **Si un arranque pasa de 5 s en `ready_in`**, busca en `server.log` qué pasó en ese minuto antes de tocar el código.
