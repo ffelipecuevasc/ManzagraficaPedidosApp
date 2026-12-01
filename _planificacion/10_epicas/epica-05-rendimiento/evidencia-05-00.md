@@ -389,15 +389,22 @@ zcat -f $L/$D.access.log* | grep -E '" 502 ' \
 
 ## Parte E · Tu PC: consultas en la réplica
 
-**Todavía no hay comando.** El script `scripts/diagnostico/consultas_por_pagina.py` lo escribe la ejecución de la 05-00 (paso 5); al terminarlo dejo aquí el comando exacto. Será de este estilo, **solo con la réplica** (el script se niega con otra base):
+**Comando (2026-11-30).** El script `scripts/diagnostico/consultas_por_pagina.py` existe (pasos 5 y 6 de la 05-00; modo fábrica ya medido, ver [bitacora-05-00-fabrica](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-fabrica.md)). Corre **solo con la réplica** y se niega con otra base. En **[PC · PowerShell 7]**, en la raíz del repositorio, con `.venv` activo y el contenedor MySQL encendido (`docker compose up -d`):
 
 ```powershell
 $env:DB_NAME = "manzagrafica_replica"
-python scripts/diagnostico/consultas_por_pagina.py --replica
+python scripts/diagnostico/consultas_por_pagina.py --replica --salida _planificacion/99_bitacora/epica-05-rendimiento/consultas-replica-05-00.txt
 Remove-Item Env:DB_NAME
 ```
 
-*(La opción y el nombre exactos los fija el script; esto es una forma esperada, no un comando probado.)* Usa una cuenta activa de la réplica (con `force_login`; no pide ni imprime la contraseña) y un par de pedidos y pagos cualquiera, **sin imprimirlos**. Lo único que pega es la tabla de abajo.
+- **Qué hace:** inicia sesión con un usuario activo existente (`force_login`; no pide ni imprime la contraseña ni el nombre) y pide las siete pantallas con filas reales (el pedido sin pagos, el de más pagos, el de más ítems y su pago), dos veces cada una, más 10 repeticiones para el tiempo (se descarta la primera). Solo hace `GET`.
+- **No escribe nada:** todo ocurre dentro de una transacción que se deshace al final (sesión, `last_login` y el registro diario del panel incluidos). Al final imprime cuántas filas quedaron confirmadas en el historial y en las sesiones: debe ser `0, 0`.
+- **Qué imprime:** solo conteos, tiempos y rutas con `N`; sin nombres, teléfonos, RUT, IP ni cadena de consulta. Revisa igual lo que pegues.
+- **`--salida`** guarda las mismas cifras en un archivo (solo se permite dentro de `_planificacion/99_bitacora/` y no sobrescribe: si repites la corrida, cambia el nombre del archivo). Puedes omitirla y pegar desde la consola.
+- **Si se niega** (código de salida 2), dice por qué: base distinta de `manzagrafica_replica`, `DATABASE_URL` definida o servidor que no es local. No hizo ninguna consulta. Si la base no responde (código 1), enciende el contenedor.
+- **Tiempo:** es de tu PC (Docker, un solo equipo): sirve para la diferencia antes y después, no como valor de producción.
+
+Pega la tabla de abajo. El panel puede traer su escritura del día en la 1.ª llamada (se deshace).
 
 | Pantalla | Volumen (filas de la página, deudores…) | Consultas, 1.ª llamada | Consultas, 2.ª llamada | `SELECT` / `INSERT` / `UPDATE` (2.ª) | Tiempo (mediana y máximo de 10, sin la primera) |
 | :------- | :-------------------------------------- | ---------------------: | ---------------------: | :----------------------------------- | :---------------------------------------------- |
@@ -410,7 +417,20 @@ Remove-Item Env:DB_NAME
 | Formulario de pago | | | | | |
 | ~~Admin, lista de pedidos~~ (fuera de la medición: 0 peticiones, «sin uso», D8) | — | — | — | — | — |
 
-**Estado de la parte E (2026-11-30): pendiente.** Siguen siendo **siete** pantallas (las tres vistas y cuatro complementarias).
+**Estado de la parte E (2026-11-30): pendiente del desarrollador** (el comando está arriba; falta que lo corra y pegue la salida). Siguen siendo **siete** pantallas (las tres vistas y cuatro complementarias).
+
+**Lo ya medido en modo fábrica** (base de pruebas efímera, datos ficticios; no es la réplica). Consultas de la **2.ª llamada**, con N = 10 y 3N = 30 pedidos; volumen y cifras completas en [bitacora-05-00-fabrica](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-fabrica.md):
+
+| Pantalla | Consultas con N → 3N | Pendiente por fila | Veredicto |
+| :------- | :------------------- | -----------------: | :-------- |
+| Panel `/` | 5 → 5 de día (la 1.ª llamada: 11, con la escritura del día). **De noche (después de las 21:00 en Chile): 11 → 11, con `INSERT` en cada visita** (AUD-01-006 / AUD-02-003); anota la hora de tu corrida | 0 | constante |
+| Listado de pedidos | 5 → 5 (página completa y filtrada por estado) | 0 | constante |
+| Trabajo semanal | 8 → 8 | 0 | constante |
+| Estadísticas de pagos, peor caso (con WhatsApp) | 14 → 30 (4 → 12 deudores) | +2 por deudor | crece con N |
+| Estadísticas de pagos, mejor caso (sin WhatsApp) | 10 → 18 (4 → 12 deudores) | +1 por deudor | crece con N |
+| Detalle de pedido | 9 (sin ítems) → 19 → 39 (10 y 30 ítems) | +1 por **ítem** | crece con N |
+| Detalle de pago | 8 → 8 | 0 | constante |
+| Formulario de pago | 9 → 9 (con pedido) y 6 → 6 (selector general) | 0 | constante |
 
 Notas que se anotan, no se infieren: nº de deudores de la réplica; si el panel hizo su escritura del día en la 1.ª llamada.
 
@@ -431,7 +451,7 @@ Como en la 00-01 (`linea-base-produccion.md:140`), en **[PA · Panel]**, Dashboa
 - **La cobertura de `response-time`** (A3) y su unidad.
 - **Si la línea de `Broken pipe` trae la ruta** (A2).
 - **La ventana de registros** que conserva PythonAnywhere (A1 y A4).
-- **Las cifras de consultas de las siete pantallas** son estimaciones del agente leyendo el código; se miden en el alcance D de la iteración.
+- **Las cifras de consultas de las siete pantallas:** ~~son estimaciones del agente leyendo el código; se miden en el alcance D de la iteración~~ **medidas en modo fábrica el 2026-11-30** (datos ficticios; [bitacora-05-00-fabrica](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-fabrica.md)). **Con los datos reales de la réplica siguen sin medirse** (parte E).
 - **Lo que quedó sin informar el 2026-11-30:** A1 a A4 (archivos, muestras, cobertura, días); B1 (ranking; no consta si hay una ruta fuera de las siete más pedida que el trabajo semanal); los 5xx por ruta; el número de respuestas por ruta; el tiempo del detalle de pago; ~~las rutas de las 5 desconexiones restantes; `SIGPIPE`;~~ (corrección del 2026-11-30: ya informados) los denominadores de la descarga de respaldo y de editar pedido; cómo se atribuyó cada desconexión a una ruta; la fecha de cada desconexión; la lista de los 35 arranques; la mediana y el máximo de las primeras respuestas con clic; ~~el CPU del Dashboard (F)~~ (informado).
 - **Puntos que no cuadraban** (`PENDIENTE_DESARROLLADOR`): (1) ~~el máximo del detalle de pedido (2,2 s) frente a «ninguna vista superó 2 s fuera de arranques sin clic»~~ **resuelto el 2026-11-30**, con un resto: el código de la respuesta de 5,51 s del detalle; (2) los arranques del 2026-10-27 (AUD-05-035) frente a la ventana que empieza el 2026-10-28: **sigue abierto**; (3) ~~si el atípico de 56,8 s es parte de los 13 arranques sin clic~~ **resuelto: es un caso aparte**.
 - Que un arranque sea una recarga y no una hibernación: lo decide la presencia del `clic_de_recarga` (D1); si no alcanza, se informan juntos.
