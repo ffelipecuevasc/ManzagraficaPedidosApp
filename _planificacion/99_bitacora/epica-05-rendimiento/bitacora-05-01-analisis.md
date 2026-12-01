@@ -5,6 +5,7 @@
 - **Estado:** análisis previo, **solo documentos**. Sin código, sin migraciones, sin commit, etiqueta ni despliegue. No se consultó producción ni la réplica; no se leyó ningún respaldo ni `.env`.
 - **Rótulos:** **[doc]** está escrito en un documento del repositorio (se cita); **[consola]** cifra que el desarrollador sacó de producción y entregó en la 05-00 (el agente no vio la salida cruda); **[código]** leído por el agente en el repositorio hoy; **[inferido]** conclusión del agente, no comprobada.
 - **Privacidad:** solo conteos y tiempos; sin IP, cadena de consulta ni datos de clientes (AUD-04-003).
+- **Corrección del 2026-12-01 (desarrollador; tachado sin borrar, como en las bitácoras anteriores con correcciones):** la premisa «nadie midió la carga de Django en el servidor» es **falsa**. uWSGI escribe en `server.log`, en cada arranque, `WSGI app 0 … ready in N seconds` (resolución de 1 s). [Consola, 2026-12-01; `server.log` del 2026-01-13 al 2026-11-30]: **174 arranques, mediana 1 s, 85 % ≤ 2 s**; desde el 2026-10-28, 33 de 35 ≤ 2 s. Detalle y reparto en la iteración, sección «Corrección de la premisa», y en [bitacora-05-01](bitacora-05-01.md).
 
 ## 1. Qué se leyó y qué no
 
@@ -16,7 +17,7 @@
 - RDA-025 solo por su título y por `AGENTS.md`: la 05-01 no usa Playwright (no toca pantallas).
 - **El archivo WSGI que usa PythonAnywhere** (vive en el servidor, `/var/www/…_wsgi.py`, según la práctica de la plataforma [inferido]): no consta si importa `PedidosApp/wsgi.py` o arma la aplicación por su cuenta. Esto decide dónde puede ir una medición de arranque (sección 3, palanca P2).
 - **Las 35 horas de arranque, las primeras respuestas bloque por bloque y el formato real de las líneas de `server.log`:** nunca se pegaron (evidencia-05-00, A2 y D1/D2).
-- **Ninguna medición del tiempo de carga de Django en el servidor.** La cifra «≈ 2 s» es **[inferido]** desde la corrección de la 05-00 (`bitacora-05-00-correccion.md:66-67`); no hay comando ni salida que la respalde.
+- ~~**Ninguna medición del tiempo de carga de Django en el servidor.** La cifra «≈ 2 s» es **[inferido]** desde la corrección de la 05-00 (`bitacora-05-00-correccion.md:66-67`); no hay comando ni salida que la respalde.~~ **Corregido el 2026-12-01:** la medición existía en `server.log` (`ready in N seconds` de uWSGI); mediana 1 s en 174 arranques [consola].
 
 **Lo que puede estar desactualizado:** el «antes» de la 00-06 (importar `pedidos.urls` de 1.029,0 a 26,3 ms) es **local**, del 2026-10-25 (AUD-01-011), anterior a 04-05, 04-07 (`nh3`), 04-08, 04-09 y 14-04. La plantilla de PythonAnywhere sobre hibernación se cita del plan (`plan-de-trabajo.md:31` y `:446`) y de RDA-004, no de la documentación vigente de la plataforma.
 
@@ -31,9 +32,9 @@
 | …solos sin espera visible | 4 (0,84 · 1,72 · 0,10 · un 502 de 0,00 s). Tres de ellos por el orden de término de `access.log` [dicho] | evidencia-05-00, D2 |
 | …solos que fallaron al primer intento | **6 de 13** (5 × 499, 1 × 502) | ídem |
 | Caso aparte | 56,8 s el 2026-11-23, `GET` al listado con 302, no primera petición; **sin explicar** | ídem |
-| Reparto de la espera | Django ≈ 2 s; el resto, la plataforma al despertar | **[inferido]**, AUD-05-032 |
+| Reparto de la espera | ~~Django ≈ 2 s; el resto, la plataforma al despertar~~ **Carga (`ready in`): mediana 1 s, 85 % ≤ 2 s (174 arranques); la petición llega ≈ 3 a 4 s antes de `Starting uWSGI`** (corrección del 2026-12-01) | ~~**[inferido]**, AUD-05-032~~ **[consola]** para la carga; **[inferido]** para el reparto (2026-11-06 y 2026-11-30) |
 
-**Lectura [inferido]:** los arranques con clic muestran que, cuando el proceso ya está cargado antes de que llegue el usuario, la primera respuesta cuesta 0,50 s. En un arranque solo, el usuario paga **todo**: el despertar de la plataforma, el arranque de uWSGI, la carga de Django y la primera respuesta. Hoy no hay forma de separar esas partes con los registros existentes: `server.log` dice cuándo **empezó** uWSGI, pero no cuándo **terminó** de cargar Django.
+**Lectura [inferido]:** los arranques con clic muestran que, cuando el proceso ya está cargado antes de que llegue el usuario, la primera respuesta cuesta 0,50 s. En un arranque solo, el usuario paga **todo**: el despertar de la plataforma, el arranque de uWSGI, la carga de Django y la primera respuesta. ~~Hoy no hay forma de separar esas partes con los registros existentes: `server.log` dice cuándo **empezó** uWSGI, pero no cuándo **terminó** de cargar Django.~~ **Corregido el 2026-12-01:** sí se pueden separar; `server.log` también dice cuánto tardó uWSGI en cargar la aplicación (`ready in N seconds`).
 
 ## 3. Palancas dentro de RDA-004 (un worker, una tarea diaria) y RDA-007
 
@@ -49,11 +50,11 @@ Inventario de importaciones **[código, hoy]**: a nivel de módulo, `pedidos/` s
 | P6 | «Mantener despierto» con peticiones periódicas | Una petición cada pocos minutos para que no hiberne | Toda la parte de plataforma, si funciona | **Alto**: la tarea programada es **una diaria** (RDA-004), así que no alcanza; un servicio externo infringe la lista blanca/RDA-004; puede ir contra las condiciones del plan gratuito [no verificado] | — | **Decisión del desarrollador; fuera de la 05-01** |
 | P7 | Plan de pago | Elimina la hibernación (`plan-de-trabajo.md:617`) | Toda la parte de plataforma | Costo mensual; cambia RDA-004 | Sí | **Decisión del desarrollador** (plan, 7.6) |
 
-**Techo [inferido]:** P1 a P4 tocan solo la parte de Django (≤ ≈ 2 s, cifra no medida). Con el código actual, P1 y P4 casi no tienen margen; P3 no ayuda al arranque solo. **La palanca útil de la 05-01 es medir (P1, P2) y documentar (P5);** la parte de la plataforma solo se elimina con P6 o P7, que no son de esta iteración.
+**Techo [inferido]:** P1 a P4 tocan solo la parte de Django (~~≤ ≈ 2 s, cifra no medida~~ **mediana 1 s según `ready in` de uWSGI, corrección del 2026-12-01 [consola]**). Con el código actual, P1 y P4 casi no tienen margen; P3 no ayuda al arranque solo. **La palanca útil de la 05-01 es medir (P1, P2) y documentar (P5);** la parte de la plataforma solo se elimina con P6 o P7, que no son de esta iteración.
 
 ## 4. Contradicciones con las decisiones vigentes
 
-1. **«Confirmar el efecto de 00-06 comparando tiempos de inicialización registrados antes y después» (plan 5.1)** no se puede hacer con registros de producción: la 00-06 se desplegó el 2026-10-23 [doc] y la ventana de la 05-00 empieza el 2026-10-28; no consta ningún registro del servidor anterior con tiempo de carga. Solo existe la cifra local de la 00-06. Propuesta: confirmar en local con el mismo método y declarar el límite.
+1. **«Confirmar el efecto de 00-06 comparando tiempos de inicialización registrados antes y después» (plan 5.1)** ~~no se puede hacer con registros de producción: la 00-06 se desplegó el 2026-10-23 [doc] y la ventana de la 05-00 empieza el 2026-10-28; no consta ningún registro del servidor anterior con tiempo de carga. Solo existe la cifra local de la 00-06.~~ **Corregido el 2026-12-01:** `server.log` tiene `ready in N seconds` desde el 2026-01-13, antes y después de la 00-06; la cola de ≥ 3 s está repartida de enero a noviembre [consola]. Ver en [bitacora-05-01](bitacora-05-01.md) por qué esa línea no refleja la 00-06. Propuesta: confirmar en local con el mismo método y declarar el límite.
 2. **Numeración (RDA-014):** 05-04 y 05-05 no se reasignan. Si algo se separa de la 05-01 (por ejemplo, P2 como iteración propia de instrumentación), la nueva sería la **05-07**. Recomiendo no separar: P2 es el instrumento de la propia 05-01.
 3. **Verificación frente a RDA-021:** con ≈ 1 arranque solo cada 2,6 días, el día 0 (que tiene un Reload **con clic**) **no** mostrará ningún arranque solo. Esperar días para verlos está prohibido. Salidas: (a) el criterio de la 05-01 se cumple con la cifra **local** y con que la línea de P2 aparezca en el Reload del día 0; (b) los arranques solos posteriores se leen **a demanda** o en la 05-06, sin bloquear el cierre.
 4. **Alcance de la definición («diferir otras importaciones pesadas»)** presupone que quedan; el inventario de hoy no encuentra ninguna [código]. La redacción debe decir «inventariar y, si aparece alguna, diferirla».
@@ -62,8 +63,8 @@ Inventario de importaciones **[código, hoy]**: a nivel de módulo, `pedidos/` s
 
 ## 5. Premisas sin respaldo y dudas abiertas
 
-- **«Django carga en ≈ 2 s»:** inferida, sin medición en el servidor. P2 la convierte en dato.
-- **Que la diferencia (≈ 3,7 s de mediana) sea «despertar de la plataforma»:** inferido por resta.
+- **«Django carga en ≈ 2 s»:** ~~inferida, sin medición en el servidor. P2 la convierte en dato.~~ **medida por uWSGI (corrección del 2026-12-01): mediana 1 s [consola].** P2 le agrega resolución de décimas y una fuente propia.
+- **Que la diferencia (≈ 3,7 s de mediana) sea «despertar de la plataforma»:** inferido por resta. **2026-12-01:** en dos casos (06-nov y 30-nov) la petición llega ≈ 3 a 4 s antes de `Starting uWSGI` [inferido].
 - **El caso de 56,8 s:** sin explicar; queda fuera de la 05-01 salvo que P2 lo ilumine.
 - **AUD-05-035:** los arranques del 2026-10-27 sin clic; no bloquea.
 - **Si el WSGI de PythonAnywhere usa `PedidosApp/wsgi.py`:** `PENDIENTE_DESARROLLADOR` (decide dónde va P2).

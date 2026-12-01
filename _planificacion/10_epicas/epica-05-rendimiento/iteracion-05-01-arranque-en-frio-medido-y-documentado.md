@@ -1,7 +1,7 @@
 # Iteración 05-01 · Arranque en frío: medido y documentado
 
 - **Épica:** 05 · Rendimiento del servidor
-- **Estado:** **Pendiente (redactada el 2026-11-30; decisiones D1 a D4 resueltas por el desarrollador).** Análisis previo: [bitacora-05-01-analisis](../../99_bitacora/epica-05-rendimiento/bitacora-05-01-analisis.md).
+- **Estado:** ~~**Pendiente (redactada el 2026-11-30; decisiones D1 a D4 resueltas por el desarrollador).**~~ **En revisión (2026-12-01): ejecutada en local (criterios 1 a 4, 6 y 7 cumplidos; 8 con notas); falta el día 0 en producción (criterio 5, [evidencia-05-01](evidencia-05-01.md)).** Análisis previo: [bitacora-05-01-analisis](../../99_bitacora/epica-05-rendimiento/bitacora-05-01-analisis.md). Ejecución: [bitacora-05-01](../../99_bitacora/epica-05-rendimiento/bitacora-05-01.md).
 - **Origen:** subfase 5.1 del plan (`plan-de-trabajo.md:442-446`) y AUD-05-032 (Media, propuesta), que llega aquí **por excepción explícita a la RDA-022** (decisión del 2026-11-30) [doc].
 - **Tipo:** **medición e instrumentación con un cambio mínimo de código.** No promete acelerar el arranque solo: lo mide y documenta su límite.
 - **Depende de:** 05-00 Terminada [doc]. Versión estable vigente: `v14.4-fecha-entrega` [doc].
@@ -9,7 +9,7 @@
 - **Hallazgos que toca:** AUD-05-032 (pasa a «acotado y documentado», no a resuelto), AUD-01-011 (cierre posible de la parte 05-01: inventario de importaciones), AUD-04-005 (nota; sigue Abierto por la parte del navegador, 08-01). **AUD-04-002 no se reabre.** AUD-05-035 solo se tiene presente.
 - **Cambio de esquema:** ninguno.
 - **Respaldo previo, etiqueta y despliegue:** **sí, un despliegue pequeño** (por el paso 4). Etiqueta propuesta `v5.1-arranque-medido`: `PENDIENTE_DESARROLLADOR` (la elige el desarrollador). Retroceso a `v14.4-fecha-entrega`. Respaldo previo: según `despliegue.md` (no hay migración; lo decide el desarrollador, como en las iteraciones sin esquema).
-- **Archivos que tocará la ejecución:** `pedidos/apps.py` (y quizá `pedidos/__init__.py`), una prueba nueva en `pedidos/tests/`, `docs/operacion/arranque-en-frio.md` (nuevo), `_planificacion/`. **Sin** `settings.py`, `wsgi.py`, `requirements.txt`, modelos, migraciones, plantillas ni `index.js`.
+- **Archivos que tocó la ejecución (2026-12-01):** `pedidos/__init__.py` (inicio de la cuenta), `pedidos/apps.py`, `pedidos/tests/test_arranque.py`, `docs/operacion/arranque-en-frio.md` y `_planificacion/`. ~~**Archivos que tocará la ejecución:** `pedidos/apps.py` (y quizá `pedidos/__init__.py`), una prueba nueva en `pedidos/tests/`, `docs/operacion/arranque-en-frio.md` (nuevo), `_planificacion/`.~~ **Sin** `settings.py`, `wsgi.py`, `requirements.txt`, modelos, migraciones, plantillas ni `index.js`.
 
 ## Objetivo
 
@@ -21,8 +21,26 @@ Separar, con datos, cuánto de la espera de un arranque solo (mediana 5,66 s) es
 - De los 13 solos, **9 con espera visible de 5,00 a 7,97 s (mediana 5,66 s)**; 5 de esos 9 fueron 499, así que son **mínimos**. **6 de 13 fallaron al primer intento** (5 × 499 y 1 × 502).
 - 3 arranques solos sin espera visible por el orden de término de `access.log` [dicho].
 - Caso aparte de 56,8 s (2026-11-23), sin explicar: **no entra** en estas cifras.
-- **«Django carga en ≈ 2 s; el resto es la plataforma» es inferido** (AUD-05-032): nadie lo midió en el servidor. Hoy `server.log` dice cuándo empieza uWSGI, pero no cuándo termina de cargar Django.
+- ~~**«Django carga en ≈ 2 s; el resto es la plataforma» es inferido** (AUD-05-032): nadie lo midió en el servidor. Hoy `server.log` dice cuándo empieza uWSGI, pero no cuándo termina de cargar Django.~~ **Premisa falsa, corregida el 2026-12-01 (sección siguiente):** uWSGI ya escribe en `server.log`, en cada arranque, cuánto tardó en cargar la aplicación.
 - Inventario de hoy [código]: WeasyPrint y `nh3` ya se importan dentro de su función; el resto de `pedidos/` importa solo Django y la biblioteca estándar. **No hay una importación pesada evidente que diferir.**
+
+## Corrección de la premisa (2026-12-01, desarrollador)
+
+uWSGI escribe en `server.log`, en cada arranque, la línea `WSGI app 0 (mountpoint='') ready in N seconds …`, con resolución de 1 s. Es el tiempo que tardó en ejecutar el archivo WSGI, es decir, en cargar Django y la aplicación. **La carga de Django sí estaba registrada; nadie la había leído.** Indicio previo en el repositorio [doc]: el registro de despliegues anota que el 2026-11-19 uWSGI «reinicia a las 11:23:50 y queda listo a las 11:24:07, según `server.log`» (`docs/operacion/despliegue.md`, sección 5).
+
+**Cifras [consola, 2026-12-01; `server.log` del 2026-01-13 al 2026-11-30, leídas por el desarrollador]:**
+
+| `ready in` | 0 s | 1 s | 2 s | 3 s | 4 s | 5 s | 6 s | 8 s | 13 s | 53 s | Total |
+| :--------- | --: | --: | --: | --: | --: | --: | --: | --: | ---: | ---: | ----: |
+| Arranques | 3 | 87 | 58 | 14 | 6 | 2 | 1 | 1 | 1 | 1 | **174** |
+
+- **Mediana 1 s; 148 de 174 (85 %) ≤ 2 s** [consola; el porcentaje lo calculó el agente].
+- **Desde el 2026-10-28 (ventana de la 05-00): 33 de 35 arranques ≤ 2 s**; los otros 2, de 3 s (2026-11-06 y 2026-11-19) [consola].
+- **La cola de ≥ 3 s (26 casos) está repartida de enero a noviembre**, no solo antes de la 00-06 [consola].
+- **2026-10-27: una carga de 8 s**, el día de los arranques sin clic de AUD-05-035 [consola]. [inferido: podría explicar la espera que se atribuyó a recargas del cliente.]
+- **Reparto de la espera de un arranque solo [inferido, casos del 2026-11-06 y del 2026-11-30]:** la petición llega ≈ 3 a 4 s **antes** de `Starting uWSGI`; la carga toma ≈ 1 a 2 s; la vista, casi nada. La parte de la plataforma (despertar antes de que uWSGI empiece) es la mayor.
+
+**Qué cambia para la 05-01:** la cifra de Django en el servidor ya existe (mediana 1 s, no «≈ 2 s»). La línea nueva `aplicacion_lista` (paso 5) **se mantiene**, pero su valor es otro: **resolución de décimas** (se escribe con dos decimales; uWSGI da segundos enteros) y **que la cifra sale de la propia aplicación**. Nace cuando Django ya empezó a cargar (`pedidos/__init__.py` se importa después de `PedidosApp/settings.py`), así que **siempre dará un valor ≤ al `ready in` de uWSGI**. En producción se leen las dos líneas juntas (paso 7).
 
 ## Conceptos clave
 
@@ -50,7 +68,7 @@ class MiConfig(AppConfig):
         logging.getLogger(__name__).info("aplicacion_lista segundos=%.2f", time.monotonic() - INICIO)
 ```
 
-**Cómo se separan las partes en producción.** `server.log` tendrá dos líneas con hora: `Starting uWSGI` y `aplicacion_lista`. La diferencia es arranque de uWSGI + carga de Django. La espera total que vio el usuario sale de `access.log`. Lo que sobra es plataforma y primera petición [método; se valida en el paso 7].
+**Cómo se separan las partes en producción.** `server.log` tendrá ~~dos~~ **tres** líneas con hora: `Starting uWSGI`, **`WSGI app 0 … ready in N seconds` (ya existía; corrección del 2026-12-01)** y `aplicacion_lista`. La diferencia es arranque de uWSGI + carga de Django. La espera total que vio el usuario sale de `access.log`. Lo que sobra es plataforma y primera petición [método; se valida en el paso 7].
 
 ## Decisiones resueltas (desarrollador, 2026-11-30)
 
@@ -103,8 +121,8 @@ class MiConfig(AppConfig):
 
 ## Riesgos
 
-- **El inicio de la cuenta no incluye todo:** lo que Python y uWSGI hacen antes de importar `pedidos` queda fuera. Por eso se lee junto con la hora de `Starting uWSGI` (resolución de 1 s).
-- **El reparto puede salir distinto del ≈ 2 s inferido.** Es el propósito: se corrige AUD-05-032 con la cifra.
+- **El inicio de la cuenta no incluye todo:** lo que Python y uWSGI hacen antes de importar `pedidos` queda fuera. Por eso se lee junto con la hora de `Starting uWSGI` (resolución de 1 s) **y con el `ready in` de uWSGI (corrección del 2026-12-01)**.
+- ~~**El reparto puede salir distinto del ≈ 2 s inferido.** Es el propósito: se corrige AUD-05-032 con la cifra.~~ **Salió distinto (2026-12-01):** el `ready in` de uWSGI da mediana 1 s en 174 arranques [consola]; AUD-05-032 se corrige con esa cifra.
 - **Una línea más por arranque en `server.log`:** ≈ 35 por mes [inferido]; despreciable para el disco.
 - **Pocos arranques solos:** la cifra de producción llegará de a poco; la 05-06 la recoge.
 

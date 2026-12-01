@@ -63,7 +63,10 @@ LECTURA_DE_SECRETOS = re.compile(
 )
 # En un guion basta con detectar el acceso: un comentario que nombra DB_PASSWORD no lo lee.
 LECTURA_EN_GUION = re.compile(
-    r"dotenv|\bgetenv\b|\benviron\b(?!\s*\.\s*setdefault)|process\.env|GetEnvironmentVariable"
+    r"\b(?:load_dotenv|dotenv_values|find_dotenv)\b"
+    r"|\b(?:from|import)\s+dotenv\b"
+    r"|(?:import_module|__import__)\s*\(\s*['\"]dotenv"
+    r"|\bgetenv\b|\benviron\b(?!\s*\.\s*setdefault)|process\.env|GetEnvironmentVariable"
     r"|settings\s*\.\s*(?:SECRET_KEY|DATABASES)",
     re.IGNORECASE,
 )
