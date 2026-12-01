@@ -9,7 +9,7 @@
 ## Alcance
 
 1. **Medición inicial antes de intervenir (05-00):** en las **tres vistas más usadas**, el número de consultas por página y el tiempo de respuesta del servidor (`response-time` de `access.log`), más la tasa de 499 y de `Broken pipe` y `SIGPIPE` **por ruta**, con su denominador. Las tres vistas **se fijaron el 2026-11-30** con el conteo de peticiones por ruta de `access.log`: **detalle de pedido (971 peticiones), listado de pedidos (893) y trabajo semanal (146)**; la propuesta de partida (panel, listado y trabajo semanal) se cambió porque el panel tuvo 81. Se miden además, como **complementarias**, el panel, las estadísticas de pagos, el detalle de pago y el formulario de pago: **siete pantallas** en total. El admin de pedidos queda fuera (0 peticiones, «sin uso»). Sin estas cifras no se puede demostrar que una optimización funcionó.
-2. **Arranque en frío (05-01):** confirmar el efecto de 00-06, diferir otras importaciones pesadas y documentar el límite que impone la hibernación.
+2. **Arranque en frío (05-01):** confirmar el efecto de 00-06, diferir otras importaciones pesadas y documentar el límite que impone la hibernación. **Precisión del 2026-11-30 (D1 a D4 de la 05-01):** el efecto de 00-06 se confirma **en local** (no hay registros del servidor anteriores a la 00-06 con tiempo de carga); las importaciones se **inventarían** y se difiere solo la que pese (hoy no se encuentra ninguna); se agrega una línea de registro con el tiempo de carga de Django en cada arranque real, para reemplazar el «≈ 2 s» inferido por una cifra; «mantener despierta» y plan de pago quedan fuera, solo documentados.
 3. **Consultas por fila (05-02):** pasar `total_pagado_real`, `saldo_pendiente` y `porcentaje_pagado` a anotaciones donde se usen (ver la nota de la 05-02 en «Notas»), midiendo consultas antes y después con `CaptureQueriesContext` y `assertNumQueries` de Django. **No se instala ninguna herramienta de diagnóstico.**
 4. **Índices (05-03):** justificados uno por uno con una consulta concreta (Clase 2), ensayados en la réplica.
 5. **Costo de una recarga (05-00, AUD-04-005):** documentar el costo de recargar la aplicación, medido con los `Starting uWSGI` ya registrados (sin provocar recargas), como cifra de referencia de la medición inicial y del arranque en frío (05-01). La referencia previa son 2 recargas del 2026-10-27 (unos 10 s de 502 y un arranque de unos 8 s). **AUD-04-002 se cerró el 2026-11-27 y no se reabre.**
@@ -20,7 +20,7 @@
 | Iteración | Nombre | Origen | Orden |
 | :-------- | :----- | :----- | :---- |
 | 05-00 | Medición inicial del servidor (~~redactada, Pendiente~~ **Terminada, 2026-11-30**) | Primera mitad de la subfase 5.6 | 1.º |
-| 05-01 | Reducción del arranque en frío | 5.1 | 2.º |
+| 05-01 | ~~Reducción del arranque en frío~~ **Arranque en frío: medido y documentado** (redactada, Pendiente, 2026-11-30; [iteración](iteracion-05-01-arranque-en-frio-medido-y-documentado.md)) | 5.1 | 2.º |
 | 05-02 | Consultas por fila en plantillas | 5.2 | 3.º |
 | 05-03 | Índices de base de datos | 5.3 | 4.º |
 | 05-06 | Medición final del servidor | Segunda mitad de la subfase 5.6 | 5.º |
@@ -36,6 +36,8 @@
 Los números 05-04 y 05-05 no se usan: la compilación local de estilos (antes 05-04) y la consolidación de recursos externos (antes 05-05) pasaron a la Épica 08. Se dejan libres para que las referencias antiguas a 05-04 y 05-05 no apunten a otra cosa (RDA-014).
 
 ## Decisiones de la épica
+
+- **2026-11-30 · 05-01, D1 a D4 (decisión del desarrollador).** Medir + documentar (sin precarga ni recorte de aplicaciones); cierre con cifra local y día 0, los arranques solos se leen a demanda o en la 05-06 (RDA-021); «mantener despierta» y plan de pago fuera (RDA-004 no cambia); la medición va en `pedidos/apps.py` `ready()`. Si algo se separa de la 05-01, el número libre es la 05-07 (RDA-014). Análisis: [bitacora-05-01-analisis](../../99_bitacora/epica-05-rendimiento/bitacora-05-01-analisis.md).
 
 - **2026-11-28 · Diagnóstico de consultas sin dependencia nueva (decisión del desarrollador).** Se cuentan con `assertNumQueries` y `CaptureQueriesContext` de Django; `requirements.txt` no cambia. Reemplaza la decisión anterior de instalar una herramienta de diagnóstico «solo como dependencia de desarrollo»: hoy no existe una dependencia que no llegue a producción, porque `requirements.txt` es lo que instala el servidor (`AGENTS.md`, regla 16 y sección 6).
 - **2026-11-28 · Premisa reformulada (decisión del desarrollador).** Las desconexiones se miden por ruta; no se afirma que el listado de pedidos las concentre.
