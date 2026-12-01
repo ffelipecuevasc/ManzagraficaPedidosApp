@@ -35,7 +35,7 @@ Saber, con números de la réplica, **dónde se van los segundos** de la descarg
 
 ## Decisiones (resueltas el 2026-12-01 por el desarrollador [dicho])
 
-**D1 = A** (medir AUD-05-033) · **D2 = B** (05-07; RDA-014 sin cambio) · **D3 = A** (Épica 05 por excepción explícita a la RDA-022) · **D4 = A** (script en `scripts/diagnostico/`, 7 corridas) · **D5 = A** (una causa corregible va a una iteración aparte) · **D6:** sin etiqueta ni despliegue. **Precisión de la ejecución:** el encargo prohibió tocar `pedidos/`, así que el script **no tiene prueba** en `pedidos/tests/` (ver aviso 1 de la bitácora).
+**D1 = A** (medir AUD-05-033) · **D2 = B** (05-07; RDA-014 sin cambio) · **D3 = A** (Épica 05 por excepción explícita a la RDA-022) · **D4 = A** (script en `scripts/diagnostico/`, 7 corridas) · **D5 = A** (una causa corregible va a una iteración aparte) · **D6:** sin etiqueta ni despliegue. **Precisión de la ejecución:** ~~el encargo prohibió tocar `pedidos/`, así que el script **no tiene prueba** en `pedidos/tests/` (ver aviso 1 de la bitácora)~~ la prueba del script se agregó el 2026-12-01 (`pedidos/tests/test_script_tiempo_pdf.py`; aviso 1 resuelto).
 
 Tabla original de opciones (se conserva):
 
@@ -82,7 +82,7 @@ Tabla original de opciones (se conserva):
 | 1 | **Cumple (2 tamaños, no 3):** el encargo de ejecución pidió la cotización de más ítems (5) y la de menos (1). Generar el PDF: mediana 421 ms (83 %) y 373 ms (94 %); consultas 9 y 5 ms; render 6 y 3 ms [local] |
 | 2 | **Cumple:** importación de WeasyPrint 709 ms (880 ms en la primera corrida del script) [local] |
 | 3 | **«Costo de WeasyPrint, documentado».** Ninguna parte distinta de `write_pdf()` llega al 20 %. Sin causa corregible en código |
-| 4 | **Cumple en parte:** suite en verde (ver bitácora); `git diff --stat` sin `pedidos/`; **sin prueba del script** (prohibido tocar `pedidos/`) |
+| 4 | **Cumple:** suite en verde (ver bitácora); sin cambios en el código de la aplicación. ~~**sin prueba del script** (prohibido tocar `pedidos/`)~~ **Prueba agregada el 2026-12-01: `pedidos/tests/test_script_tiempo_pdf.py`** (aviso 1 resuelto; cubre negativa, descarte y mediana, salida sin datos personales y transacción deshecha; no cubre el PDF real ni los tiempos; detalle en la bitácora, aviso 1) |
 | 5 | **Cumple:** nota en AUD-05-033, definición y registro alineados con D1 y D2 |
 
 Falta para `Terminada`: la decisión del desarrollador y, opcional, la parte B (producción).
