@@ -1,7 +1,7 @@
 # Iteración 05-07 · Tiempo del PDF de cotización
 
 - **Épica:** 05 · Rendimiento del servidor
-- **Estado:** ~~Pendiente (redactada el 2026-12-01 como borrador 05-04; D1 a D6 abiertas)~~ **En revisión (2026-12-01).** D1 a D6 resueltas por el desarrollador [dicho]; medida en la réplica; sin código de la aplicación, etiqueta ni despliegue. Resultado: [evidencia-05-07](evidencia-05-07.md) y [bitacora-05-07](../../99_bitacora/epica-05-rendimiento/bitacora-05-07.md). **Número:** se redactó como 05-04 y se renombró a 05-07 por D2 = B (RDA-014 sin cambio; el renombre lo autorizó el desarrollador).
+- **Estado:** ~~Pendiente (redactada el 2026-12-01 como borrador 05-04; D1 a D6 abiertas)~~ ~~En revisión (2026-12-01).~~ **Terminada (2026-12-01)**, sin etiqueta ni despliegue: los cinco criterios cumplen y la parte B de producción está informada ([bitacora-05-07-cierre](../../99_bitacora/epica-05-rendimiento/bitacora-05-07-cierre.md)). Antes: En revisión. D1 a D6 resueltas por el desarrollador [dicho]; medida en la réplica; sin código de la aplicación, etiqueta ni despliegue. Resultado: [evidencia-05-07](evidencia-05-07.md) y [bitacora-05-07](../../99_bitacora/epica-05-rendimiento/bitacora-05-07.md). **Número:** se redactó como 05-04 y se renombró a 05-07 por D2 = B (RDA-014 sin cambio; el renombre lo autorizó el desarrollador).
 - **Origen:** pedido del desarrollador del 2026-12-01 [dicho]; tema: **AUD-05-033**, con destino **Épica 05 por excepción explícita a la RDA-022** (D3). Análisis: [bitacora-05-07-analisis](../../99_bitacora/epica-05-rendimiento/bitacora-05-07-analisis.md).
 - **Tipo:** **medición primero**, como la 05-03. Cambio de código **solo si** la medición señala una causa corregible con un cambio pequeño, y entonces con decisión aparte (D5). **Cero cambios en lo que ve el usuario** en la parte de medición.
 - **Depende de:** 05-03 Terminada (2026-12-01) [doc]. **No cambia las tres vistas ni las siete pantallas de la 05-06** (fijas desde la 05-00) [doc].
@@ -85,7 +85,7 @@ Tabla original de opciones (se conserva):
 | 4 | **Cumple:** suite en verde (ver bitácora); sin cambios en el código de la aplicación. ~~**sin prueba del script** (prohibido tocar `pedidos/`)~~ **Prueba agregada el 2026-12-01: `pedidos/tests/test_script_tiempo_pdf.py`** (aviso 1 resuelto; cubre negativa, descarte y mediana, salida sin datos personales y transacción deshecha; no cubre el PDF real ni los tiempos; detalle en la bitácora, aviso 1) |
 | 5 | **Cumple:** nota en AUD-05-033, definición y registro alineados con D1 y D2 |
 
-Falta para `Terminada`: la decisión del desarrollador y, opcional, la parte B (producción).
+~~Falta para `Terminada`: la decisión del desarrollador y, opcional, la parte B (producción).~~ **Cierre (2026-12-01):** parte B informada [consola]: 0 de 15 descargas fueron la primera petición tras un arranque; la primera descarga de PDF de cada proceso (9) tiene mediana 6,30 s y las en caliente (6), 1,82 s. Criterio 3 precisado: el costo mayor es la primera generación de cada proceso [inferido]. **Terminada**; detalle en [bitacora-05-07-cierre](../../99_bitacora/epica-05-rendimiento/bitacora-05-07-cierre.md).
 
 ## Regresiones y riesgos
 
