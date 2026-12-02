@@ -1,0 +1,161 @@
+# Evidencia 05-06 · Medición final del servidor
+
+- **Fecha del pedido:** 2026-12-01 (hora de Chile)
+- **Pedido por:** Claude Code (Opus 5.5), para que el desarrollador la complete. El agente consolida la respuesta en la bitácora de cierre.
+- **Iteración:** [05-06](iteracion-05-06-medicion-final-del-servidor.md). **Sin despliegue ni etiqueta** (D2 = A). **Estado: Pendiente de respuesta** (partes A y B).
+- **Para comparar con:** [evidencia-05-00](evidencia-05-00.md) y `linea-base-produccion.md`, sección 10.
+
+> **Privacidad (AUD-04-003, `AGENTS.md` 7.4):** solo conteos, horas, códigos, tiempos y rutas con `N`. **Ninguna IP, ninguna cadena de consulta, ninguna línea cruda del registro.** Los comandos de abajo ya imprimen así; aun así, mira la salida antes de pegarla.
+>
+> **Terminales:** **[PA · Bash]** consola Bash de PythonAnywhere; **[PC · PowerShell 7]** raíz del repositorio con `.venv`; **[PA · Panel]** Dashboard.
+>
+> **Horas:** `access.log` y el banner `Starting uWSGI` están en **UTC**; el prefijo de las líneas de `server.log`, en **hora de Chile** (UTC−3 en diciembre). Cada comando dice cuál usa.
+
+## Ventana «después» (D3)
+
+| Dato | Valor | Origen |
+| :--- | :---- | :----- |
+| Último despliegue que toca alguna de las siete pantallas | `v5.2-consultas-por-fila`, `Starting uWSGI` **14:11:37 hora de Chile = 17:11:37 UTC** del 2026-12-01 | [doc] `evidencia-05-02.md` |
+| ¿La 14-06 (`v14.5-abono-edicion`) toca alguna? | **No** [código]: `git diff --stat v5.2-consultas-por-fila v14.5-abono-edicion` cambia `forms.py` (`PedidoEdicionForm`), `views.py` (solo `crear_pedido` y `editar_pedido`), `pedido_form.html`, `index.js` y pruebas. `index.js` es estático: no entra en `response-time` del servidor [inferido] | [local, 2026-12-01] |
+| Reinicio de la 14-06 dentro de la ventana | 20:14:07 según `evidencia-14-06.md`, que la da en hora de Chile (23:14:07 UTC). **Zona por confirmar** con el banner (paso B0) | [doc] |
+| `DESDE_UTC` / `DESDE_CL` | `2026-12-01 17:11:37` / `2026-12-01 14:11:37` | [cálculo] |
+| Cuándo se lee | **Una sola vez, entre el 2026-12-08 y el 2026-12-13** (D3, RDA-021). Renueva la web app antes del 2026-12-13, idealmente el mismo día | [dicho] |
+| Si la 14-07 despliega antes de la lectura | Su Reload es un arranque más dentro de la ventana. **Si además toca alguna de las siete pantallas**, la ventana parte de nuevo desde su `Starting uWSGI` (D7): avisa antes de leer | [dicho, D7] |
+
+## Parte A · Réplica: consultas por pantalla (D5) · [PC · PowerShell 7]
+
+**De día** (entre las 09:00 y las 20:00 de Chile): de noche el panel escribe dos veces y cambia su cifra (AUD-02-003). Con la réplica del 2026-11-27 (1.049 pedidos, 44 activos, 1.268 pagos, 49 deudores). Si el script informa otro volumen, **no sigas**: avisa, porque la réplica cambió.
+
+```powershell
+docker compose up -d
+$env:DB_NAME = "manzagrafica_replica"
+python scripts/diagnostico/consultas_por_pagina.py --replica --salida _planificacion/99_bitacora/epica-05-rendimiento/consultas-replica-05-06.txt
+Remove-Item Env:DB_NAME
+```
+
+Si tu `.env` define `DATABASE_URL`, esa variable manda sobre `DB_NAME`: corre el script con `DATABASE_URL` vacía solo en esa sesión (`$env:DATABASE_URL = ""` antes y `Remove-Item Env:DATABASE_URL` después), como hace el comando del servidor de pruebas de `AGENTS.md`, sección 5 [inferido: no consta cómo se corrió en la 05-00].
+
+| Dato | Respuesta |
+| :--- | :-------- |
+| Hora de la corrida (Chile) y `git describe --tags` local | Pendiente |
+| Volumen que imprime el script | Pendiente |
+| Archivo `consultas-replica-05-06.txt` creado | Pendiente |
+
+## Parte B · Producción (solo lectura) · [PA · Bash]
+
+### B0. Versión y arranques desde la ventana (banner UTC frente al prefijo)
+
+```bash
+cd "$PROYECTO"
+git describe --tags --exact-match
+S=/var/log/manzagrafica.pythonanywhere.com.server.log
+DESDE_CL="2026-12-01 14:11:37"
+ls -tr "$S"* | while read -r f; do zcat -f "$f"; done | grep -a 'Starting uWSGI' | awk -v d="$DESDE_CL" 'substr($0, 1, 19) >= d { b = "sin_banner"; if (match($0, /on \[[^]]*\]/)) b = substr($0, RSTART + 4, RLENGTH - 5); print substr($0, 1, 19) " | banner_utc=" b }'
+```
+
+Imprime una línea por arranque: el **prefijo** (Chile) y la hora **UTC** del banner. Nada más (sin IP ni `pid`). **Probado [local]** con un `server.log` inventado, rotado y comprimido, con IP y `pid` falsos: 2 arranques, 0 IP. Luego, el comando de la sección 5 de `docs/operacion/arranque-en-frio.md` con el mismo `DESDE_CL` (`aplicacion_lista` y `ready_in` de cada arranque).
+
+| Dato | Respuesta |
+| :--- | :-------- |
+| `git describe --tags --exact-match` | Pendiente |
+| Arranques: prefijo y `banner_utc` de cada uno | Pendiente |
+| Diferencia prefijo − banner (esperada: −3 h exactas; anota si hay segundos de diferencia) | Pendiente |
+| `aplicacion_lista` y `ready_in` por arranque; ¿con clic de recarga? | Pendiente |
+
+### B1. Función de lectura de `access.log` con filtro de fecha UTC
+
+Copia el bloque completo una vez por sesión. Recorre `access.log` y sus rotados del más antiguo al más nuevo (`ls -tr`), comprimidos o no (`zcat -f`), deja solo las líneas con hora UTC ≥ `DESDE_UTC` e imprime cada una ya limpia: `fecha hora_UTC método /ruta/N/ código response-time`. **Sin IP, sin cadena de consulta, números de la ruta cambiados por `N`.**
+
+```bash
+D=manzagrafica.pythonanywhere.com; L=/var/log
+DESDE_UTC="2026-12-01 17:11:37"
+leer_access() { ls -tr "$L/$D".access.log* | while read -r f; do zcat -f "$f"; done; }
+access_desde() {
+  leer_access | awk -v d="$DESDE_UTC" '
+    BEGIN { split("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec", m, " "); for (i = 1; i <= 12; i++) M[m[i]] = sprintf("%02d", i) }
+    match($0, /\[[0-9][0-9]\/[A-Z][a-z][a-z]\/[0-9][0-9][0-9][0-9]:[0-9][0-9]:[0-9][0-9]:[0-9][0-9]/) {
+      t = substr($0, RSTART + 1, 20)
+      k = substr(t, 8, 4) "-" M[substr(t, 4, 3)] "-" substr(t, 1, 2) " " substr(t, 13, 8)
+      if (k < d) next
+      if (!match($0, /"(GET|POST|HEAD) [^ "?]*/)) next
+      split(substr($0, RSTART + 1, RLENGTH - 1), q, " ")
+      ruta = q[2]; while (gsub(/\/[0-9]+\//, "/N/", ruta)) {}; gsub(/\/[0-9]+$/, "/N", ruta)
+      c = "-"; if (match($0, /" [0-9][0-9][0-9] /)) c = substr($0, RSTART + 2, 3)
+      rt = "-"; if (match($0, /response-time=[0-9.]+/)) rt = substr($0, RSTART + 14, RLENGTH - 14)
+      print k, q[1], ruta, c, rt
+    }'
+}
+A="$(access_desde)"
+echo "$A" | head -n 3
+```
+
+Mira las 3 líneas antes de seguir: deben verse como `2026-12-01 17:12:05 GET /pedidos/lista/ 200 0.105`. Si sale vacío o distinto, **detente y avísame** (el formato de la línea real no consta en ningún documento; el filtro usa el mismo patrón que los comandos de la 05-00, que sí funcionaron).
+
+**Probado [local]** (2026-12-01, GNU Awk 5.0.0) con un `access.log` inventado: activo, rotado `.1` y rotado `.2.gz`; IPv4 e IPv6 falsas; cadenas de consulta con nombre y teléfono falsos; ids anidados (`/N/N/pdf/`); una línea 1 s antes del borde y otra justo en el borde; cambio de mes y de año; una línea basura. Resultado: 7 de 7 líneas esperadas, en orden, la del borde incluida y la anterior excluida; **0 IP, 0 `?`, 0 texto de consulta**. Mismo `awk` sin extensiones de GNU (sin `asort`); no consta si el del servidor es igual.
+
+### B2. Resumen de las siete pantallas y desconexiones
+
+Con `A` ya definida en la misma sesión:
+
+```bash
+total_y_499() { echo "$A" | awk '$4 !~ /^\/(static|media)\// && $4 !~ /favicon|robots\.txt/ {n++; if ($5 == 499) c++} END {printf "TOTAL peticiones=%d 499=%d\n", n, c + 0}'; }
+pantalla() {
+  local r="^($2)\$" t
+  t=$(echo "$A" | awk -v r="$r" '$3 == "GET" && $4 ~ r {t++; if ($5 == 499) k++} END {print t + 0, k + 0}')
+  echo "$A" | awk -v r="$r" '$3 == "GET" && $4 ~ r && $5 == 200 && $6 != "-" {print $6}' | sort -n \
+   | awk -v nom="$1" -v t="$t" '{a[NR] = $1} END {
+       split(t, x, " "); printf "%s peticiones=%d 499=%d n200=%d", nom, x[1], x[2], NR
+       if (NR == 0) { print " mediana=sin_datos"; exit }
+       printf " mediana=%s", a[int((NR + 1) / 2)]
+       if (NR < 20) { print " p95=no_comparable max=no_comparable"; exit }
+       i = int(NR * 0.95); if (i < NR * 0.95) i++; printf " p95=%s max=%s\n", a[i], a[NR] }'
+}
+total_y_499
+pantalla detalle_pedido '/N/'
+pantalla listado '/pedidos/lista/'
+pantalla trabajo_semanal '/pedidos/trabajo-semanal/'
+pantalla panel '/'
+pantalla estadisticas_pagos '/pagos/estadisticas/'
+pantalla detalle_pago '/pagos/detalle/N/'
+pantalla formulario_pago_con_pedido '/pagos/ingresar/N/'
+pantalla formulario_pago_sin_pedido '/pagos/ingresar/'
+echo "--- 499 por ruta"; echo "$A" | awk '$5 == 499 {print $3, $4}' | sort | uniq -c | sort -rn
+echo "--- mayores de 2 s (UTC)"; echo "$A" | awk '$6 != "-" && $6 + 0 > 2 {print $1, $2, $3, $4, $5, $6}'
+```
+
+- **Mismo método que la 05-00:** `TOTAL` sin estáticos, `favicon` ni `robots.txt` (B1); tiempos solo de respuestas 200; mediana y p95 con la fórmula de `rt()` (C4). **D4:** con n < 20 imprime `no_comparable` en p95 y máximo.
+- **Probado [local]** sobre el mismo log inventado más 25 respuestas del listado: `TOTAL` 31, mediana 0,130 y p95 0,240 (cuadran con el cálculo a mano), el `POST` del formulario no cuenta como pantalla y las pantallas sin datos dicen `sin_datos`.
+
+### B3. Desconexiones en `server.log` desde la ventana (hora de Chile)
+
+```bash
+ls -tr "$S"* | while read -r f; do zcat -f "$f"; done | awk -v d="$DESDE_CL" '/^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9] / && substr($0, 1, 19) >= d && /Broken pipe|SIGPIPE|write error/ { k = substr($0, 1, 10); x[k] = 1; if (/Broken pipe/) b[k]++; if (/SIGPIPE/) s[k]++; if (/write error/) w[k]++ } END { for (k in x) printf "%s broken_pipe=%d sigpipe=%d write_error=%d\n", k, b[k] + 0, s[k] + 0, w[k] + 0 }' | sort
+```
+
+Es el C2 de la 05-00 con el filtro `DESDE_CL`. Imprime solo fecha y conteos.
+
+### B4. Registro más antiguo que queda (para AUD-05-035, D6)
+
+```bash
+f=$(ls -tr "$S"* | head -n 1); zcat -f "$f" | grep -aEm1 '^20[0-9]{2}-' | cut -c1-19
+```
+
+Si la fecha es posterior al 2026-10-27, los arranques de ese día ya no se pueden leer y AUD-05-035 queda propuesto como **«no verificable»**.
+
+### B5. CPU · [PA · Panel]
+
+Porcentaje de la cuota de 100 s en el Dashboard **antes** de B0 y **después** de B4.
+
+## Qué informar al agente
+
+| Dato | Formato | Respuesta |
+| :--- | :------ | :-------- |
+| Fecha y hora de la lectura | Chile y UTC | Pendiente |
+| Versión (B0) | Etiqueta | Pendiente |
+| Arranques (B0) | Prefijo, `banner_utc`, `aplicacion_lista`, `ready_in`, con o sin clic | Pendiente |
+| Muestra de `access_desde` (B1) | «Se ve como el ejemplo: sí/no» (no pegues las líneas) | Pendiente |
+| `TOTAL` y las ocho líneas de `pantalla` (B2) | Tal cual salen | Pendiente |
+| 499 por ruta y mayores de 2 s (B2) | Tal cual salen | Pendiente |
+| Desconexiones por día (B3) | Tal cual salen | Pendiente |
+| Registro más antiguo (B4) | Fecha y hora | Pendiente |
+| CPU (B5) | % antes y después | Pendiente |

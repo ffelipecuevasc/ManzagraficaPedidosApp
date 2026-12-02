@@ -61,6 +61,8 @@ uWSGI escribe en cada arranque `WSGI app 0 (mountpoint='') ready in N seconds �
 
 **Advertencia del 2026-12-01:** este reparto usa la hora del prefijo de `Starting uWSGI`. El día 0 de la 05-01 mostró que las líneas de un arranque pueden compartir el prefijo aunque entre ellas haya ≈ 2 s (sección 2.4) [consola]. Si el prefijo es la hora en que se escribió el bloque [inferido], `Starting uWSGI` pudo empezar antes de lo que dice su prefijo, y entonces el tramo 1 sería más corto y los tramos 2 + 3 más largos. Para confirmarlo hay que comparar con la hora UTC que el banner trae entre corchetes. Queda para la 05-06 o para una lectura a demanda.
 
+**Aclaración de zonas horarias (2026-12-01, 05-07 y 05-06):** el **prefijo** de cada línea de `server.log` está en **hora de Chile**; el **banner** `Starting uWSGI … on [ … ]` y `access.log` están en **UTC**. En noviembre y diciembre (horario de verano, UTC−3) el prefijo es el banner **menos 3 horas** [consola, 05-07]. Al cruzar un arranque de `server.log` con `access.log`, suma 3 horas al prefijo. Lo que sigue abierto es si, descontadas esas 3 horas, el prefijo y el banner difieren en segundos: lo mide la lectura de la 05-06 (`evidencia-05-06.md`, B0).
+
 ### 2.4 Día 0 de la 05-01 [consola, 2026-12-01]
 
 Primer arranque con la línea nueva, después del Reload del despliegue `v5.1-arranque-medido`:

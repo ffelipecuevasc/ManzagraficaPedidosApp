@@ -1,10 +1,10 @@
 # Iteración 05-06 · Medición final del servidor
 
 - **Épica:** 05 · Rendimiento del servidor
-- **Estado:** **Pendiente (redactada el 2026-12-01; decisiones D1 a D7 abiertas, `PENDIENTE_DESARROLLADOR`).** No se ejecuta hasta que el desarrollador resuelva las decisiones y lo indique. Análisis: [bitacora-05-06-analisis](../../99_bitacora/epica-05-rendimiento/bitacora-05-06-analisis.md).
+- **Estado:** ~~**Pendiente (redactada el 2026-12-01; decisiones D1 a D7 abiertas, `PENDIENTE_DESARROLLADOR`).**~~ **En curso (2026-12-01, noche).** D1 a D7 resueltas por el desarrollador (sección «Decisiones resueltas»). Hecho en local: filtro de fecha UTC y comandos de producción probados con registros inventados ([evidencia-05-06](evidencia-05-06.md)), corrección de `arranque-en-frio.md`. **Falta:** la réplica de día (parte A, no se corrió: era de noche) y la lectura de producción (parte B, una sola vez entre el 2026-12-08 y el 2026-12-13). Bitácoras: [análisis](../../99_bitacora/epica-05-rendimiento/bitacora-05-06-analisis.md), [ejecución local](../../99_bitacora/epica-05-rendimiento/bitacora-05-06.md).
 - **Origen:** segunda mitad de la subfase 5.6 del plan; alcance 6 y criterio de término de la épica [doc].
 - **Tipo:** medición y documentación. **Sin código de la aplicación, sin migración** [inferido de D2 = A; ver D2].
-- **Depende de:** 05-00, 05-01, 05-02, 05-03 y 05-07 `Terminadas` [doc]. **Orden con la 14-07:** ver D7.
+- **Depende de:** 05-00, 05-01, 05-02, 05-03 y 05-07 `Terminadas` [doc]. **Orden con la 14-07:** ~~ver D7~~ la 05-06 va antes (D7, decisión del desarrollador).
 - **Versión en producción:** **`v14.5-abono-edicion`** (`a9c2c93`, un `Starting uWSGI` a las 20:14:07 del 2026-12-01) según el registro [doc, `registro-pendientes.md:6`]. **No** `v5.2-consultas-por-fila`, como dice el encargo (aviso 1 del análisis). Se confirma con `git describe --tags --exact-match` en el paso 1.
 - **RDA relacionadas:** RDA-004 (CPU de consola: 100 s diarios), RDA-007 (un despliegue, un propósito), RDA-014 (05-04 y 05-05 sin uso), RDA-021 (día 0, sin esperas), RDA-022 (gravedad; la 14-07 deriva de un hallazgo Crítico).
 - **Hallazgos que toca:** AUD-04-004 (desconexiones por ruta, nota final) y AUD-01-008 (ya Resuelto; solo cifra final). AUD-05-035: ver D6.
@@ -48,6 +48,30 @@ Repetir la medición de la 05-00 con el mismo método, las mismas tres vistas y 
 | D5 | Consultas «después» | **A.** Correr de nuevo `scripts/diagnostico/consultas_por_pagina.py` en modo réplica con el código vigente (`v14.5`), **misma réplica** (volcado del 2026-11-27, 1.049 pedidos) y **de día** (el panel cambia de noche, AUD-02-003). **B.** Usar `consultas-replica-05-02.txt` como «después» | **A.** La 14-06 cambió código después de esa corrida; con la misma réplica se cumple «mismo volumen declarado». Si la réplica se refrescó, se declara el volumen nuevo y la comparación vale solo como referencia |
 | D6 | Pendientes que arrastra la épica | **A.** Entra aquí la **lectura** banner UTC frente a prefijo de `server.log` (`arranque-en-frio.md` 2.3 lo dejó «para la 05-06») y la **corrección** de `docs/operacion/arranque-en-frio.md` (aviso 2 de la 05-07). Queda **fuera**: el candidato sin número del PDF (necesita RDA y otro propósito) y AUD-05-035 (se anota si los registros aún cubren el 2026-10-27; si no, se propone dejarlo «no verificable»). **B.** Todo fuera; la 05-06 solo compara | **A.** Es documentación y una lectura que se hace con la misma consola; no despliega nada (RDA-007 no aplica). Los registros de la 05-07 empezaban el 2026-11-01 [doc]: el 2026-10-27 probablemente ya rotó [inferido] |
 | D7 | Orden frente a la 14-07 | **A.** La 14-07 primero (sigue de un hallazgo Crítico, RDA-022); la 05-06 después, con la lectura de D3. **B.** La 05-06 primero | **A.** El registro ya fija la 14-07 como siguiente [doc]; la 05-06 no compite con ella por la consola si se hacen en días distintos (RDA-004) |
+
+## Decisiones resueltas (2026-12-01, hora de Chile) [dicho]
+
+| # | Decisión | Efecto |
+| :- | :------- | :----- |
+| D1 | **B**, por vista intervenida | Reducción medida donde hubo cambio; «sin empeoramiento» en listado y trabajo semanal, con la medición de la 05-02 y la 05-03 |
+| D2 | **A**, solo medición | Sin respaldo, etiqueta ni despliegue |
+| D3 | La ventana parte del **último despliegue que toque las siete pantallas** | Es la 05-02: 14:11:37 Chile = 17:11:37 UTC del 2026-12-01. La 14-06 no las toca [código, `git diff --stat`]. Una sola lectura entre el 2026-12-08 y el 2026-12-13 |
+| D4 | Mediana siempre; p95 y máximo solo con n ≥ 20 | Implementado en el comando `pantalla` de la evidencia |
+| D5 | Repetir el script en la misma réplica, de día, con el código actual | Parte A de la evidencia |
+| D6 | Entran la corrección de `arranque-en-frio.md` y la comparación UTC; el PDF va aparte; AUD-05-035 se **propone** «no verificable», sin cerrarlo | Corrección hecha; comparación en B0; registro más antiguo en B4 |
+| D7 | **La 05-06 va antes que la 14-07** (contra la recomendación A del agente) | Si la 14-07 despliega antes de la lectura y toca alguna de las siete pantallas, **parte la ventana**: la lectura empieza en su `Starting uWSGI`. Si no las toca, su Reload es un arranque más |
+
+## Tablas «después» (Pendiente: sin cifras hasta las partes A y B)
+
+| Pantalla | Consultas réplica antes (05-00) → después | `response-time` antes (mediana · p95 · máx, n) → después | 499 antes → después |
+| :------- | :---------------------------------------- | :------------------------------------------------------- | :------------------ |
+| Detalle de pedido | 9 / 10 / 13 → Pendiente | 0,114 · 0,392 · 2,2 (969) → Pendiente | 1 de 971 → Pendiente |
+| Listado | 5 → Pendiente | 0,105 · 0,827 · 5,659 (884) → Pendiente | 5 de 893 → Pendiente |
+| Trabajo semanal | 8 → Pendiente | 0,145 · 0,739 · 1,906 (144) → Pendiente | 2 de 146 → Pendiente |
+| Panel | 5 de día → Pendiente | 0,442 · 1,792 · 5,288 (62) → Pendiente | 2 de 81 → Pendiente |
+| Estadísticas de pagos | 104 → Pendiente | sin valor (1) → Pendiente | 0 de 1 → Pendiente |
+| Detalle de pago | 8 → Pendiente | no informado (3) → Pendiente | 0 de 3 → Pendiente |
+| Formulario de pago (con / sin pedido) | 9 / 6 → Pendiente | 0,120 · 1,114 · 6,643 (87, suma) → Pendiente | 0 de 81 / 1 de 7 → Pendiente |
 
 ## Pasos de ejecución (suponen D1 = B, D2 = A, D3 = A, D4 = A, D5 = A, D6 = A, D7 = A)
 
