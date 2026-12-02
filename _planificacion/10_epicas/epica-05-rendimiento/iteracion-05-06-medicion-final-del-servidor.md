@@ -1,7 +1,7 @@
 # Iteración 05-06 · Medición final del servidor
 
 - **Épica:** 05 · Rendimiento del servidor
-- **Estado:** ~~**Pendiente (redactada el 2026-12-01; decisiones D1 a D7 abiertas, `PENDIENTE_DESARROLLADOR`).**~~ **En curso (2026-12-01, noche).** D1 a D7 resueltas por el desarrollador (sección «Decisiones resueltas»). Hecho en local: filtro de fecha UTC y comandos de producción probados con registros inventados ([evidencia-05-06](evidencia-05-06.md)), corrección de `arranque-en-frio.md`. **Falta:** la réplica de día (parte A, no se corrió: era de noche) y la lectura de producción (parte B, una sola vez entre el 2026-12-08 y el 2026-12-13). Bitácoras: [análisis](../../99_bitacora/epica-05-rendimiento/bitacora-05-06-analisis.md), [ejecución local](../../99_bitacora/epica-05-rendimiento/bitacora-05-06.md).
+- **Estado:** ~~**Pendiente (redactada el 2026-12-01; decisiones D1 a D7 abiertas, `PENDIENTE_DESARROLLADOR`).**~~ **En curso (2026-12-01, noche).** D1 a D7 resueltas por el desarrollador (sección «Decisiones resueltas»). Hecho en local: filtro de fecha UTC y comandos de producción probados con registros inventados ([evidencia-05-06](evidencia-05-06.md)), corrección de `arranque-en-frio.md`. ~~**Falta:** la réplica de día (parte A, no se corrió: era de noche) y la lectura~~ **Parte A informada (2026-12-01, 22:29, corrida de noche; [bitácora](../../99_bitacora/epica-05-rendimiento/bitacora-05-06-parte-a.md)); el panel no es comparable y su repetición de día es opcional. Falta** la lectura de producción (parte B, una sola vez entre el 2026-12-08 y el 2026-12-13). Bitácoras: [análisis](../../99_bitacora/epica-05-rendimiento/bitacora-05-06-analisis.md), [ejecución local](../../99_bitacora/epica-05-rendimiento/bitacora-05-06.md).
 - **Origen:** segunda mitad de la subfase 5.6 del plan; alcance 6 y criterio de término de la épica [doc].
 - **Tipo:** medición y documentación. **Sin código de la aplicación, sin migración** [inferido de D2 = A; ver D2].
 - **Depende de:** 05-00, 05-01, 05-02, 05-03 y 05-07 `Terminadas` [doc]. **Orden con la 14-07:** ~~ver D7~~ la 05-06 va antes (D7, decisión del desarrollador).
@@ -65,13 +65,15 @@ Repetir la medición de la 05-00 con el mismo método, las mismas tres vistas y 
 
 | Pantalla | Consultas réplica antes (05-00) → después | `response-time` antes (mediana · p95 · máx, n) → después | 499 antes → después |
 | :------- | :---------------------------------------- | :------------------------------------------------------- | :------------------ |
-| Detalle de pedido | 9 / 10 / 13 → Pendiente | 0,114 · 0,392 · 2,2 (969) → Pendiente | 1 de 971 → Pendiente |
-| Listado | 5 → Pendiente | 0,105 · 0,827 · 5,659 (884) → Pendiente | 5 de 893 → Pendiente |
-| Trabajo semanal | 8 → Pendiente | 0,145 · 0,739 · 1,906 (144) → Pendiente | 2 de 146 → Pendiente |
-| Panel | 5 de día → Pendiente | 0,442 · 1,792 · 5,288 (62) → Pendiente | 2 de 81 → Pendiente |
-| Estadísticas de pagos | 104 → Pendiente | sin valor (1) → Pendiente | 0 de 1 → Pendiente |
-| Detalle de pago | 8 → Pendiente | no informado (3) → Pendiente | 0 de 3 → Pendiente |
-| Formulario de pago (con / sin pedido) | 9 / 6 → Pendiente | 0,120 · 1,114 · 6,643 (87, suma) → Pendiente | 0 de 81 / 1 de 7 → Pendiente |
+| Detalle de pedido | 9 / 10 / 13 → **6 / 7 / 10** | 0,114 · 0,392 · 2,2 (969) → Pendiente | 1 de 971 → Pendiente |
+| Listado | 5 → **5** | 0,105 · 0,827 · 5,659 (884) → Pendiente | 5 de 893 → Pendiente |
+| Trabajo semanal | 8 → **8** | 0,145 · 0,739 · 1,906 (144) → Pendiente | 2 de 146 → Pendiente |
+| Panel | 11 (noche; 5 de día) → **no comparable (corrida de noche)** | 0,442 · 1,792 · 5,288 (62) → Pendiente | 2 de 81 → Pendiente |
+| Estadísticas de pagos | 104 → **6** | sin valor (1) → Pendiente | 0 de 1 → Pendiente |
+| Detalle de pago | 8 → **6** | no informado (3) → Pendiente | 0 de 3 → Pendiente |
+| Formulario de pago (con / sin pedido) | 9 / 6 → **7 / 6** | 0,120 · 1,114 · 6,643 (87, suma) → Pendiente | 0 de 81 / 1 de 7 → Pendiente |
+
+Consultas «después» [consola, 2026-12-01 22:29, parte A de la [evidencia](evidencia-05-06.md)]: iguales al cierre de la 05-02 en todas las filas comparables. Los ms de la réplica son indicativos y no entran en el veredicto.
 
 ## Pasos de ejecución (suponen D1 = B, D2 = A, D3 = A, D4 = A, D5 = A, D6 = A, D7 = A)
 

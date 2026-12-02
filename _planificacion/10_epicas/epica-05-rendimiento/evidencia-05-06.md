@@ -2,7 +2,7 @@
 
 - **Fecha del pedido:** 2026-12-01 (hora de Chile)
 - **Pedido por:** Claude Code (Opus 5.5), para que el desarrollador la complete. El agente consolida la respuesta en la bitácora de cierre.
-- **Iteración:** [05-06](iteracion-05-06-medicion-final-del-servidor.md). **Sin despliegue ni etiqueta** (D2 = A). **Estado: Pendiente de respuesta** (partes A y B).
+- **Iteración:** [05-06](iteracion-05-06-medicion-final-del-servidor.md). **Sin despliegue ni etiqueta** (D2 = A). ~~**Estado: Pendiente de respuesta** (partes A y B).~~ **Estado (2026-12-01, 22:29): parte A informada; parte B pendiente** (una lectura entre el 2026-12-08 y el 2026-12-13).
 - **Para comparar con:** [evidencia-05-00](evidencia-05-00.md) y `linea-base-produccion.md`, sección 10.
 
 > **Privacidad (AUD-04-003, `AGENTS.md` 7.4):** solo conteos, horas, códigos, tiempos y rutas con `N`. **Ninguna IP, ninguna cadena de consulta, ninguna línea cruda del registro.** Los comandos de abajo ya imprimen así; aun así, mira la salida antes de pegarla.
@@ -37,9 +37,30 @@ Si tu `.env` define `DATABASE_URL`, esa variable manda sobre `DB_NAME`: corre el
 
 | Dato | Respuesta |
 | :--- | :-------- |
-| Hora de la corrida (Chile) y `git describe --tags` local | Pendiente |
-| Volumen que imprime el script | Pendiente |
-| Archivo `consultas-replica-05-06.txt` creado | Pendiente |
+| Hora de la corrida (Chile) y `git describe --tags` local | **2026-12-01 22:29:24** (de noche: fuera del rango de D5) · `v14.5-abono-edicion-3-g41f1327`; `DATABASE_URL` no definida, `DB_NAME=manzagrafica_replica` [consola] |
+| Volumen que imprime el script | **1.049 pedidos (44 activos), 1.268 pagos, 49 deudores**: coincide con la 05-00 y la 05-02. Escrituras confirmadas: 0 y 0 [consola] |
+| Archivo `consultas-replica-05-06.txt` creado | **Sí**, 3.680 bytes [dicho]; **sin commitear** al 2026-12-01 |
+
+### A1. Consultas por pantalla: antes, cierre de la 05-02 y ahora (2.ª llamada)
+
+Fuentes: `consultas-replica-05-00.txt` (antes), `consultas-replica-05-02.txt` (cierre de la 05-02) y `consultas-replica-05-06.txt` (ahora), en `99_bitacora/epica-05-rendimiento/`. Misma réplica y mismo volumen.
+
+| Pantalla | Caso | Antes (05-00) | Cierre 05-02 | Ahora (05-06) | ¿Igual a la 05-02? | ms ahora, mediana / máx (**indicativo: hora de la corrida y carga de la máquina**) |
+| :------- | :--- | ------------: | -----------: | ------------: | :----------------- | :------------------------------------------------------------------------------ |
+| Detalle de pedido | sin pagos | 9 | 6 | 6 | Sí | 14 / 16 |
+| Detalle de pedido | con más pagos | 10 | 7 | 7 | Sí | 17 / 23 |
+| Detalle de pedido | con más ítems | 13 | 10 | 10 | Sí | 19 / 23 |
+| Listado de pedidos | página completa | 5 | 5 | 5 | Sí | 32 / 39 |
+| Trabajo semanal | sin filtros | 8 | 8 | 8 | Sí | 58 / 62 |
+| Panel | sin filtros | 11 (noche) | 5 (de día) | 11 (noche) | **No comparable (corrida de noche)** | 61 / 70 |
+| Estadísticas de pagos | 49 deudores | 104 | 6 | 6 | Sí | 56 / 105 |
+| Detalle de pago | pedido con más pagos | 8 | 6 | 6 | Sí | 13 / 14 |
+| Formulario de pago | con pedido | 9 | 7 | 7 | Sí | 17 / 18 |
+| Formulario de pago | selector general | 6 | 6 | 6 | Sí | 156 / 338 |
+
+- **Las consultas coinciden con el cierre de la 05-02 en las nueve filas comparables**, como se esperaba: la 14-06 no toca estas pantallas [inferido, coherente con el `git diff --stat` de la bitácora de ejecución]. En la 1.ª llamada también coinciden, salvo el panel (11 en las tres corridas).
+- **Panel:** en la 05-00 y en esta corrida, que fueron de noche, escribió también en la 2.ª llamada (AUD-01-006, AUD-02-003); de día la 2.ª cuesta 5. **Opcional, sin darla por hecha:** repetir solo el panel de día (09:00 a 20:00 de Chile).
+- **Límite de los ms:** con las mismas consultas, esta corrida tardó más que la de la 05-02 (listado 32 frente a 12 ms, trabajo semanal 58 frente a 23, estadísticas 56 frente a 43) [consola]; la causa más probable es la carga de la máquina [inferido]. **Los ms de la réplica no sirven para concluir mejora ni empeoramiento:** las consultas son deterministas, y el tiempo de respuesta del criterio de término se compara con producción (parte B).
 
 ## Parte B · Producción (solo lectura) · [PA · Bash]
 

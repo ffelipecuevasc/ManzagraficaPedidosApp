@@ -1,0 +1,24 @@
+Consultas por pantalla · iteración 05-00 · modo réplica (solo lectura)
+Fecha: 2026-12-01 · Python 3.13.0 · Django 6.0.1 · MySQL 8.0.46 · base: manzagrafica_replica
+Se usó un usuario activo existente (no se imprime). Todo corrió dentro de una transacción que se deshizo: nada quedó escrito.
+Cada pantalla se pide dos veces; «1.ª» y «2.ª» son las consultas de cada llamada.
+
+Volumen de la réplica: 1049 pedidos (44 activos), 1268 pagos, 49 deudores (49 con WhatsApp). El pedido con más pagos tiene 3 pagos y 1 ítems.
+
+| Pantalla              | Caso                         | Ruta                      | Volumen               | 1.ª | 2.ª | SELECT / INSERT / UPDATE / otras (2.ª) | Tiempo en ms, mediana y máximo de 10 |
+| :-------------------- | :--------------------------- | :------------------------ | :-------------------- | --: | --: | :------------------------------------- | :----------------------------------- |
+| Panel                 | sin filtros                  | /                         | 1049 pedidos          |  11 |  11 | 10 / 1 / 0 / 0                         | 61 / 70                              |
+| Listado de pedidos    | página completa              | /pedidos/lista/           | 10 filas en la página |   5 |   5 | 5 / 0 / 0 / 0                          | 32 / 39                              |
+| Trabajo semanal       | sin filtros                  | /pedidos/trabajo-semanal/ | 44 pedidos activos    |   8 |   8 | 8 / 0 / 0 / 0                          | 58 / 62                              |
+| Estadísticas de pagos | datos reales                 | /pagos/estadisticas/      | 49 deudores           |   6 |   6 | 6 / 0 / 0 / 0                          | 56 / 105                             |
+| Formulario de pago    | selector general             | /pagos/ingresar/          | 1049 pedidos          |   6 |   6 | 3 / 0 / 1 / 2                          | 156 / 338                            |
+| Detalle de pedido     | sin pagos                    | /N/                       | 0 pagos               |   6 |   6 | 6 / 0 / 0 / 0                          | 14 / 16                              |
+| Detalle de pedido     | con más pagos                | /N/                       | 3 pagos               |   7 |   7 | 7 / 0 / 0 / 0                          | 17 / 23                              |
+| Detalle de pedido     | con más ítems                | /N/                       | 4 ítems               |  10 |  10 | 10 / 0 / 0 / 0                         | 19 / 23                              |
+| Detalle de pago       | del pedido con más pagos     | /pagos/detalle/N/         | 3 pagos del pedido    |   6 |   6 | 6 / 0 / 0 / 0                          | 13 / 14                              |
+| Formulario de pago    | con pedido (el de más pagos) | /pagos/ingresar/N/        | 3 pagos del pedido    |   7 |   7 | 4 / 0 / 1 / 2                          | 17 / 18                              |
+
+Panel: la escritura del día (INSERT en el historial) en la 1.ª llamada: sí (INSERT en la 1.ª: 1; en la 2.ª: 1). Se deshizo con el resto.
+ATENCIÓN: el panel también escribió en la 2.ª llamada. Es el defecto conocido de la fecha UTC (AUD-01-006 y AUD-02-003, que corrige la 06-01): ocurre en las últimas horas de la noche en Chile, cuando la fecha UTC ya es la del día siguiente. De día la 2.ª llamada del panel cuesta 5 consultas; con este defecto, 11. Las cifras del panel dependen de la hora de la corrida.
+Escrituras que quedaron confirmadas (historial, sesiones): 0, 0.
+Estadísticas de pagos: es el caso real de la réplica; el peor y el mejor caso se miden en modo fábrica.
