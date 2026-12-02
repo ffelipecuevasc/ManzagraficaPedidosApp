@@ -2,7 +2,7 @@
 
 - **Fecha del pedido:** 2026-12-01 (hora de Chile)
 - **Pedido por:** Claude Code (Opus 5.5), para que el desarrollador la complete. El agente consolida la respuesta en la bitácora de cierre.
-- **Iteración:** [05-06](iteracion-05-06-medicion-final-del-servidor.md). **Sin despliegue ni etiqueta** (D2 = A). ~~**Estado: Pendiente de respuesta** (partes A y B).~~ **Estado (2026-12-01, 22:29): parte A informada; parte B pendiente** (una lectura entre el 2026-12-08 y el 2026-12-13).
+- **Iteración:** [05-06](iteracion-05-06-medicion-final-del-servidor.md). **Sin despliegue ni etiqueta** (D2 = A). ~~**Estado: Pendiente de respuesta** (partes A y B).~~ **Estado (2026-12-01, 22:29): parte A informada; parte B pendiente** (~~una lectura entre el 2026-12-08 y el 2026-12-13~~ **cambio del 2026-12-01:** una sola lectura el 2026-12-02 al cierre del día laboral, hora de Chile).
 - **Para comparar con:** [evidencia-05-00](evidencia-05-00.md) y `linea-base-produccion.md`, sección 10.
 
 > **Privacidad (AUD-04-003, `AGENTS.md` 7.4):** solo conteos, horas, códigos, tiempos y rutas con `N`. **Ninguna IP, ninguna cadena de consulta, ninguna línea cruda del registro.** Los comandos de abajo ya imprimen así; aun así, mira la salida antes de pegarla.
@@ -19,8 +19,11 @@
 | ¿La 14-06 (`v14.5-abono-edicion`) toca alguna? | **No** [código]: `git diff --stat v5.2-consultas-por-fila v14.5-abono-edicion` cambia `forms.py` (`PedidoEdicionForm`), `views.py` (solo `crear_pedido` y `editar_pedido`), `pedido_form.html`, `index.js` y pruebas. `index.js` es estático: no entra en `response-time` del servidor [inferido] | [local, 2026-12-01] |
 | Reinicio de la 14-06 dentro de la ventana | 20:14:07 según `evidencia-14-06.md`, que la da en hora de Chile (23:14:07 UTC). **Zona por confirmar** con el banner (paso B0) | [doc] |
 | `DESDE_UTC` / `DESDE_CL` | `2026-12-01 17:11:37` / `2026-12-01 14:11:37` | [cálculo] |
-| Cuándo se lee | **Una sola vez, entre el 2026-12-08 y el 2026-12-13** (D3, RDA-021). Renueva la web app antes del 2026-12-13, idealmente el mismo día | [dicho] |
-| Si la 14-07 despliega antes de la lectura | Su Reload es un arranque más dentro de la ventana. **Si además toca alguna de las siete pantallas**, la ventana parte de nuevo desde su `Starting uWSGI` (D7): avisa antes de leer | [dicho, D7] |
+| Cuándo se lee | ~~**Una sola vez, entre el 2026-12-08 y el 2026-12-13** (D3, RDA-021). Renueva la web app antes del 2026-12-13, idealmente el mismo día~~ **Cambio del 2026-12-01:** **una sola vez, el 2026-12-02 al cierre del día laboral** (hora de Chile; la hora exacta se anota al leer). Ninguna regla fija la fecha: RDA-021 admite la lectura a demanda y «no concluyente» con pocos datos. La ventana sigue partiendo en 17:11:37 UTC del 2026-12-01 | [dicho] |
+| Web app | ~~Vence el 2026-12-13~~ Renovada hasta el **2027-01-01**: ya no condiciona la lectura | [dicho] |
+| **Condición previa a leer:** si la 14-07 despliega antes de la lectura | Su Reload es un arranque más dentro de la ventana. **Si además toca alguna de las siete pantallas**, la ventana parte de nuevo desde su `Starting uWSGI` (D7): avisa antes de leer y no corras B1 a B3 con este `DESDE` | [dicho, D7] |
+
+**Límite declarado (cuánto dato habrá con un día) [inferido, ritmo de la 05-00]:** peticiones por día ≈ 29 detalle de pedido, 26 listado, 4 trabajo semanal, 2,4 panel y 2,6 formulario de pago. Con ~1 día hábil, **solo el detalle de pedido y el listado llegan a n ≥ 20**; el trabajo semanal necesitaría ≈ 5 días y el panel y los formularios ≈ 8. Esas pantallas (y las estadísticas y el detalle de pago, casi sin uso) quedan con **mediana y `no_comparable` en p95 y máximo** (D4). Las desconexiones esperadas son 0 o 1: no concluyente. No se promete otra lectura.
 
 ## Parte A · Réplica: consultas por pantalla (D5) · [PC · PowerShell 7]
 
@@ -60,9 +63,12 @@ Fuentes: `consultas-replica-05-00.txt` (antes), `consultas-replica-05-02.txt` (c
 
 - **Las consultas coinciden con el cierre de la 05-02 en las nueve filas comparables**, como se esperaba: la 14-06 no toca estas pantallas [inferido, coherente con el `git diff --stat` de la bitácora de ejecución]. En la 1.ª llamada también coinciden, salvo el panel (11 en las tres corridas).
 - **Panel:** en la 05-00 y en esta corrida, que fueron de noche, escribió también en la 2.ª llamada (AUD-01-006, AUD-02-003); de día la 2.ª cuesta 5. **Opcional, sin darla por hecha:** repetir solo el panel de día (09:00 a 20:00 de Chile).
+- **Límite del «antes» del panel (2026-12-01) [inferido]:** la bitácora de la 05-00 dejó pendiente «la corrida limpia del panel antes de las 21:00»; el 11 de la 05-00 salió de una corrida nocturna (21:56) y el 5 «de día» venía de fábrica, no de la réplica. **No se presenta 11 → 5 como reducción del panel.** No afecta el veredicto: ninguna de las tres vistas depende del panel.
 - **Límite de los ms:** con las mismas consultas, esta corrida tardó más que la de la 05-02 (listado 32 frente a 12 ms, trabajo semanal 58 frente a 23, estadísticas 56 frente a 43) [consola]; la causa más probable es la carga de la máquina [inferido]. **Los ms de la réplica no sirven para concluir mejora ni empeoramiento:** las consultas son deterministas, y el tiempo de respuesta del criterio de término se compara con producción (parte B).
 
 ## Parte B · Producción (solo lectura) · [PA · Bash]
+
+**Cuándo:** ~~entre el 2026-12-08 y el 2026-12-13~~ el **2026-12-02, al cierre del día laboral** (cambio del 2026-12-01). **Antes de B0**, confirma la condición previa de la ventana (14-07, D7). B0 a B5 en la misma sesión.
 
 ### B0. Versión y arranques desde la ventana (banner UTC frente al prefijo)
 
@@ -171,7 +177,8 @@ Porcentaje de la cuota de 100 s en el Dashboard **antes** de B0 y **después** d
 
 | Dato | Formato | Respuesta |
 | :--- | :------ | :-------- |
-| Fecha y hora de la lectura | Chile y UTC | Pendiente |
+| Fecha y hora de la lectura (prevista: 2026-12-02, cierre del día laboral; ~~2026-12-08 a 2026-12-13~~) | Chile y UTC | Pendiente |
+| ¿La 14-07 desplegó antes de leer? ¿Toca alguna de las siete pantallas? | Sí/no y etiqueta | Pendiente |
 | Versión (B0) | Etiqueta | Pendiente |
 | Arranques (B0) | Prefijo, `banner_utc`, `aplicacion_lista`, `ready_in`, con o sin clic | Pendiente |
 | Muestra de `access_desde` (B1) | «Se ve como el ejemplo: sí/no» (no pegues las líneas) | Pendiente |

@@ -1,7 +1,7 @@
 # Iteración 05-06 · Medición final del servidor
 
 - **Épica:** 05 · Rendimiento del servidor
-- **Estado:** ~~**Pendiente (redactada el 2026-12-01; decisiones D1 a D7 abiertas, `PENDIENTE_DESARROLLADOR`).**~~ **En curso (2026-12-01, noche).** D1 a D7 resueltas por el desarrollador (sección «Decisiones resueltas»). Hecho en local: filtro de fecha UTC y comandos de producción probados con registros inventados ([evidencia-05-06](evidencia-05-06.md)), corrección de `arranque-en-frio.md`. ~~**Falta:** la réplica de día (parte A, no se corrió: era de noche) y la lectura~~ **Parte A informada (2026-12-01, 22:29, corrida de noche; [bitácora](../../99_bitacora/epica-05-rendimiento/bitacora-05-06-parte-a.md)); el panel no es comparable y su repetición de día es opcional. Falta** la lectura de producción (parte B, una sola vez entre el 2026-12-08 y el 2026-12-13). Bitácoras: [análisis](../../99_bitacora/epica-05-rendimiento/bitacora-05-06-analisis.md), [ejecución local](../../99_bitacora/epica-05-rendimiento/bitacora-05-06.md).
+- **Estado:** ~~**Pendiente (redactada el 2026-12-01; decisiones D1 a D7 abiertas, `PENDIENTE_DESARROLLADOR`).**~~ **En curso (2026-12-01, noche).** D1 a D7 resueltas por el desarrollador (sección «Decisiones resueltas»). Hecho en local: filtro de fecha UTC y comandos de producción probados con registros inventados ([evidencia-05-06](evidencia-05-06.md)), corrección de `arranque-en-frio.md`. ~~**Falta:** la réplica de día (parte A, no se corrió: era de noche) y la lectura~~ **Parte A informada (2026-12-01, 22:29, corrida de noche; [bitácora](../../99_bitacora/epica-05-rendimiento/bitacora-05-06-parte-a.md)); el panel no es comparable y su repetición de día es opcional. Falta** la lectura de producción (parte B, una sola vez ~~entre el 2026-12-08 y el 2026-12-13~~ el **2026-12-02 al cierre del día laboral**, hora de Chile; cambio del 2026-12-01 [dicho]). Bitácoras: [análisis](../../99_bitacora/epica-05-rendimiento/bitacora-05-06-analisis.md), [ejecución local](../../99_bitacora/epica-05-rendimiento/bitacora-05-06.md).
 - **Origen:** segunda mitad de la subfase 5.6 del plan; alcance 6 y criterio de término de la épica [doc].
 - **Tipo:** medición y documentación. **Sin código de la aplicación, sin migración** [inferido de D2 = A; ver D2].
 - **Depende de:** 05-00, 05-01, 05-02, 05-03 y 05-07 `Terminadas` [doc]. **Orden con la 14-07:** ~~ver D7~~ la 05-06 va antes (D7, decisión del desarrollador).
@@ -36,6 +36,7 @@ Repetir la medición de la 05-00 con el mismo método, las mismas tres vistas y 
 - Desconexiones: 16 en 34 días ≈ 0,47 por día. **Para llegar al umbral de 20 harían falta ≈ 43 días**; en las tres vistas, 8 en 34 días ≈ 0,24 por día.
 - Con una lectura a 1 a 7 días del despliegue se esperan **de 0 a 3 desconexiones** en total: **no concluyente por ruta**, como dice el criterio de término. La tasa del día 0 vale solo como referencia.
 - Tiempos: con 7 días, n ≈ 200 en detalle y listado (comparable) y **n ≈ 28 en trabajo semanal** (la mediana sirve; el p95 depende de 1 o 2 respuestas). Con 1 día, el trabajo semanal tendría n ≈ 4 y no se compara (D4).
+- **Límite declarado para la lectura del 2026-12-02 (cambio del 2026-12-01) [inferido]:** peticiones por día ≈ 29 detalle de pedido, 26 listado, 4 trabajo semanal, 2,4 panel, 2,6 formulario de pago. Con un día hábil **solo el detalle de pedido y el listado llegan a n ≥ 20**; el trabajo semanal necesitaría ≈ 5 días y el panel y los formularios ≈ 8. Las demás quedan con mediana y `no_comparable` en p95 y máximo (D4). No se promete otra lectura.
 
 ## Decisiones pendientes del desarrollador (`PENDIENTE_DESARROLLADOR`)
 
@@ -55,11 +56,11 @@ Repetir la medición de la 05-00 con el mismo método, las mismas tres vistas y 
 | :- | :------- | :----- |
 | D1 | **B**, por vista intervenida | Reducción medida donde hubo cambio; «sin empeoramiento» en listado y trabajo semanal, con la medición de la 05-02 y la 05-03 |
 | D2 | **A**, solo medición | Sin respaldo, etiqueta ni despliegue |
-| D3 | La ventana parte del **último despliegue que toque las siete pantallas** | Es la 05-02: 14:11:37 Chile = 17:11:37 UTC del 2026-12-01. La 14-06 no las toca [código, `git diff --stat`]. Una sola lectura entre el 2026-12-08 y el 2026-12-13 |
+| D3 | La ventana parte del **último despliegue que toque las siete pantallas** | Es la 05-02: 14:11:37 Chile = 17:11:37 UTC del 2026-12-01. La 14-06 no las toca [código, `git diff --stat`]. Una sola lectura ~~entre el 2026-12-08 y el 2026-12-13~~ el **2026-12-02 al cierre del día laboral** (cambio del 2026-12-01 [dicho]; ninguna regla fija la fecha: RDA-021 admite la lectura a demanda y «no concluyente» con pocos datos) |
 | D4 | Mediana siempre; p95 y máximo solo con n ≥ 20 | Implementado en el comando `pantalla` de la evidencia |
 | D5 | Repetir el script en la misma réplica, de día, con el código actual | Parte A de la evidencia |
 | D6 | Entran la corrección de `arranque-en-frio.md` y la comparación UTC; el PDF va aparte; AUD-05-035 se **propone** «no verificable», sin cerrarlo | Corrección hecha; comparación en B0; registro más antiguo en B4 |
-| D7 | **La 05-06 va antes que la 14-07** (contra la recomendación A del agente) | Si la 14-07 despliega antes de la lectura y toca alguna de las siete pantallas, **parte la ventana**: la lectura empieza en su `Starting uWSGI`. Si no las toca, su Reload es un arranque más |
+| D7 | **La 05-06 va antes que la 14-07** (contra la recomendación A del agente) | Si la 14-07 despliega antes de la lectura y toca alguna de las siete pantallas, **parte la ventana**: la lectura empieza en su `Starting uWSGI`. Si no las toca, su Reload es un arranque más. **Condición previa a la lectura:** comprobarlo antes de B0 |
 
 ## Tablas «después» (Pendiente: sin cifras hasta las partes A y B)
 
@@ -74,6 +75,8 @@ Repetir la medición de la 05-00 con el mismo método, las mismas tres vistas y 
 | Formulario de pago (con / sin pedido) | 9 / 6 → **7 / 6** | 0,120 · 1,114 · 6,643 (87, suma) → Pendiente | 0 de 81 / 1 de 7 → Pendiente |
 
 Consultas «después» [consola, 2026-12-01 22:29, parte A de la [evidencia](evidencia-05-06.md)]: iguales al cierre de la 05-02 en todas las filas comparables. Los ms de la réplica son indicativos y no entran en el veredicto.
+
+**Límite del panel (2026-12-01) [inferido]:** la bitácora de la 05-00 dejó pendiente «la corrida limpia del panel antes de las 21:00»: el «antes» (11) salió de una corrida nocturna y el 5 «de día» venía de fábrica. **11 → 5 no se presenta como reducción.** Ninguna de las tres vistas depende del panel.
 
 ## Pasos de ejecución (suponen D1 = B, D2 = A, D3 = A, D4 = A, D5 = A, D6 = A, D7 = A)
 
@@ -131,7 +134,7 @@ Consultas «después» [consola, 2026-12-01 22:29, parte A de la [evidencia](evi
 - **Comparar códigos distintos:** la ventana «después» mezcla `v5.2` y `v14.5`. Si la 14-06 tocó una de las siete pantallas (paso 2), esa pantalla se compara solo desde la 14-06 o se marca.
 - **Arranques dentro de la ventana:** los tiempos de más de 2 s de un arranque solo suben el p95 sin relación con la épica; se separan (C5), como en la 05-00.
 - **CPU de la consola:** los comandos son livianos (5 % del Dashboard en la 05-00); hacerlos en un día distinto de la 14-07.
-- **Expiración de la web app (2026-12-13):** si la lectura cae cerca, renovar antes de leer.
+- ~~**Expiración de la web app (2026-12-13):** si la lectura cae cerca, renovar antes de leer.~~ (2026-12-01) Renovada hasta el 2027-01-01 [dicho]: ya no condiciona la lectura.
 
 ## Qué NO incluye
 
