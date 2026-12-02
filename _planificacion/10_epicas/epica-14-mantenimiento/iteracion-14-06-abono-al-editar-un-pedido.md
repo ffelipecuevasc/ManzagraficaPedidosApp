@@ -1,14 +1,15 @@
 # Iteración 14-06 · Arreglo urgente: abono al editar un pedido
 
 - **Épica:** 14 · Mantenimiento
-- **Estado:** **En revisión (2026-12-01): implementada en local**, pendiente de la revisión del desarrollador con la réplica y del día 0 en producción ([bitacora-14-06](../../99_bitacora/epica-14-mantenimiento/bitacora-14-06.md)). Decisiones del desarrollador (2026-12-01): **D1 A, D2 A, D3 A** (se mantiene «Ingresar Pago»), **D4: se toca `index.js` en esta iteración** (consultado: D4-B no se cumplía porque los pasos 2 y 3 se muestran por JavaScript; el desarrollador eligió hacerlo aquí), **D5 `v14.5-abono-edicion`** (propuesta; la fija el desarrollador). ~~Pendiente (redactada, decisiones abiertas).~~ Redactada el 2026-12-01 ([bitacora-14-06-redaccion](../../99_bitacora/epica-14-mantenimiento/bitacora-14-06-redaccion.md)).
+- **Estado:** **Terminada · verificada en producción (2026-12-01).** `v14.5-abono-edicion` (`a9c2c93`); un solo `Starting uWSGI` a las 20:14:07 (hora de Chile); sin retroceso; día 0 con crear con abono, «Ingresar Pago», editar con guardado y borrado ([evidencia-14-06](evidencia-14-06.md), [bitacora-14-06-cierre](../../99_bitacora/epica-14-mantenimiento/bitacora-14-06-cierre.md)). **Versión estable vigente: `v14.5-abono-edicion`.** Primer uso real: el dueño creó el pedido #1104 con abono inicial a las 20:16:46 [PA]. **No verificado:** otros equipos o celulares del dueño; el dueño aún no ha hecho una edición real.
+- ~~**Estado:** **En revisión (2026-12-01): implementada en local**, pendiente de la revisión del desarrollador con la réplica y del día 0 en producción ([bitacora-14-06](../../99_bitacora/epica-14-mantenimiento/bitacora-14-06.md)). Decisiones del desarrollador (2026-12-01): **D1 A, D2 A, D3 A** (se mantiene «Ingresar Pago»), **D4: se toca `index.js` en esta iteración** (consultado: D4-B no se cumplía porque los pasos 2 y 3 se muestran por JavaScript; el desarrollador eligió hacerlo aquí), **D5 `v14.5-abono-edicion`** (propuesta; la fija el desarrollador). ~~Pendiente (redactada, decisiones abiertas).~~ Redactada el 2026-12-01 ([bitacora-14-06-redaccion](../../99_bitacora/epica-14-mantenimiento/bitacora-14-06-redaccion.md)).~~
 - **Subfase del plan:** ninguna (arreglo urgente, RDA-022).
-- **Depende de:** ninguna. Por ser Crítica, va **antes de cualquier otra iteración pendiente** (tabla de gravedades de la Épica 14). Versión estable vigente: `v5.1-arranque-medido` (la 05-07 no desplegó; dato del registro, sin verificar en el servidor).
+- **Depende de:** ninguna. Por ser Crítica, va **antes de cualquier otra iteración pendiente** (tabla de gravedades de la Épica 14). Versión estable vigente al desplegar: ~~`v5.1-arranque-medido` (la 05-07 no desplegó; dato del registro, sin verificar en el servidor)~~ **`v5.2-consultas-por-fila` (`815a250`)**, confirmada con `git describe --tags` en el servidor (2026-12-01) [PA]; el dato anterior estaba desactualizado.
 - **RDA relacionadas:** RDA-007 (un despliegue, un propósito; aviso al cliente), RDA-021 (sin esperas: día 0 y plan de retroceso), RDA-022 (Crítica = arreglo urgente), RDA-024 (alcance de la Épica 14).
 - **Hallazgos que cierra:** AUD-05-037 (Crítica). Antecedente: AUD-02-004 (parte del abono, decisión 8-A de la 03-03). **No repara datos históricos:** eso es la 14-07.
 - **Cambio de esquema:** ninguno. No hay migración. **Si la ejecución descubriera que hace falta una, la iteración se detiene y se informa.**
 - **Respaldo previo al despliegue:** no lo exige por sí misma (formulario, vista y plantilla; ni esquema ni datos). Si el desarrollador quiere uno, se usa el protocolo normal.
-- **Etiqueta y ventana:** `PENDIENTE_DESARROLLADOR` (D5). Propuesta: **`v14.5-abono-edicion`**. Retroceso: la versión estable vigente al desplegar (hoy `v5.1-arranque-medido`).
+- **Etiqueta y ventana:** `PENDIENTE_DESARROLLADOR` (D5). Propuesta: **`v14.5-abono-edicion`**. Retroceso: la versión estable vigente al desplegar (~~hoy `v5.1-arranque-medido`~~ **`v5.2-consultas-por-fila`**, corregido el 2026-12-01). **Etiqueta fijada: `v14.5-abono-edicion`.**
 - **Archivos que tocará la ejecución:** `pedidos/forms.py` (formulario de edición), `pedidos/views.py` (`editar_pedido`), `pedidos/templates/pedidos/pedido_form.html` (bloque de pago) y pruebas nuevas. **No toca** configuración, dependencias, estáticos ni migraciones. `index.js` solo si D4 lo exige, lo que se consultaría antes.
 
 ## Objetivo
@@ -96,6 +97,19 @@ Archivo nuevo **`pedidos/tests/test_abono_edicion.py`**, con las factorías de `
 - [ ] Revisión de pantallas de crear y editar a 360 px y escritorio, claro y oscuro, registrada.
 - [ ] Día 0 en producción: la edición no ofrece el abono y el camino «Ingresar Pago» guarda el pago (verificación 5), sin `ERROR` nuevos.
 - [ ] AUD-05-037 pasa a «Resuelto en 14-06» solo en lo que toca al código. Los abonos ya perdidos siguen en la 14-07.
+
+## Resultado del cierre (2026-12-01)
+
+| Criterio | Estado | Dónde |
+| :------- | :----- | :---- |
+| T1, T2 y T4 fallan antes y pasan después | Cumplido | [bitacora-14-06](../../99_bitacora/epica-14-mantenimiento/bitacora-14-06.md) |
+| Suite en verde, sin migraciones | Cumplido | Evidencia A y B |
+| Consultas medidas (7 → 8, constantes) | Cumplido | [bitacora-14-06](../../99_bitacora/epica-14-mantenimiento/bitacora-14-06.md) |
+| Pantallas a 360 px y escritorio | Escritorio cumplido; **360 px no conforme** por el menú lateral fijo, anterior a la iteración | [bitacora-14-06](../../99_bitacora/epica-14-mantenimiento/bitacora-14-06.md) |
+| Día 0 | Cumplido: edición guardada (#1108, 21:03:39), «Ingresar Pago» (pago #1319), crear con abono (#1104 real), 0 errores | Evidencia C, E y F |
+| AUD-05-037 solo en el código | Cumplido | Auditoría |
+
+Las casillas de arriba no se marcan aquí: el detalle de cada criterio está en esta tabla.
 
 ## Riesgos
 
