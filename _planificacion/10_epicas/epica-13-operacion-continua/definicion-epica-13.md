@@ -11,7 +11,7 @@
 
 1. Recordatorios externos de renovación, procedimiento escrito y visita rutinaria:
    - la **web app** (expira al mes sin renovación);
-   - la **tarea programada** de la 06-02, que en el plan gratuito se detiene cada **cuatro semanas** si no se renueva desde el correo de aviso de PythonAnywhere (verificado el 2026-10-27).
+   - la **tarea programada** de la 06-02, que en el plan gratuito se detiene cada **cuatro semanas** si no se renueva desde el correo de aviso de PythonAnywhere (verificado el 2026-10-27). **(2026-12-03, decisión del desarrollador):** la 06-02 deja su propia nota de renovación de la tarea en `docs/operacion/`; la 13-01 la consolida.
 2. Lista de comprobación de despliegue consolidada con los pasos de todas las épicas (incluidos «compilar estilos» de la 08-05 y la revisión de la política de seguridad de contenido de la 08-08), como documento vivo en `docs/operacion/despliegue.md`.
 3. Rutinas de revisión:
    - **semanal:** errores en `server.log` y ejecución de la tarea diaria;

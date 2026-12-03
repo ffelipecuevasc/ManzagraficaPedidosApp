@@ -394,5 +394,5 @@ Sin cambiar gravedades ni estados. Detalle en [bitacora-epica-05-cierre](../99_b
 - **AUD-05-034 · destino: Épica 14, tema Acceso (RDA-022).** Reemplaza el `PENDIENTE_DESARROLLADOR` de su fila.
 - **AUD-05-036 · destino: Épica 14** (sin cambio, decisión del 2026-11-30).
 - **AUD-05-035 · sigue propuesto «no verificable»**, sin cerrar.
-- **AUD-05-032 · destino tras el cierre sin decidir** (`PENDIENTE_DESARROLLADOR`): es Media y estaba en la 05-01 por excepción a RDA-022.
+- ~~**AUD-05-032 · destino tras el cierre sin decidir** (`PENDIENTE_DESARROLLADOR`): es Media y estaba en la 05-01 por excepción a RDA-022.~~ **(2026-12-03, decisión del desarrollador, dicha por él) AUD-05-032 · destino: Épica 14, tema arranque en frío (RDA-022).** Gravedad (Media) y estado (Abierto, acotado y documentado) sin cambio. Cierra el aviso 4 de [bitacora-epica-05-cierre](../99_bitacora/epica-05-rendimiento/bitacora-epica-05-cierre.md).
 - **AUD-01-008 · sin cambio de estado en este cierre** [no revisado aquí].
