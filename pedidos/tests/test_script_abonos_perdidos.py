@@ -105,8 +105,24 @@ class ClasificacionTests(TestCase):
         self.pagar(self.pagado_completo, dia1, monto=20_000)
         self.editar(self.pagado_completo, dia2)
 
-        self.activo = self.pedido(estado='EN_PROCESO')
-        self.editar(self.activo, dia1)
+        # Activos (D5 = B): entran solo con edición posterior al último pago, siempre con marca A.
+        self.activo_editado_sin_pagos = self.pedido(estado='EN_PROCESO')
+        self.editar(self.activo_editado_sin_pagos, dia1)
+
+        self.activo_pago_luego_edicion = self.pedido(estado='PENDIENTE')
+        self.pagar(self.activo_pago_luego_edicion, dia1)
+        self.editar(self.activo_pago_luego_edicion, dia2)
+
+        self.activo_edicion_luego_pago = self.pedido(estado='EN_PROCESO')
+        self.editar(self.activo_edicion_luego_pago, dia1)
+        self.pagar(self.activo_edicion_luego_pago, dia2)
+
+        self.activo_sin_edicion = self.pedido(estado='PENDIENTE')
+        self.pagar(self.activo_sin_edicion, dia1)
+
+        self.activo_pagado_y_editado = self.pedido(estado='EN_PROCESO')
+        self.pagar(self.activo_pagado_y_editado, dia1, monto=20_000)
+        self.editar(self.activo_pagado_y_editado, dia2)
 
         # Un evento de otra entidad con el mismo id no cuenta como edición.
         factorias.crear_evento(momento=dia2, tipo='pedido_modificado', entidad='pago',
@@ -124,19 +140,41 @@ class ClasificacionTests(TestCase):
         self.assertEqual(marcas, {
             self.pago_luego_edicion.pk: 'A',
             self.sin_pagos_editado.pk: 'A',
+            self.activo_editado_sin_pagos.pk: 'A',
+            self.activo_pago_luego_edicion.pk: 'A',
             self.edicion_luego_pago.pk: 'B',
             self.sin_pagos_sin_edicion.pk: 'B',
         })
-        self.assertEqual([f['marca'] for f in filas], ['A', 'A', 'B', 'B'])
+        self.assertEqual([f['marca'] for f in filas], ['A', 'A', 'A', 'A', 'B', 'B'])
+        estados = {f['pedido']: f['estado'] for f in filas}
+        self.assertEqual(estados[self.activo_pago_luego_edicion.pk], 'PENDIENTE')
+        self.assertEqual(estados[self.edicion_luego_pago.pk], 'ENTREGADO')
         fila = next(f for f in filas if f['pedido'] == self.pago_luego_edicion.pk)
         self.assertEqual((fila['valor_venta'], fila['total_pagado'], fila['saldo']), (20_000, 5_000, 15_000))
+
+    def test_activos_sin_edicion_posterior_no_entran(self):
+        self.armar()
+        filas, _ = self.correr()
+        ids = {f['pedido'] for f in filas}
+        for fuera in (self.activo_edicion_luego_pago, self.activo_sin_edicion,
+                      self.activo_pagado_y_editado, self.pagado_completo):
+            self.assertNotIn(fuera.pk, ids)
+
+    def test_entra_pura(self):
+        self.assertTrue(script.entra('TERMINADO', 1, 'B'))
+        self.assertTrue(script.entra('EN_PROCESO', 1, 'A'))
+        self.assertFalse(script.entra('PENDIENTE', 1, 'B'))
+        self.assertFalse(script.entra('ENTREGADO', 0, 'A'))
+        self.assertFalse(script.entra('EN_PROCESO', 0, 'A'))
 
     def test_salida_sin_datos_personales_y_con_conteos(self):
         self.armar()
         _, salida = self.correr()
         for prohibido in ('Nombre Secreto', '+56 9 1234 5678', '1234 5678', 'Nota privada', '12.345.678-5'):
             self.assertNotIn(prohibido, salida)
-        self.assertIn('| A     |       2 |', salida)
+        self.assertIn('| A     |       4 |', salida)
+        self.assertIn('| Estado ', salida)
+        self.assertIn('EN_PROCESO', salida)
         self.assertIn('365 días', salida)
         self.assertIn('2026-10-25', salida)
 
@@ -146,7 +184,10 @@ class ClasificacionTests(TestCase):
             ruta = Path(carpeta) / 'abonos.csv'
             self.correr(ruta_csv=ruta)
             contenido = ruta.read_text(encoding='utf-8-sig')
-        self.assertEqual(len(contenido.strip().splitlines()), 5)
+        lineas = contenido.strip().splitlines()
+        self.assertEqual(len(lineas), 7)
+        self.assertTrue(lineas[0].startswith('pedido;estado;'))
+        self.assertIn(';PENDIENTE;', contenido)
         self.assertNotIn('Nombre Secreto', contenido)
         self.assertNotIn('1234 5678', contenido)
 

@@ -51,6 +51,16 @@ Sin marcar: los cumple el desarrollador al correr el script en la réplica refre
 ## Pendientes y riesgos
 
 - **Corrida en la réplica** (desarrollador), con el comando de la iteración y `--csv` fuera del repositorio.
-- **Pedidos activos con edición posterior al último pago:** sin decidir (`PENDIENTE_DESARROLLADOR`).
+- ~~**Pedidos activos con edición posterior al último pago:** sin decidir (`PENDIENTE_DESARROLLADOR`).~~ **Resuelto el 2026-12-03 con D5 = B** (sección siguiente).
+- **AUD-05-038 (Baja, sin iteración):** el mensaje de rechazo dice «--replica» aunque este script no tiene esa opción.
+
+## D5 · Pedidos activos (2026-12-03)
+
+- **Decisión (dicha por el desarrollador):** D5 = B. Se incluyen los pedidos activos con edición posterior a su último pago, porque los candidatos #1066, #1098 y #1096 podrían estar activos.
+- **Estados leídos en `Pedido.ESTADO_CHOICES`:** `PENDIENTE`, `EN_PROCESO`, `TERMINADO` y `ENTREGADO`. No hay estados cancelados ni anulados. **Activos:** `PENDIENTE` y `EN_PROCESO` (en el código: todo estado que no sea `TERMINADO` ni `ENTREGADO`).
+- **Regla:** un activo entra solo si su saldo es mayor que 0 y tiene marca A (edición posterior al último pago, o edición y ningún pago). Los activos sin edición posterior no entran. Los terminados y entregados siguen igual (A y B). Función pura `entra(estado, saldo, marca)`.
+- **Consulta:** ya no filtra por estado en SQL; sigue siendo una sola consulta con `annotate`, `Coalesce` y la subconsulta de la última edición, y el filtro fino se hace en Python. La tabla y el CSV suman la columna `estado`. Se mantienen la guarda de réplica, la transacción que se deshace, el rechazo del CSV dentro del repositorio y la salida sin datos personales.
+- **Pruebas:** 10 en `test_script_abonos_perdidos.py` (antes 8), sin números R. El caso «pedido activo → fuera» pasó a «activo con edición y sin pagos → entra con A». Casos nuevos: activo con pago y luego edición (entra, A); activo con edición y luego pago (no entra); activo sin edición (no entra); activo pagado completo y editado (no entra); `estado` en la salida y en el CSV; función `entra`. La prueba de base idéntica cubre también los activos.
+- **Suite completa:** `python manage.py test pedidos` (base de pruebas) → 567 pruebas, `OK (expected failures=2)`, 1259 s. `check` sin problemas; `makemigrations --check --dry-run` → `No changes detected`.
 - **Marca B no es deuda confirmada:** antes del 2026-10-25 no hay eventos de edición, y la purga de 365 días irá borrando los más antiguos.
 - **El pago inicial al crear un pedido no deja `pago_registrado`** (sección 4 del registro): no afecta al script, que lee la tabla de pagos y no los eventos de pago.

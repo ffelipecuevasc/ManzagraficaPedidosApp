@@ -26,7 +26,7 @@ Detectar, con una consulta de **solo lectura sobre la réplica**, los pedidos cu
 - **Marca A, más sospechosa:** tiene un evento `pedido_modificado` **posterior a su último pago** (o sin pagos y con edición). Indica que alguien lo editó después de pagar, que es el patrón del pedido 1061.
 - **Marca B, sin evidencia:** saldo mayor que 0 sin edición posterior registrada. Puede ser deuda real o un abono perdido antes de que existiera el evento.
 - **Límite de cobertura:** `pedido_modificado` existe desde el **2026-10-25** (dato del encargo, no verificado por el agente) y su retención es de 365 días. Antes de esa fecha la marca A no se puede calcular y solo queda la B. Se anota tal cual en la salida.
-- **Opcional, por decidir:** incluir también pedidos activos (no terminados) con edición posterior a su último pago.
+- ~~**Opcional, por decidir:** incluir también pedidos activos (no terminados) con edición posterior a su último pago.~~ **(2026-12-03, D5 = B, decisión del desarrollador):** se incluyen los pedidos activos (`PENDIENTE` o `EN_PROCESO`; el modelo no tiene estados cancelados ni anulados) con saldo mayor que 0 y edición posterior a su último pago, o con edición y sin pagos, siempre con marca A. Un activo sin edición posterior no entra: es deuda normal en curso. La salida suma la columna `estado`.
 
 ## Salida
 
@@ -46,7 +46,8 @@ La lista (formato según D2), ordenada con la marca A primero, y una instrucció
 
 **Resueltas por el desarrollador el 2026-12-03 (dichas por él):**
 
-- **D1 = A:** todos los pedidos con saldo; marca A donde exista el evento (desde el 2026-10-25), marca B para el resto. El punto «Opcional» de los pedidos activos no se decidió: el script no los incluye (`PENDIENTE_DESARROLLADOR`).
+- **D1 = A:** todos los pedidos con saldo; marca A donde exista el evento (desde el 2026-10-25), marca B para el resto. ~~El punto «Opcional» de los pedidos activos no se decidió: el script no los incluye (`PENDIENTE_DESARROLLADOR`).~~ Los pedidos activos se resuelven en D5.
+- **D5 = B (2026-12-03):** incluir también los pedidos activos con edición posterior a su último pago, porque los candidatos #1066, #1098 y #1096 podrían estar activos.
 - **D2 = A:** CSV para el desarrollador, fuera del repositorio (el script rechaza `--csv` dentro de él), y tabla imprimible sin nombres (la salida en pantalla).
 - **D3 = A:** constancia solo en la nota del pago «Regularización de diciembre de 2026», sin campos nuevos.
 - **D4 = A:** después de la 14-06, en producción desde el 2026-12-01.
