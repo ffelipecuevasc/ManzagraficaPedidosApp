@@ -22,7 +22,8 @@ _planificacion/
 │   └── epica-XX-nombre/
 │       ├── definicion-epica-XX.md
 │       ├── iteracion-XX-YY-descripcion.md
-│       └── evidencia-XX-YY.md         Solo si hizo falta pedir datos de producción
+│       └── evidencia-XX-nombre/       Se crea al escribir la primera evidencia
+│           └── evidencia-XX-YY.md     Solo si hizo falta pedir datos de producción
 └── 99_bitacora/
     └── epica-XX-nombre/
         ├── bitacora-XX-YY.md
@@ -132,7 +133,7 @@ Pedir evidencia sigue siendo trabajo para el desarrollador: el agente agrupa en 
 En ese caso, el agente:
 
 1. Termina y registra en la bitácora todo lo que sí pudo hacer.
-2. Crea `10_epicas/<epica>/evidencia-XX-YY.md` con la plantilla de la sección 6.3, que incluye **qué intentó y por qué no pudo**. Sin esa sección el pedido no es válido.
+2. Crea `10_epicas/epica-XX-nombre/evidencia-XX-nombre/evidencia-XX-YY.md` (la carpeta se crea con la primera evidencia de la épica) con la plantilla de la sección 6.3, que incluye **qué intentó y por qué no pudo**. Sin esa sección el pedido no es válido.
 3. Pide solo los datos que faltan, con pasos exactos y el menor esfuerzo posible para el desarrollador.
 4. Deja la iteración en `En revisión` y avisa.
 5. Cuando el desarrollador responde en el archivo de evidencia, consolida en una bitácora nueva (`bitacora-XX-YY-produccion.md`).
