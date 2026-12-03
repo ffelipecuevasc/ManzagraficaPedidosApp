@@ -385,3 +385,14 @@ Notas agregadas sin reescribir los hallazgos anteriores. Solo conteos y tiempos.
 - **AUD-05-036 · sin cambio.** Sigue Abierto, destino Épica 14 por tema (RDA-022). La 05-06 no lo toca.
 - **AUD-04-004 · nota final de la Épica 05 (sigue Abierto, documental).** Ventana de ≈ 1,71 días desde la 05-02: 3 × 499 en 457 peticiones (2 en `GET /pedidos/nuevo/`, 1 en el listado, este dentro de un arranque suelto) y 3 / 3 / 3 en `server.log` el 2026-12-02 [consola]. **3 < 20: no concluyente por ruta.** La tendencia queda para la 13-03, opcional.
 - **AUD-05-034 · un caso más, sin cambio de estado.** `POST /accounts/login/` de 2,036 s dos minutos después del arranque de la 14-06 [consola].
+
+### Notas del cierre de la Épica 05 · 2026-12-03
+
+Sin cambiar gravedades ni estados. Detalle en [bitacora-epica-05-cierre](../99_bitacora/epica-05-rendimiento/bitacora-epica-05-cierre.md).
+
+- **AUD-05-033 · destino: Épica 14, tema Cotizaciones (RDA-022).** Acotado en la 05-07, no resuelto; la excepción que lo traía a la Épica 05 termina con la épica. Reemplaza el `PENDIENTE_DESARROLLADOR` de su fila.
+- **AUD-05-034 · destino: Épica 14, tema Acceso (RDA-022).** Reemplaza el `PENDIENTE_DESARROLLADOR` de su fila.
+- **AUD-05-036 · destino: Épica 14** (sin cambio, decisión del 2026-11-30).
+- **AUD-05-035 · sigue propuesto «no verificable»**, sin cerrar.
+- **AUD-05-032 · destino tras el cierre sin decidir** (`PENDIENTE_DESARROLLADOR`): es Media y estaba en la 05-01 por excepción a RDA-022.
+- **AUD-01-008 · sin cambio de estado en este cierre** [no revisado aquí].
