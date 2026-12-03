@@ -1,11 +1,11 @@
 # Iteración 14-07 · Conciliación de abonos perdidos (solo lectura)
 
 - **Épica:** 14 · Mantenimiento
-- **Estado:** ~~**Pendiente (redactada, decisiones abiertas).**~~ **En revisión (2026-12-03):** script `scripts/diagnostico/abonos_perdidos.py` y pruebas listos; falta la corrida del desarrollador en la réplica ([bitacora-14-07](../../99_bitacora/epica-14-mantenimiento/bitacora-14-07.md)). Redactada el 2026-12-01 ([bitacora-14-06-redaccion](../../99_bitacora/epica-14-mantenimiento/bitacora-14-06-redaccion.md)).
+- **Estado:** ~~**Pendiente (redactada, decisiones abiertas).**~~ ~~**En revisión (2026-12-03):** script `scripts/diagnostico/abonos_perdidos.py` y pruebas listos; falta la corrida del desarrollador en la réplica~~ **Terminada (2026-12-03), con salvedad** (decisión del desarrollador): el script corrió en la réplica refrescada con el respaldo del 2026-12-03 12:24:22 (51 filas: A = 2, B = 49), pero la lista no se entregó al dueño, que no recuerda las operaciones pasadas: queda como evidencia histórica ([bitacora-14-07](../../99_bitacora/epica-14-mantenimiento/bitacora-14-07.md), sección «Cierre»). Redactada el 2026-12-01 ([bitacora-14-06-redaccion](../../99_bitacora/epica-14-mantenimiento/bitacora-14-06-redaccion.md)).
 - **Subfase del plan:** ninguna (RDA-022).
 - **Depende de:** la 14-06 (propuesta en D4: después). Va aparte de la 14-06 por RDA-007: un propósito por iteración. Esta iteración lee datos y no cambia código de la aplicación.
 - **RDA relacionadas:** RDA-007, RDA-022.
-- **Hallazgos que atiende:** AUD-05-037, solo la parte de los datos ya perdidos. **No lo cierra:** la conciliación depende de los comprobantes del dueño.
+- **Hallazgos que atiende:** AUD-05-037, solo la parte de los datos ya perdidos. ~~**No lo cierra:** la conciliación depende de los comprobantes del dueño.~~ **(2026-12-03, decisión del desarrollador):** AUD-05-037 se cierra por decisión: el código se corrigió en la 14-06 y los datos históricos no se pueden verificar. Se reabre si el dueño avisa una anomalía (ver `auditoria-tecnica.md`).
 - **Cambio de esquema:** ninguno. **Escrituras en la base: cero.**
 - **Despliegue:** ninguno. El script (si se versiona en `scripts/diagnostico/`) no se usa en el servidor.
 
@@ -73,12 +73,14 @@ En `pedidos/tests/` (por ejemplo `test_script_abonos_perdidos.py`), con el patr�
 
 ¿Cuántos pedidos recuerda haber «abonado» desde la edición del pedido, y desde cuándo lo hace así?
 
+**(2026-12-03) Queda sin respuesta** [dicho por el desarrollador]: el dueño no recuerda las operaciones pasadas. Se cierra sin ella.
+
 ## Criterio de término
 
-- [ ] La consulta corre sobre la réplica refrescada, se niega con cualquier otra base y no escribe (prueba en verde).
-- [ ] La bitácora registra la fecha del respaldo usado y los conteos por marca, sin datos personales.
-- [ ] El dueño recibió la lista y la instrucción.
-- [ ] Lo que regularice el dueño queda fuera del criterio: no depende del agente. Se anota como seguimiento en el registro.
+- [x] La consulta corre sobre la réplica refrescada, se niega con cualquier otra base y no escribe (prueba en verde). **(2026-12-03)** Corrida con código 0 [consola]; 10 pruebas en verde y suite en `OK`.
+- [x] La bitácora registra la fecha del respaldo usado y los conteos por marca, sin datos personales. **(2026-12-03)** Respaldo `respaldo_03-12-2026_12-24-22.sql`; A = 2, B = 49.
+- [x] ~~El dueño recibió la lista y la instrucción.~~ **(2026-12-03, reformulado por decisión del desarrollador):** el dueño recibió la instrucción por WhatsApp esa mañana: abonar solo desde «Ingresar Pago» [dicho por el desarrollador]. **La lista no se entrega**, porque el dueño no recuerda las operaciones pasadas: queda como evidencia histórica y se le da si la pide. El dueño se comprometió a avisar de inmediato cualquier anomalía.
+- [x] Lo que regularice el dueño queda fuera del criterio: no depende del agente. Se anota como seguimiento en el registro. **(2026-12-03)** Seguimiento: reapertura de AUD-05-037 ante un aviso del dueño.
 
 ## Fuera de alcance
 

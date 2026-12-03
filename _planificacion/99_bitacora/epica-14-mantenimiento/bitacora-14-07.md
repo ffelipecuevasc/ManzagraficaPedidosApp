@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-12-03
 - **Agente:** Claude Code (Claude Opus 5.5)
-- **Estado final:** En revisión (falta la corrida del desarrollador en la réplica)
+- **Estado final:** ~~En revisión (falta la corrida del desarrollador en la réplica)~~ **Terminada (2026-12-03), con salvedad:** la lista no se entregó al dueño (sección «Cierre»).
 
 ## Resumen
 
@@ -46,11 +46,55 @@ Ninguna.
 
 ## Criterios de término
 
-Sin marcar: los cumple el desarrollador al correr el script en la réplica refrescada (fecha y hora del respaldo usado y conteos por marca, sin datos personales) y al entregar la lista al dueño.
+~~Sin marcar: los cumple el desarrollador al correr el script en la réplica refrescada (fecha y hora del respaldo usado y conteos por marca, sin datos personales) y al entregar la lista al dueño.~~ **(2026-12-03)** Cumplidos, el tercero reformulado. Ver la sección «Cierre».
+
+## Cierre (2026-12-03)
+
+Etiquetas: [consola] = cifra que el desarrollador sacó de la consola y le pasó al agente; [dicho] = lo dijo el desarrollador; [inferido] = conclusión del agente; «no informado» = el agente no lo vio.
+
+### Respaldo y refresco de la réplica
+
+- **Respaldo** [consola]: `respaldo_03-12-2026_12-24-22.sql` (hora de Chile), 1.630.806 bytes, SHA-256 `64f778c060e177e4ae5e2bb7fa61b4d88fc15ee04eccd3268b12db813f800d29`. `scripts/verificar_respaldo.py`: `VÁLIDO`, código 0, 20 de 20 tablas. **La lista vale para ese momento.**
+- **Restauración** [consola]: código 0, 5,5 s, 20 tablas; última migración `0012_folio_unico`.
+- **Paridad** [consola]: 0 diferencias no aceptadas y 1 aceptada (versión de Python).
+- **Cifrado** [consola]: D: cifrado al 100 % y Docker en D:. No se informó si se comprobó antes o después de restaurar.
+
+### Corrida del script [consola]
+
+- Código de salida 0, 51 filas. Suma de saldos: $1.518.740. Primer `pedido_modificado` hallado en la base: **2026-10-31**. La fecha del 2026-10-25 que daba el encargo sigue sin verificar.
+- **Marca A: 2 pedidos**, los dos activos: #737 y #1098.
+- **Marca B: 49 pedidos**, todos `TERMINADO`: 26, 27, 31, 32, 33, 37, 39, 40, 43, 44, 51, 53, 54, 61, 62, 68, 70, 71, 72, 73, 75, 77, 78, 81, 162, 221, 238, 242, 248, 253, 286, 288, 291, 323, 343, 350, 354, 427, 431, 456, 751, 753, 757, 766, 781, 901, 995, 1021, 1076.
+
+### Revisión en pantalla [dicho]
+
+- **#1098:** consistente con un anticipo del 50 %.
+- **#737:** falso positivo. La edición es del 2026-12-02, posterior al arreglo de la 14-06, y el pedido tiene un pago registrado por la vía normal.
+- **#1066 y #1096** (candidatos de la nota del cierre de la 14-06): están pagados completos, por eso no salen.
+- No se ve ningún abono faltante. El dueño no puede confirmarlo.
+
+### Observación sobre la marca B (sin AUD nuevo)
+
+46 de los 49 pedidos B son anteriores al 2026-10-31 [dicho], cuando todavía no había eventos de edición. Los otros 3 (#995, #1021, #1076) son posteriores y no tienen ninguna edición [dicho]. **AUD-05-037 no los explica**: o es deuda real o es otra causa [inferido]. Queda como `PENDIENTE_DESARROLLADOR`: decidir si merece un hallazgo propio.
+
+### Decisiones del cierre [dicho, 2026-12-03]
+
+1. **Criterio 3, reformulado.** La regla de abonar solo desde «Ingresar Pago» se le comunicó al dueño por WhatsApp esa mañana. La lista no se entrega, porque el dueño no recuerda las operaciones pasadas: queda como evidencia histórica y se le da si la pide. La pregunta abierta al cliente queda sin respuesta. El dueño se comprometió a avisar de inmediato cualquier anomalía.
+2. **AUD-05-037 cerrado por decisión.** El código se corrigió en la 14-06 y los datos históricos no se pueden verificar. Se reabre ante un aviso del dueño (procedimiento abajo).
+3. **CSV.** El desarrollador lo elimina tras el cierre. **Al escribir esta bitácora aún no consta que lo haya hecho.** Su ruta no se registra.
+4. **La Épica 14 sigue abierta.** La 06-01 ya no espera a la 14-07.
+
+### Procedimiento si el dueño avisa una anomalía
+
+1. Pedir el número del pedido.
+2. Mirar sus pagos en el detalle del pedido.
+3. Si hace falta, refrescar la réplica (`docs/operacion/replica-local.md`) y correr `scripts/diagnostico/abonos_perdidos.py`.
+4. Si hubo pérdida, reabrir AUD-05-037 con gravedad **Crítica** (RDA-022).
+
+**Después de la 14-06, la marca A no sirve como alarma.** Una edición posterior al último pago ya es normal: la edición no acepta abonos y los pagos van por «Ingresar Pago». El falso positivo del #737 lo muestra. Lo que vale como señal es el aviso del dueño, no la marca.
 
 ## Pendientes y riesgos
 
-- **Corrida en la réplica** (desarrollador), con el comando de la iteración y `--csv` fuera del repositorio.
+- ~~**Corrida en la réplica** (desarrollador), con el comando de la iteración y `--csv` fuera del repositorio.~~ **Hecha el 2026-12-03** (sección «Cierre»). Pendiente: que conste que se eliminó el CSV.
 - ~~**Pedidos activos con edición posterior al último pago:** sin decidir (`PENDIENTE_DESARROLLADOR`).~~ **Resuelto el 2026-12-03 con D5 = B** (sección siguiente).
 - **AUD-05-038 (Baja, sin iteración):** el mensaje de rechazo dice «--replica» aunque este script no tiene esa opción.
 
