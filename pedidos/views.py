@@ -5,7 +5,7 @@ from django.core.paginator import Paginator
 from django.contrib import messages
 from django.core.files.storage import FileSystemStorage
 from django.db.models import Q, Count, Sum, F, ProtectedError, Value, IntegerField
-from django.db.models.functions import TruncMonth, Coalesce
+from django.db.models.functions import Coalesce
 from django.http import JsonResponse, FileResponse, HttpResponse
 from django.views.decorators.http import require_POST, require_safe, require_http_methods
 from django.utils import timezone
@@ -17,7 +17,7 @@ from .eventos import registrar_evento
 from .consultas import con_saldos
 from . import envio_unico
 from .utils import (generar_respaldo_mysql, restaurar_bd_mysql, registrar_metricas_diarias,
-                    volcado_valido, TOPE_VOLCADO_BYTES, PREFIJO_EMERGENCIA)
+                    volcado_valido, TOPE_VOLCADO_BYTES, PREFIJO_EMERGENCIA, limites_del_mes)
 from datetime import timedelta, datetime
 from django.conf import settings
 import json
@@ -80,10 +80,12 @@ def dashboard(request):
     # ==========================================
     # 0. GATILLO DE ESTADÍSTICAS
     # ==========================================
+    # Única excepción a la regla 5 (AGENTS.md): la primera visita del día de Chile registra la
+    # fila de métricas; las siguientes no escriben (06-01, RDA-009, actualización 2026-12-03).
     registrar_metricas_diarias()
 
-    ahora = timezone.now()
-    hoy = ahora.date()
+    ahora = timezone.localtime()
+    hoy = ahora.date()  # Día de Chile (06-01, AUD-02-003)
 
     # ==========================================
     # 1. TARJETA 1 (VERDE): ÚLTIMO RESPALDO BD (Lectura de archivos, no BD)
@@ -105,7 +107,7 @@ def dashboard(request):
     # OPTIMIZACIÓN: 1 SOLA CONSULTA PARA TODAS LAS TARJETAS Y EL GRÁFICO
     # =========================================================================
     limite_semana = hoy + timedelta(days=7)
-    inicio_mes_actual = ahora.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    inicio_mes_actual, _ = limites_del_mes(hoy.year, hoy.month)
 
     # Convertimos 7 viajes a la base de datos en 1 solo usando aggregate y Q objects
     conteos = Pedido.objects.aggregate(
@@ -573,15 +575,14 @@ def estadisticas_pedidos(request):
     FASE 1 COMPLETADA: Fechas + Queries + Gráfico SVG.
     """
     # 1. Definir el "Ahora"
-    hoy = timezone.now()
+    hoy = timezone.localdate()  # Día de Chile (06-01, AUD-02-003)
 
     # ---------------------------------------------------------
-    # A. DEFINICIÓN DE RANGOS TEMPORALES
+    # A. DEFINICIÓN DE RANGOS TEMPORALES (instantes de Chile, AGENTS.md regla 6)
     # ---------------------------------------------------------
-    inicio_mes_actual = hoy.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-    fin_mes_anterior = inicio_mes_actual - timedelta(seconds=1)
-    inicio_mes_anterior = fin_mes_anterior.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-    fecha_corte_anual = (inicio_mes_actual - timedelta(days=365)).replace(day=1)
+    inicio_mes_actual, _ = limites_del_mes(hoy.year, hoy.month)
+    mes_anterior = (hoy.replace(day=1) - timedelta(days=1))
+    inicio_mes_anterior, _ = limites_del_mes(mes_anterior.year, mes_anterior.month)
 
     # ---------------------------------------------------------
     # B. CONSULTAS (KPIs)
@@ -593,7 +594,7 @@ def estadisticas_pedidos(request):
 
     # KPI 2: CRECIMIENTO VS MES ANTERIOR
     pedidos_mes_anterior = Pedido.objects.filter(
-        fecha_solicitud__range=[inicio_mes_anterior, fin_mes_anterior]
+        fecha_solicitud__gte=inicio_mes_anterior, fecha_solicitud__lt=inicio_mes_actual
     ).count()
 
     if pedidos_mes_anterior > 0:
@@ -618,19 +619,19 @@ def estadisticas_pedidos(request):
     meses_nombres = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
     datos_anuales = [{'mes_idx': i, 'label': meses_nombres[i - 1], 'total': 0} for i in range(1, 13)]
 
-    # 2. Consultar la BD solo para los pedidos del año actual
-    datos_bd = (
-        Pedido.objects
-        .filter(fecha_solicitud__year=hoy.year)  # Usamos hoy.year en vez del string
-        .annotate(mes=TruncMonth('fecha_solicitud'))
-        .values('mes')
-        .annotate(total=Count('id'))
-    )
+    # 2. Una sola consulta: 12 rangos de instantes de Chile con Count filtrado (06-01, D3).
+    #    Sin TruncMonth: la base no convierte zona horaria (AGENTS.md, regla 6; AUD-02-007).
+    rangos = [limites_del_mes(hoy.year, mes) for mes in range(1, 13)]
+    datos_bd = Pedido.objects.filter(
+        fecha_solicitud__gte=rangos[0][0], fecha_solicitud__lt=rangos[11][1]
+    ).aggregate(**{
+        f'mes_{mes}': Count('id', filter=Q(fecha_solicitud__gte=inicio, fecha_solicitud__lt=fin))
+        for mes, (inicio, fin) in enumerate(rangos, start=1)
+    })
 
     # 3. Fusionar datos reales con nuestra plantilla de 12 meses
-    for d in datos_bd:
-        mes_db = d['mes'].month  # Retorna de 1 a 12
-        datos_anuales[mes_db - 1]['total'] = d['total']
+    for dato in datos_anuales:
+        dato['total'] = datos_bd[f"mes_{dato['mes_idx']}"]
 
     # ---------------------------------------------------------
     # D. LÓGICA SVG (GEOMETRÍA - Corregida)
@@ -789,7 +790,7 @@ def api_crear_cliente_rapido(request):
 @login_required
 def trabajo_semanal(request):
     # 1. Definir Fechas
-    hoy = timezone.now().date()
+    hoy = timezone.localdate()  # Día de Chile (06-01)
     limite_semana = hoy + timedelta(days=7)
 
     # =========================================================================
@@ -937,13 +938,13 @@ def crear_cotizacion(request):
                 # El guardado llegó a asignar un pk al objeto en memoria: se vuelve a armar el formulario.
                 form = CotizacionForm(request.POST)
     else:
-        form = CotizacionForm(initial={'fecha_emision': timezone.now().date()})
+        form = CotizacionForm(initial={'fecha_emision': timezone.localdate()})
 
     return render(request, 'pedidos/cotizacion_form.html', {
         'form': form,
         'cliente_form': cliente_form,
         'productos_disponibles': productos_disponibles,
-        'fecha_hoy': timezone.now().strftime('%Y-%m-%d'),
+        'fecha_hoy': timezone.localdate().isoformat(),
         # Lo que el usuario ya armó, si el formulario vuelve con un error (03-04, decisión 4-A).
         'items_json': request.POST.get('items_json', ''),
         'token_envio': token if estado_envio == envio_unico.NUEVO else envio_unico.emitir(request, 'cotizacion'),
@@ -1008,7 +1009,7 @@ def editar_cotizacion(request, pk):
     return render(request, 'pedidos/cotizacion_form.html', {
         'form': form,
         'productos_disponibles': productos_disponibles,
-        'fecha_hoy': timezone.now().strftime('%Y-%m-%d'),
+        'fecha_hoy': timezone.localdate().isoformat(),
         'items_json': items_json  # ¡Enviamos los datos!
     })
 
@@ -1104,7 +1105,7 @@ def convertir_a_pedido(request, pk):
     context = {
         'cotizacion': cotizacion,
         'form': form,
-        'fecha_sugerida': timezone.now().date() + timedelta(days=7)
+        'fecha_sugerida': timezone.localdate() + timedelta(days=7)
     }
     return render(request, 'pedidos/cotizacion_convertir.html', context)
 
@@ -1784,14 +1785,13 @@ def estadisticas_pagos(request):
         saldo_db__gt=0
     ).select_related('cliente').order_by('fecha_entrega')
 
-    hoy = timezone.now().date()
+    hoy = timezone.localdate()  # Día de Chile (06-01)
 
     # =========================================================================
     # NUEVO KPI: INGRESOS REALES DEL MES EN CURSO
     # =========================================================================
-    ahora = timezone.now()
-    inicio_mes = ahora.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-    ingresos_mes_actual = Pago.objects.filter(fecha__gte=inicio_mes).aggregate(total=Sum('monto'))['total'] or 0
+    inicio_mes, fin_mes = limites_del_mes(hoy.year, hoy.month)  # Mes de Chile (06-01, AUD-02-003)
+    ingresos_mes_actual = Pago.objects.filter(fecha__gte=inicio_mes, fecha__lt=fin_mes).aggregate(total=Sum('monto'))['total'] or 0
 
     # =========================================================================
     # CONTEXTO FINAL

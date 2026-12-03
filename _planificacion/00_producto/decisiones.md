@@ -132,6 +132,8 @@ Las RDA-002 a RDA-010 registran las nueve decisiones D1 a D9 que el plan de trab
 
 **Actualización 2026-10-27 (decisión del desarrollador, reorganización RDA-014):** el paso de respaldo se ejecuta solo los días 1 y 15 de cada mes, en hora de Chile; métricas y purga siguen siendo diarias. Las automatizaciones de la Épica 11 se suman como un paso más, con su propio manejo de errores. Verificado en el panel (PDF de la pestaña **Tasks** del 2026-10-27) y en la ayuda de PythonAnywhere: la cuenta conserva una tarea diaria por ser anterior al 2026-01-15, y la tarea gratuita se detiene cada cuatro semanas si no se renueva (rutina de la 13-01). La orden se implementa en la 06-02.
 
+**Actualización 2026-12-03 (decisión del desarrollador, dicha por él; iteración 06-01):** el registro diario de métricas lo dispara la **primera visita del día de Chile al panel**, no una tarea programada. La aplicación la usan una o dos personas que abren el panel a diario; un solo punto de disparo es fácil de reemplazar cuando el sistema pase a la nube, y no depende de un servicio de la plataforma que se detiene si no se renueva. Es la única excepción a la regla 5 de `AGENTS.md` («GET nunca escribe»). La orden `mantencion_diaria` existe como herramienta manual que hace lo mismo. Las automatizaciones de la Épica 11 se disparan igual, con la primera visita del día (decisión del mismo día). La 13-01 vigila solo la web app. Cómo se disparan la purga y el respaldo de la 06-02 queda por decidir al redactarla (`PENDIENTE_DESARROLLADOR`).
+
 ## RDA-010 · Tailwind CSS v3 compilado localmente con pnpm (D9)
 
 - **Fecha:** 2026-10-19

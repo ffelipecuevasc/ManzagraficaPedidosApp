@@ -17,8 +17,8 @@
 - Día o mes en UTC en `pedidos/views.py`: `:85-86`, `:108`, `:576`, `:581-584`, `:615`, `:624`, `:792`, `:940`, `:946`, `:1011`, `:1107`, `:1787`, `:1792-1794` [código].
 - `pedidos/models.py:242` usa `timezone.now().date()` (vencimiento de cotización): **no figuraba en AUD-02-003** [código].
 - `TruncMonth` en `views.py:625`, import en `:8` [código].
-- `registrar_metricas_diarias()` en GET: `views.py:83` (panel, la retira la 06-01) y `:1440` (`estadisticas_bd`, la retira la 06-02) [código; documento: P2 de la 04-01].
-- R8 y R9 con `@expectedFailure` en `pedidos/tests/test_regresiones.py:264` y `:282`; fallos esperados vigentes R8, R9 y R15 (`:10`) [código].
+- `registrar_metricas_diarias()` en GET: `views.py:83` (panel) y `:1440` (`estadisticas_bd`, la retira la 06-02) [código; documento: P2 de la 04-01].
+- R8 y R9 con `@expectedFailure` en `pedidos/tests/test_regresiones.py:264` y `:282`; ~~fallos esperados vigentes R8, R9 y R15 (`:10`) [código].~~ **(Corregido el 2026-12-03):** solo R8 y R9 llevan la marca; el comentario de `:10` estaba desactualizado (R15 la perdió en la 05-02) [consola: `OK (expected failures=2)`].
 - `HistorialBD`: `models.py:303-315`, `fecha_registro` con `auto_now_add` [código].
 - `forms.py:219` ya usa `timezone.localdate()` [código].
 - Solo existe la orden `purgar_registros` en `pedidos/management/commands/` [código].
@@ -31,15 +31,15 @@
 
 ## Hechos de producción recibidos [dicho, capturas del 2026-12-03, 18:08 UTC]
 
-Tasks vacía y habilitada; CPU 3,54 s de 100 s; web app hasta el 2027-01-03; 1 tarea diaria por ser cuenta anterior al 2026-01-15; los 100 s no cubren la web app.
+Web app hasta el 2027-01-03.
 
 ## Avisos
 
 1. Web app: 2027-01-03 [dicho] frente a 2027-01-01 en `evidencia-05-06.md:23` [documento]. Registrado, no corregido.
 2. Números de línea de AUD-02-003 desactualizados (`:932`, `:997`, `:1093` → `:946`, `:1011`, `:1107`).
-3. El riesgo de orden (hueco de métricas entre la 06-01 y la 06-02) queda como D1; la recomendada (tarea mínima en la 06-01) adelanta la decisión de la hora UTC de la tarea, hoy pendiente para la 06-02.
+3. Quién registra las métricas queda como D1.
 
 ## Pendiente
 
 - D1 a D7 (`PENDIENTE_DESARROLLADOR`).
-- No se propone RDA nueva: D1 = A encaja en RDA-009 (una sola orden). Si se eligiera D2 = B (dos órdenes), conviene revisar si contradice la RDA-009.
+- No se propone RDA nueva. Si se eligiera D2 = B (dos órdenes), conviene revisar si contradice la RDA-009.

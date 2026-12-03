@@ -4,17 +4,15 @@
 - **Fase del plan:** 7 (`plan-de-trabajo.md`, «FASE 7»). Era la Épica 07 hasta el 2026-10-27; pasa a ser la 13 para que su número coincida con su orden (RDA-014, decisión del desarrollador).
 - **Objetivo:** sostener lo construido. Esta épica no termina: sus iteraciones instalan rutinas que se repiten.
 - **Precondición:** cada iteración tiene la suya (ver `registro-pendientes.md`). La vigilancia de la expiración (13-01) puede empezar apenas exista la línea base, porque el riesgo de apagado silencioso existe hoy; el desarrollador decidió el 2026-10-27 mantenerla en el orden de la épica.
-- **Última revisión:** 2026-11-28 (exclusión de Playwright en las rutinas de producción, RDA-025). El 2026-10-27 fue renumerada de 07 a 13 y ampliada con las rutinas que agregan las épicas 06, 08, 11 y 14.
+- **Última revisión:** 2026-12-03 (la 13-01 vigila solo la web app: no hay tarea programada, decisión del desarrollador). Antes, 2026-11-28 (exclusión de Playwright en las rutinas de producción, RDA-025). El 2026-10-27 fue renumerada de 07 a 13 y ampliada con las rutinas que agregan las épicas 06, 08, 11 y 14.
 - **Sin Playwright en producción (RDA-025, 2026-11-28):** todas las rutinas de esta épica que miran producción (la visita rutinaria y la renovación de la 13-01, el despliegue de la 13-02, la lectura de registros de la 13-03) las hace el desarrollador. El navegador del agente (Playwright MCP) solo trabaja contra `http://127.0.0.1:8001` con la base inventada, y su hook bloquea cualquier dirección de PythonAnywhere. Si una rutina necesita una comprobación automática de producción, eso es una decisión nueva con su RDA, no un uso de Playwright.
 
 ## Alcance
 
-1. Recordatorios externos de renovación, procedimiento escrito y visita rutinaria:
-   - la **web app** (expira al mes sin renovación);
-   - la **tarea programada** de la 06-02, que en el plan gratuito se detiene cada **cuatro semanas** si no se renueva desde el correo de aviso de PythonAnywhere (verificado el 2026-10-27). **(2026-12-03, decisión del desarrollador):** la 06-02 deja su propia nota de renovación de la tarea en `docs/operacion/`; la 13-01 la consolida.
+1. Recordatorio externo de renovación de la **web app** (expira al mes sin renovación, con el botón «Run until 1 month from today»), procedimiento escrito y visita rutinaria. No hay tarea programada que renovar: la mantención diaria la dispara la primera visita del día al panel (RDA-009, actualización del 2026-12-03).
 2. Lista de comprobación de despliegue consolidada con los pasos de todas las épicas (incluidos «compilar estilos» de la 08-05 y la revisión de la política de seguridad de contenido de la 08-08), como documento vivo en `docs/operacion/despliegue.md`.
 3. Rutinas de revisión:
-   - **semanal:** errores en `server.log` y ejecución de la tarea diaria;
+   - **semanal:** errores en `server.log` y que haya una fila de métricas por cada día con uso;
    - **mensual:** crecimiento de tablas, disco, registro del servidor, que existan los respaldos de los días 1 y 15, y que lleguen los correos de la Épica 11;
    - el hábito de convertir cada error recurrente en una prueba antes de corregirlo.
 4. Ensayo semestral de recuperación: restaurar un respaldo en la réplica (~~y, desde la Épica 14, uno descargado de S3~~ **superado el 2026-11-18, RDA-022: sin S3;** si la Épica 14 deja una copia fuera del servidor, el ensayo incluye restaurar esa copia) y verificar su integridad.
@@ -43,7 +41,7 @@
 
 | Iteración | Nombre | Subfase | Antes |
 | :-------- | :----- | :------ | :---- |
-| 13-01 | Vigilancia de la expiración de la web app y de la tarea programada | 7.1 | 07-01 |
+| 13-01 | Vigilancia de la expiración de la web app | 7.1 | 07-01 |
 | 13-02 | Ritual de despliegue consolidado | 7.2 | 07-02 |
 | 13-03 | Revisión periódica de registros | 7.3 | 07-03 |
 | 13-04 | Ensayo de recuperación ante desastres | 7.4 | 07-04 |

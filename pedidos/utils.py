@@ -1,7 +1,7 @@
 from django.db import connection
 from django.utils import timezone
 from .models import HistorialBD, Pedido, Cliente, Cotizacion, Producto
-from datetime import datetime
+from datetime import date, datetime, time, timedelta
 from django.conf import settings
 from contextlib import contextmanager
 import codecs
@@ -309,6 +309,26 @@ def obtener_peso_real_bd():
 
     return 0.00
 
+def inicio_del_dia(dia):
+    """Instante de las 00:00 de Chile del `dia` (una `date`), en la zona actual.
+
+    Se construye la medianoche como fecha y se vuelve instante con `make_aware`, en lugar de
+    sumar horas a un instante: así un cambio de horario no corre el borde (06-01).
+    """
+    return timezone.make_aware(datetime.combine(dia, time.min))
+
+
+def limites_del_dia(dia):
+    """Rango `[inicio, fin)` de instantes del día de Chile `dia`, para filtrar con __gte y __lt."""
+    return inicio_del_dia(dia), inicio_del_dia(dia + timedelta(days=1))
+
+
+def limites_del_mes(anio, mes):
+    """Rango `[inicio, fin)` de instantes del mes de Chile."""
+    siguiente = date(anio + 1, 1, 1) if mes == 12 else date(anio, mes + 1, 1)
+    return inicio_del_dia(date(anio, mes, 1)), inicio_del_dia(siguiente)
+
+
 def registrar_metricas_diarias():
     """
     Función inteligente:
@@ -316,10 +336,10 @@ def registrar_metricas_diarias():
     2. Si NO, calcula el peso y guarda una foto del estado actual.
     3. Si SI, no hace nada (para no llenar la tabla de duplicados).
     """
-    hoy = timezone.now().date()
-
-    # 1. Check de duplicados (¿Ya existe un registro con fecha de hoy?)
-    if HistorialBD.objects.filter(fecha_registro__date=hoy).exists():
+    # 1. Check de duplicados: ¿ya hay una fila en el día de Chile? Rango de instantes, sin
+    #    `__date` (AGENTS.md, regla 6; 06-01, AUD-01-006).
+    inicio, fin = limites_del_dia(timezone.localdate())
+    if HistorialBD.objects.filter(fecha_registro__gte=inicio, fecha_registro__lt=fin).exists():
         return False  # Ya se corrió hoy, no hacemos nada
 
     # 2. Calcular Peso Real

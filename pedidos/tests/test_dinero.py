@@ -441,7 +441,8 @@ class DashboardOraculoTests(ConjuntoConocidoMixin, TestCase):
         self.assertEqual(self.get('/')['fecha_actual'], AHORA)
 
     def test_registra_metricas_diarias_una_vez(self):
-        # Efecto aceptado (AUD-01-006): la lectura del panel escribe en HistorialBD.
+        # Excepción a la regla 5 (06-01, RDA-009): la primera visita del día de Chile escribe
+        # una fila en HistorialBD.
         self.get('/')
         self.assertEqual(HistorialBD.objects.count(), 1)
 

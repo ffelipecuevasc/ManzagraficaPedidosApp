@@ -7,7 +7,7 @@ informa `unexpected successes` y la iteración que corrige quita las dos marcas.
 
 Numeración (decisión D3 del desarrollador, 2026-10-27): R1 a R15, R18, R19 y R20. Ya no llevan
 marcas: R20 (retirada en la 03-01), R3 (03-02), R1, R2, R4, R10, R11, R12, R13 y R18 (03-03) y
-R6a, R6b, R6c, R7 y R19 (04-01) y R14 (04-06). Siguen marcadas R8, R9 y R15.
+R6a, R6b, R6c, R7 y R19 (04-01), R14 (04-06), R15 (05-02) y R8 y R9 (06-01). Ninguna sigue marcada.
 R16 está reservado para AUD-02-021 y R17 está libre. R6 son tres pruebas. R5 no se escribió: el
 defecto no se reprodujo como estaba descrito (ver su sección).
 Fuera de esta lista: R21 (AUD-04-001, 03-04) es la clase `EnvioUnicoTests` de este archivo; R22 y R23
@@ -28,7 +28,7 @@ import tempfile
 from contextlib import contextmanager
 from datetime import date, timezone as tz
 from decimal import Decimal
-from unittest import expectedFailure, mock
+from unittest import mock
 
 from django.db.models import ProtectedError
 from django.test import TestCase, tag
@@ -261,7 +261,6 @@ class BordesDeHoraChileTests(RegresionBase):
         self.addCleanup(parche.disable)
 
     @tag('regresion')
-    @expectedFailure  # R8 · AUD-02-003: a las 22:00 de Chile el panel usa el día UTC (el 16). Lo corrige la 06-01.
     def test_r8_panel_y_chequeo_diario_usan_el_dia_de_chile(self):
         # Pedido que se entrega HOY en Chile (15 de octubre): no está atrasado.
         crear_pedido(estado='PENDIENTE', fecha_entrega=date(2026, 10, 15))
@@ -279,7 +278,6 @@ class BordesDeHoraChileTests(RegresionBase):
         self.assertEqual(HistorialBD.objects.count(), 1)
 
     @tag('regresion')
-    @expectedFailure  # R9 · AUD-02-003: el 31 a las 22:00 de Chile, «ingresos del mes» usa noviembre (UTC). Lo corrige la 06-01.
     def test_r9_ingresos_del_mes_usan_el_mes_de_chile(self):
         crear_pago(crear_pedido(valor_venta=50_000), monto=10_000,
                    fecha=momento_chile(2026, 10, 15))

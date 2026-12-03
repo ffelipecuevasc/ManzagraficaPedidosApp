@@ -239,7 +239,7 @@ class Cotizacion(models.Model):
 
     @property
     def esta_vencida(self):
-        return self.estado == 'ENVIADA' and self.fecha_vencimiento < timezone.now().date()
+        return self.estado == 'ENVIADA' and self.fecha_vencimiento < timezone.localdate()  # Día de Chile (06-01)
 
     def save(self, *args, **kwargs):
         # 14-04 (B.2): toda cotización nueva recibe su folio aquí, por cualquier camino. El

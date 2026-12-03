@@ -1,7 +1,8 @@
 # Iteración 06-01 · Fechas locales y registro diario de métricas
 
 - **Épica:** 06 · Mantención automatizada y respaldos
-- **Estado:** Pendiente (redactada el 2026-12-03; D1 a D7 abiertas) ([bitacora-06-01-redaccion](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-01-redaccion.md)).
+- **Estado:** **En revisión (2026-12-03): implementada en local; falta el despliegue** ([bitacora-06-01](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-01.md), [evidencia-06-01](evidencia-06-mantencion-respaldos/evidencia-06-01.md)). Pendiente también la re-medición en la réplica (paso 1). **Decisiones del desarrollador (2026-12-03, dichas por él): D1, el panel conserva el registro diario de métricas (una fila por día de Chile); D2 a D7 = A.**
+- ~~**Estado:** Pendiente (redactada el 2026-12-03; D1 a D7 abiertas)~~ ([bitacora-06-01-redaccion](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-01-redaccion.md)).
 - **Subfase del plan:** 6.1 (`plan-de-trabajo.md`, «FASE 6»).
 - **Depende de:** Épicas 01, 02 y 03; 14-07 cerrada (cumplido el 2026-12-03) [documento: registro, sección 1].
 - **RDA relacionadas:** RDA-007 (un despliegue, un propósito; etiqueta), RDA-009 (una sola orden de mantención diaria), RDA-014 (numeración), RDA-021 (día 0 y retroceso, sin esperas), RDA-022 (gravedad).
@@ -9,11 +10,11 @@
 - **Cambio de esquema:** ninguno previsto. **Si la ejecución descubriera que hace falta una migración, se detiene y se consulta** (`AGENTS.md`, sección 11).
 - **Respaldo previo al despliegue:** **obligatorio**, porque la iteración borra filas de `HistorialBD` en producción (operación destructiva sobre datos, decisión de la épica) [documento: definición de la 06].
 - **Etiqueta:** `PENDIENTE_DESARROLLADOR` (D7). Retroceso: la versión estable vigente al desplegar (hoy `v14.5-abono-edicion` según el registro [documento], sin verificar en el servidor).
-- **Archivos que tocará la ejecución (previsto):** `pedidos/views.py`, `pedidos/utils.py` (`registrar_metricas_diarias`), `pedidos/models.py` (solo la línea 242, sin migración), una orden nueva en `pedidos/management/commands/`, `pedidos/tests/` y `docs/operacion/`. No toca configuración, dependencias ni estáticos.
+- **Archivos que tocará la ejecución (previsto):** `pedidos/views.py`, `pedidos/utils.py` (`registrar_metricas_diarias`), `pedidos/models.py` (solo la línea 242, sin migración), dos órdenes nuevas en `pedidos/management/commands/` y `pedidos/tests/`. No toca configuración, dependencias ni estáticos.
 
 ## Objetivo
 
-Que «hoy» y «este mes» signifiquen siempre el día y el mes **de Chile**, que el registro diario de métricas deje **una sola fila por día de Chile**, que ninguna vista de lectura escriba en la base, y que las filas duplicadas históricas de `HistorialBD` se limpien de forma segura.
+Que «hoy» y «este mes» signifiquen siempre el día y el mes **de Chile**, que el registro diario de métricas deje **una sola fila por día de Chile**, que ninguna vista de lectura escriba en la base salvo el panel, que registra esa fila del día, y que las filas duplicadas históricas de `HistorialBD` se limpien de forma segura.
 
 ## Cómo se lee este documento
 
@@ -55,23 +56,16 @@ El 2026-10-20 producción tenía **187 filas en 121 días** (UTC), 66 sobrantes;
 
 ### 5. Quién escribe métricas hoy
 
-- `dashboard`, `pedidos/views.py:83`: `registrar_metricas_diarias()` en cada GET del panel [código]. **Es la escritura que esta iteración retira** (P2 de la 04-01, resuelto el 2026-11-17: queda en la 06-01) [documento: registro, sección 3].
+- `dashboard`, `pedidos/views.py:83`: `registrar_metricas_diarias()` en cada GET del panel [código]. **Esta iteración la conserva** como disparador del registro diario, con el chequeo corregido a día de Chile (D1).
 - `estadisticas_bd`, `pedidos/views.py:1440`: la misma llamada en GET [código]. **La retira la 06-02** [documento: definición de la 06].
 
 ### 6. Hechos de producción (capturas del 2026-12-03, 18:08 UTC) [dicho]
 
-- Pestaña **Tasks**: «You have no tasks yet»; el formulario de tarea diaria está habilitado. Igual que en 00-01: no hay tarea creada.
-- CPU de consolas y tareas: 3,54 s de 100 s.
 - Pestaña **Web**: la web app se deshabilita el **2027-01-03** («Run until 1 month from today»). Ver «Avisos».
-- Documentación oficial de PythonAnywhere (consultada por el desarrollador el 2026-12-03): la cuenta, anterior al 2026-01-15, conserva 1 tarea diaria; los 100 s de CPU cubren consolas y tareas, no la web app.
 
-## Riesgo de orden: ¿quién registra las métricas entre la 06-01 y la 06-02?
+## Quién registra las métricas (D1)
 
-Si la 06-01 retira la llamada del panel y la tarea programada recién nace en la 06-02, **entre ambos despliegues las métricas solo se registran cuando alguien abre `estadisticas_bd`** [inferido]. Hoy el panel es la pantalla de inicio (lo visita el dueño a diario) [inferido], así que la cobertura bajaría respecto del 47 % medido. No se pierde información de negocio: `HistorialBD` es una tabla técnica de tamaño y conteos [código: `models.py:303-315`]. Opciones (D1):
-
-- **A (recomendada) · Crear la tarea programada en la 06-01 con una orden mínima.** La 06-01 entrega una orden `registrar_metricas` (o el primer paso de `mantencion_diaria`, D2) y el desarrollador crea la tarea diaria el día 0. La 06-02 amplía la misma orden con purga y respaldo. Pro: no hay hueco; la tarea está libre (Tasks vacía [dicho]) y su CPU es mínima (3,54 de 100 s [dicho]). Contra: adelanta parte de la 06-02 y obliga a decidir la hora UTC ahora (registro, sección 3) y a renovar la tarea cada cuatro semanas desde ya.
-- **B · Retirar la escritura del panel en la 06-01 y aceptar el hueco.** Las métricas siguen llegando por `estadisticas_bd` hasta la 06-02. Pro: respeta el reparto actual de la definición. Contra: menos filas en el periodo; la 06-04 hereda un hueco.
-- **C · Dejar la escritura del panel hasta la 06-02**, ya corregida a día de Chile y sin duplicados. Pro: sin hueco ni adelanto. Contra: el panel sigue escribiendo con GET (regla 5) y contradice P2 de la 04-01 y el criterio «ninguna vista de lectura escribe»; exigiría que el desarrollador reabra esa decisión.
+El registro diario sigue en manos del **panel**: la primera visita del día de Chile escribe la fila de `HistorialBD` y las siguientes no escriben (el chequeo corregido encuentra la fila del día). Es la **única excepción a la regla 5** de `AGENTS.md` y queda escrita en ella y en RDA-009 (actualización del 2026-12-03). Motivo (decisión del desarrollador, dicha por él el 2026-12-03): la aplicación la usan una o dos personas que abren el panel a diario; un solo punto de disparo es más fácil de reemplazar cuando el sistema pase a la nube, y no depende de un servicio de la plataforma que se detiene si no se renueva. `HistorialBD` es una tabla técnica de tamaño y conteos [código: `models.py:303-315`]: un día sin visitas es un día sin fila, sin pérdida de información de negocio.
 
 ## Alcance
 
@@ -79,9 +73,10 @@ Si la 06-01 retira la llamada del panel y la tarea programada recién nace en la
 2. **Fechas locales:** F1 a F10 pasan a `timezone.localdate()` y `timezone.localtime()`; los límites de mes se construyen como instantes de Chile y se filtran con `__gte`/`__lt` (regla 6). F10 entra si el desarrollador lo acepta (D5).
 3. **Gráfico anual sin `TruncMonth`:** agrupar por mes de Chile sin funciones de la base; por ejemplo, 12 rangos de instantes o la lista de fechas del año agrupada en Python (D3).
 4. **Chequeo diario:** `registrar_metricas_diarias` busca la fila del día de Chile con un rango de instantes `[00:00 de Chile, 00:00 del día siguiente)` y no con `__date`.
-5. **Retiro de la escritura del panel** (`views.py:83`), con la opción que elija D1.
+5. **El panel conserva la escritura de métricas** (`views.py:83`, D1): la primera visita del día de Chile deja la fila; las siguientes no escriben.
 6. **Limpieza de duplicados** con una orden de gestión revisada: modo de ensayo que solo cuenta, modo real dentro de un `transaction.atomic()`, conserva **una fila representativa por día de Chile** (cuál, D4) y registra conteos con el servicio de registro.
-7. **Documentación:** paso a paso de la limpieza en una evidencia de la iteración y, si D1 = A, el comando de la tarea en `docs/operacion/`.
+7. **Orden `mantencion_diaria`** (D2): herramienta manual que hace lo mismo que el panel, para correrla desde una consola sin esperar una visita.
+8. **Documentación:** paso a paso de la limpieza en una evidencia de la iteración.
 
 ## Fuera de alcance
 
@@ -93,32 +88,31 @@ Si la 06-01 retira la llamada del panel y la tarea programada recién nace en la
 
 | # | Pregunta | Opciones (recomendada primero) |
 | :- | :------- | :----------------------------- |
-| D1 | Riesgo de orden (sección anterior) | **A**, tarea mínima en la 06-01 · B, aceptar el hueco · C, dejar el panel hasta la 06-02 |
-| D2 | Nombre de la orden | **A**, `mantencion_diaria` con un solo paso (métricas), que la 06-02 amplía (RDA-009: una sola orden) · B, `registrar_metricas` aparte, que la 06-02 absorbe |
+| D1 | Quién registra las métricas | **Resuelta:** el panel, una fila por día de Chile (sección «Quién registra las métricas») |
+| D2 | Nombre de la orden manual | **A**, `mantencion_diaria` con un solo paso (métricas), que la 06-02 amplía (RDA-009: una sola orden) · B, `registrar_metricas` aparte, que la 06-02 absorbe |
 | D3 | Cómo agrupar el gráfico anual | **A**, 12 rangos de instantes con `Count` filtrado en una sola consulta (`aggregate`) · B, traer las fechas del año y agrupar en Python |
 | D4 | Qué fila se conserva por día de Chile | **A**, la primera del día (la más cercana al comportamiento esperado) · B, la última (dato más fresco) |
 | D5 | ¿Entra F10 (`models.py:242`, vencimiento de cotización)? | **A**, sí, misma familia, sin migración · B, no, se anota en la auditoría para la Épica 14 |
 | D6 | Prueba de `models.py:226` | **A**, agregar una prueba con hora fijada que confirme el día de Chile · B, no probarlo |
 | D7 | Etiqueta | **A**, `v6.1-fechas-locales` (propuesta) · B, otra que fije el desarrollador |
 
-Si D1 = A, además: hora de la tarea en UTC (hoy pendiente en el registro, sección 3, para la 06-02) pasa a decidirse aquí.
 
 ## Pruebas esperadas (regla 15: se escriben antes y fallan con el código actual)
 
-- **R8 y R9** (`pedidos/tests/test_regresiones.py:264-265` y `:282-283`) pierden `@expectedFailure` y pasan a verde [código]. Ojo: R8 hoy hace `GET /` y espera una sola fila de `HistorialBD`; si el panel deja de escribir, la aserción sigue siendo válida, pero ya no prueba el chequeo diario por el panel: se agrega una prueba directa del chequeo (abajo).
+- **R8 y R9** (`pedidos/tests/test_regresiones.py:264-265` y `:282-283`) pierden `@expectedFailure` y pasan a verde [código]. R8 hace `GET /` y espera una sola fila de `HistorialBD`: sigue probando el chequeo diario a través del panel. Además se agrega una prueba directa del chequeo (abajo).
 - **Chequeo diario:** dos llamadas el mismo día de Chile, una a las 10:00 y otra a las 22:00, dejan una fila; una a las 23:59 y otra a las 00:01 del día siguiente dejan dos.
 - **Bordes por vista** con hora fijada a las 22:00 de Chile: `trabajo_semanal` (F5), `estadisticas_pedidos` del mes (F3) y del gráfico anual el 31 de diciembre (F4), `fecha_hoy` y `fecha_emision` de cotizaciones (F6, F7), fecha sugerida (F8) y, si D5 = A, el vencimiento (F10).
 - **Gráfico sin `TruncMonth`:** un pedido creado el 31 de julio a las 22:00 de Chile cuenta en julio.
-- **Cero escrituras en vistas de lectura:** con `CaptureQueriesContext`, un GET al panel, a `trabajo_semanal`, a `estadisticas_pedidos` y a `estadisticas_pagos` no ejecuta `INSERT`, `UPDATE` ni `DELETE`. `estadisticas_bd` queda excluida hasta la 06-02 (se anota en la prueba).
+- **Cero escrituras en vistas de lectura:** con `CaptureQueriesContext`, un GET a `trabajo_semanal`, a `estadisticas_pedidos` y a `estadisticas_pagos` no ejecuta `INSERT`, `UPDATE` ni `DELETE`. El panel queda fuera (D1) y tiene su propia prueba: varias visitas el mismo día de Chile, de mañana y de noche, dejan una fila, y la segunda visita no escribe. `estadisticas_bd` queda excluida hasta la 06-02 (se anota en la prueba).
 - **Orden de limpieza:** en modo ensayo no borra nada; en modo real deja una fila por día de Chile, conserva la fila de D4 y no toca días sin duplicados; si falla a mitad, no borra nada (atomicidad, regla 3).
-- Línea base de pruebas: se registra el número antes y después; los fallos esperados bajan de 3 (R8, R9, R15) a 1 (R15) [código: `test_regresiones.py:10`].
+- Línea base de pruebas: se registra el número antes y después; los fallos esperados bajan de ~~3 (R8, R9, R15) a 1 (R15) [código: `test_regresiones.py:10`]~~ **2 (R8 y R9) a 0** (corregido el 2026-12-03: R15 ya no lleva la marca desde la 05-02; la línea base dio `OK (expected failures=2)` [consola]; dicho por el desarrollador).
 
 ## Pasos
 
 1. **Re-medir en la réplica** (lo ejecuta el desarrollador o el agente con la réplica levantada, con `manage.py shell` o un script de solo lectura en `scripts/diagnostico/`): conteos del punto 4. Se anotan en la bitácora; sin datos de clientes.
 2. Escribir las pruebas (fallan).
 3. Corregir F1 a F10 (según D5), el gráfico (D3) y el chequeo diario.
-4. Retirar la llamada de `views.py:83` según D1; si D1 = A, escribir la orden (D2).
+4. Mantener la llamada de `views.py:83` (D1) y escribir la orden manual (D2).
 5. Escribir la orden de limpieza con modo ensayo.
 6. Verificación local: `test`, `check`, `makemigrations --check --dry-run` (sin cambios), revisión de pantallas del panel, trabajo semanal, estadísticas de pedidos y de pagos, y crear cotización, a 360 y 1280 px, claro y oscuro (Playwright contra `manzagrafica_e2e`, si está disponible).
 7. **Ensayo de la limpieza en la réplica** (desarrollador): respaldo de la réplica, modo ensayo, modo real, conteo después. Debe dar los sobrantes medidos en el paso 1.
@@ -131,9 +125,8 @@ Si D1 = A, además: hora de la tarea en UTC (hoy pendiente en el registro, secci
 | 1 | Desarrollador | Respaldo de producción descargado y verificado con `scripts/verificar_respaldo.py` (`docs/operacion/respaldo.md`, secciones 2 y 3) |
 | 2 | Desarrollador | Etiqueta anotada (D7) y despliegue (`docs/operacion/despliegue.md`, sección 3) |
 | 3 | Desarrollador | En la consola de PythonAnywhere: la orden de limpieza en **modo ensayo**; compara con lo medido en la réplica |
-| 4 | Desarrollador | La orden en **modo real**; vuelve a contar: una fila por día de Chile. Anota la CPU usada (de los 100 s) |
-| 5 | Desarrollador | Si D1 = A: crea la tarea diaria en **Tasks** con el comando de la evidencia y la ejecuta a mano una vez |
-| 6 | Desarrollador | Día 0: abrir el panel, trabajo semanal, estadísticas de pedidos y de pagos; confirmar que abrir el panel ya no agrega filas a `HistorialBD` (conteo antes y después) |
+| 4 | Desarrollador | La orden en **modo real**; vuelve a contar: una fila por día de Chile. Anota la CPU usada (de los 100 s de la consola) |
+| 5 | Desarrollador | Día 0: abrir el panel varias veces, trabajo semanal, estadísticas de pedidos y de pagos; confirmar que `HistorialBD` queda con una sola fila del día de hoy (conteo antes y después) |
 | — | Agente | Prepara los comandos exactos en la evidencia; **no ejecuta nada en producción** (`AGENTS.md`, sección 6) |
 
 ## Plan de retroceso
@@ -144,11 +137,11 @@ Si D1 = A, además: hora de la tarea en UTC (hoy pendiente en el registro, secci
 
 ## Criterios de término
 
-1. R8 y R9 en verde; fallos esperados = 1 (R15).
+1. R8 y R9 en verde; fallos esperados = ~~1 (R15)~~ **0** (corregido el 2026-12-03).
 2. Ninguna de las ubicaciones F1 a F9 (y F10 si D5 = A) usa el día o el mes de UTC; sin `TruncMonth` ni `__date` en `views.py` y `utils.py`.
-3. Prueba de cero escrituras en vistas de lectura en verde (salvo `estadisticas_bd`, que la cierra la 06-02).
+3. Prueba de cero escrituras en vistas de lectura en verde (salvo el panel, D1, y `estadisticas_bd`, que la cierra la 06-02); prueba del panel con una fila por día en verde.
 4. Limpieza ensayada en la réplica y ejecutada en producción con respaldo previo verificado; una fila por día de Chile.
-5. Despliegue con día 0 registrado en la evidencia; si D1 = A, tarea creada y una ejecución manual con su resultado.
+5. Despliegue con día 0 registrado en la evidencia.
 6. AUD-02-003, AUD-01-006 y AUD-02-007 corregidos en la auditoría con su evidencia.
 
 ## Por qué va en este orden
@@ -184,4 +177,3 @@ La 06-02 (orden diaria), la 06-03 (disco) y la 06-04 (pantalla de la base) leen 
 3. **Números de línea de la auditoría desactualizados:** `fecha_hoy` (`:932`, `:997` → `:946`, `:1011`) y fecha sugerida (`:1093` → `:1107`) [código]. Propuesta: anotarlo en AUD-02-003 al cerrar.
 4. **F10 es nuevo** (no estaba en AUD-02-003): se propone sumarlo a ese hallazgo, no abrir uno aparte (D5).
 5. **Las 187 filas son del 2026-10-20**: no se usan para fijar el número esperado de la limpieza; manda la re-medición.
-6. Si D1 = A, la renovación de la tarea cada cuatro semanas empieza con la 06-01, no con la 06-02: la nota de `docs/operacion/` se adelanta.
