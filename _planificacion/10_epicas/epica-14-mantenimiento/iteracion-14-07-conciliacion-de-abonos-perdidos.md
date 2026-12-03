@@ -22,7 +22,7 @@ Detectar, con una consulta de **solo lectura sobre la réplica**, los pedidos cu
 
 ## Criterios de la consulta (propuesta, se ajusta con D1)
 
-- **Universo:** pedidos con estado `TERMINADO` o `ENTREGADO` cuyo **saldo es mayor que 0** (valor de venta menos la suma de sus pagos, calculado con `annotate` y `Coalesce`, sin leer `estado_pago`, que tiene 610 de 870 filas desincronizadas según AUD-02-004).
+- **Universo:** pedidos con estado `TERMINADO` o `ENTREGADO` cuyo **saldo es mayor que 0** (valor de venta menos la suma de sus pagos, calculado con `annotate` y `Coalesce`, sin leer `estado_pago`, que tiene 610 de 870 filas desincronizadas según AUD-02-004). **(Nota del 2026-12-03):** `ENTREGADO` está en el modelo, pero no se usa: en la réplica del 2026-12-03 hay 0 pedidos en ese estado [consola] y la interfaz no lo ofrece [código]. En la práctica, el universo de terminados es solo `TERMINADO` ([bitacora-14-07](../../99_bitacora/epica-14-mantenimiento/bitacora-14-07.md), «Estados en uso»).
 - **Marca A, más sospechosa:** tiene un evento `pedido_modificado` **posterior a su último pago** (o sin pagos y con edición). Indica que alguien lo editó después de pagar, que es el patrón del pedido 1061.
 - **Marca B, sin evidencia:** saldo mayor que 0 sin edición posterior registrada. Puede ser deuda real o un abono perdido antes de que existiera el evento.
 - **Límite de cobertura:** `pedido_modificado` existe desde el **2026-10-25** (dato del encargo, no verificado por el agente) y su retención es de 365 días. Antes de esa fecha la marca A no se puede calcular y solo queda la B. Se anota tal cual en la salida.

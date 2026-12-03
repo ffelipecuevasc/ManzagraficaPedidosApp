@@ -57,7 +57,7 @@ Etiquetas: [consola] = cifra que el desarrollador sacó de la consola y le pasó
 - **Respaldo** [consola]: `respaldo_03-12-2026_12-24-22.sql` (hora de Chile), 1.630.806 bytes, SHA-256 `64f778c060e177e4ae5e2bb7fa61b4d88fc15ee04eccd3268b12db813f800d29`. `scripts/verificar_respaldo.py`: `VÁLIDO`, código 0, 20 de 20 tablas. **La lista vale para ese momento.**
 - **Restauración** [consola]: código 0, 5,5 s, 20 tablas; última migración `0012_folio_unico`.
 - **Paridad** [consola]: 0 diferencias no aceptadas y 1 aceptada (versión de Python).
-- **Cifrado** [consola]: D: cifrado al 100 % y Docker en D:. No se informó si se comprobó antes o después de restaurar.
+- **Cifrado** [consola]: D: cifrado al 100 % y Docker en D:. ~~No se informó si se comprobó antes o después de restaurar.~~ **(2026-12-03, corrección):** se comprobó **antes** de restaurar, como pide `replica-local.md`, sección 9, paso 2 [dicho por el desarrollador].
 
 ### Corrida del script [consola]
 
@@ -102,6 +102,12 @@ Etiquetas: [consola] = cifra que el desarrollador sacó de la consola y le pasó
 
 - **Decisión (dicha por el desarrollador):** D5 = B. Se incluyen los pedidos activos con edición posterior a su último pago, porque los candidatos #1066, #1098 y #1096 podrían estar activos.
 - **Estados leídos en `Pedido.ESTADO_CHOICES`:** `PENDIENTE`, `EN_PROCESO`, `TERMINADO` y `ENTREGADO`. No hay estados cancelados ni anulados. **Activos:** `PENDIENTE` y `EN_PROCESO` (en el código: todo estado que no sea `TERMINADO` ni `ENTREGADO`).
+- **Estados en uso (corrección del 2026-12-03).** Lo anterior describe el modelo, no el uso real: `ENTREGADO` existe en el código, pero no se usa.
+  - [consola, réplica del respaldo del 2026-12-03 12:24:22] Pedidos por estado: `TERMINADO` 1.052, `EN_PROCESO` 15, `PENDIENTE` 13 y `ENTREGADO` 0. Total: 1.080 [inferido, suma].
+  - [código] `Pedido.ESTADO_CHOICES` define `ENTREGADO` (`pedidos/models.py:47`), pero ninguna plantilla lo menciona, y los conteos por estado de `views.py` (líneas 122 a 128) cuentan solo `PENDIENTE`, `EN_PROCESO` y `TERMINADO`. La única otra referencia en la aplicación es `views.py:1754`, que lo excluye de los activos de las estadísticas de pagos.
+  - [dicho] La base solo guarda los tres estados en uso: Pendiente, En Proceso y Terminado.
+  - El script incluye `ENTREGADO` porque está en el modelo. Con 0 filas en ese estado, ningún resultado cambia; el script no se toca.
+  - Contexto: los 49 pedidos de la marca B son el 4,7 % de los 1.052 terminados [inferido, 49 / 1.052].
 - **Regla:** un activo entra solo si su saldo es mayor que 0 y tiene marca A (edición posterior al último pago, o edición y ningún pago). Los activos sin edición posterior no entran. Los terminados y entregados siguen igual (A y B). Función pura `entra(estado, saldo, marca)`.
 - **Consulta:** ya no filtra por estado en SQL; sigue siendo una sola consulta con `annotate`, `Coalesce` y la subconsulta de la última edición, y el filtro fino se hace en Python. La tabla y el CSV suman la columna `estado`. Se mantienen la guarda de réplica, la transacción que se deshace, el rechazo del CSV dentro del repositorio y la salida sin datos personales.
 - **Pruebas:** 10 en `test_script_abonos_perdidos.py` (antes 8), sin números R. El caso «pedido activo → fuera» pasó a «activo con edición y sin pagos → entra con A». Casos nuevos: activo con pago y luego edición (entra, A); activo con edición y luego pago (no entra); activo sin edición (no entra); activo pagado completo y editado (no entra); `estado` en la salida y en el CSV; función `entra`. La prueba de base idéntica cubre también los activos.
