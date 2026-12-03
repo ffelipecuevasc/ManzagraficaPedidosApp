@@ -1,8 +1,8 @@
 # Evidencia 14-06 · Abono al editar un pedido
 
 - **Fecha:** 2026-12-01 (hora de Chile, UTC−3). Los registros y la consola del servidor están en UTC: pasadas las 21:00 de Chile caen en el 2026-12-02 UTC; se anotan ambas horas.
-- **Iteración:** [14-06](iteracion-14-06-abono-al-editar-un-pedido.md). Etiqueta **`v14.5-abono-edicion`** (`a9c2c93`); partida y **destino de retroceso `v5.2-consultas-por-fila`** (`815a250`).
-- **Estado:** **cerrada.** Se escribe ya cerrada: el desarrollador entregó los datos verificados en un solo paso, sin pedido de evidencia previo. Consolidada en [bitacora-14-06-cierre](../../99_bitacora/epica-14-mantenimiento/bitacora-14-06-cierre.md).
+- **Iteración:** [14-06](../iteracion-14-06-abono-al-editar-un-pedido.md). Etiqueta **`v14.5-abono-edicion`** (`a9c2c93`); partida y **destino de retroceso `v5.2-consultas-por-fila`** (`815a250`).
+- **Estado:** **cerrada.** Se escribe ya cerrada: el desarrollador entregó los datos verificados en un solo paso, sin pedido de evidencia previo. Consolidada en [bitacora-14-06-cierre](../../../99_bitacora/epica-14-mantenimiento/bitacora-14-06-cierre.md).
 - **Sin datos de clientes:** solo ids de pedidos, pagos, clientes y usuarios; sin nombres, teléfonos, IP ni montos de pedidos reales.
 
 > **Rótulos:** **[local]** consola del PC del desarrollador; **[PA]** consola o base de PythonAnywhere, solo lectura; **[dicho]** lo informa el desarrollador; **[captura]** lo vio el chat de análisis en capturas (el agente no las vio); **[inferido]** deducido, no verificado.
@@ -11,7 +11,7 @@
 
 | Dato | Qué hizo en local | Por qué se necesita producción |
 | :--- | :---------------- | :----------------------------- |
-| La edición rechaza el abono y la creación lo guarda | 10 pruebas (R22, R23, T1b, T3, T4) y revisión con Playwright contra `manzagrafica_e2e` ([bitacora-14-06](../../99_bitacora/epica-14-mantenimiento/bitacora-14-06.md)) | Comportamiento de la aplicación publicada, `collectstatic` y caché del `index.js` |
+| La edición rechaza el abono y la creación lo guarda | 10 pruebas (R22, R23, T1b, T3, T4) y revisión con Playwright contra `manzagrafica_e2e` ([bitacora-14-06](../../../99_bitacora/epica-14-mantenimiento/bitacora-14-06.md)) | Comportamiento de la aplicación publicada, `collectstatic` y caché del `index.js` |
 | Versión de retroceso real | No aplica en local | Solo el servidor dice qué etiqueta corre |
 | Un solo arranque y registros sin errores | No aplica | Registros de PythonAnywhere |
 
@@ -25,7 +25,7 @@
 | Commit y etiqueta | `a9c2c93`; etiqueta anotada `v14.5-abono-edicion` (objeto `40ad407e60c021972983875d09da9f4fe7ff8850`), publicada el 2026-12-01 | [local]; confirmada en el servidor [PA] |
 | Respaldo previo | `respaldo_01-12-2026_20-08-25.sql`, 1.617.946 bytes, `VÁLIDO` 20 de 20, código 0, SHA-256 `42a4efedf560187892251782f2865bd3c5808670e2bd88f83b2bc2f9e1069776`; 5 min 42 s antes del reinicio; su rotación figura en `error.log` a las 23:08:26 UTC (20:08:26 Chile) | [local], [PA] |
 
-La etiqueta incluye también la 05-07 (`scripts/diagnostico/tiempo_pdf_cotizacion.py` y su prueba), sin efecto en producción: no la importa ninguna vista.
+La etiqueta incluye también la 05-07 (`../../../../scripts/diagnostico/tiempo_pdf_cotizacion.py` y su prueba), sin efecto en producción: no la importa ninguna vista.
 
 ## B · Servidor
 
@@ -33,8 +33,8 @@ La etiqueta incluye también la 05-07 (`scripts/diagnostico/tiempo_pdf_cotizacio
 | :--- | :-------- | :----- |
 | `describe` antes | `v5.2-consultas-por-fila` (la 14-06 decía `v5.1-arranque-medido`: dato desactualizado, corregido) | [PA] |
 | `git fetch` | `815a250..a9c2c93`; checkout a las 20:12 | [PA] |
-| Diff de `requirements.txt`, `pedidos/migrations`, `pedidos/models.py`, `PedidosApp/settings.py` | Vacío | [PA] |
-| Diff de `pedidos/static` | Solo `index.js` (+12) | [PA] |
+| Diff de `../../../../requirements.txt`, `pedidos/migrations`, `pedidos/models.py`, `PedidosApp/settings.py` | Vacío | [PA] |
+| Diff de `../../../../pedidos/static` | Solo `index.js` (+12) | [PA] |
 | `collectstatic` | `1 static file copied, 132 unmodified` | [PA] |
 | `migrate --plan` | `No planned migration operations.` (más `mysql.W002`, conocida) | [PA] |
 | `check --deploy` | Solo W005 y W021 | [PA] |

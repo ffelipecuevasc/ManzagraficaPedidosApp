@@ -1,7 +1,7 @@
 # Iteración 14-05 · Fecha de entrega e ícono de calendario
 
 - **Épica:** 14 · Mantenimiento
-- **Estado:** **Terminada (2026-11-28) · verificada en producción.** `v14.4-fecha-entrega` (`5e174a7`), un solo Reload a las 22:00:26 (hora de Chile), sin retroceso; los nueve criterios de aceptación tienen evidencia; los criterios 5, 7 y 8 llevan una salvedad o un punto sin evidencia, dichos en «Resultado del cierre» ([bitacora-14-05-cierre](../../99_bitacora/epica-14-mantenimiento/bitacora-14-05-cierre.md)). ~~**En revisión (2026-11-28): implementada en local, pendiente de revisión en la réplica y de despliegue.**~~ Detalle y salidas de la implementación en [bitacora-14-05-implementacion](../../99_bitacora/epica-14-mantenimiento/bitacora-14-05-implementacion.md). ~~**Pendiente (redactada el 2026-11-28; análisis hecho).** Sin código, sin migración y sin pruebas escritas todavía. No empieza sin indicación del desarrollador.~~ Decisiones D1 a D7 resueltas por el desarrollador el 2026-11-28 (sección «Decisiones resueltas»). Evidencia de producción: [evidencia-14-05](evidencia-14-05.md).
+- **Estado:** **Terminada (2026-11-28) · verificada en producción.** `v14.4-fecha-entrega` (`5e174a7`), un solo Reload a las 22:00:26 (hora de Chile), sin retroceso; los nueve criterios de aceptación tienen evidencia; los criterios 5, 7 y 8 llevan una salvedad o un punto sin evidencia, dichos en «Resultado del cierre» ([bitacora-14-05-cierre](../../99_bitacora/epica-14-mantenimiento/bitacora-14-05-cierre.md)). ~~**En revisión (2026-11-28): implementada en local, pendiente de revisión en la réplica y de despliegue.**~~ Detalle y salidas de la implementación en [bitacora-14-05-implementacion](../../99_bitacora/epica-14-mantenimiento/bitacora-14-05-implementacion.md). ~~**Pendiente (redactada el 2026-11-28; análisis hecho).** Sin código, sin migración y sin pruebas escritas todavía. No empieza sin indicación del desarrollador.~~ Decisiones D1 a D7 resueltas por el desarrollador el 2026-11-28 (sección «Decisiones resueltas»). Evidencia de producción: [evidencia-14-05](evidencia-14-mantenimiento/evidencia-14-05.md).
 - **Origen:** dos fallas que comparten el campo «Fecha de Entrega» y se vieron en la revisión manual de la 04-09 (2026-11-27, dicho por el desarrollador):
   - **AUD-05-026** (Media): al editar un pedido el campo aparece vacío y, si se guarda sin volver a elegir la fecha, `fecha_entrega` queda en `None` sin aviso. **Comprobado el 2026-11-27** con una prueba efímera y el navegador emulado ([bitacora-14-04-analisis](../../99_bitacora/epica-14-mantenimiento/bitacora-14-04-analisis.md), sección 1).
   - **AUD-05-025** (Baja): en modo oscuro, el ícono del calendario de los campos de fecha sale oscuro sobre fondo `#262626` y casi no se ve.
@@ -84,7 +84,7 @@ La cifra del 2026-11-27 (22 sin fecha y 1 con edición registrada) coincide con 
 
 1. Las 14 pruebas de la sección «Pruebas», escritas **antes** del arreglo (`AGENTS.md` 8.15).
 2. `docs/operacion/despliegue.md`, sección 3.18 (despliegue de la 14-05) y la fila de `test_fechas.py` en `docs/operacion/pruebas.md`.
-3. `evidencia-14-05.md` con los pasos de producción (el agente no accede a PythonAnywhere; `_planificacion/README.md`, 5.5).
+3. `evidencia-14-mantenimiento/evidencia-14-05.md` con los pasos de producción (el agente no accede a PythonAnywhere; `_planificacion/README.md`, 5.5).
 
 ## Fuera de alcance
 
@@ -145,7 +145,7 @@ Archivo nuevo `pedidos/tests/test_fechas.py`. Ayuda nueva en `pedidos/tests/ayud
 5. **Verde.** `test_fechas` completo en verde; `python manage.py test pedidos` → 514, `OK (expected failures=3)`; `python manage.py check`; `python manage.py makemigrations --check --dry-run` → `No changes detected`. Consultas de `GET /pedido/editar/<id>/` iguales a las del paso 1.
 6. **Alcance de los archivos.** `git diff --stat` solo con `forms.py`, `index.css`, las pruebas y documentos. Sin `requirements.txt`, `pedidos/migrations/`, `models.py`, `settings.py`, plantillas ni `index.js`.
 7. **Revisión de pantallas con Playwright MCP** (sección siguiente), después del arreglo.
-8. **Documentos:** `despliegue.md` 3.18, `pruebas.md`, `evidencia-14-05.md` y bitácora de implementación (con la salida de las rojas, el paso 3 y la revisión). Estado `En revisión`.
+8. **Documentos:** `despliegue.md` 3.18, `pruebas.md`, `evidencia-14-mantenimiento/evidencia-14-05.md` y bitácora de implementación (con la salida de las rojas, el paso 3 y la revisión). Estado `En revisión`.
 9. Registro y `auditoria-tecnica.md` (AUD-05-025 y AUD-05-026 siguen abiertos hasta el día 0; corregir la cita de `models.py:45`, hoy `models.py:58`).
 10. Resumen al desarrollador: archivos, que **requiere respaldo previo de rutina**, y commit sugerido `Épica 14 - Iteración 14-05: …` en una sola línea de hasta 200 caracteres.
 
@@ -233,7 +233,7 @@ Sin migraciones, sin `pip`, **con `collectstatic`**. Sin ventana entre `migrate`
 
 ## Resultado del cierre (2026-11-28)
 
-Secciones y filas de [evidencia-14-05](evidencia-14-05.md) salvo que se indique otra fuente. Rótulos: [prueba] salida de las pruebas en la base `test_…`; [navegador] Playwright MCP contra `manzagrafica_e2e`; [consola] salida informada por el desarrollador; [dicho] dicho por el desarrollador, sin salida; [doc] documento; [inferido] conclusión del agente.
+Secciones y filas de [evidencia-14-05](evidencia-14-mantenimiento/evidencia-14-05.md) salvo que se indique otra fuente. Rótulos: [prueba] salida de las pruebas en la base `test_…`; [navegador] Playwright MCP contra `manzagrafica_e2e`; [consola] salida informada por el desarrollador; [dicho] dicho por el desarrollador, sin salida; [doc] documento; [inferido] conclusión del agente.
 
 | # | Criterio | ¿Se cumple? | Evidencia |
 | :- | :------- | :---------- | :-------- |
@@ -251,7 +251,7 @@ Secciones y filas de [evidencia-14-05](evidencia-14-05.md) salvo que se indique 
 
 ## Evidencia que pedirá al desarrollador
 
-Se crea `evidencia-14-05.md` al implementar, con la plantilla de `_planificacion/README.md`, sección 6.3: por qué el agente no puede obtenerla (no accede a PythonAnywhere, a la réplica ni a respaldos) y estas partes. **Sin datos de clientes: solo conteos, horas, códigos y tipos de error; RUT solo sintéticos.**
+Se crea `evidencia-14-mantenimiento/evidencia-14-05.md` al implementar, con la plantilla de `_planificacion/README.md`, sección 6.3: por qué el agente no puede obtenerla (no accede a PythonAnywhere, a la réplica ni a respaldos) y estas partes. **Sin datos de clientes: solo conteos, horas, códigos y tipos de error; RUT solo sintéticos.**
 
 | Parte | Qué se pide |
 | :---- | :---------- |

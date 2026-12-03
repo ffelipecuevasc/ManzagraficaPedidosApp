@@ -28,7 +28,7 @@
 | `pedidos/urls.py` | Ruta `robots.txt` y `pagos/lista/` |
 | `pedidos/templates/registration/login.html` | Tarea 3 |
 | `pedidos/tests.py` | 6 pruebas |
-| `_planificacion/10_epicas/epica-00-blindaje/evidencia-00-06.md` | Nuevo: partes A, B y C |
+| `../../10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-06.md` | Nuevo: partes A, B y C |
 | `_planificacion/10_epicas/epica-00-blindaje/iteracion-00-06-correcciones-tempranas.md` | Estado |
 | `_planificacion/00_producto/registro-pendientes.md` | Estado, seguimiento, hallazgo `favicon.ico` e historial |
 | `_planificacion/00_producto/auditoria-tecnica.md` | Cierre de AUD-01-020 y AUD-01-021; avance de AUD-01-011 y AUD-01-024; notas de 00-06 |

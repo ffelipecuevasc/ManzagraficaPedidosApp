@@ -6,11 +6,11 @@
 
 > Este archivo existe porque el agente no puede obtener estos datos por su cuenta. Responde solo lo que se pide.
 >
-> **Orden (decisión 5; fecha prevista ~~domingo 2026-11-01~~, ver la nota de abajo):** parte D de la 01-06 → [evidencia-01-09](../epica-01-observabilidad/evidencia-01-09.md) (incluye crear `v1.2-capturas`, equivalente a B1–B3) → despliegue y validación de `v1.2-capturas` → **B4** → **parte C** → una semana después del despliegue de esta iteración (~~2026-11-08~~), **parte D**. Si `v1.2-capturas` se retrocede, esta iteración se pospone y no se crea `v0.3-doble-envio`. (Corregido el 2026-10-27.)
+> **Orden (decisión 5; fecha prevista ~~domingo 2026-11-01~~, ver la nota de abajo):** parte D de la 01-06 → [evidencia-01-09](../../epica-01-observabilidad/evidencia-01-observabilidad/evidencia-01-09.md) (incluye crear `v1.2-capturas`, equivalente a B1–B3) → despliegue y validación de `v1.2-capturas` → **B4** → **parte C** → una semana después del despliegue de esta iteración (~~2026-11-08~~), **parte D**. Si `v1.2-capturas` se retrocede, esta iteración se pospone y no se crea `v0.3-doble-envio`. (Corregido el 2026-10-27.)
 >
-> **Nota (2026-11-04):** la parte D de la 01-06 se midió el 2026-11-03 y `v1.2-capturas` se desplegó y validó el 2026-11-04 (reinicio efectivo de uWSGI a las 00:11:49, hora de Chile; [evidencia-01-09](../epica-01-observabilidad/evidencia-01-09.md)), no el 2026-11-01 previsto. **La condición para esta iteración quedó cumplida**, y la Épica 01 está terminada. ~~**B4 y la parte C esperan la indicación del desarrollador, sin fecha:** no se ejecutaron (la etiqueta `v0.3-doble-envio` no se crea hasta B4).~~ (Superado por la nota siguiente, del mismo día.) La fecha de la parte D será una semana después de ese despliegue, no el 2026-11-08. Conviene avisar a Manza Gráfica de la ventana. B1 a B3 ya no se repiten: `v1.2-capturas` existe sobre `81005df`.
+> **Nota (2026-11-04):** la parte D de la 01-06 se midió el 2026-11-03 y `v1.2-capturas` se desplegó y validó el 2026-11-04 (reinicio efectivo de uWSGI a las 00:11:49, hora de Chile; [evidencia-01-09](../../epica-01-observabilidad/evidencia-01-observabilidad/evidencia-01-09.md)), no el 2026-11-01 previsto. **La condición para esta iteración quedó cumplida**, y la Épica 01 está terminada. ~~**B4 y la parte C esperan la indicación del desarrollador, sin fecha:** no se ejecutaron (la etiqueta `v0.3-doble-envio` no se crea hasta B4).~~ (Superado por la nota siguiente, del mismo día.) La fecha de la parte D será una semana después de ese despliegue, no el 2026-11-08. Conviene avisar a Manza Gráfica de la ventana. B1 a B3 ya no se repiten: `v1.2-capturas` existe sobre `81005df`.
 >
-> **Nota (2026-11-04, posterior): B4 y la parte C se ejecutaron esa noche.** `v0.3-doble-envio` (objeto `e68f87212245679d68ba8340db46cd9c3218419d`) se creó y publicó sobre `5dc82a8` y se desplegó con **reinicio efectivo a las 01:32:51** (hora de Chile, la oficial; decisión 5 del desarrollador). Validación sin retroceso. Las tablas de abajo tienen los datos; la **parte D (access.log) se mide el 2026-11-11, hacia las 01:32**. Consolidación en [bitacora-00-07-despliegue](../../99_bitacora/epica-00-blindaje/bitacora-00-07-despliegue.md).
+> **Nota (2026-11-04, posterior): B4 y la parte C se ejecutaron esa noche.** `v0.3-doble-envio` (objeto `e68f87212245679d68ba8340db46cd9c3218419d`) se creó y publicó sobre `5dc82a8` y se desplegó con **reinicio efectivo a las 01:32:51** (hora de Chile, la oficial; decisión 5 del desarrollador). Validación sin retroceso. Las tablas de abajo tienen los datos; la **parte D (access.log) se mide el 2026-11-11, hacia las 01:32**. Consolidación en [bitacora-00-07-despliegue](../../../99_bitacora/epica-00-blindaje/bitacora-00-07-despliegue.md).
 >
 > **Nota (2026-11-17): la 00-07 pasó a Terminada (decisión del desarrollador, dicha por él).** La medición de la parte D, hecha el 2026-11-16 hacia las 23:13, cumple: 12 de 13 días con registro y `segundos_repetidos=0` en todos. **Salvedad:** el 2026-11-08 (domingo) salió con `lineas=0` y no se sabe si fue falta de uso o de registro. Los datos son dichos por el desarrollador; el agente no vio la salida.
 >
@@ -24,7 +24,7 @@
 | :--- | :---------------- | :----------------------------------- |
 | Lista de comprobación | `test pedidos`, `check` y `makemigrations --check` en la bitácora | El desarrollador la repite sobre el commit que etiqueta |
 | Revisión en el navegador | Preparó los pasos en la bitácora | El agente no abre un navegador contra la réplica |
-| Etiquetas, despliegue y conteo | Preparó los comandos | Etiquetas, `push`, PythonAnywhere y sus registros los maneja solo el desarrollador (`AGENTS.md`, sección 6) |
+| Etiquetas, despliegue y conteo | Preparó los comandos | Etiquetas, `push`, PythonAnywhere y sus registros los maneja solo el desarrollador (`../../../../AGENTS.md`, sección 6) |
 
 ---
 
@@ -41,16 +41,16 @@ python manage.py makemigrations --check --dry-run
 
 | # | Comprobación | Esperado | Resultado |
 | :- | :----------- | :------- | :-------- |
-| 1 | Pruebas | `Ran 184 tests` y `OK (expected failures=19)` | **No repetidas el 2026-11-04, a propósito:** el código es idéntico al de `bd07f21`, sobre el que corrieron las dos ejecuciones del mismo día de la [evidencia-01-09](../epica-01-observabilidad/evidencia-01-09.md) (parte B): `Ran 184 tests`, `OK (expected failures=19)` en ambas (174,975 s y 283,578 s). El `diff` de `bd07f21` contra `main`, sin `_planificacion` ni `docs`, salió vacío |
+| 1 | Pruebas | `Ran 184 tests` y `OK (expected failures=19)` | **No repetidas el 2026-11-04, a propósito:** el código es idéntico al de `bd07f21`, sobre el que corrieron las dos ejecuciones del mismo día de la [evidencia-01-09](../../epica-01-observabilidad/evidencia-01-observabilidad/evidencia-01-09.md) (parte B): `Ran 184 tests`, `OK (expected failures=19)` en ambas (174,975 s y 283,578 s). El `diff` de `bd07f21` contra `main`, sin `_planificacion` ni `docs`, salió vacío |
 | 2 | `check --deploy` | Solo las advertencias conocidas de `despliegue.md` (para 04-02 y 04-03); ningún `ERRORS` | **No repetido**, por el mismo motivo. Sobre `bd07f21` (evidencia-01-09, parte B): exactamente `W004`, `W008`, `W009`, `W012` y `W016`, sin `ERRORS` |
 | 3 | `check` | `System check identified no issues (0 silenced).` | No informado en esta ejecución |
-| 4 | Migraciones | `No changes detected` (la 00-07 no tiene migraciones) | No informado en esta ejecución (`makemigrations --check`); sobre `bd07f21`, `No changes detected`. La ausencia de migraciones se comprobó en el servidor: `migrate --plan` sin operaciones y `diff` de `pedidos/migrations` entre `v1.2-capturas` y `v0.3-doble-envio` vacío |
+| 4 | Migraciones | `No changes detected` (la 00-07 no tiene migraciones) | No informado en esta ejecución (`makemigrations --check`); sobre `bd07f21`, `No changes detected`. La ausencia de migraciones se comprobó en el servidor: `migrate --plan` sin operaciones y `diff` de `../../../../pedidos/migrations` entre `v1.2-capturas` y `v0.3-doble-envio` vacío |
 | 5 | Respaldo | No aplica: no toca datos ni esquema y no es el primer despliegue de una fase | No se hizo un respaldo nuevo por ese motivo; el último verificado es `respaldo_04-11-2026_00-12-37.sql` (19 de 19, `VÁLIDO`) |
 | 6 | Estilos compilados | No aplica | No aplica |
 
 ## Parte B · Etiquetas (el domingo, después de validar `v1.2-capturas`) **[PC · PowerShell 7]**
 
-> **B1 a B3 se hacen en la [evidencia-01-09](../epica-01-observabilidad/evidencia-01-09.md) (parte C), antes de desplegar `v1.2-capturas`:** `v1.2-capturas` va sobre `81005df`, el commit anterior a `4560874` (el primero que cambia `pedido_form.html`). El día del despliegue de la 00-07 solo se ejecuta **B4**. B1 a B3 quedan aquí como referencia. (Corregido el 2026-10-27.)
+> **B1 a B3 se hacen en la [evidencia-01-09](../../epica-01-observabilidad/evidencia-01-observabilidad/evidencia-01-09.md) (parte C), antes de desplegar `v1.2-capturas`:** `v1.2-capturas` va sobre `81005df`, el commit anterior a `4560874` (el primero que cambia `pedido_form.html`). El día del despliegue de la 00-07 solo se ejecuta **B4**. B1 a B3 quedan aquí como referencia. (Corregido el 2026-10-27.)
 >
 > ~~Si `v1.2-capturas` ya se creó y desplegó antes (procedimiento de la 01-09), salta B3 y comprueba en B2 que `v1.2-capturas` es el commit anterior a la 00-07.~~
 
@@ -75,8 +75,8 @@ git diff --stat $BASE_V12..main
 git diff --stat $BASE_V12..main -- . ":(exclude)_planificacion" ":(exclude)docs"
 ```
 
-- **Esperado:** el segundo comando lista **solo** `pedidos/templates/pedidos/pedido_form.html`. El primero suma archivos de `_planificacion/` (y `docs/` si se aplicaron las propuestas de la bitácora).
-- Si aparece otro archivo ejecutable (código, plantillas, estáticos, `settings.py`, `requirements.txt`), **detente**: ese cambio no es de la 00-07 y viajaría en `v0.3-doble-envio`.
+- **Esperado:** el segundo comando lista **solo** `../../../../pedidos/templates/pedidos/pedido_form.html`. El primero suma archivos de `_planificacion/` (y `docs/` si se aplicaron las propuestas de la bitácora).
+- Si aparece otro archivo ejecutable (código, plantillas, estáticos, `settings.py`, `../../../../requirements.txt`), **detente**: ese cambio no es de la 00-07 y viajaría en `v0.3-doble-envio`.
 
 ### B3. Crear `v1.2-capturas` sobre ese commit
 
@@ -157,8 +157,8 @@ En una ventana privada, con sesión iniciada. **No crees pedidos de prueba en pr
 
 | Revisión | Resultado |
 | :------- | :-------- |
-| C1 (`describe` y `diff`) | Antes: prompt «(HEAD detached at v1.2-capturas)», `git status --short` vacío, `describe` = `v1.2-capturas`. `fetch --tags` trajo `bd07f21..5dc82a8` y la etiqueta. Después: HEAD en `5dc82a8`, `describe` = `v0.3-doble-envio`. El `diff` de `pedidos/templates` entre `v1.2-capturas` y `v0.3-doble-envio` lista solo `pedido_form.html` |
-| C2 (`migrate --plan` y `diff`) | `migrate --plan`: «No planned migration operations.» (con la advertencia conocida `mysql.W002`). Los `diff --stat` de `requirements.txt`, `pedidos/static` y `pedidos/migrations`: vacíos. Sin `pip`, sin `collectstatic` y sin `migrate` |
+| C1 (`describe` y `diff`) | Antes: prompt «(HEAD detached at v1.2-capturas)», `git status --short` vacío, `describe` = `v1.2-capturas`. `fetch --tags` trajo `bd07f21..5dc82a8` y la etiqueta. Después: HEAD en `5dc82a8`, `describe` = `v0.3-doble-envio`. El `diff` de `../../../../pedidos/templates` entre `v1.2-capturas` y `v0.3-doble-envio` lista solo `pedido_form.html` |
+| C2 (`migrate --plan` y `diff`) | `migrate --plan`: «No planned migration operations.» (con la advertencia conocida `mysql.W002`). Los `diff --stat` de `../../../../requirements.txt`, `pedidos/static` y `pedidos/migrations`: vacíos. Sin `pip`, sin `collectstatic` y sin `migrate` |
 | C3 hora de recarga (Chile) | **Oficial: 01:32:51**, la del reinicio efectivo (`Starting uWSGI`, prefijo en hora de Chile; decisión 5 del desarrollador). Orden de Reload recibida a las 01:32:45 («received message 0 from emperor»). El mensaje interno de uWSGI dice 04:32:50 UTC (01:32:50 en Chile). El reloj de la consola de PythonAnywhere marca UTC, Chile + 3 h |
 | C4.1 Nuevo pedido | Abre y muestra el cambio, en ventana privada. No se envió ningún formulario |
 | C4.2 Editar pedido | Abre y muestra el cambio, en ventana privada. No se envió ningún formulario |
@@ -171,7 +171,7 @@ También se abrieron acceso, panel, listado de pedidos y detalle de un pedido, s
 
 ## Parte D · Una semana después **[PA · Bash]**
 
-> **Reprogramada el 2026-11-16.** ~~Se medía el 2026-11-11, hacia las 01:32.~~ No se hizo (dicho por el desarrollador). Se mide **antes del despliegue de la 03-05** (martes 2026-11-17, de 20:00 a 23:00 de Chile): hoy 2026-11-16 por la noche o el 2026-11-17 durante el día, y se anota **antes de empezar cualquier paso de la 03-05** (parte A1 de la [evidencia-03-05](../epica-03-integridad-transaccional/evidencia-03-05.md); la 03-05 está bloqueada hasta entonces). El límite duro es el Reload (B6): si se midiera después de él, el día UTC del 2026-11-17 mezclaría la 03-05 (con ella, un envío repetido también responde 302): no se hace así. Medir con más días no debilita el criterio: lo hace más exigente.
+> **Reprogramada el 2026-11-16.** ~~Se medía el 2026-11-11, hacia las 01:32.~~ No se hizo (dicho por el desarrollador). Se mide **antes del despliegue de la 03-05** (martes 2026-11-17, de 20:00 a 23:00 de Chile): hoy 2026-11-16 por la noche o el 2026-11-17 durante el día, y se anota **antes de empezar cualquier paso de la 03-05** (parte A1 de la [evidencia-03-05](../../epica-03-integridad-transaccional/evidencia-03-integridad-transaccional/evidencia-03-05.md); la 03-05 está bloqueada hasta entonces). El límite duro es el Reload (B6): si se midiera después de él, el día UTC del 2026-11-17 mezclaría la 03-05 (con ella, un envío repetido también responde 302): no se hace así. Medir con más días no debilita el criterio: lo hace más exigente.
 
 ### Ajuste del guion (2026-11-16)
 

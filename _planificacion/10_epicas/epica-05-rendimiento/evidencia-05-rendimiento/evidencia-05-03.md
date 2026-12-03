@@ -1,13 +1,13 @@
 # Evidencia 05-03 · Índices de base de datos (medición en la réplica)
 
-- **Para:** el desarrollador. El agente no ejecuta `mysql` ni entra a la réplica (`AGENTS.md`, sección 6).
+- **Para:** el desarrollador. El agente no ejecuta `mysql` ni entra a la réplica (`../../../../AGENTS.md`, sección 6).
 - **Qué se despliega:** **nada.** Cierre «cero índices, documentado» (D1 = A). Sin migración, sin etiqueta, sin Reload.
 - **Retroceso:** no aplica (producción sigue en `v5.2-consultas-por-fila`).
 - **Privacidad:** solo planes, conteos, tamaños y tiempos; ningún dato de clientes.
 
 ## Pasos (hechos por el desarrollador el 2026-12-01)
 
-1. Guardar el SQL de la sección 6 de [bitacora-05-03-analisis](../../99_bitacora/epica-05-rendimiento/bitacora-05-03-analisis.md) fuera del repositorio y correrlo contra `manzagrafica_replica`.
+1. Guardar el SQL de la sección 6 de [bitacora-05-03-analisis](../../../99_bitacora/epica-05-rendimiento/bitacora-05-03-analisis.md) fuera del repositorio y correrlo contra `manzagrafica_replica`.
 2. Repetir los `EXPLAIN ANALYZE` de los candidatos 7 veces, para separar el efecto del caché frío.
 3. Entregar planes, filas, tiempos y tamaños.
 

@@ -10,7 +10,7 @@
 
 ## Resumen
 
-El desarrollador entregó el resultado de las partes A a D de [evidencia-05-00](../../10_epicas/epica-05-rendimiento/evidencia-05-00.md) **como cifras ya resumidas** (no pegó las tablas crudas de cada comando). Con ellas, y con cuatro decisiones del mismo día, quedan fijadas las tres vistas, el umbral para concluir sobre las desconexiones y el resultado sobre la premisa de la épica:
+El desarrollador entregó el resultado de las partes A a D de [evidencia-05-00](../../10_epicas/epica-05-rendimiento/evidencia-05-rendimiento/evidencia-05-00.md) **como cifras ya resumidas** (no pegó las tablas crudas de cada comando). Con ellas, y con cuatro decisiones del mismo día, quedan fijadas las tres vistas, el umbral para concluir sobre las desconexiones y el resultado sobre la premisa de la épica:
 
 - **Las tres vistas son detalle de pedido, listado de pedidos y trabajo semanal** (971, 893 y 146 peticiones). El panel pasa a complementaria. Son **siete** pantallas en total; el admin de pedidos queda fuera (0 peticiones, «sin uso»).
 - **Desconexiones: 16 en 3.518 peticiones (0,45 %)** del 2026-10-28 al 2026-11-30. Con el umbral de 20, **la premisa «desconexiones concentradas en el listado de pedidos» queda «no concluyente por ruta»**: no hay evidencia de que el listado las concentre, pero tampoco hay eventos suficientes para descartarlo ni para señalar otra ruta.
@@ -26,7 +26,7 @@ El desarrollador entregó el resultado de las partes A a D de [evidencia-05-00](
 | 1 | **Tres vistas:** detalle de pedido, listado de pedidos y trabajo semanal. **Complementarias:** panel, estadísticas de pagos, detalle de pago y formulario de pago (siete pantallas). El admin de pedidos queda fuera, anotado «sin uso» | [iteracion-05-00](../../10_epicas/epica-05-rendimiento/iteracion-05-00-medicion-inicial-del-servidor.md) (D8), [definicion-epica-05](../../10_epicas/epica-05-rendimiento/definicion-epica-05.md) |
 | 2 | **Umbral 20:** no se concluye con menos de 20 desconexiones en la ventana. 16 < 20, así que la premisa queda «no concluyente por ruta» | Ídem (D9) |
 | 3 | **Parte G (conteo de consultas en el servidor 8001 con Playwright) fuera** de la 05-00 | Ídem (D10) |
-| 4 | **Parte F (CPU del Dashboard):** «pendiente de dato»; no se inventan cifras | [evidencia-05-00](../../10_epicas/epica-05-rendimiento/evidencia-05-00.md), parte F (D11) |
+| 4 | **Parte F (CPU del Dashboard):** «pendiente de dato»; no se inventan cifras | [evidencia-05-00](../../10_epicas/epica-05-rendimiento/evidencia-05-rendimiento/evidencia-05-00.md), parte F (D11) |
 
 ## Ventana y volumen
 
@@ -140,7 +140,7 @@ AUD-04-002 **no se reabre** (cerrado por decisión del 2026-11-27); AUD-05-035 s
 | Archivo | Cambio |
 | :------ | :----- |
 | `_planificacion/99_bitacora/epica-05-rendimiento/bitacora-05-00-produccion.md` | Nuevo (este archivo) |
-| `_planificacion/10_epicas/epica-05-rendimiento/evidencia-05-00.md` | Partes A a D completadas con lo informado, separando [consola], [dicho] e [inferido]; parte F «pendiente de dato»; ocho pantallas pasan a siete |
+| `../../10_epicas/epica-05-rendimiento/evidencia-05-rendimiento/evidencia-05-00.md` | Partes A a D completadas con lo informado, separando [consola], [dicho] e [inferido]; parte F «pendiente de dato»; ocho pantallas pasan a siete |
 | `_planificacion/00_producto/linea-base-produccion.md` | Sección 10 nueva: solo cifras de producción y referencia a la evidencia |
 | `_planificacion/10_epicas/epica-05-rendimiento/definicion-epica-05.md` | Tres vistas, siete pantallas, umbral, premisa y parte G retirada |
 | `_planificacion/10_epicas/epica-05-rendimiento/iteracion-05-00-medicion-inicial-del-servidor.md` | Decisiones D8 a D11; siete pantallas; sin parte G; pasos 2 a 4 hechos |

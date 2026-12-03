@@ -2,7 +2,7 @@
 
 - **Fecha del pedido:** 2026-10-21
 - **Pedido por:** Claude Code (Opus 5.5)
-- **Criterios que dependen de esta evidencia:** `git ls-files` sin `.idea/`, sin `.sql` fuera de `scripts/` y sin `.env`; `check` y `runserver` contra la réplica; `ALLOWED_HOSTS` en local; sitio publicado después del despliegue.
+- **Criterios que dependen de esta evidencia:** `git ls-files` sin `../../../../.idea`, sin `.sql` fuera de `scripts/` y sin `.env`; `check` y `runserver` contra la réplica; `ALLOWED_HOSTS` en local; sitio publicado después del despliegue.
 
 > Este archivo existe solo porque el agente no pudo obtener estos datos por su cuenta. Responde solo lo que se pide.
 
@@ -10,15 +10,15 @@
 
 | Dato | Qué intentó en local | Por qué se necesita al desarrollador |
 | :--- | :------------------- | :----------------------------------- |
-| Sacar `.idea/` y la imagen de `media/` del índice | Preparó el comando y comprobó con `git check-ignore -v` que quedan ignorados. | `git rm --cached` modifica el índice: lo hace solo el desarrollador (`AGENTS.md`, sección 6). |
-| `runserver` contra la réplica | Probó `settings.py` en 11 procesos aislados, sin leer `.env` y con valores falsos (ver bitácora). | Conectarse a la réplica requiere la contraseña del `.env`, que el agente no lee. |
+| Sacar `../../../../.idea` y la imagen de `media/` del índice | Preparó el comando y comprobó con `git check-ignore -v` que quedan ignorados. | `git rm --cached` modifica el índice: lo hace solo el desarrollador (`../../../../AGENTS.md`, sección 6). |
+| `runserver` contra la réplica | Probó `settings.py` en 11 procesos aislados, sin leer `../../../../.env` y con valores falsos (ver bitácora). | Conectarse a la réplica requiere la contraseña del `../../../../.env`, que el agente no lee. |
 | Sitio publicado | Nada. | Es producción. |
 
 ## Qué necesito del desarrollador
 
 Todo en PowerShell 7, desde la raíz del repositorio y con el `.venv` activo.
 
-### 1. Sacar del índice `.idea/` y la imagen de `media/`
+### 1. Sacar del índice `../../../../.idea` y la imagen de `media/`
 
 - **Para qué:** primer criterio (AUD-01-023).
 - **Cómo obtenerlo:** los archivos siguen en el disco; solo dejan de versionarse.
@@ -30,13 +30,13 @@ Todo en PowerShell 7, desde la raíz del repositorio y con el `.venv` activo.
   git ls-files | Select-String -Pattern '\.sql$', '(^|/)\.env'
   ```
 
-  `git ls-files .idea media` no debe mostrar nada. La última línea solo debe mostrar `scripts/diagnostico/linea_base.sql` y `.env.example` (este último aparece después de que lo agregues al commit).
+  `git ls-files .idea media` no debe mostrar nada. La última línea solo debe mostrar `../../../../scripts/diagnostico/linea_base.sql` y `.env.example` (este último aparece después de que lo agregues al commit).
 - **Respuesta:** la salida de las dos últimas líneas.
 
 ### 2. `check` y `runserver` contra la réplica, sin tocar `settings.py`
 
 - **Para qué:** criterios de `check`, `runserver` contra la réplica y `ALLOWED_HOSTS` en local (AUD-02-022).
-- **Antes:** confirma que tu `.env` tiene `DB_PASSWORD` y **no** tiene `ALLOWED_HOSTS` ni `DATABASE_URL`. No me pegues el `.env`: responde solo «sí» o «no».
+- **Antes:** confirma que tu `../../../../.env` tiene `DB_PASSWORD` y **no** tiene `ALLOWED_HOSTS` ni `DATABASE_URL`. No me pegues el `.env`: responde solo «sí» o «no».
 - **Cómo obtenerlo:**
 
   ```powershell
@@ -56,12 +56,12 @@ Todo en PowerShell 7, desde la raíz del repositorio y con el `.venv` activo.
   ```
 
   Esperado: `Base: manzagrafica_replica`, `ALLOWED_HOSTS: ['localhost', '127.0.0.1']`, `check` sin problemas, y `200`, `200` y `400`. Después detén `runserver` (Ctrl+C) y ejecuta `Remove-Item Env:DB_NAME`.
-- **Respuesta:** la confirmación sobre el `.env` y las salidas.
+- **Respuesta:** la confirmación sobre el `../../../../.env` y las salidas.
 
 ### 3. Antes de desplegar (no ahora): `ALLOWED_HOSTS` en el servidor
 
 - **Para qué:** sin esta variable, producción responde 400 en cuanto se despliegue la 00-04.
-- **Cómo:** agrega `ALLOWED_HOSTS=manzagrafica.pythonanywhere.com` al `.env` del servidor **antes** de recargar la web app. Este paso va en la lista de comprobación de 00-05. Comprueba también que el `.env` del servidor sigue teniendo `DATABASE_URL`: en producción, la app no usa las `DB_*`.
+- **Cómo:** agrega `ALLOWED_HOSTS=manzagrafica.pythonanywhere.com` al `../../../../.env` del servidor **antes** de recargar la web app. Este paso va en la lista de comprobación de 00-05. Comprueba también que el `.env` del servidor sigue teniendo `DATABASE_URL`: en producción, la app no usa las `DB_*`.
 - **Respuesta:** cuando despliegues: «definida».
 
 ### 4. Después del despliegue (no ahora): sitio publicado
@@ -83,18 +83,18 @@ Todo en PowerShell 7, desde la raíz del repositorio y con el `.venv` activo.
 
 ## Respuesta del desarrollador (2026-10-21)
 
-Sin contraseñas ni valores del `.env`.
+Sin contraseñas ni valores del `../../../../.env`.
 
 ### 1. Índice de Git
 
-- Commit `965227d`: saca `.idea/` y `media/pedidos/Captura_de_pantalla_2026-01-20_152121.jpg` del índice. Los archivos siguen en el disco.
+- Commit `965227d`: saca `../../../../.idea` y `media/pedidos/Captura_de_pantalla_2026-01-20_152121.jpg` del índice. Los archivos siguen en el disco.
 - `git ls-files .idea media`: sin salida (el agente también lo comprobó).
-- `.sql` y `.env` versionados: solo `scripts/diagnostico/linea_base.sql` y `.env.example`.
+- `.sql` y `../../../../.env` versionados: solo `scripts/diagnostico/linea_base.sql` y `.env.example`.
 - La captura no contiene datos sensibles: basta con sacarla del índice; no hace falta limpiar el historial por ella.
 
 ### 2. `check` y `runserver` contra la réplica
 
-- `.env` local: tiene `DB_PASSWORD` y no tiene `ALLOWED_HOSTS` ni `DATABASE_URL`.
+- `../../../../.env` local: tiene `DB_PASSWORD` y no tiene `ALLOWED_HOSTS` ni `DATABASE_URL`.
 - Sesión con `DB_NAME = manzagrafica_replica`:
   - `Base: manzagrafica_replica`
   - `ALLOWED_HOSTS: ['localhost', '127.0.0.1']`
@@ -105,4 +105,4 @@ Sin contraseñas ni valores del `.env`.
 
 ### 3 y 4. Servidor y sitio publicado
 
-- No aplican todavía: la 00-04 se despliega en la 00-05. Los pasos quedaron en la lista de comprobación de `iteracion-00-05-protocolo-despliegue.md` (tarea 2, punto 8), junto con la revisión de `media/` en el servidor.
+- No aplican todavía: la 00-04 se despliega en la 00-05. Los pasos quedaron en la lista de comprobación de `../iteracion-00-05-protocolo-despliegue.md` (tarea 2, punto 8), junto con la revisión de `media/` en el servidor.

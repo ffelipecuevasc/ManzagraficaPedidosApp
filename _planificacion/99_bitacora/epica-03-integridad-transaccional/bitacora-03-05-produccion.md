@@ -12,8 +12,8 @@ El desarrollador desplegó `v3.1-integridad` la noche del **lunes 2026-11-16**, 
 
 | Paso | Resultado | Dónde queda |
 | :--- | :-------- | :---------- |
-| 00-07, parte D (A0), hacia las 23:13 | 12 días con registro (2026-11-04 a 2026-11-16), todos con `segundos_repetidos=0`; 2026-11-08 y 2026-11-17 (UTC) con `lineas=0`: sin medir. **Cumple** | [evidencia-00-07](../../10_epicas/epica-00-blindaje/evidencia-00-07.md), parte D |
-| Pruebas y comprobaciones en el PC (A1) | 267 pruebas, `OK (expected failures=9)`; `check --deploy` con `W004 W008 W009 W012 W016`; `makemigrations` sin cambios; sin diferencias en migraciones, `requirements.txt` ni `settings.py` | [evidencia-03-05](../../10_epicas/epica-03-integridad-transaccional/evidencia-03-05.md), A1 |
+| 00-07, parte D (A0), hacia las 23:13 | 12 días con registro (2026-11-04 a 2026-11-16), todos con `segundos_repetidos=0`; 2026-11-08 y 2026-11-17 (UTC) con `lineas=0`: sin medir. **Cumple** | [evidencia-00-07](../../10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-07.md), parte D |
+| Pruebas y comprobaciones en el PC (A1) | 267 pruebas, `OK (expected failures=9)`; `check --deploy` con `W004 W008 W009 W012 W016`; `makemigrations` sin cambios; sin diferencias en migraciones, `requirements.txt` ni `settings.py` | [evidencia-03-05](../../10_epicas/epica-03-integridad-transaccional/evidencia-03-integridad-transaccional/evidencia-03-05.md), A1 |
 | Respaldo (A2), 23:34:18 | `respaldo_16-11-2026_23-34-18.sql`, 1.525.277 bytes, SHA-256 `74e6e2a352d6b74eac5306edc34def597947bad01c45243abdac08cdeb0c3e1c`, 19 de 19, `VÁLIDO`, código 0 | evidencia A2; `respaldo.md`, sección 6 |
 | Etiqueta (A3) | `v3.1-integridad` sobre `7e14398` (objeto `c05a16b8fde34cd5f9438055f9f950e826009e96`); retroceso `v0.3-doble-envio` (objeto `e68f87212245679d68ba8340db46cd9c3218419d`) | evidencia A3 |
 | Servidor antes (B2), 23:43:18 | Commit `5dc82a8`, 106 sesiones | evidencia B2 |
@@ -48,10 +48,10 @@ El desarrollador desplegó `v3.1-integridad` la noche del **lunes 2026-11-16**, 
 ## Archivos creados o modificados (solo documentos)
 
 - `_planificacion/99_bitacora/epica-03-integridad-transaccional/bitacora-03-05-produccion.md` (nuevo, esta bitácora).
-- `_planificacion/10_epicas/epica-03-integridad-transaccional/evidencia-03-05.md`: partes A, B y C rellenadas, desviaciones, calendario vigente (el anterior queda como registro), parte D con la hora corregida, «Respuesta del desarrollador».
+- `../../10_epicas/epica-03-integridad-transaccional/evidencia-03-integridad-transaccional/evidencia-03-05.md`: partes A, B y C rellenadas, desviaciones, calendario vigente (el anterior queda como registro), parte D con la hora corregida, «Respuesta del desarrollador».
 - `_planificacion/10_epicas/epica-03-integridad-transaccional/iteracion-03-05-validacion-y-despliegue-de-la-integridad.md`: estado «En curso (subestado: en vigilancia, día 0 hecho)», sección «Ejecución del día 0», criterios, fechas de operación, riesgos y notas.
 - `_planificacion/10_epicas/epica-03-integridad-transaccional/definicion-epica-03.md`: nota fechada (la épica no está Terminada).
-- `_planificacion/10_epicas/epica-00-blindaje/evidencia-00-07.md` e `iteracion-00-07-correcciones-tempranas-ii.md`: resultado de la medición (sin cerrar la iteración; el cierre vino el 2026-11-17, ver la nota fechada).
+- `../../10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-07.md` e `iteracion-00-07-correcciones-tempranas-ii.md`: resultado de la medición (sin cerrar la iteración; el cierre vino el 2026-11-17, ver la nota fechada).
 - `_planificacion/00_producto/registro-pendientes.md`: cabecera, filas 00-07 y 03-05, informe C2, Épica 08, por confirmar e historial.
 - `_planificacion/00_producto/auditoria-tecnica.md`: AUD-05-009 y su nota de origen.
 - `docs/operacion/despliegue.md`: fila en la sección 5 y línea `INFO` verificada en 3.9.

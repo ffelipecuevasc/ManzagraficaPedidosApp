@@ -2,17 +2,17 @@
 
 - **Fecha del pedido:** 2026-10-25
 - **Pedido por:** Claude Code (Opus 5.5)
-- **Iteración:** [01-06](iteracion-01-06-despliegue-validacion.md). Etiqueta `v1.1-observabilidad`; partida y destino de retroceso `v0.2-correcciones`.
+- **Iteración:** [01-06](../iteracion-01-06-despliegue-validacion.md). Etiqueta `v1.1-observabilidad`; partida y destino de retroceso `v0.2-correcciones`.
 - **Criterios que dependen de esta evidencia:** todos los de la 01-06.
 - **Estado (2026-10-25, noche; 2026-10-26 en UTC):** partes A, B y C completadas; el error controlado, la página 500, el PDF y los eventos se validaron en producción. Hallazgo: cada error queda en dos archivos con dos formatos (decisión pendiente). B8: pruebas del agente hechas, verificación en el PC pendiente. D pendiente (hacia el domingo 2026-11-01).
-- **Actualización 2026-10-26:** resueltos la decisión de los dos destinos (opción A: el diagnóstico se hace en `server.log`; RDA-013), la verificación B8 en el PC (respaldo de A2 con el script nuevo: 18 de 19, código 1), la comparación literal del SQL de la 0007 y el contraste del contenido de la etiqueta ([bitacora-01-06-produccion](../../99_bitacora/epica-01-observabilidad/bitacora-01-06-produccion.md)), y las filas de `respaldo.md` y `replica-local.md`. **Solo queda pendiente la parte D.**
-- **Actualización 2026-11-03:** la parte D se midió ese día (no el 2026-11-01 previsto): ver su tabla y [bitacora-01-06-medicion](../../99_bitacora/epica-01-observabilidad/bitacora-01-06-medicion.md). Ya no queda nada pendiente en esta evidencia.
+- **Actualización 2026-10-26:** resueltos la decisión de los dos destinos (opción A: el diagnóstico se hace en `server.log`; RDA-013), la verificación B8 en el PC (respaldo de A2 con el script nuevo: 18 de 19, código 1), la comparación literal del SQL de la 0007 y el contraste del contenido de la etiqueta ([bitacora-01-06-produccion](../../../99_bitacora/epica-01-observabilidad/bitacora-01-06-produccion.md)), y las filas de `respaldo.md` y `replica-local.md`. **Solo queda pendiente la parte D.**
+- **Actualización 2026-11-03:** la parte D se midió ese día (no el 2026-11-01 previsto): ver su tabla y [bitacora-01-06-medicion](../../../99_bitacora/epica-01-observabilidad/bitacora-01-06-medicion.md). Ya no queda nada pendiente en esta evidencia.
 
 > Este archivo existe porque el agente no puede tocar producción, crear etiquetas ni abrir respaldos. Responde solo lo que se pide, sin datos de clientes: conteos, horas, tipos de error y códigos.
 >
 > **Orden:** parte A (tu PC: comprobación, respaldo y ensayo en la réplica) → el agente revisa la parte A → parte B (despliegue) → parte C (validación, el mismo día) → parte D (siete días después).
 >
-> **Terminales** (`docs/operacion/despliegue.md`, sección 0): **[PC · PowerShell 7]** en la raíz del repositorio con `.venv` activo; **[PA · Bash]** consola Bash de PythonAnywhere; **[PA · Panel]** panel web; **[Navegador]**.
+> **Terminales** (`../../../../docs/operacion/despliegue.md`, sección 0): **[PC · PowerShell 7]** en la raíz del repositorio con `.venv` activo; **[PA · Bash]** consola Bash de PythonAnywhere; **[PA · Panel]** panel web; **[Navegador]**.
 >
 > **Horas:** `error.log` y `access.log` están en **UTC** y PythonAnywhere antepone su fecha a cada línea de `error.log`; `server.log` está en **hora de Chile**. En octubre, Chile continental es UTC-3.
 
@@ -45,7 +45,7 @@ python manage.py test pedidos.tests.test_errores.ErroresSinMiddlewareTests.test_
 **Esperado:**
 
 - `git status` vacío.
-- `Ran 79 tests` y `OK` (contadas el 2026-10-25: 79 métodos `test_` en `pedidos/tests/`; puede salir la advertencia `mysql.W002`, esperada).
+- `Ran 79 tests` y `OK` (contadas el 2026-10-25: 79 métodos `test_` en `../../../../pedidos/tests`; puede salir la advertencia `mysql.W002`, esperada).
 - `check --deploy`: solo `W004`, `W008`, `W009`, `W012` y `W016`.
 - `No changes detected`.
 - El SQL de la 0007 idéntico al de `bitacora-01-06.md`: un `CREATE TABLE`, un `ALTER TABLE … ADD CONSTRAINT … FOREIGN KEY` sobre `pedidos_registroevento` y dos `CREATE INDEX`. Pega el SQL completo.
@@ -70,11 +70,11 @@ Estructura: un `CREATE TABLE`, un `ALTER TABLE … ADD CONSTRAINT … FOREIGN KE
 | 1 | Pruebas (`Ran N tests`, `OK`) | `Ran 79 tests in 71.016s` · `OK` (advertencia `mysql.W002`, esperada) |
 | 2 | `check --deploy` (códigos) | `W004`, `W008`, `W009`, `W012`, `W016` (5 avisos, 0 silenciados) |
 | 3 | `makemigrations --check` | `No changes detected` |
-| 4 | `sqlmigrate 0007` igual a la bitácora; Clase 2 | Estructura esperada (ver SQL arriba); Clase 2. Comparación literal pendiente del agente. **Hecha** ([bitacora-01-06-produccion](../../99_bitacora/epica-01-observabilidad/bitacora-01-06-produccion.md)) |
+| 4 | `sqlmigrate 0007` igual a la bitácora; Clase 2 | Estructura esperada (ver SQL arriba); Clase 2. Comparación literal pendiente del agente. **Hecha** ([bitacora-01-06-produccion](../../../99_bitacora/epica-01-observabilidad/bitacora-01-06-produccion.md)) |
 | 5 | Respaldo verificado (A2) | Sí: `VÁLIDO`, 18 de 18, código 0 |
 | 6 | Estilos compilados | No aplica |
 | 7 | Etiqueta publicada (A5) | Sí: `v1.1-observabilidad` en el remoto |
-| 8 | Solo la Épica 01 (más el bloque de pruebas de 02-01) | Según el mensaje de la etiqueta (01-01 a 01-05, 01-07 y el bloque de pruebas de 02-01). Contraste con `git diff` pendiente del agente. **Hecho:** `git diff --stat v0.2-correcciones v1.1-observabilidad` ([bitacora-01-06-produccion](../../99_bitacora/epica-01-observabilidad/bitacora-01-06-produccion.md)) |
+| 8 | Solo la Épica 01 (más el bloque de pruebas de 02-01) | Según el mensaje de la etiqueta (01-01 a 01-05, 01-07 y el bloque de pruebas de 02-01). Contraste con `git diff` pendiente del agente. **Hecho:** `git diff --stat v0.2-correcciones v1.1-observabilidad` ([bitacora-01-06-produccion](../../../99_bitacora/epica-01-observabilidad/bitacora-01-06-produccion.md)) |
 
 Prueba de regresión de eliminar pago: `Ran 1 test in 2.722s` · `OK`.
 
@@ -98,7 +98,7 @@ $LASTEXITCODE
 | Tablas | 18 de 18 esperadas; faltantes: ninguna; adicionales: ninguna |
 | Código | `0` · `Resultado: VÁLIDO` · línea de cierre «-- Dump completed» presente |
 
-Agrega la fila en `docs/operacion/respaldo.md`, sección 6 (motivo: «Previo al despliegue `v1.1-observabilidad` (iteración 01-06)»). _(Pendiente de registrar en el documento.)_ **Registrada** (`respaldo.md`, sección 6; comprobado el 2026-10-26).
+Agrega la fila en `../../../../docs/operacion/respaldo.md`, sección 6 (motivo: «Previo al despliegue `v1.1-observabilidad` (iteración 01-06)»). _(Pendiente de registrar en el documento.)_ **Registrada** (`respaldo.md`, sección 6; comprobado el 2026-10-26).
 
 ### A3. Ensayo de retroceso por restauración en la réplica **[PC · PowerShell 7]**
 
@@ -243,15 +243,15 @@ git diff --stat v0.2-correcciones v1.1-observabilidad -- pedidos/migrations
 
 - `v1.1-observabilidad` (en `detached HEAD`, como siempre).
 - El primer `diff` sin salida: no hay que instalar dependencias ni ejecutar `collectstatic`.
-- El segundo `diff` muestra solo `pedidos/migrations/0007_registroevento.py`.
+- El segundo `diff` muestra solo `../../../../pedidos/migrations/0007_registroevento.py`.
 
 | Dato | Valor |
 | :--- | :---- |
 | `git fetch origin --tags` | `7944943..d6768d0  main -> origin/main` y `[new tag] v1.1-observabilidad` |
 | `git checkout v1.1-observabilidad` | `HEAD is now at d6768d0 Épica 1 - Iteración 01-06: fija la ventana del despliegue, agrega la tabla de eventos al verificador tras migrar y comprueba los emojis de la 01-07 en error.log.` |
 | `git describe --tags` | `v1.1-observabilidad` (`detached HEAD`) |
-| `diff` de `requirements.txt` y `pedidos/static` | Sin salida: no hay dependencias nuevas ni `collectstatic` |
-| `diff` de `pedidos/migrations` | Solo `pedidos/migrations/0007_registroevento.py` (98 inserciones) |
+| `diff` de `../../../../requirements.txt` y `pedidos/static` | Sin salida: no hay dependencias nuevas ni `collectstatic` |
+| `diff` de `../../../../pedidos/migrations` | Solo `../../../../pedidos/migrations/0007_registroevento.py` (98 inserciones) |
 
 El commit del servidor (`d6768d0`) coincide con el de la etiqueta registrado en A5.
 
@@ -358,7 +358,7 @@ Si algo responde 500 en estas pantallas, sigue `retroceso.md`, caso 1, con desti
 
 Decisión del desarrollador (2026-10-25): `pedidos_registroevento` se agrega a las tablas esperadas **después** de B4, nunca antes (el respaldo de A2 tiene 18 tablas).
 
-1. **El agente**, al recibir el aviso de B4: agrega la tabla a `TABLAS_ESPERADAS` de `scripts/verificar_respaldo.py` (19 tablas), la prueba con dos volcados sintéticos fabricados en su scratchpad (con la tabla: código `0`, 19 de 19; sin ella: código `1`, «1 tabla(s) faltante(s)») y actualiza `docs/operacion/respaldo.md`, sección 3. Te entrega la salida de las dos pruebas.
+1. **El agente**, al recibir el aviso de B4: agrega la tabla a `TABLAS_ESPERADAS` de `../../../../scripts/verificar_respaldo.py` (19 tablas), la prueba con dos volcados sintéticos fabricados en su scratchpad (con la tabla: código `0`, 19 de 19; sin ella: código `1`, «1 tabla(s) faltante(s)») y actualiza `docs/operacion/respaldo.md`, sección 3. Te entrega la salida de las dos pruebas.
 2. **Tú**, en **[PC · PowerShell 7]**, con el script nuevo y el respaldo de A2:
 
 ```powershell
@@ -609,13 +609,13 @@ zcat -f $S* | awk -v d="$DESDE_CL" '/^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9] / && su
 | Disco del panel | 183,2 MB (36 %) de 512 MB; CPU 2,37 s de 100 s (2 %) (panel, 2026-11-03) |
 | Respaldo semanal (tablas y código) | 19 de 19, `VÁLIDO`, código 0: es el respaldo de la parte A de la [evidencia-01-09](evidencia-01-09.md) (`respaldo_03-11-2026_22-34-09.sql`), que cuenta también como el semanal de rutina |
 
-> **Nota (2026-11-03):** la parte D se ejecutó el **2026-11-03**, no el 2026-11-01 previsto, 9 días 1 h 11 min 33 s después del reinicio (9,0497 días, no 7). El respaldo previo de la parte A de la 01-09 se generó antes, a las 22:34:09, así que su evento `respaldo_generado` está incluido en los 172. Las 10 líneas de `server.log` (9 `ERROR` y 1 `INFO`) se clasifican en [bitacora-01-06-medicion](../../99_bitacora/epica-01-observabilidad/bitacora-01-06-medicion.md); el contraste con la estimación de la 01-01, también.
+> **Nota (2026-11-03):** la parte D se ejecutó el **2026-11-03**, no el 2026-11-01 previsto, 9 días 1 h 11 min 33 s después del reinicio (9,0497 días, no 7). El respaldo previo de la parte A de la 01-09 se generó antes, a las 22:34:09, así que su evento `respaldo_generado` está incluido en los 172. Las 10 líneas de `server.log` (9 `ERROR` y 1 `INFO`) se clasifican en [bitacora-01-06-medicion](../../../99_bitacora/epica-01-observabilidad/bitacora-01-06-medicion.md); el contraste con la estimación de la 01-01, también.
 
 **Contraste (lo hace el agente en `bitacora-01-06-produccion.md`):** estimación de 01-01 = ~1.200 filas al mes (~40 por día, ~280 en 7 días) y ~0,6 MB al mes. Si el real supera la estimación, el agente propone ajustar el inventario antes de cerrar.
 
 ## Si algo sale mal
 
-`docs/operacion/retroceso.md`. Con la 0007 aplicada es el **caso 2**, que en la práctica es el **caso 1** (volver el código a `v0.2-correcciones`): la tabla nueva no molesta al código anterior. Revierte la migración solo si estorba, y siempre **antes** de volver el código.
+`../../../../docs/operacion/retroceso.md`. Con la 0007 aplicada es el **caso 2**, que en la práctica es el **caso 1** (volver el código a `v0.2-correcciones`): la tabla nueva no molesta al código anterior. Revierte la migración solo si estorba, y siempre **antes** de volver el código.
 
 ---
 
@@ -637,4 +637,4 @@ Observación: la variable `DESDE` de B6 se definió la primera vez con el texto 
 - El servicio de eventos escribe en producción: tras cerrar sesión, un acceso fallido con el nombre del usuario #1 y una contraseña inventada, y un acceso correcto, el admin mostró 2 eventos con hora de Chile. La tabla había quedado vacía después de B7 porque se usó una sesión ya abierta (confirmado por el desarrollador).
 - **Hallazgo:** cada error queda escrito en dos archivos con dos formatos (`error.log`: el de PythonAnywhere; `server.log`: el nuestro con emoji y contexto). La suposición «nuestras líneas caen en `error.log`» era incorrecta. Claude Code investigó la causa y el desarrollador decidió la **opción A** (2026-10-25): el diagnóstico se hace en `server.log`; `error.log` queda como lo escribe PythonAnywhere; sin cambios de código ni v1.2. El manejador de PythonAnywhere sigue siendo una deducción no confirmada. No es motivo de retroceso: no se perdió ninguna línea y la traza completa está en ambos archivos.
 
-**Parte D (2026-11-03, 22:37:58 hora de Chile; prevista para el domingo 2026-11-01):** medida en producción, todavía en `v1.1-observabilidad`, con los datos de la tabla de la parte D. 172 eventos en 9,0497 días; `fontTools` en 0; 9 líneas `ERROR` y 1 `INFO` en `server.log` desde el reinicio. Respaldo semanal: el de la parte A de la 01-09, 19 de 19, código 0. El contraste con la estimación y la clasificación de las líneas están en [bitacora-01-06-medicion](../../99_bitacora/epica-01-observabilidad/bitacora-01-06-medicion.md). Decisión sobre los dos destinos de registro: resuelta, opción A.
+**Parte D (2026-11-03, 22:37:58 hora de Chile; prevista para el domingo 2026-11-01):** medida en producción, todavía en `v1.1-observabilidad`, con los datos de la tabla de la parte D. 172 eventos en 9,0497 días; `fontTools` en 0; 9 líneas `ERROR` y 1 `INFO` en `server.log` desde el reinicio. Respaldo semanal: el de la parte A de la 01-09, 19 de 19, código 0. El contraste con la estimación y la clasificación de las líneas están en [bitacora-01-06-medicion](../../../99_bitacora/epica-01-observabilidad/bitacora-01-06-medicion.md). Decisión sobre los dos destinos de registro: resuelta, opción A.

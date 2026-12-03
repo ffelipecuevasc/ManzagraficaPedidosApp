@@ -26,7 +26,7 @@ El desarrollador corrió el modo réplica de `scripts/diagnostico/consultas_por_
 | Fecha y hora | 2026-11-30, 21:56 hora de Chile | [consola local]; [dicho] |
 | Código de salida | 0 | [consola] |
 | Filas confirmadas (historial, sesiones) | 0, 0 (todo se deshizo) | [consola] |
-| Comando | El de la parte E de [evidencia-05-00](../../10_epicas/epica-05-rendimiento/evidencia-05-00.md), con `--salida` a [consultas-replica-05-00.txt](consultas-replica-05-00.txt) | [dicho] |
+| Comando | El de la parte E de [evidencia-05-00](../../10_epicas/epica-05-rendimiento/evidencia-05-rendimiento/evidencia-05-00.md), con `--salida` a [consultas-replica-05-00.txt](consultas-replica-05-00.txt) | [dicho] |
 | Python · Django · MySQL | 3.13.0 · 6.0.1 · 8.0.46 | [consola] (archivo de cifras) |
 | Base | `manzagrafica_replica` | [consola] |
 | Fecha de carga de la réplica | **No informado.** `replica-local.md` registra el volcado del 2026-11-27 (10:51 hora de Chile) como último documentado; que los 1.049 pedidos de hoy (frente a los 1.051 que consta en producción ese día) sean de ese volcado es **inferido**, no confirmado | [doc]; [inferido] |
@@ -148,7 +148,7 @@ La iteración **no se cierra**. Con la réplica:
 | Archivo | Cambio |
 | :------ | :----- |
 | `_planificacion/99_bitacora/epica-05-rendimiento/bitacora-05-00-replica.md` | Nuevo (este archivo) |
-| `_planificacion/10_epicas/epica-05-rendimiento/evidencia-05-00.md` | Parte E: tabla de la réplica, hora y limitaciones |
+| `../../10_epicas/epica-05-rendimiento/evidencia-05-rendimiento/evidencia-05-00.md` | Parte E: tabla de la réplica, hora y limitaciones |
 | `_planificacion/10_epicas/epica-05-rendimiento/iteracion-05-00-medicion-inicial-del-servidor.md` | Paso 7 hecho; estado de los criterios |
 | `_planificacion/00_producto/registro-pendientes.md` | Iteración activa, próximo hito, pendientes e historial |
 

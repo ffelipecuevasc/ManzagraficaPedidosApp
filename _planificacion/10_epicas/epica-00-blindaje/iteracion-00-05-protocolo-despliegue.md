@@ -34,7 +34,7 @@ Convertir el despliegue en un procedimiento repetible y el retroceso en algo ens
    2. Con una migración de Clase 2: el código anterior ignora las tablas, columnas que admiten nulo e índices nuevos, así que basta con volver el código; revertir la migración solo si estorba, y con qué orden.
    3. Con datos dañados: restaurar el último respaldo verificado, asumiendo la pérdida de lo registrado después de él, y avisar al equipo.
 5. **Ensayo del retroceso en la réplica local**, guiado por el agente y ejecutado por el desarrollador: desplegar en local una etiqueta de prueba con una migración temporal de Clase 2 (una tabla vacía creada con consulta y eliminada al terminar, nunca versionada), retroceder con el procedimiento y medir el tiempo.
-6. **Primer uso real**: el desarrollador despliega 00-04 siguiendo la lista. Evidencia en `evidencia-00-05.md`.
+6. **Primer uso real**: el desarrollador despliega 00-04 siguiendo la lista. Evidencia en `evidencia-00-blindaje/evidencia-00-05.md`.
 
 ## Criterios de aceptación
 

@@ -2,9 +2,9 @@
 
 - **Fecha del pedido:** 2026-11-28
 - **Pedido por:** Claude Code (Sonnet 5.5), para que el desarrollador la complete y el agente la dé por registrada.
-- **Iteración:** [14-05](iteracion-14-05-fecha-de-entrega-e-icono-de-calendario.md). Etiqueta **`v14.4-fecha-entrega`** (`5e174a7`); partida y **destino de retroceso `v14.3-rut-y-folio`** (`d8be534`).
+- **Iteración:** [14-05](../iteracion-14-05-fecha-de-entrega-e-icono-de-calendario.md). Etiqueta **`v14.4-fecha-entrega`** (`5e174a7`); partida y **destino de retroceso `v14.3-rut-y-folio`** (`d8be534`).
 - **Criterios que dependen de esta evidencia:** 3 (en producción), 5 (en producción), 8 y 9 de la iteración.
-- **Estado (2026-11-28, cierre):** **cerrada.** La iteración quedó **Terminada · verificada en producción** el 2026-11-28 ([bitacora-14-05-cierre](../../99_bitacora/epica-14-mantenimiento/bitacora-14-05-cierre.md)). `v14.4-fecha-entrega` (`5e174a7`); un solo «Starting uWSGI» a las 22:00:26 (hora de Chile); sin retroceso. Registradas todas las partes; A2 (réplica) quedó informado [dicho]. Lo que sigue «No informado» se conserva así y queda en el registro: ventana privada, `Ctrl+F5` en producción, hora del último uso, valor de la fecha sugerida y lo «Aparte (D2)».
+- **Estado (2026-11-28, cierre):** **cerrada.** La iteración quedó **Terminada · verificada en producción** el 2026-11-28 ([bitacora-14-05-cierre](../../../99_bitacora/epica-14-mantenimiento/bitacora-14-05-cierre.md)). `v14.4-fecha-entrega` (`5e174a7`); un solo «Starting uWSGI» a las 22:00:26 (hora de Chile); sin retroceso. Registradas todas las partes; A2 (réplica) quedó informado [dicho]. Lo que sigue «No informado» se conserva así y queda en el registro: ventana privada, `Ctrl+F5` en producción, hora del último uso, valor de la fecha sugerida y lo «Aparte (D2)».
 - ~~**Estado (2026-11-28, tras el despliegue):** **Desplegada, día 0 correcto; pendiente de cierre.** Siguen «No informado» la revisión de la réplica (A2) y lo «Aparte (D2)». El cierre de la iteración va aparte: la iteración sigue **En revisión**, y AUD-05-025 y AUD-05-026 siguen abiertos.~~
 - ~~**Estado (2026-11-28):** **Pendiente.** La parte del agente (A1) está hecha en local; todo lo demás espera al desarrollador.~~
 
@@ -12,7 +12,7 @@
 >
 > **Orden:** parte A (tu PC: pruebas, réplica y respaldo) → parte B (etiqueta y servidor) → parte C (día 0, el mismo día) → parte D (retroceso, **solo si** se cumple su regla) → parte E (datos para la fila de `despliegue.md`, sección 5).
 >
-> **Terminales** (`docs/operacion/despliegue.md`, sección 0): **[PC · PowerShell 7]** en la raíz del repositorio con `.venv` activo; **[PA · Bash]** consola Bash de PythonAnywhere con el entorno virtual activo (`source "$VENV/bin/activate"`, prompt `(venv)`); **[PA · Panel]**; **[Navegador]**. Pasos completos en `despliegue.md`, sección 3.18.
+> **Terminales** (`../../../../docs/operacion/despliegue.md`, sección 0): **[PC · PowerShell 7]** en la raíz del repositorio con `.venv` activo; **[PA · Bash]** consola Bash de PythonAnywhere con el entorno virtual activo (`source "$VENV/bin/activate"`, prompt `(venv)`); **[PA · Panel]**; **[Navegador]**. Pasos completos en `despliegue.md`, sección 3.18.
 >
 > **Horas:** `server.log` está en **hora de Chile**; `error.log` y la consola de PythonAnywhere, en **UTC** (en noviembre, Chile = UTC−3).
 >
@@ -117,7 +117,7 @@ git push origin v14.4-fecha-entrega
 | :- | :----------- | :------- | :-------- | :----- |
 | 1 | `git status --short` | Sin salida | Árbol limpio | Comprobado (consola) |
 | 2 | `HEAD` y `origin/main` | El mismo hash | `5e174a7` en ambos | Comprobado (consola) |
-| 3 | `git diff --stat` | `pedidos/forms.py`, `pedidos/static/pedidos/css/index.css`, `pedidos/tests/ayudas.py`, `pedidos/tests/test_fechas.py` y documentos; **no** `requirements.txt`, `pedidos/migrations/`, `pedidos/models.py`, `PedidosApp/settings.py`, plantillas ni `index.js` | **33 archivos (+2750 −117)**, sin `requirements.txt`, migraciones, `models.py`, `settings.py`, plantillas ni `index.js`, **pero con el equipamiento de Playwright MCP (RDA-025): `.mcp.json`, `.claude/`, `package.json`, `pnpm-lock.yaml` y `.gitignore`**, que esta fila no preveía (desviación 1) | Comprobado (consola), con desviación 1 |
+| 3 | `git diff --stat` | `../../../../pedidos/forms.py`, `pedidos/static/pedidos/css/index.css`, `pedidos/tests/ayudas.py`, `pedidos/tests/test_fechas.py` y documentos; **no** `requirements.txt`, `pedidos/migrations/`, `pedidos/models.py`, `PedidosApp/settings.py`, plantillas ni `index.js` | **33 archivos (+2750 −117)**, sin `../../../../requirements.txt`, migraciones, `models.py`, `settings.py`, plantillas ni `index.js`, **pero con el equipamiento de Playwright MCP (RDA-025): `.mcp.json`, `.claude/`, `package.json`, `pnpm-lock.yaml` y `.gitignore`**, que esta fila no preveía (desviación 1) | Comprobado (consola), con desviación 1 |
 | 4 | `git tag -n` | `Iteración 14-05 · desplegada el <fecha de hoy>` | Etiqueta anotada «desplegada el 2026-11-28» | Comprobado (consola) |
 | 5 | `push` | `[new tag]`; si dice `already exists` o `rejected`, **no fuerces**: usa el correlativo siguiente | `[new tag]` | Comprobado (consola) |
 
@@ -272,19 +272,19 @@ tail -n 80 "$E"
 
 | # | Estaba previsto | Pasó | Efecto |
 | :- | :-------------- | :--- | :----- |
-| 1 | B1, fila 3: el diff mostraría solo `forms.py`, `index.css`, las pruebas y documentos | El diff fue de 33 archivos (+2750 −117) y trajo además el equipamiento de Playwright MCP (RDA-025): `.mcp.json`, `.claude/`, `package.json`, `pnpm-lock.yaml` y `.gitignore` [consola] | Sin efecto en el código que corre: no hay `requirements.txt`, migraciones, `models.py`, `settings.py`, plantillas ni `index.js`. Los archivos del MCP llegaron al árbol del servidor con el checkout (ver «Avisos») |
+| 1 | B1, fila 3: el diff mostraría solo `forms.py`, `index.css`, las pruebas y documentos | El diff fue de 33 archivos (+2750 −117) y trajo además el equipamiento de Playwright MCP (RDA-025): `../../../../.mcp.json`, `.claude/`, `package.json`, `pnpm-lock.yaml` y `.gitignore` [consola] | Sin efecto en el código que corre: no hay `../../../../requirements.txt`, migraciones, `models.py`, `settings.py`, plantillas ni `index.js`. Los archivos del MCP llegaron al árbol del servidor con el checkout (ver «Avisos») |
 | 2 | B2, fila 3: `rev-parse` antes del checkout | Se informó `describe` (`v14.3-rut-y-folio`) y no el `rev-parse`; `d8be534` consta en el mensaje del checkout [consola] | Ninguno: consta el cambio `d8be534..5e174a7`. El texto de `describe` posterior al checkout se informó después del despliegue: `v14.4-fecha-entrega` |
 | 3 | C: ventana privada, `Ctrl+F5`, hora del último uso y valor de la fecha sugerida registrados | No se informaron | No se sabe si el conteo de errores fue posterior al último uso. Que el día 0 se hizo con el CSS nuevo es [inferido] de que el ícono se vio en oscuro |
 
 ## Avisos (sin decidir)
 
-- **RDA-025, punto 1, frente a los archivos del MCP en el servidor.** La decisión dice que el MCP «nunca se instala, configura ni usa en PythonAnywhere». El `checkout` de `v14.4-fecha-entrega` dejó en el árbol de PythonAnywhere los archivos del equipamiento de Playwright MCP (`.mcp.json`, `.claude/`, `package.json`, `pnpm-lock.yaml`, `.gitignore`), porque están versionados en `main`. Son **solo archivos**: no consta que se haya instalado nada, no hay `pnpm` ni Node en el servidor y el despliegue no los ejecuta [inferido]. Sin decidir: si basta con que estén en el árbol, si se excluyen del servidor, o si la RDA se aclara. Registrado en el registro de pendientes (`PENDIENTE_DESARROLLADOR`).
+- **RDA-025, punto 1, frente a los archivos del MCP en el servidor.** La decisión dice que el MCP «nunca se instala, configura ni usa en PythonAnywhere». El `checkout` de `v14.4-fecha-entrega` dejó en el árbol de PythonAnywhere los archivos del equipamiento de Playwright MCP (`../../../../.mcp.json`, `.claude/`, `package.json`, `pnpm-lock.yaml`, `.gitignore`), porque están versionados en `main`. Son **solo archivos**: no consta que se haya instalado nada, no hay `pnpm` ni Node en el servidor y el despliegue no los ejecuta [inferido]. Sin decidir: si basta con que estén en el árbol, si se excluyen del servidor, o si la RDA se aclara. Registrado en el registro de pendientes (`PENDIENTE_DESARROLLADOR`).
 
 ## Hallazgos nuevos
 
 | ID | Qué | Gravedad (propuesta) | Origen |
 | :- | :-- | :------------------- | :----- |
-| (sin AUD) | El foco de los campos de formulario en modo oscuro es **azul**, no amarillo: `index.css` pide borde y sombra amarillos, pero en pantalla sale borde gris y anillo azul [navegador]. **Causa inferida, no comprobada:** la regla `.dark form input[type="date"]` (con `!important`, más específica) fija el borde gris y el anillo del plugin de formularios de Tailwind gana a la sombra de `index.css`. Lo muestran también los campos de texto, no solo el de fecha. El foco **sí es visible**; `DESIGN.md` deja «estilo de foco» como `PENDIENTE_DESARROLLADOR` | Baja | Revisión de la 14-05, Playwright, `manzagrafica_e2e`, 2026-11-28 |
+| (sin AUD) | El foco de los campos de formulario en modo oscuro es **azul**, no amarillo: `index.css` pide borde y sombra amarillos, pero en pantalla sale borde gris y anillo azul [navegador]. **Causa inferida, no comprobada:** la regla `.dark form input[type="date"]` (con `!important`, más específica) fija el borde gris y el anillo del plugin de formularios de Tailwind gana a la sombra de `index.css`. Lo muestran también los campos de texto, no solo el de fecha. El foco **sí es visible**; `../../../../DESIGN.md` deja «estilo de foco» como `PENDIENTE_DESARROLLADOR` | Baja | Revisión de la 14-05, Playwright, `manzagrafica_e2e`, 2026-11-28 |
 | (sin AUD) | A 360 px el menú lateral fijo de 256 px deja el campo de fecha en unos 35 px: el campo y el ícono no se ven. Ya registrado (panel a 360 px); aquí se confirma en editar pedido y en convertir cotización | Sin clasificar | Ídem |
 | AUD-02-003 (nota) | En la pantalla de conversión, la «fecha sugerida» salió 2026-12-06 cuando en Chile era 2026-11-28 a las 21:1x (UTC: 2026-11-29): usa el día UTC. Confirma la nota de la 14-05 sobre `fecha_sugerida` | Familia de AUD-02-003 | Ídem |
 

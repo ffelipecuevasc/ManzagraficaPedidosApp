@@ -120,7 +120,7 @@ La iteración estimaba las cuentas leyendo el código, con sesión y usuario = 2
 | `pedidos/tests/test_script_consultas.py` | Nuevo: 11 pruebas (negativa de `--replica`, funciones puras y aviso del panel). **Es el único cambio bajo `pedidos/`** y no toca código de la aplicación |
 | `_planificacion/99_bitacora/epica-05-rendimiento/bitacora-05-00-fabrica.md` | Nuevo (este archivo) |
 | `_planificacion/99_bitacora/epica-05-rendimiento/consultas-fabrica-05-00.txt` | Nuevo: salida cruda del script |
-| `_planificacion/10_epicas/epica-05-rendimiento/evidencia-05-00.md` | Parte E: comando de la réplica y cifras de fábrica |
+| `../../10_epicas/epica-05-rendimiento/evidencia-05-rendimiento/evidencia-05-00.md` | Parte E: comando de la réplica y cifras de fábrica |
 | `_planificacion/10_epicas/epica-05-rendimiento/iteracion-05-00-medicion-inicial-del-servidor.md` | Pasos 5 y 6 hechos; criterio 7 |
 | `_planificacion/00_producto/registro-pendientes.md` | Iteración activa, próximo hito, pendientes e historial |
 

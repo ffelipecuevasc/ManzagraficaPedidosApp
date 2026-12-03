@@ -10,9 +10,9 @@
 
 | Dato | Qué intentó en local | Por qué se necesita producción |
 | :--- | :------------------- | :----------------------------- |
-| Filas de `HistorialBD`, peso de la base, filas por tabla, estados de pago, gráfico anual | Escribí `scripts/diagnostico/linea_base.sql` con los nombres de `pedidos/models.py`. No pude ejecutarlo: el MySQL local no está encendido (conexión rechazada en `127.0.0.1:3306`, error 2002 al correr `makemigrations --check --dry-run`) y la réplica local aún no existe (iteración 00-03). | Aunque hubiera una base local, tendría datos de desarrollo, no los de producción. |
+| Filas de `HistorialBD`, peso de la base, filas por tabla, estados de pago, gráfico anual | Escribí `../../../../scripts/diagnostico/linea_base.sql` con los nombres de `pedidos/models.py`. No pude ejecutarlo: el MySQL local no está encendido (conexión rechazada en `127.0.0.1:3306`, error 2002 al correr `makemigrations --check --dry-run`) y la réplica local aún no existe (iteración 00-03). | Aunque hubiera una base local, tendría datos de desarrollo, no los de producción. |
 | Versión de MySQL, conjunto de caracteres, colación, zona horaria, tablas de zona horaria cargadas | Lo mismo: sin MySQL local accesible. | Son parámetros del servidor MySQL de PythonAnywhere. |
-| Disco de la cuenta, `backups/`, `media/`, Python del entorno, `pip freeze` | Escribí `scripts/diagnostico/linea_base.sh` y lo probé contra una carpeta simulada (rutas, un `requirements.txt` en UTF-16 LE y un `pip` de prueba). | El agente no accede a PythonAnywhere (`AGENTS.md`, sección 6) y no abre los respaldos. |
+| Disco de la cuenta, `../../../../backups`, `media/`, Python del entorno, `pip freeze` | Escribí `../../../../scripts/diagnostico/linea_base.sh` y lo probé contra una carpeta simulada (rutas, un `requirements.txt` en UTF-16 LE y un `pip` de prueba). | El agente no accede a PythonAnywhere (`../../../../AGENTS.md`, sección 6) y no abre los respaldos. |
 | Clave secreta de producción | Calculé con `git show 713260c:PedidosApp/settings.py` el hash SHA-256 de la clave de ese commit y probé el fragmento con claves de prueba. | Saber qué clave usa producción exige ver su configuración. |
 | Tarea programada, expiración de la web app, uso de disco del panel | Revisé la documentación del proyecto: no registra estos datos. | Solo se ven en el panel de PythonAnywhere. |
 | Desconexiones y peticiones a `/robots.txt` | Probé los comandos de conteo contra registros simulados. | Son los registros reales del servidor. |
@@ -32,7 +32,7 @@ Orden recomendado: 1 → 2 → 3 → 5 (las tres últimas, en la misma consola B
 - **Para qué:** criterios de `HistorialBD` (días distintos, máximo por día), peso de la base, filas por tabla de negocio, parámetros de MySQL, tablas de zona horaria, gráfico anual y `estado_pago` inconsistente. Cierra con medición AUD-01-006, AUD-02-004 y AUD-02-007.
 - **Cómo obtenerlo:**
   1. En PythonAnywhere, abre la pestaña **Databases** e inicia la consola MySQL de la base de la aplicación (enlace del tipo *Start a MySQL console*).
-  2. En PyCharm abre `scripts/diagnostico/linea_base.sql`, selecciona todo y cópialo.
+  2. En PyCharm abre `../../../../scripts/diagnostico/linea_base.sql`, selecciona todo y cópialo.
   3. Pégalo completo en la consola y pulsa Enter. Son 14 resultados; el primer campo de cada uno (`seccion`) los identifica: `0`, `1a`, `1b`, `2a`, `2b`, `2c`, `3`, `4`, `5`, `6a`, `6b`, `6c`, `7a`, `7b`.
   4. Si la consola corta el texto pegado, pega el archivo por bloques (cada bloque termina en `;`).
   5. Copia toda la salida y pégala abajo.
@@ -44,11 +44,11 @@ Orden recomendado: 1 → 2 → 3 → 5 (las tres últimas, en la misma consola B
 
 ### 2. Guion Bash (consola Bash de PythonAnywhere)
 
-- **Para qué:** disco de la cuenta frente a los 512 MiB, número, tamaño y antigüedad de los volcados de `backups/`, tamaño de `media/`, versión de Python del entorno y diferencias entre `pip freeze` y `requirements.txt`.
+- **Para qué:** disco de la cuenta frente a los 512 MiB, número, tamaño y antigüedad de los volcados de `../../../../backups`, tamaño de `media/`, versión de Python del entorno y diferencias entre `pip freeze` y `requirements.txt`.
 - **Cómo obtenerlo:**
   1. Abre una consola **Bash** nueva (pestaña **Consoles**).
-  2. Averigua dos rutas. La del proyecto es la carpeta que contiene `manage.py`. La del entorno virtual está en la pestaña **Web**, campo *Virtualenv*.
-  3. Abre `scripts/diagnostico/linea_base.sh` en PyCharm y reemplaza `PENDIENTE_DESARROLLADOR` en las dos líneas `PROYECTO=` y `VENV=` (solo en lo que vas a pegar, no en el repositorio).
+  2. Averigua dos rutas. La del proyecto es la carpeta que contiene `../../../../manage.py`. La del entorno virtual está en la pestaña **Web**, campo *Virtualenv*.
+  3. Abre `../../../../scripts/diagnostico/linea_base.sh` en PyCharm y reemplaza `PENDIENTE_DESARROLLADOR` en las dos líneas `PROYECTO=` y `VENV=` (solo en lo que vas a pegar, no en el repositorio).
   4. Copia todo y pégalo en la consola. Si las rutas están mal, el guion lo dice y no hace nada más.
   5. Copia la salida completa y pégala abajo.
   6. Si la consola corta el texto pegado, crea el archivo desde la pestaña **Files** con el mismo contenido, ejecútalo con `bash linea_base.sh` y bórralo al terminar.
@@ -86,7 +86,7 @@ PY
 deactivate
 ```
 
-  Notas: no agregues un `print(clave)`. Si responde `SIN CLAVE`, la clave de producción no llega por el `.env` del proyecto (quizá la entrega la configuración de la web app). En ese caso no hay respuesta válida con este método: anótalo y dime dónde se define, sin copiar su valor.
+  Notas: no agregues un `print(clave)`. Si responde `SIN CLAVE`, la clave de producción no llega por el `../../../../.env` del proyecto (quizá la entrega la configuración de la web app). En ese caso no hay respuesta válida con este método: anótalo y dime dónde se define, sin copiar su valor.
 - **Respuesta:**
 
 ```text
@@ -175,7 +175,7 @@ El desarrollador ejecutó los pasos 1 a 5 el 2026-10-20 (UTC) y pegó en la conv
 | 4. Panel | Sí | Sin tarea programada creada; expiración 2026-11-20 (`PENDIENTE_DESARROLLADOR`: confirmar si viene de una renovación del mismo día). CPU de consolas: 0,00 s antes; 3,13 s (3 %) después de `linea_base.sh`; 5,11 s (5 %) después del guion SQL, sobre una cuota de 100 s. |
 | 5. Registros | Sí, con un ajuste | El conteo por archivo no sirve para «7 días» porque los archivos rotan de forma irregular. Se contó por fecha de cada línea (método siguiente). |
 
-Completado al cierre de la iteración: el tamaño de `backups/` completo (7 MB), el desglose por tabla (18 tablas), el uso de CPU y los formatos de fecha de los registros los entregó el desarrollador después. Ya están en la línea base. Sigue pendiente solo la confirmación de la fecha de expiración.
+Completado al cierre de la iteración: el tamaño de `../../../../backups` completo (7 MB), el desglose por tabla (18 tablas), el uso de CPU y los formatos de fecha de los registros los entregó el desarrollador después. Ya están en la línea base. Sigue pendiente solo la confirmación de la fecha de expiración.
 
 ## Método reutilizable para 00-06: conteo por fecha
 

@@ -74,7 +74,7 @@ Convención: **observado por el desarrollador** es lo que el desarrollador vio e
 - [x] «Nueva cotización» sin cambios.
 - [x] Pruebas, `check` y `makemigrations` sin cambios.
 - [x] El botón dice «Editar Pedido» al editar y «Crear Pedido» al crear (criterio nuevo, decisión 7).
-- [ ] Despliegue con `v0.3-doble-envio`, `v1.2-capturas` sobre el commit anterior a la 00-07 y la semana de `access.log`: producción, domingo 2026-11-01 ([evidencia-00-07](../../10_epicas/epica-00-blindaje/evidencia-00-07.md)).
+- [ ] Despliegue con `v0.3-doble-envio`, `v1.2-capturas` sobre el commit anterior a la 00-07 y la semana de `access.log`: producción, domingo 2026-11-01 ([evidencia-00-07](../../10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-07.md)).
 
 ## Decisiones tomadas
 

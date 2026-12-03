@@ -166,11 +166,11 @@ Al terminar, detén `runserver` con Ctrl+C.
 
 > **Antes de empezar:** la parte A se revisó el 2026-10-23 y cumple. Después de esa revisión, `robots_txt` pasó de `require_GET` a `require_safe`. Repite A3 (esperado: `Ran 6 tests`, `OK`) y la línea HEAD de A6 (esperado: `200`). Despliega el commit que incluye ese cambio.
 
-Sigue `docs/operacion/despliegue.md`. Lo propio de este despliegue:
+Sigue `../../../../docs/operacion/despliegue.md`. Lo propio de este despliegue:
 
 - **Etiqueta:** `v0.2-correcciones` (fase 0, correlativo 2). **Partida y destino de retroceso:** `v0.1-higiene`.
 - **Respaldo previo:** no aplica (no toca datos ni esquema, y no es el primer despliegue de la fase).
-- **Sin migraciones, sin cambios en `requirements.txt` ni en `pedidos/static`**: los pasos 3.3, 3.4 y 3.5 deben salir vacíos.
+- **Sin migraciones, sin cambios en `../../../../requirements.txt` ni en `pedidos/static`**: los pasos 3.3, 3.4 y 3.5 deben salir vacíos.
 
 ### B1. Lista de comprobación **[PC · PowerShell 7]**
 
@@ -221,7 +221,7 @@ python manage.py migrate --plan
 
 **[PA · Panel]** Pestaña **Web** → **Reload**. Hora de la recarga (Chile): **2026-10-23, 18:35** (21:35 UTC)
 
-**Resultado (desarrollador):** el servidor estaba en `v0.1-higiene` y limpio; `fetch --tags` trajo `v0.2-correcciones`; `checkout` dejó el servidor en el commit `7944943`; el `diff` de `requirements.txt`, `pedidos/static` y `pedidos/migrations` salió vacío; `migrate --plan`: `No planned migration operations` (con la advertencia conocida `mysql.W002`).
+**Resultado (desarrollador):** el servidor estaba en `v0.1-higiene` y limpio; `fetch --tags` trajo `v0.2-correcciones`; `checkout` dejó el servidor en el commit `7944943`; el `diff` de `../../../../requirements.txt`, `pedidos/static` y `pedidos/migrations` salió vacío; `migrate --plan`: `No planned migration operations` (con la advertencia conocida `mysql.W002`).
 
 **Incidente de etiqueta (resuelto antes del despliegue):** la etiqueta se creó primero con el texto de relleno `<AAAA-MM-DD>` en su mensaje. Como ningún servidor la había descargado, se eliminó (local y remota) y se recreó apuntando al mismo commit, con el mensaje «Iteración 00-06 · etiquetada el 2026-10-23». Lección: una etiqueta se crea solo con el mensaje final y después de la revisión.
 
@@ -248,7 +248,7 @@ Registro de errores (`despliegue.md`, 3.7). Anota solo tipo y hora de lo que apa
 
 Producción quedó en `v0.2-correcciones`. Retroceso no necesario.
 
-Si algo falla: `docs/operacion/retroceso.md`, caso 1, con destino `v0.1-higiene`.
+Si algo falla: `../../../../docs/operacion/retroceso.md`, caso 1, con destino `v0.1-higiene`.
 
 ---
 

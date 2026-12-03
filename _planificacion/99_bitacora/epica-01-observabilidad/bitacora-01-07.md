@@ -100,7 +100,7 @@ eliminar_pago_get=500
 | `docs/operacion/pruebas.md` | Descripción de `test_registro.py` |
 | `_planificacion/10_epicas/epica-01-observabilidad/iteracion-01-07-marcas-visuales.md` | Nuevo |
 | `_planificacion/10_epicas/epica-01-observabilidad/iteracion-01-06-despliegue-validacion.md` | Depende de 01-07, sin ejecutar, emoji y codificación en la validación, 79 pruebas |
-| `_planificacion/10_epicas/epica-01-observabilidad/evidencia-01-06.md` | C2 comprueba el emoji y la ausencia de `Logging error`; 79 pruebas |
+| `../../10_epicas/epica-01-observabilidad/evidencia-01-observabilidad/evidencia-01-06.md` | C2 comprueba el emoji y la ausencia de `Logging error`; 79 pruebas |
 | `_planificacion/10_epicas/epica-01-observabilidad/definicion-epica-01.md` | 01-07 en la tabla y decisión del emoji |
 | `_planificacion/00_producto/registro-pendientes.md` | 01-07 en la tabla, 01-06 dependiente, iteración activa e historial |
 

@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-12-01 (hora de Chile)
 - **Agente:** Claude Code (Opus 5.5)
-- **Estado final:** En revisión (falta el día 0 en producción, criterio 5: [evidencia-05-01](../../10_epicas/epica-05-rendimiento/evidencia-05-01.md))
+- **Estado final:** En revisión (falta el día 0 en producción, criterio 5: [evidencia-05-01](../../10_epicas/epica-05-rendimiento/evidencia-05-rendimiento/evidencia-05-01.md))
 - **Rótulos:** **[consola]** cifra que el desarrollador sacó de producción y entregó; **[local]** medida por el agente en el equipo del desarrollador; **[doc]** escrita en el repositorio; **[inferido]** conclusión no comprobada.
 - **Privacidad:** solo tiempos, conteos y nombres de módulos. Sin IP, cadena de consulta, `.env` ni datos de clientes (AUD-04-003). No se leyó `.env`, ningún respaldo ni producción.
 
@@ -127,7 +127,7 @@ Los 20 son de Django o de la biblioteca estándar. `django.core.management` lo c
 | `pedidos/tests/test_arranque.py` | Clase `LineaAplicacionListaTests` (4 pruebas) |
 | `docs/operacion/arranque-en-frio.md` | Nuevo |
 | `_planificacion/10_epicas/epica-05-rendimiento/iteracion-05-01-…md` | Corrección de la premisa; estado En revisión |
-| `_planificacion/10_epicas/epica-05-rendimiento/evidencia-05-01.md` | Nueva |
+| `../../10_epicas/epica-05-rendimiento/evidencia-05-rendimiento/evidencia-05-01.md` | Nueva |
 | `_planificacion/10_epicas/epica-05-rendimiento/definicion-epica-05.md` | Precisión corregida (tachado) y estado |
 | `_planificacion/99_bitacora/epica-05-rendimiento/bitacora-05-01-analisis.md` | Corrección fechada (tachado) |
 | `_planificacion/99_bitacora/epica-05-rendimiento/bitacora-05-01.md` | Esta bitácora |
@@ -154,7 +154,7 @@ Los 20 son de Django o de la biblioteca estándar. `django.core.management` lo c
 - [x] 2. Inventario en la sección 3; ninguna importación > 50 ms
 - [x] 3. La prueba falla antes (`failures=1, errors=2`) y pasa después; suite en verde (arriba)
 - [x] 4. `check` sin errores; `makemigrations --check --dry-run` sin cambios
-- [ ] 5. Día 0 en producción: pendiente del desarrollador ([evidencia-05-01](../../10_epicas/epica-05-rendimiento/evidencia-05-01.md))
+- [ ] 5. Día 0 en producción: pendiente del desarrollador ([evidencia-05-01](../../10_epicas/epica-05-rendimiento/evidencia-05-rendimiento/evidencia-05-01.md))
 - [x] 6. `docs/operacion/arranque-en-frio.md` con cifras y fuentes, método de lectura y límite
 - [x] 7. `git diff --stat` sin archivos prohibidos
 - [x] 8. Notas en AUD-05-032 (acotado y documentado), AUD-01-011 (resuelto en 05-01) y AUD-04-005; registro y definición alineados

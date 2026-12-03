@@ -83,7 +83,7 @@ Van en tres archivos porque MySQL no revierte DDL a medias: si una falla, las an
 
 ## Resultado del cierre (2026-11-28)
 
-Secciones y filas de [evidencia-14-04](evidencia-14-04.md) salvo que se indique otra fuente.
+Secciones y filas de [evidencia-14-04](evidencia-14-mantenimiento/evidencia-14-04.md) salvo que se indique otra fuente.
 
 | # | Criterio | ¿Se cumple? | Evidencia |
 | :- | :------- | :---------- | :-------- |
@@ -121,7 +121,7 @@ No se despliega antes de la 04-07 (`v4.9-sanitizacion-html`) y la 04-08. Si la p
 7. Validación del día 0 (RDA-021): un cliente existente muestra el RUT ficticio y al editarlo se rechaza; una cotización ~~nueva~~ **de prueba** muestra el folio 1000 en pantalla y en el PDF (y en el nombre del archivo). **Aviso 2, opción C:** se borra la cotización de prueba (antes que su cliente de prueba, que está protegido por `PROTECT`), se borra el cliente y se vuelve a correr el paso único (valor antes 1000, después 999), para que la primera cotización real sea la 1000.
 8. Retroceso: `retroceso.md`, **con restauración del respaldo previo** (hay migraciones con datos y tabla nueva), y vuelta a `v4.11-csp-observacion` (antes: ~~la etiqueta de la 04-08~~).
 
-Los datos de producción los entrega el desarrollador en `evidencia-14-04.md`.
+Los datos de producción los entrega el desarrollador en `evidencia-14-mantenimiento/evidencia-14-04.md`.
 
 ## Riesgos y avisos
 

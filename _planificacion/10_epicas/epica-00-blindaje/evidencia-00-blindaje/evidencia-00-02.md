@@ -2,7 +2,7 @@
 
 - **Fecha del pedido:** 2026-10-20
 - **Pedido por:** Claude Code (Opus 5.5)
-- **Criterios que dependen de esta evidencia:** informe de un respaldo real con código 0 y su hash; respaldo en carpeta cifrada fuera del repositorio; `backups/` del servidor con a lo más 5 volcados.
+- **Criterios que dependen de esta evidencia:** informe de un respaldo real con código 0 y su hash; respaldo en carpeta cifrada fuera del repositorio; `../../../../backups` del servidor con a lo más 5 volcados.
 
 > Este archivo existe solo porque el agente no pudo obtener estos datos por su cuenta. Responde solo lo que se pide. **Nunca pegues contenido del volcado**, solo el informe del script.
 
@@ -10,9 +10,9 @@
 
 | Dato | Qué intentó en local | Por qué se necesita producción |
 | :--- | :---------- | :-------------- |
-| Informe del respaldo real | Probó el script con tres volcados sintéticos (códigos 0, 1 y 1) | El volcado real tiene datos de clientes: el agente tiene prohibido leerlo o abrirlo (`AGENTS.md`, sección 6) |
+| Informe del respaldo real | Probó el script con tres volcados sintéticos (códigos 0, 1 y 1) | El volcado real tiene datos de clientes: el agente tiene prohibido leerlo o abrirlo (`../../../../AGENTS.md`, sección 6) |
 | Carpeta cifrada | Nada: su ruta no está en el repositorio y no debe estarlo | Solo el desarrollador sabe dónde está y si está cifrada |
-| Volcados en `backups/` | La línea base del 2026-10-20 informa 5 | El agente no accede a PythonAnywhere; hay que confirmar que no cambió |
+| Volcados en `../../../../backups` | La línea base del 2026-10-20 informa 5 | El agente no accede a PythonAnywhere; hay que confirmar que no cambió |
 
 ## Qué necesito del desarrollador
 
@@ -53,7 +53,7 @@ python scripts\verificar_respaldo.py "<ruta del volcado en la carpeta de respald
 
 ### 3. Volcados en el servidor
 
-- **Para qué:** criterio «El listado de `backups/` en el servidor muestra a lo más la cantidad de volcados decidida» (5). **No hay que borrar nada a mano.**
+- **Para qué:** criterio «El listado de `../../../../backups` en el servidor muestra a lo más la cantidad de volcados decidida» (5). **No hay que borrar nada a mano.**
 - **Cómo obtenerlo:** en una consola Bash de PythonAnywhere, desde la carpeta del proyecto:
 
 ```bash
@@ -64,7 +64,7 @@ ls -l backups/*.sql | wc -l
 
 ### 4. Retención local
 
-- **Para qué:** cerrar la propuesta de `docs/operacion/respaldo.md`, sección 5.
+- **Para qué:** cerrar la propuesta de `../../../../docs/operacion/respaldo.md`, sección 5.
 - **Pregunta:** ¿confirmas que en local guardas los 4 volcados semanales más recientes y el previo a cada despliegue, hasta que se cierre la fase siguiente? (sí, o la regla que prefieras)
 - **Respuesta (2026-10-21):** sí, confirmada.
 

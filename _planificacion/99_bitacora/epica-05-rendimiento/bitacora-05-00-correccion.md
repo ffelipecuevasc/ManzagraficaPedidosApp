@@ -137,7 +137,7 @@ Ajustado: sin el atípico de 56,8 s (caso aparte) y con el reparto de la espera 
 | Archivo | Cambio |
 | :------ | :----- |
 | `_planificacion/99_bitacora/epica-05-rendimiento/bitacora-05-00-correccion.md` | Nuevo (este archivo) |
-| `_planificacion/10_epicas/epica-05-rendimiento/evidencia-05-00.md` | Partes B, C, D y F corregidas; salvedades resueltas |
+| `../../10_epicas/epica-05-rendimiento/evidencia-05-rendimiento/evidencia-05-00.md` | Partes B, C, D y F corregidas; salvedades resueltas |
 | `_planificacion/10_epicas/epica-05-rendimiento/iteracion-05-00-medicion-inicial-del-servidor.md` | Estado `En curso`; D11; salvedades; atípico |
 | `_planificacion/10_epicas/epica-05-rendimiento/definicion-epica-05.md` | Estado; D11; premisa con la atribución completa |
 | `_planificacion/00_producto/linea-base-produccion.md` | Sección 10 corregida |

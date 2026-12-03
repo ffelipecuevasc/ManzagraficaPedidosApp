@@ -55,7 +55,7 @@
 ## Criterio de término
 
 - ~~La tarea diaria se ejecuta sola durante siete días seguidos y cada ejecución deja su evento.~~ **(2026-12-03, alineado con la RDA-021, decisión del desarrollador):** la orden de mantención se ejecuta a mano en producción el día 0 y se verifica, y la primera ejecución programada de la tarea diaria deja su evento. Sin plazo de observación.
-- Un respaldo generado por la tarea un día 1 o 15 existe en el servidor, se verifica con `scripts/verificar_respaldo.py` y queda su evento.
+- ~~Un respaldo generado por la tarea un día 1 o 15 existe en el servidor, se verifica con `scripts/verificar_respaldo.py` y queda su evento.~~ **(2026-12-03, alineado con la RDA-021, decisión del desarrollador):** el día 0 se genera un respaldo manual en producción y se verifica con `scripts/verificar_respaldo.py`. El primer respaldo programado de un día 1 o 15 queda como evento por registrar, sin plazo: no bloquea el cierre.
 - Ninguna vista de lectura escribe en la base (prueba con conteo de escrituras).
 - Las regresiones de fechas en UTC de la 02-04 pasan de fallo esperado a verde con la 06-01: R8 (el panel y el chequeo diario de métricas usan el día de Chile; incluye que una visita a las 22:00 de Chile no escriba una segunda fila de `HistorialBD` el mismo día) y R9 (los ingresos del mes usan el mes de Chile). La regresión prevista de métricas duplicadas (R5) no se confirmó: el duplicado real lo cubre R8 (corregido el 2026-10-27).
 - El uso de disco tiene un umbral vigilado por la orden de mantención.

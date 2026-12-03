@@ -6,15 +6,15 @@
 
 ## Resumen
 
-Se preparó [evidencia-01-09](../../10_epicas/epica-01-observabilidad/evidencia-01-09.md) para desplegar `v1.2-capturas` (01-09, 01-08 y 01-07 reabierta) el domingo 2026-11-01, en el orden decidido por el desarrollador: respaldo previo, parte D de la 01-06, lista de comprobación, etiqueta sobre `81005df`, despliegue y validación. Antes se comprobó con Git, en solo lectura, qué contiene la etiqueta. La iteración 01-09 suma su cabecera de despliegue y los criterios de producción, y `evidencia-00-07` remite a esta evidencia para crear `v1.2-capturas` una sola vez. Solo documentación.
+Se preparó [evidencia-01-09](../../10_epicas/epica-01-observabilidad/evidencia-01-observabilidad/evidencia-01-09.md) para desplegar `v1.2-capturas` (01-09, 01-08 y 01-07 reabierta) el domingo 2026-11-01, en el orden decidido por el desarrollador: respaldo previo, parte D de la 01-06, lista de comprobación, etiqueta sobre `81005df`, despliegue y validación. Antes se comprobó con Git, en solo lectura, qué contiene la etiqueta. La iteración 01-09 suma su cabecera de despliegue y los criterios de producción, y `evidencia-00-07` remite a esta evidencia para crear `v1.2-capturas` una sola vez. Solo documentación.
 
 ## Archivos creados o modificados
 
 | Archivo | Cambio |
 | :------ | :----- |
-| `_planificacion/10_epicas/epica-01-observabilidad/evidencia-01-09.md` | Nuevo: partes A a E y tablas de resultados |
+| `../../10_epicas/epica-01-observabilidad/evidencia-01-observabilidad/evidencia-01-09.md` | Nuevo: partes A a E y tablas de resultados |
 | `_planificacion/10_epicas/epica-01-observabilidad/iteracion-01-09-capturas-amplias.md` | Cabecera (etiqueta, retroceso, ventana, evidencia) y cuatro criterios de producción, sin borrar nada |
-| `_planificacion/10_epicas/epica-00-blindaje/evidencia-00-07.md` | Orden del domingo y nota de la parte B (B1 a B3 en la evidencia-01-09); texto anterior tachado |
+| `../../10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-07.md` | Orden del domingo y nota de la parte B (B1 a B3 en la evidencia-01-09); texto anterior tachado |
 | `_planificacion/00_producto/registro-pendientes.md` | Línea de historial |
 | `_planificacion/99_bitacora/epica-01-observabilidad/bitacora-01-09-evidencia.md` | Esta bitácora |
 

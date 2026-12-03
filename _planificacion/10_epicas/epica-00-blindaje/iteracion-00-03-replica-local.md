@@ -19,7 +19,7 @@ Que el entorno local deje de ser una maqueta y pase a ser un espejo de producci�
 2. **Tablas de zona horaria.** Dejar el contenedor en el **mismo estado que producción** según 00-01: si producción no las tiene cargadas, el contenedor tampoco, para que el defecto de AUD-01-006 y AUD-02-007 se reproduzca en local. Documentar cómo cargarlas si algún día cambia.
 3. **Procedimiento** `docs/operacion/replica-local.md`: levantar el contenedor, crear la base vacía, restaurar un volcado verificado, comprobar la paridad, arrancar la aplicación y refrescar la réplica cuando los datos queden viejos. Incluye la advertencia de que la réplica contiene datos personales reales.
 4. **Lista de paridad** dentro del mismo procedimiento, en una tabla `Elemento · Producción (00-01) · Local · Coincide`: versión de MySQL, conjunto de caracteres, colación, `@@time_zone`, tablas de zona horaria, versión de Python y la diferencia entre `pip freeze` de producción y el entorno local.
-5. **Archivo de evidencia** `evidencia-00-03.md`: el desarrollador restaura el volcado en el contenedor (el agente no lee volcados), mide el tiempo de la restauración y pega el resultado del guion de paridad.
+5. **Archivo de evidencia** `evidencia-00-blindaje/evidencia-00-03.md`: el desarrollador restaura el volcado en el contenedor (el agente no lee volcados), mide el tiempo de la restauración y pega el resultado del guion de paridad.
 6. Con la réplica restaurada, el agente ejecuta `python manage.py showmigrations pedidos`, `python manage.py check` y el guion SQL de 00-01 contra la base local, y compara los conteos con la línea base.
 
 ## Criterios de aceptación

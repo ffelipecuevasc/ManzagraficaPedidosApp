@@ -2,7 +2,7 @@
 
 - **Fecha del pedido:** 2026-10-21
 - **Pedido por:** Claude Code (Opus 5.5)
-- **Criterios que dependen de esta evidencia:** ensayo de retroceso medido en menos de 15 minutos con `showmigrations` igual antes y después; migración temporal fuera de `git status` y de `pedidos/migrations/`; etiqueta del despliegue de 00-04 en `git tag -n` y lista de comprobación completada.
+- **Criterios que dependen de esta evidencia:** ensayo de retroceso medido en menos de 15 minutos con `showmigrations` igual antes y después; migración temporal fuera de `git status` y de `../../../../pedidos/migrations`; etiqueta del despliegue de 00-04 en `git tag -n` y lista de comprobación completada.
 
 > Este archivo existe solo porque el agente no pudo obtener estos datos por su cuenta. Responde solo lo que se pide.
 >
@@ -12,8 +12,8 @@
 
 | Dato | Qué intentó en local | Por qué se necesita al desarrollador |
 | :--- | :------------------- | :----------------------------------- |
-| Ensayo de retroceso | Escribió el procedimiento y el contenido de la migración temporal; ejecutó `check`, `check --deploy` y `makemigrations --check` | Crear y borrar etiquetas lo hace solo el desarrollador (`AGENTS.md`, sección 6), y aplicar migraciones en local requiere su consulta |
-| Despliegue de 00-04 | Preparó la lista de comprobación y el paso a paso | Toca PythonAnywhere, la base de producción y el `.env` del servidor: prohibido al agente |
+| Ensayo de retroceso | Escribió el procedimiento y el contenido de la migración temporal; ejecutó `check`, `check --deploy` y `makemigrations --check` | Crear y borrar etiquetas lo hace solo el desarrollador (`../../../../AGENTS.md`, sección 6), y aplicar migraciones en local requiere su consulta |
+| Despliegue de 00-04 | Preparó la lista de comprobación y el paso a paso | Toca PythonAnywhere, la base de producción y el `../../../../.env` del servidor: prohibido al agente |
 
 ---
 
@@ -21,7 +21,7 @@
 
 Todo en **[PC · PowerShell 7]**, desde la raíz del repositorio. Ejecuta **un comando a la vez** y compara con lo esperado. Si algo difiere, detente y pégame la salida.
 
-**Qué se ensaya:** el caso 2 de `docs/operacion/retroceso.md` (Clase 2 que estorba: revertir la migración y después volver el código). La «versión anterior» es la etiqueta local `ensayo-retroceso`; la «versión nueva» es la misma más una migración temporal sin versionar que crea la tabla vacía `ensayo_retroceso`.
+**Qué se ensaya:** el caso 2 de `../../../../docs/operacion/retroceso.md` (Clase 2 que estorba: revertir la migración y después volver el código). La «versión anterior» es la etiqueta local `ensayo-retroceso`; la «versión nueva» es la misma más una migración temporal sin versionar que crea la tabla vacía `ensayo_retroceso`.
 
 ### A1. Preparar la sesión
 
@@ -310,14 +310,14 @@ Deleted tag 'ensayo-retroceso' (was ec1f98f)
 ## Resultado de la parte A
 
 - **Ejecutada:** 2026-10-22, por el desarrollador, en **[PC · PowerShell 7]** (terminal integrada de PyCharm), sobre `manzagrafica_replica`.
-- **Revisión del agente (2026-10-22):** **aprobado**. Retroceso en 1,31 minutos (menos de 15); `showmigrations` y el estado de la tabla y de `django_migrations` iguales en A2 y A6; sin `0007` en `git status` ni en `pedidos/migrations/`; etiqueta de ensayo borrada sin publicar.
+- **Revisión del agente (2026-10-22):** **aprobado**. Retroceso en 1,31 minutos (menos de 15); `showmigrations` y el estado de la tabla y de `django_migrations` iguales en A2 y A6; sin `0007` en `git status` ni en `../../../../pedidos/migrations`; etiqueta de ensayo borrada sin publicar.
 - **No se hizo ningún commit** durante el ensayo, y `git status --short` terminó vacío.
 
 | Criterio | Resultado | Dónde se ve |
 | :------- | :-------- | :---------- |
 | Retroceso medido en menos de 15 minutos | **1,31 minutos** | A5 |
 | `showmigrations` igual antes y después | Igual: `0001` a `0006` con `[X]`; `tabla: False \| filas 0007: 0` | A2 y A6 |
-| Migración temporal fuera de `git status` y de `pedidos/migrations/` | Cumple: sin salida en ambos | A6 |
+| Migración temporal fuera de `git status` y de `../../../../pedidos/migrations` | Cumple: sin salida en ambos | A6 |
 | Clasificación de la migración temporal | Clase 2 (un solo `CREATE TABLE`) | A4 |
 | Orden de retroceso del caso 2 (migración primero, código después) | Funcionó: `Unapplying ... OK` con el archivo todavía presente; después `migrate --plan` sin operaciones pendientes | A5 |
 | Etiqueta de ensayo solo local y eliminada | Cumple: `Deleted tag 'ensayo-retroceso'`; no se publicó | A3 y A6 |
@@ -336,13 +336,13 @@ Deleted tag 'ensayo-retroceso' (was ec1f98f)
 - **Ejecutada:** del 2026-10-22 23:56 al 2026-10-23 00:30 (hora de Chile), por el desarrollador. Recarga de la web app: **2026-10-23 00:26 (hora de Chile) = 03:26 UTC**.
 - **Revisión del agente (2026-10-23):** **aprobado**. Lista completa, etiquetas `v0.0-inicial` y `v0.1-higiene` publicadas antes de tocar el código del servidor, `captura: 0` antes del `checkout`, `check` limpio, sin migraciones, tres pantallas correctas y ninguna línea en el registro de errores después de la recarga. Detalle en `bitacora-00-05-produccion.md`.
 
-**No ejecutar hasta que el agente revise la parte A.** Sigue `docs/operacion/despliegue.md`; aquí van los valores concretos de este despliegue. La 00-04 no trae migraciones, no cambia versiones de `requirements.txt` (solo su codificación) ni estáticos.
+**No ejecutar hasta que el agente revise la parte A.** Sigue `../../../../docs/operacion/despliegue.md`; aquí van los valores concretos de este despliegue. La 00-04 no trae migraciones, no cambia versiones de `requirements.txt` (solo su codificación) ni estáticos.
 
 **Qué se despliega:** el commit `64655f8` (cierre de la 00-04). Se etiqueta ese commit y no la punta de `main`, para que los documentos de la 00-05 no viajen en este despliegue (un despliegue, un propósito).
 
 ### B1. Respaldo previo · [PC · PowerShell 7] y navegador
 
-1. Genera y descarga un respaldo (`docs/operacion/respaldo.md`, sección 2: un solo clic).
+1. Genera y descarga un respaldo (`../../../../docs/operacion/respaldo.md`, sección 2: un solo clic).
 2. Verifícalo:
 
    ```powershell
@@ -384,7 +384,7 @@ Esperado: las 5 advertencias conocidas (`W004`, `W008`, `W009`, `W012`, `W016`) 
 | 5 | Respaldo verificado | Sí: `respaldo_22-10-2026_23-56-36.sql`, `VÁLIDO`, código 0 (B1) |
 | 6 | Estilos compilados | No aplica (05-04) |
 | 7 | Etiqueta publicada | Sí: `v0.1-higiene` en el remoto (B3) |
-| 8 | Punto 8 (media/, conteo, `.env`) | Cumplido: `captura: 0`; `DATABASE_URL` presente; `ALLOWED_HOSTS` agregada (B6 y B7) |
+| 8 | Punto 8 (media/, conteo, `../../../../.env`) | Cumplido: `captura: 0`; `DATABASE_URL` presente; `ALLOWED_HOSTS` agregada (B6 y B7) |
 | — | Etiqueta de partida `v0.0-inicial` | Sí: creada y publicada antes de tocar el servidor (B5) |
 
 ### B3. Etiqueta · [PC · PowerShell 7]
@@ -416,7 +416,7 @@ Nota: el mensaje de la etiqueta dice 2026-10-22; la recarga real fue el 2026-10-
 
 ### B4. Ubicarse en el servidor · [PA · Bash]
 
-Define primero `PROYECTO` y `VENV`: son **los mismos valores que usaste con `scripts/diagnostico/linea_base.sh`** en la 00-01. Valen para B4, B6, B7, B8 y B10 mientras no cierres la consola; si la cierras, vuelve a definirlos.
+Define primero `PROYECTO` y `VENV`: son **los mismos valores que usaste con `../../../../scripts/diagnostico/linea_base.sh`** en la 00-01. Valen para B4, B6, B7, B8 y B10 mientras no cierres la consola; si la cierras, vuelve a definirlos.
 
 ```bash
 PROYECTO="<mismo valor que en linea_base.sh>"
@@ -482,7 +482,7 @@ v0.1-higiene    Iteracion 00-04 desplegada el 2026-10-22
 
 El commit de `fase0-linea-base-2026-10-20` (`2442f3b1ea74...`) **coincide** con el de `v0.0-inicial` (`2442f3b`). Decisión del desarrollador: la etiqueta antigua se deja como está; las dos conviven sobre el mismo commit.
 
-### B6. Punto 8.1 y 8.2: `media/` y la captura · [PA · Bash]
+### B6. Punto 8.1 y 8.2: `../../../../media` y la captura · [PA · Bash]
 
 En la misma consola de B4 (con `PROYECTO` y `VENV` definidos y dentro de `"$PROYECTO"`):
 
@@ -510,11 +510,11 @@ python manage.py shell -c "from pedidos.models import Pedido as P; print('captur
 captura: 0 | en pedidos/: 7
 ```
 
-`captura: 0`: ningún pedido usa la imagen que el `checkout` elimina del servidor. Los 7 pedidos que apuntan a `pedidos/` usan imágenes que no están versionadas y no se tocan.
+`captura: 0`: ningún pedido usa la imagen que el `checkout` elimina del servidor. Los 7 pedidos que apuntan a `../../../../pedidos` usan imágenes que no están versionadas y no se tocan.
 
-### B7. Punto 8.3: `.env` del servidor · [PA · Bash]
+### B7. Punto 8.3: `../../../../.env` del servidor · [PA · Bash]
 
-En `"$PROYECTO"`. No muestres el contenido del `.env`: estos comandos solo cuentan líneas.
+En `"$PROYECTO"`. No muestres el contenido del `../../../../.env`: estos comandos solo cuentan líneas.
 
 ```bash
 grep -c '^DATABASE_URL=' .env
@@ -564,12 +564,12 @@ python manage.py migrate --plan
 Esperado:
 
 - `detached HEAD` y `v0.1-higiene`.
-- `git status` ya no lista `media/` ni `staticfiles/` (el `.gitignore` nuevo los ignora). Si aparece ` M`, detente.
+- `git status` ya no lista `../../../../media` ni `staticfiles/` (el `.gitignore` nuevo los ignora). Si aparece ` M`, detente.
 - `ls`: `No such file` (el `checkout` borró la captura, como se previó).
 - `check`: `System check identified no issues (0 silenced).` Si falla con `ImproperlyConfigured`, no recargues y avísame: la app vieja sigue funcionando mientras no recargues. Para dejar el código como estaba: `git checkout v0.0-inicial`.
 - `migrate --plan`: `No planned migration operations.`
 
-No hace falta `pip install` ni `collectstatic`: `requirements.txt` cambia solo de codificación y no hay cambios en `pedidos/static` (pasos 3.3 y 3.5 de `despliegue.md`). Si quieres confirmarlo: `git diff --stat v0.0-inicial v0.1-higiene -- requirements.txt pedidos/static`.
+No hace falta `pip install` ni `collectstatic`: `../../../../requirements.txt` cambia solo de codificación y no hay cambios en `pedidos/static` (pasos 3.3 y 3.5 de `despliegue.md`). Si quieres confirmarlo: `git diff --stat v0.0-inicial v0.1-higiene -- requirements.txt pedidos/static`.
 
 **Respuesta B8:**
 
@@ -641,7 +641,7 @@ Líneas posteriores a la recarga (03:26 UTC): **ninguna**. Las últimas líneas 
 
 ### B11. Registros
 
-Datos para las filas de `docs/operacion/despliegue.md`, sección 5, y de `docs/operacion/respaldo.md`, sección 6 (el agente las agrega al cerrar la iteración):
+Datos para las filas de `../../../../docs/operacion/despliegue.md`, sección 5, y de `docs/operacion/respaldo.md`, sección 6 (el agente las agrega al cerrar la iteración):
 
 | Dato | Valor |
 | :--- | :---- |
@@ -670,7 +670,7 @@ Datos para las filas de `docs/operacion/despliegue.md`, sección 5, y de `docs/o
 2. **El servidor queda en `detached HEAD`** sobre `v0.1-higiene`. Es lo esperado con este protocolo: los despliegues siguientes se hacen con `git fetch origin --tags` y `git checkout <etiqueta>`, no con `git pull`.
 3. **`OSError: write error`** a las 02:56:38 UTC, dos segundos después de generar el respaldo de B1, y con el tipo de falla de los `Broken pipe` y `SIGPIPE` ya medidos (0,44 por día en 89 días). Es un dato más a favor de investigar si esos cortes se relacionan con la descarga de respaldos (posible pista para la épica de observabilidad; hipótesis, sin confirmar).
 4. **Ruido en el registro de errores:** los mensajes informativos de `fontTools` al generar un PDF de cotización aparecen en el mismo archivo que los errores. Conviene filtrarlos al medir errores en la épica 01.
-5. **Hallazgo nuevo, aprobado como pendiente:** las imágenes de los trabajos (`media/pedidos/` con 8 archivos más la captura eliminada, y `media/referencias/`) no están en Git ni en el respaldo de la base de datos, así que no tienen ninguna copia. Se registra como hallazgo con propuesta para la épica de operación.
+5. **Hallazgo nuevo, aprobado como pendiente:** las imágenes de los trabajos (`../../../../media/pedidos` con 8 archivos más la captura eliminada, y `media/referencias/`) no están en Git ni en el respaldo de la base de datos, así que no tienen ninguna copia. Se registra como hallazgo con propuesta para la épica de operación.
 6. **Advertencia `mysql.W002`** en el `migrate --plan` del servidor: es el modo SQL no estricto de producción, ya conocido.
 
 ---
@@ -678,4 +678,4 @@ Datos para las filas de `docs/operacion/despliegue.md`, sección 5, y de `docs/o
 ## Lo que no se pudo verificar
 
 - Todo lo de esta evidencia: el agente no ejecuta migraciones de ensayo, etiquetas ni pasos en PythonAnywhere.
-- `security.W009` en `check --deploy` se midió con el `.env` local; la clave de producción se revisa en 04-03.
+- `security.W009` en `check --deploy` se midió con el `../../../../.env` local; la clave de producción se revisa en 04-03.

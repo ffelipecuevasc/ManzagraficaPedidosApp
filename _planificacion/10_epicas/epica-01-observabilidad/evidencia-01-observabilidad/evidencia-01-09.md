@@ -5,25 +5,25 @@
 - **Iteraciones que viajan:** 01-09 (capturas amplias), 01-08 (comentarios del registro) y 01-07 reabierta (emojis 🔴 🟡 🔵 🔴🔴 🟢), más las pruebas de la Épica 02 (no se ejecutan en el servidor).
 - **Etiqueta:** `v1.2-capturas` sobre `81005df`. **Partida y destino de retroceso:** `v1.1-observabilidad` (`d6768d0`).
 - **Criterios que dependen de esta evidencia:** respaldo previo verificado (decisión 6 de la 01-09); despliegue con etiqueta propia sin migraciones, `pip` ni `collectstatic`; validación posterior con un respaldo por el camino normal que se descarga (decisión 7); `server.log` sin errores nuevos y con los emojis de la 01-07.
-- **Actualización 2026-11-04:** las partes A a E se ejecutaron entre el 2026-11-03 (parte A, 22:34:09) y el 2026-11-04 (reinicio efectivo de uWSGI a las 00:11:49, hora de Chile), no el domingo 2026-11-01 previsto. Hubo un incidente en el servidor (parte D) y una diferencia entre la hora informada de la recarga y la del registro de uWSGI; ambos están documentados abajo. **Decisión del desarrollador (2026-11-04): la hora oficial de la recarga es 00:11:49** (hora de Chile, la de `Starting uWSGI`). Consolidación en [bitacora-01-09-despliegue](../../99_bitacora/epica-01-observabilidad/bitacora-01-09-despliegue.md).
+- **Actualización 2026-11-04:** las partes A a E se ejecutaron entre el 2026-11-03 (parte A, 22:34:09) y el 2026-11-04 (reinicio efectivo de uWSGI a las 00:11:49, hora de Chile), no el domingo 2026-11-01 previsto. Hubo un incidente en el servidor (parte D) y una diferencia entre la hora informada de la recarga y la del registro de uWSGI; ambos están documentados abajo. **Decisión del desarrollador (2026-11-04): la hora oficial de la recarga es 00:11:49** (hora de Chile, la de `Starting uWSGI`). Consolidación en [bitacora-01-09-despliegue](../../../99_bitacora/epica-01-observabilidad/bitacora-01-09-despliegue.md).
 
 > Este archivo existe porque el agente no puede obtener estos datos por su cuenta. Responde solo lo que se pide.
 >
-> **Orden previsto para el ~~domingo 2026-11-01~~ (decisión del desarrollador; fecha real: 2026-11-03 y 2026-11-04, ver la actualización de arriba):** parte A (respaldo previo) → parte D de la 01-06 desde las 21:27 de Chile ([evidencia-01-06](evidencia-01-06.md)) → parte B (lista de comprobación) → parte C (etiqueta) → parte D (despliegue) → parte E (validación) → solo si quedó validada, la 00-07 ([evidencia-00-07](../epica-00-blindaje/evidencia-00-07.md), partes B4 y C).
+> **Orden previsto para el ~~domingo 2026-11-01~~ (decisión del desarrollador; fecha real: 2026-11-03 y 2026-11-04, ver la actualización de arriba):** parte A (respaldo previo) → parte D de la 01-06 desde las 21:27 de Chile ([evidencia-01-06](evidencia-01-06.md)) → parte B (lista de comprobación) → parte C (etiqueta) → parte D (despliegue) → parte E (validación) → solo si quedó validada, la 00-07 ([evidencia-00-07](../../epica-00-blindaje/evidencia-00-blindaje/evidencia-00-07.md), partes B4 y C).
 
 ## Qué intentó el agente
 
 | Dato | Qué hizo en local | Por qué se necesita al desarrollador |
 | :--- | :---------------- | :----------------------------------- |
-| Contenido de la etiqueta | `git log` y `git diff --stat` de solo lectura (2026-10-27): entre `v1.1-observabilidad` y `81005df` no cambian plantillas, `pedidos/static`, `requirements.txt` ni migraciones; entre `81005df` y `main` solo cambia `pedido_form.html` (la 00-07) | Las etiquetas y el `push` son del desarrollador |
-| Pruebas | `Ran 184 tests`, `OK (expected failures=19)` el 2026-10-27 ([bitacora-00-07-revision](../../99_bitacora/epica-00-blindaje/bitacora-00-07-revision.md)) | Se repiten el día del despliegue sobre el commit que se etiqueta |
-| Respaldo, despliegue y validación | Preparó los pasos | El agente no genera ni abre volcados y no toca PythonAnywhere (`AGENTS.md`, sección 6) |
+| Contenido de la etiqueta | `git log` y `git diff --stat` de solo lectura (2026-10-27): entre `v1.1-observabilidad` y `81005df` no cambian plantillas, `../../../../pedidos/static`, `requirements.txt` ni migraciones; entre `81005df` y `main` solo cambia `pedido_form.html` (la 00-07) | Las etiquetas y el `push` son del desarrollador |
+| Pruebas | `Ran 184 tests`, `OK (expected failures=19)` el 2026-10-27 ([bitacora-00-07-revision](../../../99_bitacora/epica-00-blindaje/bitacora-00-07-revision.md)) | Se repiten el día del despliegue sobre el commit que se etiqueta |
+| Respaldo, despliegue y validación | Preparó los pasos | El agente no genera ni abre volcados y no toca PythonAnywhere (`../../../../AGENTS.md`, sección 6) |
 
 ---
 
 ## Parte A · Respaldo previo (antes de la parte D de la 01-06)
 
-Procedimiento de `docs/operacion/respaldo.md`. **Este volcado cuenta también como el respaldo semanal de rutina de la parte D de la 01-06**: no hace falta otro.
+Procedimiento de `../../../../docs/operacion/respaldo.md`. **Este volcado cuenta también como el respaldo semanal de rutina de la parte D de la 01-06**: no hace falta otro.
 
 1. **[Navegador]** Inicia sesión y abre «Respaldar BD» (`/base_datos/respaldar_bd/`). Pulsa **una sola vez** «Generar Nuevo Respaldo BD» y espera la descarga.
    - Ese botón es un enlace GET: cada visita crea un volcado y desplaza al más antiguo de los cinco (AUD-02-006). No recargues ni repitas el clic.
@@ -37,7 +37,7 @@ Procedimiento de `docs/operacion/respaldo.md`. **Este volcado cuenta también co
    ```
 
    **Esperado:** `19 de 19`, `Tablas faltantes: ninguna`, `VÁLIDO` y código `0`.
-4. Agrega una fila a `docs/operacion/respaldo.md`, sección 6: «Previo al despliegue `v1.2-capturas` (iteración 01-09); también semanal de rutina de la parte D de la 01-06».
+4. Agrega una fila a `../../../../docs/operacion/respaldo.md`, sección 6: «Previo al despliegue `v1.2-capturas` (iteración 01-09); también semanal de rutina de la parte D de la 01-06».
 
 > Generar el respaldo deja un evento `respaldo_generado` en la tabla de eventos. Si se hace antes de la medición de la parte D de la 01-06, ese evento entra en su conteo: anótalo allí.
 
@@ -51,11 +51,11 @@ Procedimiento de `docs/operacion/respaldo.md`. **Este volcado cuenta también co
 | Código de salida | `0` |
 | Fila agregada en `respaldo.md` §6 | Sí (2026-11-03) |
 
-> **Nota (2026-11-03):** la parte A se ejecutó el **2026-11-03**, no el domingo 2026-11-01 previsto, y se respetó el orden de la evidencia: respaldo a las 22:34:09 y, enseguida, la medición de la parte D de la 01-06 a las 22:37:58. El archivo se guardó en la carpeta cifrada de respaldos, fuera del repositorio (ruta no registrada). La coincidencia entre la hora del clic y la del nombre del archivo vale para el respaldo normal; no se generaliza al respaldo de emergencia de la restauración, que sigue sin comprobar. **Añadido el 2026-11-04:** el `access.log` muestra que ese clic (`GET` de la ruta de descarga) respondió 200 con 1.481.608 bytes, igual al tamaño del archivo, en 0,861 s ([bitacora-01-09-despliegue-verificacion](../../99_bitacora/epica-01-observabilidad/bitacora-01-09-despliegue-verificacion.md)); cómo se guardó el archivo (directo o desde Files) sigue «No informado». El evento `respaldo_generado` de este clic es el único de ese tipo en la medición de la parte D, y está incluido en sus 172 filas ([bitacora-01-06-medicion](../../99_bitacora/epica-01-observabilidad/bitacora-01-06-medicion.md)).
+> **Nota (2026-11-03):** la parte A se ejecutó el **2026-11-03**, no el domingo 2026-11-01 previsto, y se respetó el orden de la evidencia: respaldo a las 22:34:09 y, enseguida, la medición de la parte D de la 01-06 a las 22:37:58. El archivo se guardó en la carpeta cifrada de respaldos, fuera del repositorio (ruta no registrada). La coincidencia entre la hora del clic y la del nombre del archivo vale para el respaldo normal; no se generaliza al respaldo de emergencia de la restauración, que sigue sin comprobar. **Añadido el 2026-11-04:** el `access.log` muestra que ese clic (`GET` de la ruta de descarga) respondió 200 con 1.481.608 bytes, igual al tamaño del archivo, en 0,861 s ([bitacora-01-09-despliegue-verificacion](../../../99_bitacora/epica-01-observabilidad/bitacora-01-09-despliegue-verificacion.md)); cómo se guardó el archivo (directo o desde Files) sigue «No informado». El evento `respaldo_generado` de este clic es el único de ese tipo en la medición de la parte D, y está incluido en sus 172 filas ([bitacora-01-06-medicion](../../../99_bitacora/epica-01-observabilidad/bitacora-01-06-medicion.md)).
 
 ## Parte B · Lista de comprobación **[PC · PowerShell 7]**
 
-`docs/operacion/despliegue.md`, sección 2, desde la raíz del repositorio, con `.venv` activo y `docker compose up -d`.
+`../../../../docs/operacion/despliegue.md`, sección 2, desde la raíz del repositorio, con `.venv` activo y `docker compose up -d`.
 
 ```powershell
 git checkout main
@@ -101,7 +101,7 @@ git ls-remote --tags origin v1.2-capturas
 
 - `git status --short` vacío y la primera línea de `git status -sb` es `## main...origin/main`, sin `[ahead N]` ni `[behind N]`.
 - `git log` muestra `81005df` como el commit anterior a `4560874`, el primero que cambia `pedido_form.html`.
-- El `diff` lista **solo** `pedidos/templates/pedidos/pedido_form.html`. Si aparece otro archivo, detente.
+- El `diff` lista **solo** `../../../../pedidos/templates/pedidos/pedido_form.html`. Si aparece otro archivo, detente.
 - El mensaje toma la fecha de `$hoy`; no se escribe a mano. Revisa `git tag -n` **antes** del `push`: si está mal, `git tag -d v1.2-capturas` y créala otra vez (todavía no está publicada).
 - `rev-parse` responde `81005df` y `ls-remote` devuelve una línea.
 
@@ -152,16 +152,16 @@ Pestaña **Web** → **Reload**. Anota la hora (Chile). La recarga deja unos 10 
 | Dato | Valor |
 | :--- | :---- |
 | D1 (`describe` y `status`) | El resultado de D1 antes del incidente no se informó. Después de la restauración de las 00:09: `git describe` = `v1.1-observabilidad`, `rev-parse` = `d6768d0` y `git status --short` vacío, que es el estado que pedía D1. Ver el incidente abajo |
-| D2 (`describe`, `migrate --plan` y los dos `diff`) | Hacia las 00:10: `fetch origin --tags` trajo `bd07f21` y la etiqueta; `checkout v1.2-capturas` dejó HEAD en `81005df` (`describe` = `v1.2-capturas`); `migrate --plan` → «No planned migration operations.» (con la advertencia conocida `mysql.W002`); los dos `diff --stat` (`requirements.txt` y `pedidos/static`) salieron vacíos |
+| D2 (`describe`, `migrate --plan` y los dos `diff`) | Hacia las 00:10: `fetch origin --tags` trajo `bd07f21` y la etiqueta; `checkout v1.2-capturas` dejó HEAD en `81005df` (`describe` = `v1.2-capturas`); `migrate --plan` → «No planned migration operations.» (con la advertencia conocida `mysql.W002`); los dos `diff --stat` (`../../../../requirements.txt` y `pedidos/static`) salieron vacíos |
 | Hora de la recarga (Chile) | **Oficial: 00:11:49** (decisión del desarrollador, 2026-11-04): la de `Starting uWSGI` en el registro (mensaje interno `[Wed Nov  4 03:11:48 2026]` en UTC). La hora que el desarrollador había **informado**, **00:14:00**, queda anotada como «informada»: es 2 min 11 s posterior |
 
 #### Incidente del 2026-11-03: `git checkout main` en la consola del servidor
 
-- **Qué pasó:** hacia las 23:41 (02:41 UTC) se ejecutó por error `git checkout main` en la consola del **servidor**. Era un comando de la parte B, que va en el PC. El servidor quedó en la rama `main` **del servidor**, atrasada: `git describe` = `v0.0-inicial` y Git indicó 32 commits de atraso. **No se hizo `git pull`.** `git status` no mostró cambios en archivos versionados, solo líneas `??` de `media/` y `staticfiles/`.
+- **Qué pasó:** hacia las 23:41 (02:41 UTC) se ejecutó por error `git checkout main` en la consola del **servidor**. Era un comando de la parte B, que va en el PC. El servidor quedó en la rama `main` **del servidor**, atrasada: `git describe` = `v0.0-inicial` y Git indicó 32 commits de atraso. **No se hizo `git pull`.** `git status` no mostró cambios en archivos versionados, solo líneas `??` de `../../../../media` y `staticfiles/`.
 - **Cómo se restauró:** hacia las 00:09 (03:09 UTC), `git checkout v1.1-observabilidad`: `describe` = `v1.1-observabilidad`, `rev-parse` = `d6768d0` y `git status --short` vacío. El desfase fue de unos 28 minutos (horas informadas «hacia», aproximadas).
 - **Reinicios de uWSGI durante el incidente:** ninguno. La consulta se hizo con filtro por fecha sobre los archivos de registro, **incluidos los rotados**, desde `2026-11-03 23:30:00` (hora de Chile), y mostró **una sola** línea `Starting uWSGI`: la de `2026-11-04 00:11:49` (`2026-11-04 00:11:49 *** Starting uWSGI 2.0.28 (64bit) on [Wed Nov  4 03:11:48 2026] ***`). No hubo reinicios entre las 23:41 y las 00:09.
-- **Ventana del incidente (2026-11-03 23:41 a 2026-11-04 00:09): VERIFICADA el 2026-11-04** (~~NO VERIFICADA~~ en la primera versión de esta evidencia). Con tres conteos de solo lectura, ejecutados hacia las 01:19 (hora de Chile): 0 peticiones en `access.log` entre las 22:34:11 y las 00:12:02, una sola línea `Starting uWSGI` desde las 23:30:00 (la de las 00:11:49) y 0 líneas con `nivel=` entre las 22:34:10 y las 00:11:44. Ninguna petición ni línea de la aplicación en la ventana: el código viejo del disco no llegó a servirse. Detalle en [bitacora-01-09-despliegue-verificacion](../../99_bitacora/epica-01-observabilidad/bitacora-01-09-despliegue-verificacion.md). Contexto que ya se conocía: sin cambios en archivos versionados (solo líneas `??` de `media/` y `staticfiles/`), sin `git pull`, restauración con `git checkout v1.1-observabilidad` (`describe` = `v1.1-observabilidad`, `rev-parse` = `d6768d0`) y las cuatro pantallas de E1 funcionaron. ~~**Inferencia, no comprobada:** la web app tenía cargado en memoria el código de `v1.1-observabilidad`.~~ Ya no hace falta la inferencia: sin peticiones en la ventana, no hubo nada que sirviera código.
-- **Propuesta (no aplicada):** advertencia para `despliegue.md`, sección 3, y comando para detectar reinicios, en [bitacora-01-09-despliegue](../../99_bitacora/epica-01-observabilidad/bitacora-01-09-despliegue.md).
+- **Ventana del incidente (2026-11-03 23:41 a 2026-11-04 00:09): VERIFICADA el 2026-11-04** (~~NO VERIFICADA~~ en la primera versión de esta evidencia). Con tres conteos de solo lectura, ejecutados hacia las 01:19 (hora de Chile): 0 peticiones en `access.log` entre las 22:34:11 y las 00:12:02, una sola línea `Starting uWSGI` desde las 23:30:00 (la de las 00:11:49) y 0 líneas con `nivel=` entre las 22:34:10 y las 00:11:44. Ninguna petición ni línea de la aplicación en la ventana: el código viejo del disco no llegó a servirse. Detalle en [bitacora-01-09-despliegue-verificacion](../../../99_bitacora/epica-01-observabilidad/bitacora-01-09-despliegue-verificacion.md). Contexto que ya se conocía: sin cambios en archivos versionados (solo líneas `??` de `../../../../media` y `staticfiles/`), sin `git pull`, restauración con `git checkout v1.1-observabilidad` (`describe` = `v1.1-observabilidad`, `rev-parse` = `d6768d0`) y las cuatro pantallas de E1 funcionaron. ~~**Inferencia, no comprobada:** la web app tenía cargado en memoria el código de `v1.1-observabilidad`.~~ Ya no hace falta la inferencia: sin peticiones en la ventana, no hubo nada que sirviera código.
+- **Propuesta (no aplicada):** advertencia para `despliegue.md`, sección 3, y comando para detectar reinicios, en [bitacora-01-09-despliegue](../../../99_bitacora/epica-01-observabilidad/bitacora-01-09-despliegue.md).
 
 #### La hora de la recarga: la oficial y la informada
 
@@ -200,12 +200,12 @@ awk -v d="$DESDE_CL" '/^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9] / && substr($0,1,19) 
 
 ### E4. Registro del despliegue **[PC]**
 
-Fila en `docs/operacion/despliegue.md`, sección 5: fecha y hora (Chile), `v1.2-capturas`, commit `81005df`, «01-09, 01-08 y 01-07 reabierta (partida `v1.1-observabilidad`); sin migraciones», SHA-256 de la parte A y el resultado.
+Fila en `../../../../docs/operacion/despliegue.md`, sección 5: fecha y hora (Chile), `v1.2-capturas`, commit `81005df`, «01-09, 01-08 y 01-07 reabierta (partida `v1.1-observabilidad`); sin migraciones», SHA-256 de la parte A y el resultado.
 
 | Revisión | Resultado |
 | :------- | :-------- |
 | E1 Acceso, panel, listado y detalle | Sin problemas en las cuatro pantallas |
-| E2 Respaldo por el camino normal (¿se descargó?) | Sí. `respaldo_04-11-2026_00-12-37.sql` (hora del nombre: 2026-11-04 00:12:37), 1.481.788 bytes, línea de cierre presente, 19 `CREATE TABLE`, 19 de 19, faltantes: ninguna, SHA-256 `348f44c3eb91a333a5cc3f44a6900b6605822743916e180ef8811e6c40595937`, `VÁLIDO`, código 0. **¿Directo o desde Files? Desde Files** (informado el 2026-11-04): la descarga automática se cortó (499 a los 1,994 s, AUD-03-002; [bitacora-01-09-despliegue-verificacion](../../99_bitacora/epica-01-observabilidad/bitacora-01-09-despliegue-verificacion.md)). Guardado en la carpeta cifrada (ruta no registrada). Fila en `respaldo.md` §6 |
+| E2 Respaldo por el camino normal (¿se descargó?) | Sí. `respaldo_04-11-2026_00-12-37.sql` (hora del nombre: 2026-11-04 00:12:37), 1.481.788 bytes, línea de cierre presente, 19 `CREATE TABLE`, 19 de 19, faltantes: ninguna, SHA-256 `348f44c3eb91a333a5cc3f44a6900b6605822743916e180ef8811e6c40595937`, `VÁLIDO`, código 0. **¿Directo o desde Files? Desde Files** (informado el 2026-11-04): la descarga automática se cortó (499 a los 1,994 s, AUD-03-002; [bitacora-01-09-despliegue-verificacion](../../../99_bitacora/epica-01-observabilidad/bitacora-01-09-despliegue-verificacion.md)). Guardado en la carpeta cifrada (ruta no registrada). Fila en `respaldo.md` §6 |
 | E3 Conteo por `nivel=` desde la recarga | **Ejecución definitiva**, con `DESDE_CL="2026-11-04 00:11:49"` (reinicio efectivo): `1 nivel=ERROR` y `1 nivel=INFO`. La primera ejecución, con `DESDE_CL="2026-11-04 00:14:00"` (hora informada), salió vacía porque el filtro empezaba después de los eventos: **no es la validación definitiva** |
 | E3 Emojis nuevos en las líneas (si hubo) | Sí. A las 00:12:39: línea `INFO` de `pedidos.utils` con 🔵 y línea `ERROR` de `root` con 🔴 (ver abajo). Son los emojis de `v1.2`; `v1.1-observabilidad` usaba ❕ y ❌ |
 | E4 Fila en `despliegue.md` §5 | Sí (2026-11-04) |
@@ -224,7 +224,7 @@ Fila en `docs/operacion/despliegue.md`, sección 5: fecha y hora (Chile), `v1.2-
 
 ## Si algo sale mal
 
-`docs/operacion/retroceso.md`, **caso 1** (sin migraciones): `git checkout v1.1-observabilidad`, `check`, **Reload** y las pantallas. **La 00-07 se pospone:** no se crea `v0.3-doble-envio` ese día (decisión 5 de la 00-07).
+`../../../../docs/operacion/retroceso.md`, **caso 1** (sin migraciones): `git checkout v1.1-observabilidad`, `check`, **Reload** y las pantallas. **La 00-07 se pospone:** no se crea `v0.3-doble-envio` ese día (decisión 5 de la 00-07).
 
 ## Lo que no se pudo verificar
 

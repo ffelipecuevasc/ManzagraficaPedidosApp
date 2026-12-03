@@ -14,8 +14,8 @@ La parte D de la 01-06 se ejecutó el **2026-11-03 a las 22:37:58 (hora de Chile
 
 | Archivo | Cambio |
 | :------ | :----- |
-| `_planificacion/10_epicas/epica-01-observabilidad/evidencia-01-06.md` | Tabla de la parte D completa, nota fechada 2026-11-03 y respuesta del desarrollador. No se tocó el plan ni el orden |
-| `_planificacion/10_epicas/epica-01-observabilidad/evidencia-01-09.md` | Tabla de la parte A completa y nota fechada 2026-11-03. No se tocó el plan ni el orden |
+| `../../10_epicas/epica-01-observabilidad/evidencia-01-observabilidad/evidencia-01-06.md` | Tabla de la parte D completa, nota fechada 2026-11-03 y respuesta del desarrollador. No se tocó el plan ni el orden |
+| `../../10_epicas/epica-01-observabilidad/evidencia-01-observabilidad/evidencia-01-09.md` | Tabla de la parte A completa y nota fechada 2026-11-03. No se tocó el plan ni el orden |
 | `docs/operacion/respaldo.md` | Sección 6: fila del respaldo del 2026-11-03 22:34:09 |
 | `_planificacion/10_epicas/epica-01-observabilidad/iteracion-01-06-despliegue-validacion.md` | Criterio de la semana marcado (13 de 13); estado `En revisión` → `Terminada` |
 | `_planificacion/10_epicas/epica-01-observabilidad/definicion-epica-01.md` | Fila de la 01-06 en la tabla de iteraciones |
@@ -27,7 +27,7 @@ Sin cambios de código, de pruebas, de `docs/operacion/despliegue.md` ni de docu
 
 ## Datos de la parte D (medición en producción, 2026-11-03)
 
-Fuente: [evidencia-01-06](../../10_epicas/epica-01-observabilidad/evidencia-01-06.md), parte D. Los entregó el desarrollador; el agente no tiene acceso a producción.
+Fuente: [evidencia-01-06](../../10_epicas/epica-01-observabilidad/evidencia-01-observabilidad/evidencia-01-06.md), parte D. Los entregó el desarrollador; el agente no tiene acceso a producción.
 
 | Dato | Valor |
 | :--- | :---- |

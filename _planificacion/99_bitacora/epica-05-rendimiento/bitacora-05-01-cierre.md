@@ -43,7 +43,7 @@
 
 ## Qué se cambió en los documentos
 
-1. **Evidencia** ([evidencia-05-01](../../10_epicas/epica-05-rendimiento/evidencia-05-01.md)): completé la parte C con su fuente en cada dato y agregué la lectura del agente. En el paso B6 y en «Lo que no se pudo verificar», lo reemplazado quedó tachado.
+1. **Evidencia** ([evidencia-05-01](../../10_epicas/epica-05-rendimiento/evidencia-05-rendimiento/evidencia-05-01.md)): completé la parte C con su fuente en cada dato y agregué la lectura del agente. En el paso B6 y en «Lo que no se pudo verificar», lo reemplazado quedó tachado.
 2. **`docs/operacion/arranque-en-frio.md`:**
    - **2.3:** advertencia de que el reparto del arranque solo usa el prefijo de `Starting uWSGI` y podría estar corrido.
    - **2.4 (nueva):** la tabla del día 0.
@@ -107,7 +107,7 @@ El nuevo filtra solo por el texto de cada evento y no une nada.
 | Archivo | Cambio |
 | :------ | :----- |
 | `_planificacion/99_bitacora/epica-05-rendimiento/bitacora-05-01-cierre.md` | Nuevo (esta bitácora) |
-| `_planificacion/10_epicas/epica-05-rendimiento/evidencia-05-01.md` | Parte C respondida; lectura; tachados en B6 y en «no se pudo verificar» |
+| `../../10_epicas/epica-05-rendimiento/evidencia-05-rendimiento/evidencia-05-01.md` | Parte C respondida; lectura; tachados en B6 y en «no se pudo verificar» |
 | `_planificacion/10_epicas/epica-05-rendimiento/iteracion-05-01-arranque-en-frio-medido-y-documentado.md` | Estado `Terminada`; etiqueta |
 | `_planificacion/10_epicas/epica-05-rendimiento/definicion-epica-05.md` | Fila de la 05-01 y estado de la épica |
 | `_planificacion/00_producto/registro-pendientes.md` | Iteración activa, próximo hito, tabla e historial |

@@ -15,7 +15,7 @@ Se crearon `compose.yaml` (MySQL 8.0.46, volumen `mysql_data` externo y configur
 | `compose.yaml` | Nuevo (aprobado por el desarrollador). |
 | `scripts/diagnostico/paridad_replica.py` | Nuevo (aprobado). Solo lectura, sin filas de datos. |
 | `docs/operacion/replica-local.md` | Nuevo. Procedimiento, advertencias y tabla de paridad. |
-| `_planificacion/10_epicas/epica-00-blindaje/evidencia-00-03.md` | Nuevo. Seis pedidos al desarrollador. |
+| `../../10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-03.md` | Nuevo. Seis pedidos al desarrollador. |
 | `_planificacion/10_epicas/epica-00-blindaje/iteracion-00-03-replica-local.md` | Estado «En revisión». |
 | `_planificacion/10_epicas/epica-02-red-seguridad/definicion-epica-02.md` | Nota para 02-01 sobre el modo estricto en la base de pruebas. |
 | `_planificacion/00_producto/auditoria-tecnica.md` | Nota sobre AUD-02-020, sin reescribir el hallazgo. |

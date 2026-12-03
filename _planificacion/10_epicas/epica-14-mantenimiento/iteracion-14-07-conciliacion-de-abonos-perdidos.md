@@ -1,7 +1,7 @@
 # Iteración 14-07 · Conciliación de abonos perdidos (solo lectura)
 
 - **Épica:** 14 · Mantenimiento
-- **Estado:** **Pendiente (redactada, decisiones abiertas).** Redactada el 2026-12-01 ([bitacora-14-06-redaccion](../../99_bitacora/epica-14-mantenimiento/bitacora-14-06-redaccion.md)).
+- **Estado:** ~~**Pendiente (redactada, decisiones abiertas).**~~ **En revisión (2026-12-03):** script `scripts/diagnostico/abonos_perdidos.py` y pruebas listos; falta la corrida del desarrollador en la réplica ([bitacora-14-07](../../99_bitacora/epica-14-mantenimiento/bitacora-14-07.md)). Redactada el 2026-12-01 ([bitacora-14-06-redaccion](../../99_bitacora/epica-14-mantenimiento/bitacora-14-06-redaccion.md)).
 - **Subfase del plan:** ninguna (RDA-022).
 - **Depende de:** la 14-06 (propuesta en D4: después). Va aparte de la 14-06 por RDA-007: un propósito por iteración. Esta iteración lee datos y no cambia código de la aplicación.
 - **RDA relacionadas:** RDA-007, RDA-022.
@@ -42,7 +42,16 @@ Una fila por pedido: **id del pedido, valor de venta, total pagado, saldo, fecha
 
 La lista (formato según D2), ordenada con la marca A primero, y una instrucción breve: revisar cada pedido contra sus comprobantes; si un pago falta, registrarlo en «Ingresar Pago» con su fecha real y la nota de regularización; y no cobrar ningún saldo de la lista sin revisarlo antes.
 
-## Decisiones abiertas (las resuelve el desarrollador)
+## ~~Decisiones abiertas (las resuelve el desarrollador)~~ Decisiones (resueltas el 2026-12-03)
+
+**Resueltas por el desarrollador el 2026-12-03 (dichas por él):**
+
+- **D1 = A:** todos los pedidos con saldo; marca A donde exista el evento (desde el 2026-10-25), marca B para el resto. El punto «Opcional» de los pedidos activos no se decidió: el script no los incluye (`PENDIENTE_DESARROLLADOR`).
+- **D2 = A:** CSV para el desarrollador, fuera del repositorio (el script rechaza `--csv` dentro de él), y tabla imprimible sin nombres (la salida en pantalla).
+- **D3 = A:** constancia solo en la nota del pago «Regularización de diciembre de 2026», sin campos nuevos.
+- **D4 = A:** después de la 14-06, en producción desde el 2026-12-01.
+
+Texto original de las opciones:
 
 | # | Decisión | Opciones |
 | :- | :------- | :------- |

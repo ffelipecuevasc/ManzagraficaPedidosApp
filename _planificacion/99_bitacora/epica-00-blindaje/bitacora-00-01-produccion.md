@@ -13,7 +13,7 @@ El desarrollador midió producción el 2026-10-20 (UTC) con los pasos de `eviden
 | Archivo | Cambio |
 | :------ | :----- |
 | `_planificacion/00_producto/linea-base-produccion.md` | Valores medidos con fecha y fuente en las nueve secciones. |
-| `_planificacion/10_epicas/epica-00-blindaje/evidencia-00-01.md` | Registro de la respuesta (sin registros crudos) y método de conteo por fecha para 00-06. |
+| `../../10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-01.md` | Registro de la respuesta (sin registros crudos) y método de conteo por fecha para 00-06. |
 | `_planificacion/00_producto/auditoria-tecnica.md` | Estado de AUD-01-006, AUD-02-002, AUD-02-004, AUD-02-007 y AUD-02-010; filas nuevas AUD-02-020 y AUD-02-021; sección «Mediciones de producción · 2026-10-20». |
 | `_planificacion/00_producto/decisiones.md` | Actualización fechada en RDA-004. |
 | `_planificacion/00_producto/registro-pendientes.md` | Estado, enlace a esta bitácora, decisiones por tomar, dato del pedido con valor $0 e historial. |

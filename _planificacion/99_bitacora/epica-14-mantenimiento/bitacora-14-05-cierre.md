@@ -60,7 +60,7 @@ Los nueve criterios de aceptación tienen evidencia; la tabla con la sección y 
 ## Archivos de este cierre
 
 - `_planificacion/10_epicas/epica-14-mantenimiento/iteracion-14-05-fecha-de-entrega-e-icono-de-calendario.md`: Terminada y «Resultado del cierre».
-- `_planificacion/10_epicas/epica-14-mantenimiento/evidencia-14-05.md`: estado, A1, A2, B3.1, desviaciones y «Qué no consta».
+- `../../10_epicas/epica-14-mantenimiento/evidencia-14-mantenimiento/evidencia-14-05.md`: estado, A1, A2, B3.1, desviaciones y «Qué no consta».
 - `_planificacion/10_epicas/epica-14-mantenimiento/definicion-epica-14.md`: 14-05 Terminada y próximo hito.
 - `_planificacion/00_producto/auditoria-tecnica.md`: AUD-05-025 y AUD-05-026.
 - `_planificacion/00_producto/registro-pendientes.md`: iteración activa, próximo hito, secciones 3 y 4 e historial.

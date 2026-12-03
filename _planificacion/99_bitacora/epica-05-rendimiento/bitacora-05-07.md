@@ -4,7 +4,7 @@
 - **Agente:** Claude Code (Opus 5.5)
 - **Estado final:** **05-07 En revisión.** Medida en la réplica; sin código de la aplicación, migración, etiqueta ni despliegue.
 - **Decisiones:** D1 = A, D2 = B, D3 = A (excepción explícita a la RDA-022), D4 = A, D5 = A y D6 sin despliegue [dicho].
-- **Antes:** [análisis](bitacora-05-07-analisis.md) (escrito como 05-04 y renombrado). Cifras: [evidencia-05-07](../../10_epicas/epica-05-rendimiento/evidencia-05-07.md).
+- **Antes:** [análisis](bitacora-05-07-analisis.md) (escrito como 05-04 y renombrado). Cifras: [evidencia-05-07](../../10_epicas/epica-05-rendimiento/evidencia-05-rendimiento/evidencia-05-07.md).
 
 ## 1. Qué se leyó y qué no
 

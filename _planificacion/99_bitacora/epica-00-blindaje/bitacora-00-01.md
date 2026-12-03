@@ -15,7 +15,7 @@ Se prepararon los guiones de solo lectura para medir producción (SQL y Bash), e
 | `scripts/diagnostico/linea_base.sql` | Nuevo. 13 `SELECT` y 1 `SHOW`, solo agregados. |
 | `scripts/diagnostico/linea_base.sh` | Nuevo. Solo lectura; el código vive en una función para que un error de rutas no cierre la consola. |
 | `_planificacion/00_producto/linea-base-produccion.md` | Nuevo. Plantilla `Métrica · Valor · Fecha de medición · Fuente`, sin valores. |
-| `_planificacion/10_epicas/epica-00-blindaje/evidencia-00-01.md` | Nuevo. Pasos exactos, fragmento de la clave con el hash, formato de respuesta. |
+| `../../10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-01.md` | Nuevo. Pasos exactos, fragmento de la clave con el hash, formato de respuesta. |
 | `_planificacion/00_producto/registro-pendientes.md` | Estado de 00-01, pendiente del desarrollador e historial. |
 | `_planificacion/10_epicas/epica-00-blindaje/iteracion-00-01-linea-base-produccion.md` | Solo la línea de estado. |
 | `_planificacion/99_bitacora/epica-00-blindaje/bitacora-00-01.md` | Esta bitácora. |

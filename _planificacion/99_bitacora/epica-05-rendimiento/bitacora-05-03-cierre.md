@@ -5,7 +5,7 @@
 - **Estado final:** **05-03 Terminada** con «cero índices, documentado» (D1 = A, decisión del desarrollador). Sin código, migración, etiqueta ni despliegue.
 - **Tipo:** solo documentos de `_planificacion/`. El agente no vio la réplica: las cifras son del desarrollador.
 - **Rótulos:** [consola] salida entregada por el desarrollador; [dicho] afirmación del desarrollador; [inferido] conclusión del agente; [cálculo] división o suma del agente con cifras [consola].
-- **Bitácora anterior, sin editar:** [análisis](bitacora-05-03-analisis.md). Evidencia: [evidencia-05-03](../../10_epicas/epica-05-rendimiento/evidencia-05-03.md).
+- **Bitácora anterior, sin editar:** [análisis](bitacora-05-03-analisis.md). Evidencia: [evidencia-05-03](../../10_epicas/epica-05-rendimiento/evidencia-05-rendimiento/evidencia-05-03.md).
 
 ## 1. Qué se leyó y qué puede estar desactualizado
 

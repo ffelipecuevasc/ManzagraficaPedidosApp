@@ -2,17 +2,17 @@
 
 - **Fecha del pedido:** 2026-11-06
 - **Pedido por:** Claude Code (Sonnet 5.5)
-- **Iteración:** [03-05](iteracion-03-05-validacion-y-despliegue-de-la-integridad.md). Etiqueta `v3.1-integridad`; partida y destino de retroceso `v0.3-doble-envio`. Decisiones del desarrollador del 2026-11-06 registradas en la iteración.
+- **Iteración:** [03-05](../iteracion-03-05-validacion-y-despliegue-de-la-integridad.md). Etiqueta `v3.1-integridad`; partida y destino de retroceso `v0.3-doble-envio`. Decisiones del desarrollador del 2026-11-06 registradas en la iteración.
 - **Criterios que dependen de esta evidencia:** todos los de la 03-05 salvo «Las decisiones 1 a 8 están registradas antes de ejecutar».
-- **Estado (2026-11-18):** **Terminada** (decisión del desarrollador, dicha por él). Se canceló la lectura del día 7 (RDA-021, [decisiones](../../00_producto/decisiones.md)): la parte D se hizo como **lectura anticipada** de `R` (2026-11-17 02:48:12 UTC) hasta el 2026-11-18 17:22 UTC, 38 h 34 min (D2 a D5, abajo), y la parte F quedó hecha el 2026-11-18 (F1 a F4). La parte E no se aplicó: sin retroceso. Datos dichos por el desarrollador; el agente no vio ninguna salida. Detalle en [bitacora-03-05-produccion-2](../../99_bitacora/epica-03-integridad-transaccional/bitacora-03-05-produccion-2.md).
-- **Estado anterior (2026-11-17, superado el 2026-11-18; se conserva como registro):** **Partes A, B y C hechas el lunes 2026-11-16 (día 0); en vigilancia hasta la lectura del día 7 (parte D).** `R` = **2026-11-16 23:48:12** (hora de Chile; 2026-11-17 02:48:12 UTC). Los datos de A a C son dichos por el desarrollador, de sus consolas; el agente no vio ninguna salida. Desviaciones en «Desviaciones de la ejecución del día 0». Siguen pendientes la parte D (día 7), la E (solo si se cumple su regla) y la F (limpieza de la réplica). Detalle en [bitacora-03-05-produccion](../../99_bitacora/epica-03-integridad-transaccional/bitacora-03-05-produccion.md).
-- **Estado anterior (2026-11-06, reprogramado el 2026-11-16; superado el 2026-11-17 por la ejecución del día 0; se conserva como registro):** **Pendiente. No se ejecutó nada.** Ni pruebas, ni respaldo, ni etiqueta, ni despliegue. Este archivo solo deja los pasos listos. Nada se ejecuta antes de la medición de la 00-07 (~~2026-11-11, hacia las 01:32~~ no se hizo ese día: se mide antes del despliegue del 2026-11-17). **Bloqueada hasta anotarla.** Decisiones finales del 2026-11-06 aplicadas (aviso aprobado, ~~jueves 2026-11-12~~ martes 2026-11-17 desde el 2026-11-16, tiempos y números del retroceso); solo falta elegir la fuente del respaldo para la réplica (F1). **Reprogramación del 2026-11-16:** nueva ventana el martes 2026-11-17 y día 7 el martes 2026-11-24 (decisión del desarrollador); ver el calendario y [bitacora-03-05-reprogramacion](../../99_bitacora/epica-03-integridad-transaccional/bitacora-03-05-reprogramacion.md).
+- **Estado (2026-11-18):** **Terminada** (decisión del desarrollador, dicha por él). Se canceló la lectura del día 7 (RDA-021, [decisiones](../../../00_producto/decisiones.md)): la parte D se hizo como **lectura anticipada** de `R` (2026-11-17 02:48:12 UTC) hasta el 2026-11-18 17:22 UTC, 38 h 34 min (D2 a D5, abajo), y la parte F quedó hecha el 2026-11-18 (F1 a F4). La parte E no se aplicó: sin retroceso. Datos dichos por el desarrollador; el agente no vio ninguna salida. Detalle en [bitacora-03-05-produccion-2](../../../99_bitacora/epica-03-integridad-transaccional/bitacora-03-05-produccion-2.md).
+- **Estado anterior (2026-11-17, superado el 2026-11-18; se conserva como registro):** **Partes A, B y C hechas el lunes 2026-11-16 (día 0); en vigilancia hasta la lectura del día 7 (parte D).** `R` = **2026-11-16 23:48:12** (hora de Chile; 2026-11-17 02:48:12 UTC). Los datos de A a C son dichos por el desarrollador, de sus consolas; el agente no vio ninguna salida. Desviaciones en «Desviaciones de la ejecución del día 0». Siguen pendientes la parte D (día 7), la E (solo si se cumple su regla) y la F (limpieza de la réplica). Detalle en [bitacora-03-05-produccion](../../../99_bitacora/epica-03-integridad-transaccional/bitacora-03-05-produccion.md).
+- **Estado anterior (2026-11-06, reprogramado el 2026-11-16; superado el 2026-11-17 por la ejecución del día 0; se conserva como registro):** **Pendiente. No se ejecutó nada.** Ni pruebas, ni respaldo, ni etiqueta, ni despliegue. Este archivo solo deja los pasos listos. Nada se ejecuta antes de la medición de la 00-07 (~~2026-11-11, hacia las 01:32~~ no se hizo ese día: se mide antes del despliegue del 2026-11-17). **Bloqueada hasta anotarla.** Decisiones finales del 2026-11-06 aplicadas (aviso aprobado, ~~jueves 2026-11-12~~ martes 2026-11-17 desde el 2026-11-16, tiempos y números del retroceso); solo falta elegir la fuente del respaldo para la réplica (F1). **Reprogramación del 2026-11-16:** nueva ventana el martes 2026-11-17 y día 7 el martes 2026-11-24 (decisión del desarrollador); ver el calendario y [bitacora-03-05-reprogramacion](../../../99_bitacora/epica-03-integridad-transaccional/bitacora-03-05-reprogramacion.md).
 
 > Este archivo existe porque el agente no puede tocar producción, crear etiquetas ni abrir respaldos. Responde solo lo que se pide, sin datos de clientes: conteos, horas, tipos de error y códigos. Nunca pegues el texto completo de una línea del registro (`despliegue.md`, 3.9).
 >
 > **Orden:** parte A (tu PC: comprobaciones, respaldo y etiqueta) → parte B (servidor: despliegue) → parte C (día 0: la misma noche) → parte D (día 7 y cierre) → parte E (retroceso: **solo si** se cumple su regla) → parte F (limpieza de la réplica, último paso).
 >
-> **Terminales** (`docs/operacion/despliegue.md`, sección 0): **[PC · PowerShell 7]** en la raíz del repositorio con `.venv` activo; **[PA · Bash]** consola Bash de PythonAnywhere; **[PA · Panel]** panel web; **[Navegador]**.
+> **Terminales** (`../../../../docs/operacion/despliegue.md`, sección 0): **[PC · PowerShell 7]** en la raíz del repositorio con `.venv` activo; **[PA · Bash]** consola Bash de PythonAnywhere; **[PA · Panel]** panel web; **[Navegador]**.
 >
 > **Horas:** `access.log` y `error.log` están en **UTC**; `server.log` está en **hora de Chile**. En noviembre, Chile continental es UTC-3. La ventana elegida (20:00 a 23:00, hora de Chile) cae entre las 23:00 y las 02:00 UTC: **desde las 21:00 de Chile la fecha UTC ya es la del día siguiente**. Por eso la parte C y la D filtran por instantes y no por día.
 
@@ -42,11 +42,11 @@ Datos dichos por el desarrollador el 2026-11-17, de sus consolas; horas de Chile
 | 5 | Prueba del botón con recarga normal (F5), para ver también el caché (C2) | Se hizo en **ventana privada**, que no prueba el caché del navegador de uso normal | `bloqueado=true` y «Guardando…» prueban el bloqueo, no el caché. El cliente hará Ctrl+F5 el 2026-11-17 de día (dicho) |
 | 6 | Salidas de A1 (filas 1, 2, 6 y 8), B2 (migraciones y `check --deploy` antes), B3, B4 (`migrate --plan` y `bloquearBoton`), B5 (`check --deploy` después) y B6 (clic de Reload y reinicios) | No informadas | Quedan como «No informado» en las tablas; no se completan por inferencia |
 
-Hallazgo nuevo del día 0, ajeno a la Fase 3: [AUD-05-009](../../00_producto/auditoria-tecnica.md) (`pago_form.html` usa `$(document).ready` antes de que `base.html` cargue jQuery y la consola dice «$ is not defined»). El desarrollador verificó que en `v0.3-doble-envio` es idéntico: **no es una regresión**. Baja, Épica 08.
+Hallazgo nuevo del día 0, ajeno a la Fase 3: [AUD-05-009](../../../00_producto/auditoria-tecnica.md) (`pago_form.html` usa `$(document).ready` antes de que `base.html` cargue jQuery y la consola dice «$ is not defined»). El desarrollador verificó que en `v0.3-doble-envio` es idéntico: **no es una regresión**. Baja, Épica 08.
 
 ## Calendario vigente (2026-11-18, RDA-021)
 
-Sin esperas (RDA-021). **Cancelada** la lectura del día 7 (~~desde el lunes 2026-11-23 a las 23:48:12, o el martes 2026-11-24~~). La parte D se hizo el 2026-11-18 como lectura anticipada (de `R` a las 17:22 UTC, 38 h 34 min) y la parte F, ese mismo día. El informe C2 de la 00-06 también se hizo el 2026-11-18, antes del 2026-11-20 y de forma parcial (26 días; [evidencia-00-06](../epica-00-blindaje/evidencia-00-06.md), parte C2). Todo el calendario de abajo (día 7, informe C2 del viernes 2026-11-20, «después del cierre») queda **superado, sin borrar**. La web app sigue renovada hasta el 2026-12-13 (fecha de la renovación y de la próxima: `PENDIENTE_DESARROLLADOR`).
+Sin esperas (RDA-021). **Cancelada** la lectura del día 7 (~~desde el lunes 2026-11-23 a las 23:48:12, o el martes 2026-11-24~~). La parte D se hizo el 2026-11-18 como lectura anticipada (de `R` a las 17:22 UTC, 38 h 34 min) y la parte F, ese mismo día. El informe C2 de la 00-06 también se hizo el 2026-11-18, antes del 2026-11-20 y de forma parcial (26 días; [evidencia-00-06](../../epica-00-blindaje/evidencia-00-blindaje/evidencia-00-06.md), parte C2). Todo el calendario de abajo (día 7, informe C2 del viernes 2026-11-20, «después del cierre») queda **superado, sin borrar**. La web app sigue renovada hasta el 2026-12-13 (fecha de la renovación y de la próxima: `PENDIENTE_DESARROLLADOR`).
 
 ## Calendario del 2026-11-17 (superado el 2026-11-18; se conserva como registro)
 
@@ -73,7 +73,7 @@ Horas de Chile (UTC-3). Los pasos A a F son los de esta evidencia. Las horas de 
 | Día | Qué | Parte |
 | :-- | :-- | :---- |
 | Lunes 2026-11-16 (hoy) | Confirmar en el servidor que producción sigue en `v0.3-doble-envio`: B1 (`git status --short`, `git describe --tags --always`, `git rev-parse --short HEAD`) y la última línea `Starting uWSGI` de `server.log` (esperada: 2026-11-04 01:32:51, u otra que se explique). Solo lectura | A0, B1 |
-| Lunes 2026-11-16 por la noche, o martes 2026-11-17 durante el día y antes de A1 | Medición de la 00-07 (parte D de [evidencia-00-07](../epica-00-blindaje/evidencia-00-07.md), con el guion ajustado el 2026-11-16: D0, D1 y, si hace falta, D2); anotar el resultado y cerrar la 00-07. **Hasta anotarla, la 03-05 sigue bloqueada.** El resto del día, sin pasos de la 03-05 | A0 |
+| Lunes 2026-11-16 por la noche, o martes 2026-11-17 durante el día y antes de A1 | Medición de la 00-07 (parte D de [evidencia-00-07](../../epica-00-blindaje/evidencia-00-blindaje/evidencia-00-07.md), con el guion ajustado el 2026-11-16: D0, D1 y, si hace falta, D2); anotar el resultado y cerrar la 00-07. **Hasta anotarla, la 03-05 sigue bloqueada.** El resto del día, sin pasos de la 03-05 | A0 |
 | Martes 2026-11-17, por la tarde | Pruebas, `check --deploy` y `makemigrations` (decisión: el día del despliegue); etiqueta `v3.1-integridad`; aviso al cliente con la hora real (sugerido: antes de las 20:00; el texto dice «Hoy») | A1, A3, A4 |
 | Martes 2026-11-17, poco antes de las 20:00 | Respaldo nuevo, verificado (lo más cerca posible de `R`) | A2 |
 | Martes 2026-11-17, de 20:00 a 23:00 | Despliegue y anotar `R` (en UTC, entre las 23:00 del 11-17 y las 02:00 del 11-18); lectura del día 0 | B, C |
@@ -93,7 +93,7 @@ Horas de Chile (UTC-3). Los pasos A a F son los de esta evidencia. Las horas de 
 | Día | Qué | Parte |
 | :-- | :-- | :---- |
 | Martes 2026-11-10 | Renovar la web app (vence el 2026-11-20). Respaldo semanal de rutina (el 10 u 11; es distinto del respaldo del despliegue) | A0 |
-| Miércoles 2026-11-11, hacia las 01:32 (04:32 UTC) | Medición de la 00-07 (parte D de [evidencia-00-07](../epica-00-blindaje/evidencia-00-07.md)); anotar el resultado y cerrar la 00-07. **Hasta anotarla, la 03-05 sigue bloqueada.** El resto del día, sin pasos de la 03-05 | A0 |
+| Miércoles 2026-11-11, hacia las 01:32 (04:32 UTC) | Medición de la 00-07 (parte D de [evidencia-00-07](../../epica-00-blindaje/evidencia-00-blindaje/evidencia-00-07.md)); anotar el resultado y cerrar la 00-07. **Hasta anotarla, la 03-05 sigue bloqueada.** El resto del día, sin pasos de la 03-05 | A0 |
 | Jueves 2026-11-12, por la tarde | Pruebas, `check --deploy` y `makemigrations` (decisión: el día del despliegue); etiqueta `v3.1-integridad`; aviso al cliente con la hora real (sugerido: antes de las 20:00) | A1, A3, A4 |
 | Jueves 2026-11-12, poco antes de las 20:00 | Respaldo nuevo, verificado (lo más cerca posible de `R`) | A2 |
 | Jueves 2026-11-12, de 20:00 a 23:00 | Despliegue y anotar `R` (en UTC, entre las 23:00 del 11-12 y las 02:00 del 11-13); lectura del día 0 | B, C |
@@ -117,7 +117,7 @@ Horas de Chile (UTC-3). Los pasos A a F son los de esta evidencia. Las horas de 
 
 ### A0. Precondiciones
 
-- [x] La medición de la 00-07 está hecha y su resultado anotado en la parte D de [evidencia-00-07](../epica-00-blindaje/evidencia-00-07.md) (~~2026-11-11, hacia las 01:32~~ reprogramada el 2026-11-16: antes de A1 del 2026-11-17, con el guion ajustado: D0, D1 y, si hace falta, D2).
+- [x] La medición de la 00-07 está hecha y su resultado anotado en la parte D de [evidencia-00-07](../../epica-00-blindaje/evidencia-00-blindaje/evidencia-00-07.md) (~~2026-11-11, hacia las 01:32~~ reprogramada el 2026-11-16: antes de A1 del 2026-11-17, con el guion ajustado: D0, D1 y, si hace falta, D2).
 - [x] ~~La web app está renovada (2026-11-10, vence el 2026-11-20).~~ La web app vence el 2026-12-13 (dicho por el desarrollador el 2026-11-16; el 2026-11-17 dijo «renovada hasta 2026-12-13»; no lo vi en el panel). Fecha para volver a renovarla: `PENDIENTE_DESARROLLADOR`.
 - [x] Producción confirmada en `v0.3-doble-envio` (B1: `git describe --tags --always` y `git rev-parse --short HEAD` = `5dc82a8`), antes de tocar nada. Confirmado el 2026-11-16: commit `5dc82a8` (B2, 23:43:18); la salida de `describe` no se informó.
 - [x] Día del despliegue fijado: ~~**jueves 2026-11-12**~~ ~~**martes 2026-11-17**~~ **lunes 2026-11-16** (hecho ese día; `R` 23:48:12, fuera de la ventana por decisión del desarrollador; ver «Desviaciones de la ejecución del día 0»), previsto de 20:00 a 23:00 (hora de Chile) (decisión del 2026-11-06; día movido por el desarrollador el 2026-11-16). ~~Si algo lo atrasa un día, `R` el 11-13 deja la lectura final el 11-20 (el día del vencimiento); más tarde pasa de esa fecha.~~ Ese tope ya no rige: la web app vence el 2026-12-13.
@@ -129,7 +129,7 @@ Horas de Chile (UTC-3). Los pasos A a F son los de esta evidencia. Las horas de 
 | :--- | :---- |
 | Hora planeada para `R` (hora de Chile) | No se fijó una hora; `R` real: 2026-11-16 23:48:12, fuera de las 20:00 a 23:00 (decisión del desarrollador) |
 | Vencimiento de la web app (dicho: 2026-12-13) y fecha para renovarla | Renovada hasta el 2026-12-13 (dicho por el desarrollador, 2026-11-17). Fecha de la renovación y fecha para volver a renovar: no informadas (`PENDIENTE_DESARROLLADOR`) |
-| Resultado de la 00-07 (`segundos_repetidos`, por día) | Medida el 2026-11-16 hacia las 23:13: **12 días con registro** (2026-11-04 a 2026-11-16), todos con `segundos_repetidos=0`; 2026-11-08 y 2026-11-17 (UTC) con `lineas=0`: sin medir. **Cumple.** Salida de D0 (rotación): no informada. Detalle en la parte D de [evidencia-00-07](../epica-00-blindaje/evidencia-00-07.md) |
+| Resultado de la 00-07 (`segundos_repetidos`, por día) | Medida el 2026-11-16 hacia las 23:13: **12 días con registro** (2026-11-04 a 2026-11-16), todos con `segundos_repetidos=0`; 2026-11-08 y 2026-11-17 (UTC) con `lineas=0`: sin medir. **Cumple.** Salida de D0 (rotación): no informada. Detalle en la parte D de [evidencia-00-07](../../epica-00-blindaje/evidencia-00-blindaje/evidencia-00-07.md) |
 | Producción en `v0.3-doble-envio` (confirmada por el desarrollador: fecha y hora) | Commit `5dc82a8` el 2026-11-16 a las 23:43:18 (B2). La salida de `describe` y la última línea `Starting uWSGI` previa: no informadas |
 
 ### A1. Lista de comprobación **[PC · PowerShell 7]**
@@ -159,7 +159,7 @@ git diff --stat 5dc82a8..main -- pedidos/static
 - `check --deploy`: solo `W004`, `W008`, `W009`, `W012` y `W016`. Una advertencia nueva o un `ERRORS:` detiene el despliegue.
 - `makemigrations`: `No changes detected`.
 - `showmigrations`: la última línea es `[X] 0007_registroevento`; ninguna migración nueva.
-- Los dos últimos `git diff --stat` (`5dc82a8` es el commit de `v0.3-doble-envio`): el de migraciones, `requirements.txt` y `settings.py` **sin salida**; el de `pedidos/static` lista solo `pedidos/static/pedidos/js/index.js` (por eso hay `collectstatic`).
+- Los dos últimos `git diff --stat` (`5dc82a8` es el commit de `v0.3-doble-envio`): el de migraciones, `../../../../requirements.txt` y `settings.py` **sin salida**; el de `pedidos/static` lista solo `pedidos/static/pedidos/js/index.js` (por eso hay `collectstatic`).
 
 | # | Comprobación | Resultado |
 | :- | :----------- | :-------- |
@@ -169,8 +169,8 @@ git diff --stat 5dc82a8..main -- pedidos/static
 | 4 | `check --deploy` (códigos) | `W004 W008 W009 W012 W016` (igual a lo esperado) |
 | 5 | `makemigrations --check --dry-run` | Sin cambios (igual a lo esperado) |
 | 6 | `showmigrations pedidos`: última migración | No informado |
-| 7 | `diff` de migraciones, `requirements.txt` y `settings.py` desde `5dc82a8` | Sin diferencias (igual a lo esperado) |
-| 8 | `diff` de `pedidos/static` desde `5dc82a8` | No informado |
+| 7 | `diff` de migraciones, `../../../../requirements.txt` y `settings.py` desde `5dc82a8` | Sin diferencias (igual a lo esperado) |
+| 8 | `diff` de `../../../../pedidos/static` desde `5dc82a8` | No informado |
 | 9 | Estilos compilados | No aplica (se compila Tailwind desde la 08-05) |
 
 ### A2. Respaldo previo **[Navegador]** y **[PC · PowerShell 7]**
@@ -195,7 +195,7 @@ $LASTEXITCODE
 | Tablas | 19 de 19 esperadas, `VÁLIDO` (faltantes y adicionales: no informados por separado) |
 | Código | 0 |
 
-Agrega la fila en `docs/operacion/respaldo.md`, sección 6 (motivo: «Previo al despliegue `v3.1-integridad` (iteración 03-05)»). _(Hecho el 2026-11-17 por el agente, con los datos del desarrollador.)_
+Agrega la fila en `../../../../docs/operacion/respaldo.md`, sección 6 (motivo: «Previo al despliegue `v3.1-integridad` (iteración 03-05)»). _(Hecho el 2026-11-17 por el agente, con los datos del desarrollador.)_
 
 ### A3. Etiqueta **[PC · PowerShell 7]**
 
@@ -235,7 +235,7 @@ git ls-remote --tags origin v3.1-integridad
 
 ### A4. Aviso al cliente
 
-Texto **aprobado por el desarrollador el 2026-11-06** (el propuesto en [la iteración, decisión 4](iteracion-03-05-validacion-y-despliegue-de-la-integridad.md) más una frase sobre la imagen de referencia). Cópialo tal cual y reemplaza `HH:MM` por la hora real (sugerido: envíalo el ~~jueves 2026-11-12~~ ~~martes 2026-11-17~~ lunes 2026-11-16 (día real del despliegue) antes de las 20:00, el mismo día de la actualización: el texto dice «Hoy»; si lo envías otro día, cambia «Hoy» por el día y anótalo abajo. No consta si el cliente recibió un aviso para el 11-12: si lo recibió, dile que cambió):
+Texto **aprobado por el desarrollador el 2026-11-06** (el propuesto en [la iteración, decisión 4](../iteracion-03-05-validacion-y-despliegue-de-la-integridad.md) más una frase sobre la imagen de referencia). Cópialo tal cual y reemplaza `HH:MM` por la hora real (sugerido: envíalo el ~~jueves 2026-11-12~~ ~~martes 2026-11-17~~ lunes 2026-11-16 (día real del despliegue) antes de las 20:00, el mismo día de la actualización: el texto dice «Hoy»; si lo envías otro día, cambia «Hoy» por el día y anótalo abajo. No consta si el cliente recibió un aviso para el 11-12: si lo recibió, dile que cambió):
 
 ```text
 Hoy a las HH:MM vamos a actualizar el sistema. Puede dejar de responder unos segundos mientras se reinicia. Si tenías un pedido, una cotización o un pago abierto antes de eso, la primera vez que lo guardes va a salir el aviso «Este formulario venció y no se guardó»: no perdiste lo que escribiste, revisa los datos y vuelve a guardar. Si habías elegido una imagen de referencia, vuelve a elegirla: el navegador no la conserva. Después de la actualización, cierra la pestaña y abre la aplicación de nuevo (o pulsa Ctrl+F5). Notarás que los botones de guardar dicen «Guardando…» y se bloquean un momento: es para que un doble clic no cree el pedido dos veces. Si algo no funciona, cuéntanos en qué pantalla estabas y a qué hora.
@@ -305,13 +305,13 @@ git diff --stat v0.3-doble-envio v3.1-integridad -- pedidos/static
 
 - `git describe --tags` responde exactamente `v3.1-integridad` (en `detached HEAD`, como siempre) y `git rev-parse` da el mismo commit que anotaste en A3.
 - El primer `diff` **sin salida**: sin dependencias nuevas (3.3), sin migraciones (3.4) y sin cambios de configuración.
-- El segundo `diff` lista **solo** `pedidos/static/pedidos/js/index.js`: hay `collectstatic` (3.5).
+- El segundo `diff` lista **solo** `../../../../pedidos/static/pedidos/js/index.js`: hay `collectstatic` (3.5).
 
 | Dato | Valor |
 | :--- | :---- |
 | `git describe --tags` y commit | No informados. El código nuevo corre: los tres formularios traen `token_envio` (C1) |
-| `diff` de `requirements.txt`, migraciones y `settings.py` | No informado (A1, fila 7, midió lo mismo en el PC: sin diferencias) |
-| `diff` de `pedidos/static` | No informado (`collectstatic` copió 1 archivo, coherente con solo `index.js`; inferido) |
+| `diff` de `../../../../requirements.txt`, migraciones y `settings.py` | No informado (A1, fila 7, midió lo mismo en el PC: sin diferencias) |
+| `diff` de `../../../../pedidos/static` | No informado (`collectstatic` copió 1 archivo, coherente con solo `index.js`; inferido) |
 
 ### B4. Migraciones y estáticos **[PA · Bash]**
 
@@ -731,7 +731,7 @@ Una sesión con la clave `tokens_envio` no debería molestar al código anterior
 | `R` del retroceso y resultado de las tres pantallas | … |
 | Minutos totales | … |
 
-Agrega la fila en `docs/operacion/retroceso.md`, sección 6, y deja la etiqueta publicada sin moverla ni borrarla (`despliegue.md`, sección 1).
+Agrega la fila en `../../../../docs/operacion/retroceso.md`, sección 6, y deja la etiqueta publicada sin moverla ni borrarla (`despliegue.md`, sección 1).
 
 ### E3. Caso 3 · Datos dañados
 
@@ -762,7 +762,7 @@ Agrega la fila en `docs/operacion/retroceso.md`, sección 6, y deja la etiqueta 
 
 ### F2. Trasladar el disco de Docker a D: (o cifrar C:) **[PC · PowerShell 7]**
 
-1. Con Docker Desktop: *Settings → Resources → Advanced → Disk image location*, apúntalo a una carpeta de **D:** (la ruta exacta y el nombre del archivo dependen de tu versión de Docker Desktop: **no se pudo verificar**) y aplica el cambio. **No uses `docker compose down -v` ni borres `mysql_data`** (`AGENTS.md`, sección 5).
+1. Con Docker Desktop: *Settings → Resources → Advanced → Disk image location*, apúntalo a una carpeta de **D:** (la ruta exacta y el nombre del archivo dependen de tu versión de Docker Desktop: **no se pudo verificar**) y aplica el cambio. **No uses `docker compose down -v` ni borres `mysql_data`** (`../../../../AGENTS.md`, sección 5).
 2. Comprueba el cifrado y la ubicación (`replica-local.md`, sección 2):
 
 ```powershell
@@ -796,7 +796,7 @@ docker compose exec db sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -e "SEL
 
 ### F4. Repetir el conteo de pedidos sin ítems **[PC · PowerShell 7]**
 
-Repite las consultas 1 a 3 de la «Evidencia P3» de la [iteración 03-02](iteracion-03-02-erradicacion-supresion-silenciosa.md) sobre la réplica refrescada (solo `SELECT` y solo agregados; sin nombres, teléfonos ni montos). La primera ejecución fue el 2026-11-04 (888 pedidos, 126 sin ítems, 38 sin ítems posteriores al primero con ítems; 27 cotizaciones, 0 sin ítems) sobre un volcado del 2026-10-25; ahora el volcado es más reciente.
+Repite las consultas 1 a 3 de la «Evidencia P3» de la [iteración 03-02](../iteracion-03-02-erradicacion-supresion-silenciosa.md) sobre la réplica refrescada (solo `SELECT` y solo agregados; sin nombres, teléfonos ni montos). La primera ejecución fue el 2026-11-04 (888 pedidos, 126 sin ítems, 38 sin ítems posteriores al primero con ítems; 27 cotizaciones, 0 sin ítems) sobre un volcado del 2026-10-25; ahora el volcado es más reciente.
 
 | Dato | Valor |
 | :--- | :---- |
@@ -830,7 +830,7 @@ Repite las consultas 1 a 3 de la «Evidencia P3» de la [iteración 03-02](itera
 Partes A a C respondidas el 2026-11-17 (datos dichos por el desarrollador, hora de Chile) y consolidadas en las tablas de arriba. Puntos propios del día 0:
 
 - **00-07:** medida el 2026-11-16 hacia las 23:13; 12 días con registro (2026-11-04 a 2026-11-16), todos con `segundos_repetidos=0`; 2026-11-08 y 2026-11-17 (UTC) con `lineas=0`: sin medir. Cumple.
-- **Pruebas:** 267, `OK (expected failures=9)`; `check --deploy` con `W004 W008 W009 W012 W016`; `makemigrations` sin cambios; sin diferencias en migraciones, `requirements.txt` ni `settings.py`.
+- **Pruebas:** 267, `OK (expected failures=9)`; `check --deploy` con `W004 W008 W009 W012 W016`; `makemigrations` sin cambios; sin diferencias en migraciones, `../../../../requirements.txt` ni `settings.py`.
 - **Respaldo:** `respaldo_16-11-2026_23-34-18.sql`, 1.525.277 bytes, 19 de 19, `VÁLIDO`, código 0.
 - **Etiqueta:** `v3.1-integridad` sobre `7e14398` (objeto `c05a16b8fde34cd5f9438055f9f950e826009e96`); retroceso `v0.3-doble-envio` (`e68f87212245679d68ba8340db46cd9c3218419d`).
 - **Servidor:** antes, `5dc82a8`, 106 sesiones, 23:43:18; después, `collectstatic` 1 archivo y `check` limpio. **`R` = 2026-11-16 23:48:12.**

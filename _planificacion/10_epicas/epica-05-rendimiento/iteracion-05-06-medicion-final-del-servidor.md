@@ -1,7 +1,7 @@
 # Iteración 05-06 · Medición final del servidor
 
 - **Épica:** 05 · Rendimiento del servidor
-- **Estado:** **Terminada (2026-12-03), sin despliegue** (D2 = A). Parte B leída ≈ 10:10 UTC del 2026-12-03 [inferido]; cierre en [bitacora-05-06-cierre](../../99_bitacora/epica-05-rendimiento/bitacora-05-06-cierre.md). Lo que sigue es el estado anterior, que se conserva: ~~**Pendiente (redactada el 2026-12-01; decisiones D1 a D7 abiertas, `PENDIENTE_DESARROLLADOR`).**~~ **En curso (2026-12-01, noche).** D1 a D7 resueltas por el desarrollador (sección «Decisiones resueltas»). Hecho en local: filtro de fecha UTC y comandos de producción probados con registros inventados ([evidencia-05-06](evidencia-05-06.md)), corrección de `arranque-en-frio.md`. ~~**Falta:** la réplica de día (parte A, no se corrió: era de noche) y la lectura~~ **Parte A informada (2026-12-01, 22:29, corrida de noche; [bitácora](../../99_bitacora/epica-05-rendimiento/bitacora-05-06-parte-a.md)); el panel no es comparable y su repetición de día es opcional. Falta** la lectura de producción (parte B, una sola vez ~~entre el 2026-12-08 y el 2026-12-13~~ el **2026-12-02 al cierre del día laboral**, hora de Chile; cambio del 2026-12-01 [dicho]). Bitácoras: [análisis](../../99_bitacora/epica-05-rendimiento/bitacora-05-06-analisis.md), [ejecución local](../../99_bitacora/epica-05-rendimiento/bitacora-05-06.md).
+- **Estado:** **Terminada (2026-12-03), sin despliegue** (D2 = A). Parte B leída ≈ 10:10 UTC del 2026-12-03 [inferido]; cierre en [bitacora-05-06-cierre](../../99_bitacora/epica-05-rendimiento/bitacora-05-06-cierre.md). Lo que sigue es el estado anterior, que se conserva: ~~**Pendiente (redactada el 2026-12-01; decisiones D1 a D7 abiertas, `PENDIENTE_DESARROLLADOR`).**~~ **En curso (2026-12-01, noche).** D1 a D7 resueltas por el desarrollador (sección «Decisiones resueltas»). Hecho en local: filtro de fecha UTC y comandos de producción probados con registros inventados ([evidencia-05-06](evidencia-05-rendimiento/evidencia-05-06.md)), corrección de `arranque-en-frio.md`. ~~**Falta:** la réplica de día (parte A, no se corrió: era de noche) y la lectura~~ **Parte A informada (2026-12-01, 22:29, corrida de noche; [bitácora](../../99_bitacora/epica-05-rendimiento/bitacora-05-06-parte-a.md)); el panel no es comparable y su repetición de día es opcional. Falta** la lectura de producción (parte B, una sola vez ~~entre el 2026-12-08 y el 2026-12-13~~ el **2026-12-02 al cierre del día laboral**, hora de Chile; cambio del 2026-12-01 [dicho]). Bitácoras: [análisis](../../99_bitacora/epica-05-rendimiento/bitacora-05-06-analisis.md), [ejecución local](../../99_bitacora/epica-05-rendimiento/bitacora-05-06.md).
 - **Origen:** segunda mitad de la subfase 5.6 del plan; alcance 6 y criterio de término de la épica [doc].
 - **Tipo:** medición y documentación. **Sin código de la aplicación, sin migración** [inferido de D2 = A; ver D2].
 - **Depende de:** 05-00, 05-01, 05-02, 05-03 y 05-07 `Terminadas` [doc]. **Orden con la 14-07:** ~~ver D7~~ la 05-06 va antes (D7, decisión del desarrollador).
@@ -10,7 +10,7 @@
 - **Hallazgos que toca:** AUD-04-004 (desconexiones por ruta, nota final) y AUD-01-008 (ya Resuelto; solo cifra final). AUD-05-035: ver D6.
 - **Cambio de esquema:** ninguno.
 - **Respaldo, etiqueta y despliegue:** **si D2 = A:** sin respaldo, sin etiqueta y sin despliegue (como la 05-00). Retroceso: no aplica.
-- **Archivos que tocará la ejecución:** `_planificacion/` (iteración, evidencia nueva `evidencia-05-06.md`, bitácora, definición de la épica, registro, `linea-base-produccion.md` sección 10, `auditoria-tecnica.md` nota de AUD-04-004) y, si D6 lo incluye, `docs/operacion/arranque-en-frio.md`. **Sin** `pedidos/`, `scripts/`, `settings.py` ni `requirements.txt`.
+- **Archivos que tocará la ejecución:** `_planificacion/` (iteración, evidencia nueva `evidencia-05-rendimiento/evidencia-05-06.md`, bitácora, definición de la épica, registro, `linea-base-produccion.md` sección 10, `auditoria-tecnica.md` nota de AUD-04-004) y, si D6 lo incluye, `docs/operacion/arranque-en-frio.md`. **Sin** `pedidos/`, `scripts/`, `settings.py` ni `requirements.txt`.
 
 ## Objetivo
 
@@ -76,7 +76,7 @@ Repetir la medición de la 05-00 con el mismo método, las mismas tres vistas y 
 
 Total de la ventana: 3 × 499 en 457 peticiones (2 en `GET /pedidos/nuevo/`, fuera de las siete pantallas). **3 < 20: no concluyente por ruta.** Veredicto por vista en la [bitácora de cierre](../../99_bitacora/epica-05-rendimiento/bitacora-05-06-cierre.md).
 
-Consultas «después» [consola, 2026-12-01 22:29, parte A de la [evidencia](evidencia-05-06.md)]: iguales al cierre de la 05-02 en todas las filas comparables. Los ms de la réplica son indicativos y no entran en el veredicto.
+Consultas «después» [consola, 2026-12-01 22:29, parte A de la [evidencia](evidencia-05-rendimiento/evidencia-05-06.md)]: iguales al cierre de la 05-02 en todas las filas comparables. Los ms de la réplica son indicativos y no entran en el veredicto.
 
 **Límite del panel (2026-12-01) [inferido]:** la bitácora de la 05-00 dejó pendiente «la corrida limpia del panel antes de las 21:00»: el «antes» (11) salió de una corrida nocturna y el 5 «de día» venía de fábrica. **11 → 5 no se presenta como reducción.** Ninguna de las tres vistas depende del panel.
 
@@ -86,7 +86,7 @@ Consultas «después» [consola, 2026-12-01 22:29, parte A de la [evidencia](evi
 
 1. **El desarrollador corre** el script de consultas en modo réplica, de día, sobre `main` con `v14.5` (D5), y entrega el archivo `consultas-replica-05-06.txt` (mismo formato). *Por qué:* «mismo método»; la réplica tiene datos reales y la corre el desarrollador (`AGENTS.md`, sección 10).
 
-**Parte B · producción (la ejecuta el desarrollador; solo lectura; [PA · Bash]).** Con los comandos de [evidencia-05-06](evidencia-05-06.md), que el agente crea al ejecutar copiando los de `evidencia-05-00.md` (A, B1, B2, C1, C2, C4, C5, D1, D2) con un solo cambio: un filtro de fecha (`DESDE_UTC` para `access.log`, `DESDE_CL` para `server.log`). El agente prueba el filtro en local con líneas inventadas antes de entregarlo.
+**Parte B · producción (la ejecuta el desarrollador; solo lectura; [PA · Bash]).** Con los comandos de [evidencia-05-06](evidencia-05-rendimiento/evidencia-05-06.md), que el agente crea al ejecutar copiando los de `evidencia-05-rendimiento/evidencia-05-00.md` (A, B1, B2, C1, C2, C4, C5, D1, D2) con un solo cambio: un filtro de fecha (`DESDE_UTC` para `access.log`, `DESDE_CL` para `server.log`). El agente prueba el filtro en local con líneas inventadas antes de entregarlo.
 
 2. `git describe --tags --exact-match` (confirma la versión; D2: no hay checkout) y, **en local**, `git diff --stat v5.2-consultas-por-fila v14.5-abono-edicion` para saber si la 14-06 tocó alguna de las siete pantallas.
 3. Ventana y archivos (A1), con la fecha del registro más antiguo que queda (para AUD-05-035, D6).
@@ -104,10 +104,10 @@ Consultas «después» [consola, 2026-12-01 22:29, parte A de la [evidencia](evi
 
 ## Comandos que se guardan y repiten (sin IP ni cadena de consulta)
 
-- Los de `evidencia-05-00.md`, partes A, B1, C1, C2, C4 y C5, **tal cual**, más el filtro de fecha. Siguen recortando `?…` y cambiando números por `N`; ninguno imprime IP.
+- Los de `evidencia-05-rendimiento/evidencia-05-00.md`, partes A, B1, C1, C2, C4 y C5, **tal cual**, más el filtro de fecha. Siguen recortando `?…` y cambiando números por `N`; ninguno imprime IP.
 - El de arranques de `arranque-en-frio.md`, sección 5, con `DESDE_CL` (es el que se usó en el día 0 de la 05-01 y la 05-02).
 - `git describe --tags --exact-match`.
-- Se guardan en `evidencia-05-06.md` con su fecha, para que la 13-03 los repita sin rediseñarlos.
+- Se guardan en `evidencia-05-rendimiento/evidencia-05-06.md` con su fecha, para que la 13-03 los repita sin rediseñarlos.
 
 ## Criterios de cierre (medibles)
 

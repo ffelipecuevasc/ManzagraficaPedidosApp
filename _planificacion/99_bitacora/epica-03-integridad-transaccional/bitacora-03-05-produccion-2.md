@@ -34,7 +34,7 @@ El desarrollador decidió eliminar las esperas de 3, 5 y 7 días (RDA-021) y can
 | Archivo | Cambio |
 | :------ | :----- |
 | `_planificacion/00_producto/decisiones.md` | RDA-021 (fila del índice y sección). La RDA-020 queda reservada (propuesta `nh3`, se escribe al ejecutar la 04-07) |
-| `_planificacion/10_epicas/epica-03-integridad-transaccional/evidencia-03-05.md` | Estado, calendario vigente (el anterior queda como registro), aviso de la parte D, tablas D2 a D5 con lo informado y lo no informado, resultado de la parte E, tablas F1 a F4 y cierre, límites y respuesta del 2026-11-18 |
+| `../../10_epicas/epica-03-integridad-transaccional/evidencia-03-integridad-transaccional/evidencia-03-05.md` | Estado, calendario vigente (el anterior queda como registro), aviso de la parte D, tablas D2 a D5 con lo informado y lo no informado, resultado de la parte E, tablas F1 a F4 y cierre, límites y respuesta del 2026-11-18 |
 | `_planificacion/10_epicas/epica-03-integridad-transaccional/iteracion-03-05-validacion-y-despliegue-de-la-integridad.md` | Estado «Terminada» (el anterior queda como registro), dos casillas de criterio marcadas, tres sin marcar y explicadas, y fechas vigentes del 2026-11-18 |
 | `_planificacion/10_epicas/epica-03-integridad-transaccional/definicion-epica-03.md` | Cabecera «Terminada» (con «Pendiente» tachado), alcance 5 y criterio «una semana» superados sin borrar, nota fechada |
 | `_planificacion/99_bitacora/epica-03-integridad-transaccional/bitacora-03-05-produccion-2.md` | Nuevo (esta bitácora) |
@@ -43,7 +43,7 @@ El desarrollador decidió eliminar las esperas de 3, 5 y 7 días (RDA-021) y can
 | `docs/operacion/replica-local.md` | Sección 2 (nota: la comprobación b ya pasa), sección 9 (fila del refresco y nota que supera la del 2026-11-04) |
 | `_planificacion/00_producto/auditoria-tecnica.md` | AUD-05-002 «Resuelto en 03-05 (parte F, 2026-11-18)»; AUD-04-001, parte de servidor cerrada (sigue Abierto); AUD-05-010 y AUD-05-011 nuevos; cuatro notas fechadas |
 | `_planificacion/00_producto/registro-pendientes.md` | Cabecera, próximo hito, fechas, estados, filas de la sección 3 (cinco resueltas, siete nuevas) e historial de tres filas. Lo anterior queda como «anterior, superado» |
-| `_planificacion/10_epicas/epica-00-blindaje/evidencia-00-06.md` | Parte C2 con el informe parcial de 26 días |
+| `../../10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-06.md` | Parte C2 con el informe parcial de 26 días |
 | `_planificacion/10_epicas/epica-00-blindaje/definicion-epica-00.md` | Seguimiento C2 hecho; propuesta de `AGENTS.md` sección 5 marcada como resuelta |
 
 No toqué `AGENTS.md`, `DESIGN.md`, `README.md`, `_planificacion/README.md`, el código, `.env`, `.claude/`, `.git/` ni ningún archivo de la Épica 04. Sin nombres de personas.

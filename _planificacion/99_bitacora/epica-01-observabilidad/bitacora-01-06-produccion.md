@@ -6,7 +6,7 @@
 
 ## Resumen de la ejecución (2026-10-25, 20:59 a 22:13, hora de Chile)
 
-Fuente: [evidencia-01-06](../../10_epicas/epica-01-observabilidad/evidencia-01-06.md), con sus partes A, B y C completas y la respuesta del desarrollador. Solo se citan conteos, horas y códigos.
+Fuente: [evidencia-01-06](../../10_epicas/epica-01-observabilidad/evidencia-01-observabilidad/evidencia-01-06.md), con sus partes A, B y C completas y la respuesta del desarrollador. Solo se citan conteos, horas y códigos.
 
 | Parte | Resultado |
 | :---- | :-------- |

@@ -20,7 +20,7 @@ Un despliegue temprano y aislado con cuatro correcciones que no tocan datos, ló
 3. **Doble envío en el acceso.** En `registration/login.html`, deshabilitar el botón de ingresar al primer envío y mostrar que se está procesando, con JavaScript propio de la plantilla (la página de acceso no carga `index.js`).
 4. **Barra final en pagos.** Cambiar la ruta `pagos/lista` por `pagos/lista/`. Las plantillas usan `{% url 'lista_pagos' %}`, así que no cambian; las direcciones guardadas sin barra siguen funcionando porque Django redirige a la versión con barra.
 5. **Medición de arranque** antes y después: tiempo de importar `pedidos.urls` después de `django.setup()`, en tres corridas, y comprobación de que `weasyprint` no está en `sys.modules` tras importar las vistas.
-6. **Archivo de evidencia** `evidencia-00-06.md`: después del despliegue, contar por fecha, con el método reutilizable de `evidencia-00-01.md`, las 404 de `/robots.txt` por día (señal principal, cierra la iteración cuando bajan a 0) y las desconexiones `Broken pipe` por día (señal secundaria). Las desconexiones se informan en un segundo pedido a los 28 días del despliegue, sin umbral y sin bloquear el inicio de la Épica 01.
+6. **Archivo de evidencia** `evidencia-00-blindaje/evidencia-00-06.md`: después del despliegue, contar por fecha, con el método reutilizable de `evidencia-00-blindaje/evidencia-00-01.md`, las 404 de `/robots.txt` por día (señal principal, cierra la iteración cuando bajan a 0) y las desconexiones `Broken pipe` por día (señal secundaria). Las desconexiones se informan en un segundo pedido a los 28 días del despliegue, sin umbral y sin bloquear el inicio de la Épica 01.
 
 ## Criterios de aceptación
 

@@ -80,7 +80,7 @@ El desarrollador entregó la noche del 2026-11-30 las últimas piezas que faltab
 | Archivo | Cambio |
 | :------ | :----- |
 | `_planificacion/99_bitacora/epica-05-rendimiento/bitacora-05-00-cierre.md` | Nuevo (este archivo) |
-| `_planificacion/10_epicas/epica-05-rendimiento/evidencia-05-00.md` | B1 re-corrida, formulario de pago, admin, n de respuestas 200, nota de 3.568 y cierre |
+| `../../10_epicas/epica-05-rendimiento/evidencia-05-rendimiento/evidencia-05-00.md` | B1 re-corrida, formulario de pago, admin, n de respuestas 200, nota de 3.568 y cierre |
 | `_planificacion/10_epicas/epica-05-rendimiento/iteracion-05-00-medicion-inicial-del-servidor.md` | Estado `Terminada` y estado final de los criterios |
 | `_planificacion/10_epicas/epica-05-rendimiento/definicion-epica-05.md` | Estado de la 05-00 y de la épica |
 | `_planificacion/00_producto/linea-base-produccion.md` | Sección 10: formulario de pago, cobertura, n, admin y B1 re-corrida |

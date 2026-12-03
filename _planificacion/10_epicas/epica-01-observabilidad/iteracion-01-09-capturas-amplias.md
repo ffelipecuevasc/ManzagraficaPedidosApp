@@ -1,7 +1,7 @@
 # Iteración 01-09 · Capturas amplias que incumplen la regla 4
 
 - **Épica:** 01 · Observabilidad
-- **Estado:** Terminada (2026-11-04). Desplegada como `v1.2-capturas` (con la 01-08 y la 01-07 reabierta): reinicio efectivo de uWSGI el 2026-11-04 a las 00:11:49 (hora de Chile). Implementada en local el 2026-10-26 ([bitacora-01-09](../../99_bitacora/epica-01-observabilidad/bitacora-01-09.md)) con las opciones decididas: **A** para los ítems y **C** para respaldo y restauración; criterios de producción en [evidencia-01-09](evidencia-01-09.md) y [bitacora-01-09-despliegue](../../99_bitacora/epica-01-observabilidad/bitacora-01-09-despliegue.md). Historial de estados: En revisión (2026-10-26) → Terminada (2026-11-04). Se desplegó **después** de la parte D de la 01-06 (medida el 2026-11-03).
+- **Estado:** Terminada (2026-11-04). Desplegada como `v1.2-capturas` (con la 01-08 y la 01-07 reabierta): reinicio efectivo de uWSGI el 2026-11-04 a las 00:11:49 (hora de Chile). Implementada en local el 2026-10-26 ([bitacora-01-09](../../99_bitacora/epica-01-observabilidad/bitacora-01-09.md)) con las opciones decididas: **A** para los ítems y **C** para respaldo y restauración; criterios de producción en [evidencia-01-09](evidencia-01-observabilidad/evidencia-01-09.md) y [bitacora-01-09-despliegue](../../99_bitacora/epica-01-observabilidad/bitacora-01-09-despliegue.md). Historial de estados: En revisión (2026-10-26) → Terminada (2026-11-04). Se desplegó **después** de la parte D de la 01-06 (medida el 2026-11-03).
 - **Subfase del plan:** ninguna propia. Es deuda detectada en la revisión de la 01-06 (2026-10-25) y adelanta parte de 3.2 (supresión silenciosa) y de 3.4 (contrato de error) **solo en lo que pide la regla 4**: registrar y no mostrar `str(e)`.
 - **Depende de:** 01-06 (detección de las capturas y opción A: el diagnóstico se lee en `server.log`).
 - **RDA relacionadas:** RDA-007 (un despliegue, un propósito), RDA-008 (inventario de eventos), RDA-013 (errores con `logging`).
@@ -11,7 +11,7 @@
 - **Etiqueta:** `v1.2-capturas` (sobre `81005df`, el commit anterior al primero de la 00-07)
 - **Partida y destino de retroceso:** `v1.1-observabilidad`
 - **Ventana:** ~~domingo 2026-11-01~~ real: 2026-11-04 (reinicio efectivo a las 00:11:49), después de la parte D de la 01-06 (2026-11-03)
-- **Evidencia:** [evidencia-01-09](evidencia-01-09.md)
+- **Evidencia:** [evidencia-01-09](evidencia-01-observabilidad/evidencia-01-09.md)
 
 ## Objetivo
 

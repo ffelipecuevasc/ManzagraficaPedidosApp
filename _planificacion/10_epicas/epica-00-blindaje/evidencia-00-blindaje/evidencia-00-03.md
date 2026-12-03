@@ -11,13 +11,13 @@
 | Dato | Qué intentó en local | Por qué se necesita al desarrollador |
 | :--- | :------------------- | :----------------------------------- |
 | Cifrado de D: y ubicación del disco de Docker | Nada: `manage-bde` requiere una consola de administrador y la ubicación del disco está en la configuración de Docker Desktop. | Solo el desarrollador puede confirmarlo en su máquina. |
-| Migración al compose y restauración | Preparó `compose.yaml` y el procedimiento. | Los agentes no ejecutan `docker` ni `mysql` y no leen volcados (`AGENTS.md`, sección 6). |
+| Migración al compose y restauración | Preparó `../../../../compose.yaml` y el procedimiento. | Los agentes no ejecutan `docker` ni `mysql` y no leen volcados (`../../../../AGENTS.md`, sección 6). |
 | Paridad de MySQL | Midió Python (3.13.0) y `pip freeze` (21 y 21, sin diferencias). | Los valores de MySQL solo existen después de levantar el compose. |
 | Pantallas coherentes | Nada. | Para comparar con producción hay que verla con datos reales. |
 
 ## Qué necesito del desarrollador
 
-Sigue `docs/operacion/replica-local.md`. Hazlo en este orden y no abras la aplicación antes del paso 6.
+Sigue `../../../../docs/operacion/replica-local.md`. Hazlo en este orden y no abras la aplicación antes del paso 6.
 
 ### 1. Cifrado (comprobación previa obligatoria)
 

@@ -57,6 +57,6 @@ Los ocho criterios de aceptación se cumplen; la tabla con la sección y fila de
 
 - `_planificacion/10_epicas/epica-14-mantenimiento/iteracion-14-04-rut-del-cliente-y-folio-de-cotizacion.md`: Terminada y «Resultado del cierre».
 - `_planificacion/10_epicas/epica-14-mantenimiento/definicion-epica-14.md`: 14-04 Terminada y próximo hito.
-- `_planificacion/10_epicas/epica-14-mantenimiento/evidencia-14-04.md`: estado y nota de la parte D.
+- `../../10_epicas/epica-14-mantenimiento/evidencia-14-mantenimiento/evidencia-14-04.md`: estado y nota de la parte D.
 - `_planificacion/00_producto/registro-pendientes.md`: iteración activa, sección 1, sección 3 e historial.
 - Esta bitácora (nueva).

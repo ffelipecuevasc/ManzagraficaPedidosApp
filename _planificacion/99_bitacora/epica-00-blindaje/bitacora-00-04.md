@@ -28,7 +28,7 @@
 | `PedidosApp/settings.py` | Tareas 3 y 7. |
 | `docs/operacion/replica-local.md` | Tabla de variables, sección 6 (`DB_NAME` en lugar de `DATABASE_URL`), sección 7 y nota de `ALLOWED_HOSTS` en la sección 8. |
 | `_planificacion/10_epicas/epica-00-blindaje/iteracion-00-04-higiene-repositorio.md` | Estado, tres ajustes anotados y el primer criterio ajustado, sin borrar el texto original. |
-| `_planificacion/10_epicas/epica-00-blindaje/evidencia-00-04.md` | Nuevo. |
+| `../../10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-04.md` | Nuevo. |
 | `_planificacion/00_producto/registro-pendientes.md` | Estado, pendiente de evidencia e historial. |
 | `_planificacion/99_bitacora/epica-00-blindaje/bitacora-00-04.md` | Esta bitácora. |
 

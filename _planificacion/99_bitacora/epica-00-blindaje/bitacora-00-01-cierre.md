@@ -13,7 +13,7 @@ El desarrollador entregó los datos que faltaban en la evidencia: el tamaño de 
 | Archivo | Cambio |
 | :------ | :----- |
 | `_planificacion/00_producto/linea-base-produccion.md` | `backups/` completo (7 MB), CPU del Dashboard, las 18 tablas del desglose y los formatos de fecha de los registros. |
-| `_planificacion/10_epicas/epica-00-blindaje/evidencia-00-01.md` | CPU en la tabla de respuesta, el método del desarrollador con su resultado, la verificación del agente y el método reutilizable para 00-06. |
+| `../../10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-01.md` | CPU en la tabla de respuesta, el método del desarrollador con su resultado, la verificación del agente y el método reutilizable para 00-06. |
 | `_planificacion/10_epicas/epica-00-blindaje/iteracion-00-06-correcciones-tempranas.md` | Último criterio reemplazado y tarea 6 ajustada. |
 | `_planificacion/10_epicas/epica-00-blindaje/definicion-epica-00.md` | Estado de la épica, 00-01 terminada y último punto del criterio de término. |
 | `_planificacion/10_epicas/epica-06-arquitectura-automatizacion/definicion-epica-06.md` | Nota de retención de volcados para 06-03. |

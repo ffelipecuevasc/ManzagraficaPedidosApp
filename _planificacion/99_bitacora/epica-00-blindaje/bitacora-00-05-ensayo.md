@@ -15,7 +15,7 @@
 
 | Archivo | Cambio |
 | :------ | :----- |
-| `_planificacion/10_epicas/epica-00-blindaje/evidencia-00-05.md` | Revisión de la parte A; B4 a B11 reordenados (antes B4 a B11 con la etiqueta en B10); fila de `v0.0-inicial` en la lista de B2. |
+| `../../10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-05.md` | Revisión de la parte A; B4 a B11 reordenados (antes B4 a B11 con la etiqueta en B10); fila de `v0.0-inicial` en la lista de B2. |
 | `docs/operacion/despliegue.md` | Sección 0 con `PROYECTO` y `VENV`; `v0.0-inicial` en el paso 3.1; correlativo desde `.1`; sección 4 reordenada. |
 | `docs/operacion/retroceso.md` | `PROYECTO` y `VENV` en los comandos; fila del ensayo en el registro de retrocesos. |
 | `_planificacion/10_epicas/epica-00-blindaje/iteracion-00-05-protocolo-despliegue.md` | Criterios 3 y 4 marcados. |

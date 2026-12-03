@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-12-01 (hora de Chile)
 - **Agente:** Claude Code (Opus 5.5)
-- **Estado final:** **En revisión**; falta el día 0 ([evidencia-05-02](../../10_epicas/epica-05-rendimiento/evidencia-05-02.md)) y la cifra de la réplica.
+- **Estado final:** **En revisión**; falta el día 0 ([evidencia-05-02](../../10_epicas/epica-05-rendimiento/evidencia-05-rendimiento/evidencia-05-02.md)) y la cifra de la réplica.
 - **Decisiones aplicadas (dichas por el desarrollador, 2026-12-01):** D1 = C, D2 = A, D3 = C (**excepción explícita a RDA-007**, retroceso todo-o-nada), D4 = A, D5 = A; D6 (etiqueta) `PENDIENTE_DESARROLLADOR`.
 - **Rótulos:** [consola local] salida vista por el agente en este equipo; [código]; [inferido].
 - **Sin** producción, réplica, `.env`, respaldos, commit ni etiqueta.

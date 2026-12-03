@@ -15,7 +15,7 @@ Fase 2 (aprobada por el desarrollador el 2026-10-27): el botón `btn-confirmar-p
 | Archivo | Cambio |
 | :------ | :----- |
 | `_planificacion/10_epicas/epica-00-blindaje/iteracion-00-07-correcciones-tempranas-ii.md` | Cabecera (etiqueta, retroceso, ventana, evidencia, «Ninguno (sin migración)»), objetivo, tareas, criterios, fuera de alcance y decisiones 1 a 6; el texto anterior queda tachado |
-| `_planificacion/10_epicas/epica-00-blindaje/evidencia-00-07.md` | Nuevo: partes A a D |
+| `../../10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-07.md` | Nuevo: partes A a D |
 | `_planificacion/10_epicas/epica-00-blindaje/definicion-epica-00.md` | Alcance 7, tabla de iteraciones y nota |
 | `_planificacion/00_producto/registro-pendientes.md` | Fila 00-07, decisión de ventana resuelta, pendiente de `DESIGN.md` §8, dos propuestas e historial |
 | `_planificacion/99_bitacora/epica-00-blindaje/bitacora-00-07.md` | Esta bitácora |

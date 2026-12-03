@@ -122,7 +122,7 @@ Una migración de Clase 3 no tiene retroceso seguro sin respaldo: por eso está 
 
 ## 5. Ensayo en la réplica local
 
-El retroceso se ensaya en `manzagrafica_replica`, nunca en producción ni en `manzagrafica_local`. El ensayo de la 00-05 está en `_planificacion/10_epicas/epica-00-blindaje/evidencia-00-05.md`, parte A, y su resultado en la bitácora de la 00-05. Para repetirlo (por ejemplo en 07-04), usa los mismos pasos.
+El retroceso se ensaya en `manzagrafica_replica`, nunca en producción ni en `manzagrafica_local`. El ensayo de la 00-05 está en `../../_planificacion/10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-05.md`, parte A, y su resultado en la bitácora de la 00-05. Para repetirlo (por ejemplo en 07-04), usa los mismos pasos.
 
 ## 6. Registro de retrocesos
 

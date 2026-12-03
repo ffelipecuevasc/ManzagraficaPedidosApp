@@ -5,7 +5,7 @@
 - **Estado de la iteración:** **Terminada · verificada en producción (2026-12-01).**
 - **Versión estable vigente y destino de retroceso del próximo despliegue:** `v14.5-abono-edicion` (`a9c2c93`); previo `v5.2-consultas-por-fila` (`815a250`).
 - **Alcance de este cierre:** solo documentos. Sin código, commit, push, etiqueta, servidor, bases ni navegador. No se empezó la 14-07.
-- **Rótulos:** [local], [PA], [dicho], [captura], [inferido], como en [evidencia-14-06](../../10_epicas/epica-14-mantenimiento/evidencia-14-06.md).
+- **Rótulos:** [local], [PA], [dicho], [captura], [inferido], como en [evidencia-14-06](../../10_epicas/epica-14-mantenimiento/evidencia-14-mantenimiento/evidencia-14-06.md).
 - **Bitácoras anteriores:** [bitacora-14-06-redaccion](bitacora-14-06-redaccion.md) y [bitacora-14-06](bitacora-14-06.md) (ejecución local).
 - **Nombres de archivo:** se sigue el patrón de la 14-05 (`evidencia-XX-YY.md` en la épica y `bitacora-XX-YY-cierre.md`). No se usa `-produccion` porque no hubo un pedido de evidencia previo que responder: los datos llegaron verificados en un solo paso.
 
@@ -72,7 +72,7 @@
 
 ## Archivos de este cierre
 
-- `_planificacion/10_epicas/epica-14-mantenimiento/evidencia-14-06.md` (nuevo).
+- `../../10_epicas/epica-14-mantenimiento/evidencia-14-mantenimiento/evidencia-14-06.md` (nuevo).
 - Esta bitácora (nueva).
 - `iteracion-14-06-abono-al-editar-un-pedido.md`, `definicion-epica-14.md`, `auditoria-tecnica.md`, `registro-pendientes.md`.
 - `docs/operacion/despliegue.md`: **no se editó**; la fila de la sección 5 se entrega al desarrollador.

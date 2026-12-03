@@ -6,7 +6,7 @@
 
 ## Resumen
 
-El desarrollador resolvió el 2026-11-06 las ocho decisiones de la 03-05 (dichas por él; el agente no las verificó). Se registraron en la iteración con su fecha y se creó [evidencia-03-05](../../10_epicas/epica-03-integridad-transaccional/evidencia-03-05.md) con las partes A a F, comandos exactos y casillas. Se corrigió AUD-05-005 (el campo que parte en 0 es el **precio**, no la cantidad) y se anotó su cercanía con la propuesta del candado de precio. Se resolvieron o anotaron los avisos de la redacción. Esa primera ronda dejó abiertos la aprobación literal del texto del aviso, el día del despliegue y unos umbrales. **La ronda final del mismo día los cerró** (ver «Ronda final»): solo falta elegir la fuente del respaldo para refrescar la réplica (parte F1 de la evidencia).
+El desarrollador resolvió el 2026-11-06 las ocho decisiones de la 03-05 (dichas por él; el agente no las verificó). Se registraron en la iteración con su fecha y se creó [evidencia-03-05](../../10_epicas/epica-03-integridad-transaccional/evidencia-03-integridad-transaccional/evidencia-03-05.md) con las partes A a F, comandos exactos y casillas. Se corrigió AUD-05-005 (el campo que parte en 0 es el **precio**, no la cantidad) y se anotó su cercanía con la propuesta del candado de precio. Se resolvieron o anotaron los avisos de la redacción. Esa primera ronda dejó abiertos la aprobación literal del texto del aviso, el día del despliegue y unos umbrales. **La ronda final del mismo día los cerró** (ver «Ronda final»): solo falta elegir la fuente del respaldo para refrescar la réplica (parte F1 de la evidencia).
 
 ## Archivos creados o modificados
 

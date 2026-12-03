@@ -89,11 +89,11 @@ Ambas quedaron registradas en `registro-pendientes.md`, sección 3.
 
 | Archivo | Cambio |
 | :------ | :----- |
-| `_planificacion/10_epicas/epica-01-observabilidad/evidencia-01-05.md` | Resultados del desarrollador integrados |
+| `../../10_epicas/epica-01-observabilidad/evidencia-01-observabilidad/evidencia-01-05.md` | Resultados del desarrollador integrados |
 | `_planificacion/10_epicas/epica-01-observabilidad/iteracion-01-05-admin-registros.md` | Terminada; criterio de la revisión manual marcado |
 | `_planificacion/99_bitacora/epica-01-observabilidad/bitacora-01-05.md` | Estado final, revisión manual y observación de los 360 px |
 | `_planificacion/10_epicas/epica-01-observabilidad/iteracion-01-06-despliegue-validacion.md` | Reescrita |
-| `_planificacion/10_epicas/epica-01-observabilidad/evidencia-01-06.md` | Nuevo |
+| `../../10_epicas/epica-01-observabilidad/evidencia-01-observabilidad/evidencia-01-06.md` | Nuevo |
 | `_planificacion/10_epicas/epica-01-observabilidad/definicion-epica-01.md` | Estados y decisión del error controlado |
 | `_planificacion/00_producto/registro-pendientes.md` | Cierre de 01-05, decisión cerrada, 2 abiertas e historial |
 

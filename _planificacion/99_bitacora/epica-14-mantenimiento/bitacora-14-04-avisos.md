@@ -52,7 +52,7 @@ El desarrollador informó el 2026-11-28 los avisos al dueño y las respuestas de
 
 | Archivo | Cambio |
 | :------ | :----- |
-| `_planificacion/10_epicas/epica-14-mantenimiento/evidencia-14-04.md` | Estado; A0, filas 3, 3b, 4 y 5; contenido del aviso; desviación 2; «Qué no consta» |
+| `../../10_epicas/epica-14-mantenimiento/evidencia-14-mantenimiento/evidencia-14-04.md` | Estado; A0, filas 3, 3b, 4 y 5; contenido del aviso; desviación 2; «Qué no consta» |
 | `_planificacion/99_bitacora/epica-14-mantenimiento/bitacora-14-04-cierre.md` | Pendientes abiertos y desviación 3: lo reemplazado, tachado |
 | `_planificacion/10_epicas/epica-14-mantenimiento/iteracion-14-04-rut-del-cliente-y-folio-de-cotizacion.md` | Nota en «Resultado del cierre» |
 | `_planificacion/10_epicas/epica-14-mantenimiento/definicion-epica-14.md` | Próximo hito y fila de la 14-05 |

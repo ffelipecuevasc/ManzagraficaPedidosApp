@@ -14,11 +14,11 @@ Es la bitácora nueva que pide la regla 5.4 de `_planificacion/README.md`: [bita
 
 | Archivo | Cambio |
 | :------ | :----- |
-| `_planificacion/10_epicas/epica-00-blindaje/evidencia-00-07.md` | Partes A a C completas, nota fechada, fecha de la parte D (2026-11-11) y respuesta del desarrollador |
+| `../../10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-07.md` | Partes A a C completas, nota fechada, fecha de la parte D (2026-11-11) y respuesta del desarrollador |
 | `_planificacion/10_epicas/epica-00-blindaje/iteracion-00-07-correcciones-tempranas-ii.md` | Estado «En revisión (desplegada el 2026-11-04 como `v0.3-doble-envio`; falta la medición del 2026-11-11)»; dos criterios de producción marcados y el de la semana sin marcar |
 | `docs/operacion/despliegue.md` | Sección 5: fila de `v0.3-doble-envio`. Sección 3: advertencia sobre el checkout de ramas (en 3.2) y, en 3.6, regla de la hora de una recarga y comando para detectar reinicios (decisión 2 y 5) |
 | `docs/operacion/respaldo.md` | Sección 6: la fila del respaldo de las 00:12:37 dice que se descargó desde Files y que la descarga automática se cortó |
-| `_planificacion/10_epicas/epica-01-observabilidad/evidencia-01-09.md` | Ventana del incidente «VERIFICADA» y descarga de E2 «desde Files» |
+| `../../10_epicas/epica-01-observabilidad/evidencia-01-observabilidad/evidencia-01-09.md` | Ventana del incidente «VERIFICADA» y descarga de E2 «desde Files» |
 | `_planificacion/00_producto/auditoria-tecnica.md` | Notas fechadas de AUD-03-002, AUD-04-004, AUD-01-003 y AUD-01-020, sin reescribir hallazgos |
 | `_planificacion/00_producto/registro-pendientes.md` | Iteración activa, próximo hito, fechas vigentes, fila de la 00-07, seguimiento de `robots.txt` e historial |
 | `_planificacion/10_epicas/epica-03-integridad-transaccional/definicion-epica-03.md` | Nota fechada con la decisión 1; alcance sin cambios |

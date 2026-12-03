@@ -18,7 +18,7 @@ Las bitácoras entregadas **no se editan** (`_planificacion/README.md`, 5.4); es
 | [bitacora-05-00-correccion](bitacora-05-00-correccion.md) | Corrección de esa evidencia (atípico aparte, desconexiones atribuidas, PDF, acceso, CPU) | Entregada; **superada** en las cifras de arranques por esta |
 | [bitacora-05-00-fabrica](bitacora-05-00-fabrica.md) y [consultas-fabrica-05-00.txt](consultas-fabrica-05-00.txt) | Script y consultas por pantalla en modo fábrica | Entregada |
 | [bitacora-05-00-replica](bitacora-05-00-replica.md) y [consultas-replica-05-00.txt](consultas-replica-05-00.txt) | Consultas por pantalla sobre la réplica (paso 7) | Entregada |
-| [evidencia-05-00](../../10_epicas/epica-05-rendimiento/evidencia-05-00.md) | Partes A a F con las respuestas del desarrollador | Documento vivo, corregido |
+| [evidencia-05-00](../../10_epicas/epica-05-rendimiento/evidencia-05-rendimiento/evidencia-05-00.md) | Partes A a F con las respuestas del desarrollador | Documento vivo, corregido |
 | [iteracion-05-00](../../10_epicas/epica-05-rendimiento/iteracion-05-00-medicion-inicial-del-servidor.md) | La iteración | Documento vivo |
 | [linea-base-produccion](../../00_producto/linea-base-produccion.md), sección 10 | Cifras de producción | Documento vivo, corregido |
 
@@ -154,7 +154,7 @@ Todos con gravedad **propuesta** (RDA-022); la decide el desarrollador. Detalle 
 | Archivo | Cambio |
 | :------ | :----- |
 | `_planificacion/99_bitacora/epica-05-rendimiento/bitacora-05-00.md` | Nuevo (este archivo) |
-| `_planificacion/10_epicas/epica-05-rendimiento/evidencia-05-00.md` | Cobertura, denominadores, arranques y el 499 de 5,51 s |
+| `../../10_epicas/epica-05-rendimiento/evidencia-05-rendimiento/evidencia-05-00.md` | Cobertura, denominadores, arranques y el 499 de 5,51 s |
 | `_planificacion/10_epicas/epica-05-rendimiento/iteracion-05-00-medicion-inicial-del-servidor.md` | Estado de los criterios y cifras de arranques |
 | `_planificacion/10_epicas/epica-05-rendimiento/definicion-epica-05.md` | Cifras de arranques y estado |
 | `_planificacion/00_producto/linea-base-produccion.md` | Sección 10: arranques, denominadores, cobertura y referencia |

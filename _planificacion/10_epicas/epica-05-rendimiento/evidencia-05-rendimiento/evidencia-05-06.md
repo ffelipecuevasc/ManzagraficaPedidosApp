@@ -2,10 +2,10 @@
 
 - **Fecha del pedido:** 2026-12-01 (hora de Chile)
 - **Pedido por:** Claude Code (Opus 5.5), para que el desarrollador la complete. El agente consolida la respuesta en la bitácora de cierre.
-- **Iteración:** [05-06](iteracion-05-06-medicion-final-del-servidor.md). **Sin despliegue ni etiqueta** (D2 = A). ~~**Estado: Pendiente de respuesta** (partes A y B).~~ ~~**Estado (2026-12-01, 22:29): parte A informada; parte B pendiente**~~ **Estado (2026-12-03): partes A y B informadas; iteración `Terminada`** (lectura ≈ 10:10 UTC del 2026-12-03 [inferido]). Antes decía: parte B pendiente (~~una lectura entre el 2026-12-08 y el 2026-12-13~~ **cambio del 2026-12-01:** una sola lectura el 2026-12-02 al cierre del día laboral, hora de Chile).
+- **Iteración:** [05-06](../iteracion-05-06-medicion-final-del-servidor.md). **Sin despliegue ni etiqueta** (D2 = A). ~~**Estado: Pendiente de respuesta** (partes A y B).~~ ~~**Estado (2026-12-01, 22:29): parte A informada; parte B pendiente**~~ **Estado (2026-12-03): partes A y B informadas; iteración `Terminada`** (lectura ≈ 10:10 UTC del 2026-12-03 [inferido]). Antes decía: parte B pendiente (~~una lectura entre el 2026-12-08 y el 2026-12-13~~ **cambio del 2026-12-01:** una sola lectura el 2026-12-02 al cierre del día laboral, hora de Chile).
 - **Para comparar con:** [evidencia-05-00](evidencia-05-00.md) y `linea-base-produccion.md`, sección 10.
 
-> **Privacidad (AUD-04-003, `AGENTS.md` 7.4):** solo conteos, horas, códigos, tiempos y rutas con `N`. **Ninguna IP, ninguna cadena de consulta, ninguna línea cruda del registro.** Los comandos de abajo ya imprimen así; aun así, mira la salida antes de pegarla.
+> **Privacidad (AUD-04-003, `../../../../AGENTS.md` 7.4):** solo conteos, horas, códigos, tiempos y rutas con `N`. **Ninguna IP, ninguna cadena de consulta, ninguna línea cruda del registro.** Los comandos de abajo ya imprimen así; aun así, mira la salida antes de pegarla.
 >
 > **Terminales:** **[PA · Bash]** consola Bash de PythonAnywhere; **[PC · PowerShell 7]** raíz del repositorio con `.venv`; **[PA · Panel]** Dashboard.
 >
@@ -36,7 +36,7 @@ python scripts/diagnostico/consultas_por_pagina.py --replica --salida _planifica
 Remove-Item Env:DB_NAME
 ```
 
-Si tu `.env` define `DATABASE_URL`, esa variable manda sobre `DB_NAME`: corre el script con `DATABASE_URL` vacía solo en esa sesión (`$env:DATABASE_URL = ""` antes y `Remove-Item Env:DATABASE_URL` después), como hace el comando del servidor de pruebas de `AGENTS.md`, sección 5 [inferido: no consta cómo se corrió en la 05-00].
+Si tu `../../../../.env` define `DATABASE_URL`, esa variable manda sobre `DB_NAME`: corre el script con `DATABASE_URL` vacía solo en esa sesión (`$env:DATABASE_URL = ""` antes y `Remove-Item Env:DATABASE_URL` después), como hace el comando del servidor de pruebas de `AGENTS.md`, sección 5 [inferido: no consta cómo se corrió en la 05-00].
 
 | Dato | Respuesta |
 | :--- | :-------- |
@@ -80,7 +80,7 @@ DESDE_CL="2026-12-01 14:11:37"
 ls -tr "$S"* | while read -r f; do zcat -f "$f"; done | grep -a 'Starting uWSGI' | awk -v d="$DESDE_CL" 'substr($0, 1, 19) >= d { b = "sin_banner"; if (match($0, /on \[[^]]*\]/)) b = substr($0, RSTART + 4, RLENGTH - 5); print substr($0, 1, 19) " | banner_utc=" b }'
 ```
 
-Imprime una línea por arranque: el **prefijo** (Chile) y la hora **UTC** del banner. Nada más (sin IP ni `pid`). **Probado [local]** con un `server.log` inventado, rotado y comprimido, con IP y `pid` falsos: 2 arranques, 0 IP. Luego, el comando de la sección 5 de `docs/operacion/arranque-en-frio.md` con el mismo `DESDE_CL` (`aplicacion_lista` y `ready_in` de cada arranque).
+Imprime una línea por arranque: el **prefijo** (Chile) y la hora **UTC** del banner. Nada más (sin IP ni `pid`). **Probado [local]** con un `server.log` inventado, rotado y comprimido, con IP y `pid` falsos: 2 arranques, 0 IP. Luego, el comando de la sección 5 de `../../../../docs/operacion/arranque-en-frio.md` con el mismo `DESDE_CL` (`aplicacion_lista` y `ready_in` de cada arranque).
 
 | Dato | Respuesta |
 | :--- | :-------- |
@@ -213,4 +213,4 @@ Porcentaje de la cuota de 100 s en el Dashboard **antes** de B0 y **después** d
 | CPU (B5) | % antes y después | 0 % y 3 % (3,41 s) [consola] |
 | Descargas de PDF en la ventana | — | Ninguna [consola] |
 
-**Estado (2026-12-03): partes A y B informadas.** Cierre en [bitacora-05-06-cierre](../../99_bitacora/epica-05-rendimiento/bitacora-05-06-cierre.md).
+**Estado (2026-12-03): partes A y B informadas.** Cierre en [bitacora-05-06-cierre](../../../99_bitacora/epica-05-rendimiento/bitacora-05-06-cierre.md).

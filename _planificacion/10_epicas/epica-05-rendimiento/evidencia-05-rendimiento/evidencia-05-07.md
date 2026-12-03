@@ -1,6 +1,6 @@
 # Evidencia 05-07 · Tiempo del PDF de cotización
 
-- **Iteración:** [iteracion-05-07](iteracion-05-07-tiempo-del-pdf-de-cotizacion.md) · **Hallazgo:** AUD-05-033
+- **Iteración:** [iteracion-05-07](../iteracion-05-07-tiempo-del-pdf-de-cotizacion.md) · **Hallazgo:** AUD-05-033
 - **Estado:** parte A **hecha** (2026-12-01, agente, réplica local); parte B ~~opcional, pendiente~~ **hecha** (2026-12-01, desarrollador, producción).
 - **Rótulos:** [local] salida del script corrido por el agente contra la réplica en Docker; [consola] cifra entregada por el desarrollador desde producción; [cálculo] división del agente; [inferido] conclusión del agente.
 
@@ -10,7 +10,7 @@ La réplica **no reproduce la CPU ni el arranque de PythonAnywhere** (producció
 
 ## Parte A · réplica [local]
 
-Script `scripts/diagnostico/tiempo_pdf_cotizacion.py` (solo lectura, transacción que se deshace, se niega con otra base). Django 6.0.1, MySQL 8.0.46. 7 corridas por cotización; se descartan la 1 y la 2; mediana y máximo de la 3 a la 7. Las cotizaciones se identifican solo por id y número de ítems.
+Script `../../../../scripts/diagnostico/tiempo_pdf_cotizacion.py` (solo lectura, transacción que se deshace, se niega con otra base). Django 6.0.1, MySQL 8.0.46. 7 corridas por cotización; se descartan la 1 y la 2; mediana y máximo de la 3 a la 7. Las cotizaciones se identifican solo por id y número de ítems.
 
 **Importación de WeasyPrint** (primera vez en el proceso): **709 ms** [local] (en una corrida anterior del mismo script, 880 ms [local]).
 
@@ -94,6 +94,6 @@ Ordenadas por tiempo dentro de cada grupo, no por fecha: **las fechas no se entr
 Qué traer, solo conteos y tiempos (sin ids de cotización ni cadenas de consulta):
 
 1. La **ruta exacta** de las 15 descargas (`/cotizaciones/N/pdf/`, normalizada).
-2. De esas descargas, **cuántas fueron la primera petición tras un `Starting uWSGI`** (método de `docs/operacion/arranque-en-frio.md`) y la mediana de cada grupo (primera tras arranque / en caliente).
+2. De esas descargas, **cuántas fueron la primera petición tras un `Starting uWSGI`** (método de `../../../../docs/operacion/arranque-en-frio.md`) y la mediana de cada grupo (primera tras arranque / en caliente).
 
 Si las descargas «en caliente» siguen sobre 2 s, el costo es CPU de WeasyPrint en el plan gratuito y solo se baja con una iteración aparte (D5) que cambie cómo se genera el PDF, con RDA.

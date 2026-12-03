@@ -17,7 +17,7 @@
 | :------ | :----- |
 | `docs/operacion/despliegue.md` | Fila del despliegue en la sección 5. |
 | `docs/operacion/respaldo.md` | Fila del respaldo previo en la sección 6. |
-| `_planificacion/10_epicas/epica-00-blindaje/evidencia-00-05.md` | Las dos líneas «Revisión del agente» de la parte B. Las respuestas del desarrollador no se tocaron. |
+| `../../10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-05.md` | Las dos líneas «Revisión del agente» de la parte B. Las respuestas del desarrollador no se tocaron. |
 | `_planificacion/10_epicas/epica-00-blindaje/iteracion-00-05-protocolo-despliegue.md` | Estado Terminada y último criterio marcado. |
 | `_planificacion/10_epicas/epica-00-blindaje/iteracion-00-04-higiene-repositorio.md` | Criterio «responde 200» marcado, con la fecha del despliegue. |
 | `_planificacion/00_producto/auditoria-tecnica.md` | AUD-02-022 resuelto, AUD-02-023 nuevo y notas de la 00-05 con la propuesta. |

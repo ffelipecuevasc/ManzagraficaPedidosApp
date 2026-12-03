@@ -17,7 +17,7 @@
 | :------ | :----- |
 | `docs/operacion/despliegue.md` | Nuevo (tareas 1 a 3). |
 | `docs/operacion/retroceso.md` | Nuevo (tarea 4). |
-| `_planificacion/10_epicas/epica-00-blindaje/evidencia-00-05.md` | Nuevo (tareas 5 y 6). |
+| `../../10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-05.md` | Nuevo (tareas 5 y 6). |
 | `_planificacion/10_epicas/epica-00-blindaje/iteracion-00-05-protocolo-despliegue.md` | Estado y dos criterios marcados. |
 | `_planificacion/00_producto/registro-pendientes.md` | Estado, decisión de etiquetas e historial. |
 | `_planificacion/99_bitacora/epica-00-blindaje/bitacora-00-05.md` | Esta bitácora. |

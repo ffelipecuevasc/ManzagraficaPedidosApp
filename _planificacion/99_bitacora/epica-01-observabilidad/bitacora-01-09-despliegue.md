@@ -14,12 +14,12 @@ Es la bitácora nueva que pide la regla 5.4 de `_planificacion/README.md`: [bita
 
 | Archivo | Cambio |
 | :------ | :----- |
-| `_planificacion/10_epicas/epica-01-observabilidad/evidencia-01-09.md` | Partes B a E completas, incidente, hora de la recarga (decisión 1), ventana no verificada (decisión 4) y respuesta del desarrollador |
+| `../../10_epicas/epica-01-observabilidad/evidencia-01-observabilidad/evidencia-01-09.md` | Partes B a E completas, incidente, hora de la recarga (decisión 1), ventana no verificada (decisión 4) y respuesta del desarrollador |
 | `docs/operacion/respaldo.md` | Sección 6: fila del respaldo de E2 y nota sobre las dos horas; sección 3: ruta dañada corregida a `$env:TEMP\verificar_respaldo_v02.py` (era un carácter de control, `0x0B`, en lugar de `\v`; el archivo ya no tiene ninguno) |
 | `docs/operacion/despliegue.md` | Sección 5: fila de `v1.2-capturas` con la hora oficial. Sin tocar la fila de `v1.1-observabilidad` ni la sección 3 |
 | `_planificacion/10_epicas/epica-01-observabilidad/iteracion-01-07-marcas-visuales.md`, `iteracion-01-08-comentarios-registro.md`, `iteracion-01-09-capturas-amplias.md` | `Terminada (2026-11-04)` con su historial; cuatro criterios de la 01-09 marcados con su medición |
 | `_planificacion/10_epicas/epica-01-observabilidad/definicion-epica-01.md` | Épica `Terminada (2026-11-04)`, filas de iteraciones y sección «Cierre de la épica» |
-| `_planificacion/10_epicas/epica-00-blindaje/evidencia-00-07.md` e `iteracion-00-07-correcciones-tempranas-ii.md` | Fechas «2026-11-01» tachadas y 00-07 «sin fecha» (decisión 3); nota fechada |
+| `../../10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-07.md` e `iteracion-00-07-correcciones-tempranas-ii.md` | Fechas «2026-11-01» tachadas y 00-07 «sin fecha» (decisión 3); nota fechada |
 | `_planificacion/00_producto/auditoria-tecnica.md` | Nota fechada de AUD-04-004 (decisión 2), sin reescribir el hallazgo |
 | `_planificacion/00_producto/registro-pendientes.md` | Iteración activa y próximo hito, filas de iteraciones, las 7 líneas `root` clasificadas, decisiones de la sección 3 e historial |
 | `_planificacion/99_bitacora/epica-01-observabilidad/bitacora-01-09-despliegue.md` | Esta bitácora |

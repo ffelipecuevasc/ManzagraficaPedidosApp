@@ -14,7 +14,7 @@ Se creó `scripts/verificar_respaldo.py`, que usa solo la biblioteca estándar. 
 | :------ | :----- |
 | `scripts/verificar_respaldo.py` | Nuevo. Verificador de volcados, solo biblioteca estándar. |
 | `docs/operacion/respaldo.md` | Nuevo. Rotación, generación, descarga, verificación, almacenamiento, cadencia, retención, qué hacer si falla y registro de respaldos. |
-| `_planificacion/10_epicas/epica-00-blindaje/evidencia-00-02.md` | Nuevo. Cuatro pedidos al desarrollador. |
+| `../../10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-02.md` | Nuevo. Cuatro pedidos al desarrollador. |
 | `_planificacion/10_epicas/epica-00-blindaje/iteracion-00-02-respaldo-verificado.md` | Estado «En revisión»; decisión de 5 volcados en la tarea 3.5 y ajuste del último criterio, sin borrar el texto original. |
 | `_planificacion/00_producto/linea-base-produccion.md` | Expiración del 2026-11-20 confirmada como resultado de la renovación del 2026-10-20. |
 | `_planificacion/00_producto/registro-pendientes.md` | Estado de 00-02, decisiones resueltas y nuevas, pendiente asociado a 04-01 e historial. |

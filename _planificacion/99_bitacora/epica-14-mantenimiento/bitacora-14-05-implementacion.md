@@ -111,7 +111,7 @@ Sin migraciones, `models.py`, `settings.py`, `requirements.txt`, plantillas ni `
 
 ## Despliegue en producción (2026-11-28)
 
-**Registro documental** de lo que informó el desarrollador; el agente no tocó producción. Detalle, tablas y «Qué no consta» en [evidencia-14-05](../../10_epicas/epica-14-mantenimiento/evidencia-14-05.md). Rótulos: **[consola]** salida informada; **[dicho]** sin salida; **[inferido]** del agente. Chile = UTC−3.
+**Registro documental** de lo que informó el desarrollador; el agente no tocó producción. Detalle, tablas y «Qué no consta» en [evidencia-14-05](../../10_epicas/epica-14-mantenimiento/evidencia-14-mantenimiento/evidencia-14-05.md). Rótulos: **[consola]** salida informada; **[dicho]** sin salida; **[inferido]** del agente. Chile = UTC−3.
 
 **Estado:** desplegada, día 0 correcto, **pendiente de cierre**. La iteración sigue **En revisión** y AUD-05-025 y AUD-05-026 siguen abiertos; este registro no los cierra.
 
@@ -183,7 +183,7 @@ Estado según la iteración; los que dependen de producción esperan la evidenci
 | `pedidos/tests/ayudas.py` | `valor_que_envia_un_input_date`, `campos_input` y `valor_pintado` |
 | `docs/operacion/despliegue.md` | Sección 3.18 nueva |
 | `docs/operacion/pruebas.md` | Filas de `test_fechas.py` y de `ayudas.py` |
-| `_planificacion/10_epicas/epica-14-mantenimiento/evidencia-14-05.md` | Nuevo |
+| `../../10_epicas/epica-14-mantenimiento/evidencia-14-mantenimiento/evidencia-14-05.md` | Nuevo |
 | `_planificacion/10_epicas/epica-14-mantenimiento/iteracion-14-05-fecha-de-entrega-e-icono-de-calendario.md` | Estado y revisión |
 | `_planificacion/10_epicas/epica-14-mantenimiento/definicion-epica-14.md` | Fila de la 14-05 y próximo hito |
 | `_planificacion/00_producto/registro-pendientes.md` | Iteración activa, próximo hito, secciones 3 y 4 e historial |
