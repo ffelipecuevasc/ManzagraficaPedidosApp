@@ -79,6 +79,17 @@ GUION = re.compile(r"[^\s'\"|;&<>()]+\.(?:py|js|mjs|cjs|sh|bash|ps1)\b", re.IGNO
 REDIRECCION_ENTRADA = re.compile(r"<\s*(['\"]?)([^\s'\"|;&<>()]+)\1")
 TOKEN = re.compile(r"[^\s'\"|;&<>()]+")
 
+# Para saber si un comando EJECUTA código: se parte en segmentos (;, &, |, &&, ||, saltos de
+# línea) y se mira la primera palabra de cada uno, sin asignaciones ni prefijos como `time`.
+SEPARADORES = re.compile(r"&&|\|\||[;&|\n]")
+PREFIJOS = re.compile(r"^(?:[A-Za-z_]\w*=\S*\s+|(?:sudo|time|exec|nohup|command|env)\s+)*")
+INTERPRETE = re.compile(
+    r"^(?:[^\s'\"]*[\\/])?"
+    r"(?:python[0-9.]*|py|node|deno|bun|bash|sh|zsh|pwsh|powershell|uv|poetry|pipenv|source|\.)"
+    r"(?:\.exe)?['\"]?(?=\s|$)",
+    re.IGNORECASE,
+)
+
 MENSAJE = (
     "Bloqueado por .claude/hooks/bloquear_lectura_env.py: {motivo}. "
     "Está prohibido leer el contenido de .env y de sus variantes (AGENTS.md, sección 6). "
@@ -170,6 +181,24 @@ def busqueda_recursiva_sin_exclusion(comando: str) -> str | None:
     return None
 
 
+def ejecuta_codigo(comando: str) -> bool:
+    """True si algún segmento del comando corre un intérprete o un guion (`./x.py`, `.\\x.ps1`).
+
+    Leer el texto de un guion (`cat`, `sed`, `git diff`) no expone secretos: el código fuente
+    no guarda valores. El riesgo aparece al EJECUTARLO, porque puede imprimir lo que lee.
+    """
+    for segmento in SEPARADORES.split(comando):
+        inicio = PREFIJOS.sub("", segmento.strip().lstrip("('\""))
+        if not inicio:
+            continue
+        if INTERPRETE.match(inicio):
+            return True
+        primero = TOKEN.match(inicio)
+        if primero and GUION.fullmatch(primero.group(0)):
+            return True
+    return False
+
+
 def revisar_comando(comando: str, cwd: str, es_powershell: bool) -> str | None:
     limpio = sin_exclusiones(comando)
     if menciona_env(limpio):
@@ -186,10 +215,13 @@ def revisar_comando(comando: str, cwd: str, es_powershell: bool) -> str | None:
             return "el comando lee variables de entorno de PowerShell (env:)"
     if CODIGO_EN_LINEA.search(comando) and LECTURA_DE_SECRETOS.search(comando):
         return "el código en línea lee variables de entorno o secretos"
-    rutas = GUION.findall(comando) + [m.group(2) for m in REDIRECCION_ENTRADA.finditer(comando)]
-    for ruta in rutas:
-        if guion_lee_secretos(ruta.strip("'\""), cwd):
-            return f"el guion `{ruta}` lee .env, variables de entorno o secretos"
+    # Solo se revisa el contenido de los guiones cuando el comando ejecuta código. Si ejecuta
+    # algo, se revisan TODOS los guiones nombrados (cubre `cat x.py | python -`).
+    if ejecuta_codigo(comando):
+        rutas = GUION.findall(comando) + [m.group(2) for m in REDIRECCION_ENTRADA.finditer(comando)]
+        for ruta in rutas:
+            if guion_lee_secretos(ruta.strip("'\""), cwd):
+                return f"el guion `{ruta}` lee .env, variables de entorno o secretos"
     return busqueda_recursiva_sin_exclusion(comando)
 
 
