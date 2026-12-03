@@ -2,7 +2,7 @@
 
 - **Fecha del pedido:** 2026-12-01 (hora de Chile)
 - **Pedido por:** Claude Code (Opus 5.5), para que el desarrollador la complete. El agente consolida la respuesta en la bitácora de cierre.
-- **Iteración:** [05-06](iteracion-05-06-medicion-final-del-servidor.md). **Sin despliegue ni etiqueta** (D2 = A). ~~**Estado: Pendiente de respuesta** (partes A y B).~~ **Estado (2026-12-01, 22:29): parte A informada; parte B pendiente** (~~una lectura entre el 2026-12-08 y el 2026-12-13~~ **cambio del 2026-12-01:** una sola lectura el 2026-12-02 al cierre del día laboral, hora de Chile).
+- **Iteración:** [05-06](iteracion-05-06-medicion-final-del-servidor.md). **Sin despliegue ni etiqueta** (D2 = A). ~~**Estado: Pendiente de respuesta** (partes A y B).~~ ~~**Estado (2026-12-01, 22:29): parte A informada; parte B pendiente**~~ **Estado (2026-12-03): partes A y B informadas; iteración `Terminada`** (lectura ≈ 10:10 UTC del 2026-12-03 [inferido]). Antes decía: parte B pendiente (~~una lectura entre el 2026-12-08 y el 2026-12-13~~ **cambio del 2026-12-01:** una sola lectura el 2026-12-02 al cierre del día laboral, hora de Chile).
 - **Para comparar con:** [evidencia-05-00](evidencia-05-00.md) y `linea-base-produccion.md`, sección 10.
 
 > **Privacidad (AUD-04-003, `AGENTS.md` 7.4):** solo conteos, horas, códigos, tiempos y rutas con `N`. **Ninguna IP, ninguna cadena de consulta, ninguna línea cruda del registro.** Los comandos de abajo ya imprimen así; aun así, mira la salida antes de pegarla.
@@ -84,10 +84,10 @@ Imprime una línea por arranque: el **prefijo** (Chile) y la hora **UTC** del ba
 
 | Dato | Respuesta |
 | :--- | :-------- |
-| `git describe --tags --exact-match` | Pendiente |
-| Arranques: prefijo y `banner_utc` de cada uno | Pendiente |
-| Diferencia prefijo − banner (esperada: −3 h exactas; anota si hay segundos de diferencia) | Pendiente |
-| `aplicacion_lista` y `ready_in` por arranque; ¿con clic de recarga? | Pendiente |
+| `git describe --tags --exact-match` | **`v14.5-abono-edicion`** [consola]. La 14-07 no desplegó antes de la lectura [inferido: no aparece ningún arranque con otra etiqueta y la versión es la misma] |
+| Arranques: prefijo y `banner_utc` de cada uno | **3** [consola]: 2026-12-01 14:11:37 / 17:11:35 (05-02) · 2026-12-01 20:14:07 / 23:14:06 (14-06) · **2026-12-02 10:22:15 / 13:22:13 (suelto, sin despliegue)** |
+| Diferencia prefijo − banner (esperada: −3 h exactas; anota si hay segundos de diferencia) | **−3 h, con el prefijo 1 a 2 s después del banner** (+2 s, +1 s, +2 s) [cálculo]. Confirma: prefijo de `server.log` en hora de Chile, banner en UTC. La ventana real parte en **17:11:35 UTC** (banner); el filtro usó 17:11:37: los 2 s de diferencia caen en el arranque [inferido] |
+| `aplicacion_lista` y `ready_in` por arranque; ¿con clic de recarga? | **No informado** (ningún arranque). Por eso el arranque suelto no se clasifica como «con clic» o «solo» |
 
 ### B1. Función de lectura de `access.log` con filtro de fecha UTC
 
@@ -119,6 +119,8 @@ echo "$A" | head -n 3
 Mira las 3 líneas antes de seguir: deben verse como `2026-12-01 17:12:05 GET /pedidos/lista/ 200 0.105`. Si sale vacío o distinto, **detente y avísame** (el formato de la línea real no consta en ningún documento; el filtro usa el mismo patrón que los comandos de la 05-00, que sí funcionaron).
 
 **Probado [local]** (2026-12-01, GNU Awk 5.0.0) con un `access.log` inventado: activo, rotado `.1` y rotado `.2.gz`; IPv4 e IPv6 falsas; cadenas de consulta con nombre y teléfono falsos; ids anidados (`/N/N/pdf/`); una línea 1 s antes del borde y otra justo en el borde; cambio de mes y de año; una línea basura. Resultado: 7 de 7 líneas esperadas, en orden, la del borde incluida y la anterior excluida; **0 IP, 0 `?`, 0 texto de consulta**. Mismo `awk` sin extensiones de GNU (sin `asort`); no consta si el del servidor es igual.
+
+**Resultado B1 (2026-12-03):** la función corrió y las cifras de B2 salen de ella [consola]. La muestra de 3 líneas no se pegó (como pedía la privacidad); que «se vea como el ejemplo» queda **no informado** de forma explícita [inferido: B2 entrega cifras coherentes por ruta].
 
 ### B2. Resumen de las siete pantallas y desconexiones
 
@@ -153,6 +155,22 @@ echo "--- mayores de 2 s (UTC)"; echo "$A" | awk '$6 != "-" && $6 + 0 > 2 {print
 - **Mismo método que la 05-00:** `TOTAL` sin estáticos, `favicon` ni `robots.txt` (B1); tiempos solo de respuestas 200; mediana y p95 con la fórmula de `rt()` (C4). **D4:** con n < 20 imprime `no_comparable` en p95 y máximo.
 - **Probado [local]** sobre el mismo log inventado más 25 respuestas del listado: `TOTAL` 31, mediana 0,130 y p95 0,240 (cuadran con el cálculo a mano), el `POST` del formulario no cuenta como pantalla y las pantallas sin datos dicen `sin_datos`.
 
+**Resultado B2 [consola; lectura ≈ 10:10 UTC del 2026-12-03, hora inferida]:** `TOTAL` **457 peticiones, 3 respuestas 499**.
+
+| Pantalla | Peticiones | 499 | n200 | Mediana (s) | p95 (s) | Máx (s) |
+| :------- | ---------: | --: | ---: | ----------: | ------: | ------: |
+| Detalle de pedido | 136 | 0 | 136 | 0,111 | 0,295 | 0,464 |
+| Listado | 106 | 1 | 105 | 0,154 | 0,735 | 6,905 |
+| Trabajo semanal | 21 | 0 | 21 | 0,120 | 0,312 | 0,658 |
+| Panel | 9 | 0 | 9 | 0,213 | no comparable | no comparable |
+| Formulario de pago con pedido | 13 | 0 | 13 | 0,140 | no comparable | no comparable |
+| Formulario de pago sin pedido | 0 | 0 | 0 | sin datos | — | — |
+| Estadísticas de pagos | 0 | 0 | 0 | sin datos | — | — |
+| Detalle de pago | 0 | 0 | 0 | sin datos | — | — |
+
+- **499 por ruta:** 2 × `GET /pedidos/nuevo/` (fuera de las siete pantallas) y 1 × `GET /pedidos/lista/` [consola]. **3 < 20: no concluyente** (umbral de la 05-00).
+- **Mayores de 2 s (UTC):** `POST /accounts/login/` 302, 2,036 s, 2026-12-01 23:16:02 (dos minutos después del arranque de la 14-06; patrón de AUD-05-034) · `GET /pedidos/lista/` **499, 8,276 s**, 2026-12-02 13:22:15 · `GET /pedidos/lista/` **200, 6,905 s**, 13:22:16 [consola]. Los dos del listado llegan 2 a 3 s después del banner del arranque suelto (13:22:13): **caen en un arranque** [cálculo]; que el 200 sea el reintento del 499 es [inferido].
+
 ### B3. Desconexiones en `server.log` desde la ventana (hora de Chile)
 
 ```bash
@@ -160,6 +178,8 @@ ls -tr "$S"* | while read -r f; do zcat -f "$f"; done | awk -v d="$DESDE_CL" '/^
 ```
 
 Es el C2 de la 05-00 con el filtro `DESDE_CL`. Imprime solo fecha y conteos.
+
+**Resultado B3 [consola]:** `2026-12-02 broken_pipe=3 sigpipe=3 write_error=3`; ninguna línea del 2026-12-01 desde la ventana. n < 20: **no concluyente**. Que las 3 correspondan a los 3 × 499 de B2 es [inferido] (mismo día, mismo número).
 
 ### B4. Registro más antiguo que queda (para AUD-05-035, D6)
 
@@ -169,21 +189,28 @@ f=$(ls -tr "$S"* | head -n 1); zcat -f "$f" | grep -aEm1 '^20[0-9]{2}-' | cut -c
 
 Si la fecha es posterior al 2026-10-27, los arranques de ese día ya no se pueden leer y AUD-05-035 queda propuesto como **«no verificable»**.
 
+**Resultado B4 [consola]:** `server.log` más antiguo **2026-01-14 02:35:55** (hora de Chile); `access.log` más antiguo **2026-11-01 18:24:22 UTC**. `server.log` sí cubre el 2026-10-27, pero **`access.log` empieza después del 2026-10-27**: sin las peticiones de ese día no se puede ver si alguien recargó la página. AUD-05-035 se propone **«no verificable»**, sin cerrarlo. Además, **la ventana de la 05-00 (desde el 2026-10-28) ya no se puede releer completa** en `access.log` [cálculo].
+
 ### B5. CPU · [PA · Panel]
 
 Porcentaje de la cuota de 100 s en el Dashboard **antes** de B0 y **después** de B4.
+
+**Resultado B5 [consola]:** **0 % (0 s) antes · 3 % (3,41 s) después**. Es un tope (incluye la app web), menor que el 5 % de la 05-00.
 
 ## Qué informar al agente
 
 | Dato | Formato | Respuesta |
 | :--- | :------ | :-------- |
-| Fecha y hora de la lectura (prevista: 2026-12-02, cierre del día laboral; ~~2026-12-08 a 2026-12-13~~) | Chile y UTC | Pendiente |
-| ¿La 14-07 desplegó antes de leer? ¿Toca alguna de las siete pantallas? | Sí/no y etiqueta | Pendiente |
-| Versión (B0) | Etiqueta | Pendiente |
-| Arranques (B0) | Prefijo, `banner_utc`, `aplicacion_lista`, `ready_in`, con o sin clic | Pendiente |
-| Muestra de `access_desde` (B1) | «Se ve como el ejemplo: sí/no» (no pegues las líneas) | Pendiente |
-| `TOTAL` y las ocho líneas de `pantalla` (B2) | Tal cual salen | Pendiente |
-| 499 por ruta y mayores de 2 s (B2) | Tal cual salen | Pendiente |
-| Desconexiones por día (B3) | Tal cual salen | Pendiente |
-| Registro más antiguo (B4) | Fecha y hora | Pendiente |
-| CPU (B5) | % antes y después | Pendiente |
+| Fecha y hora de la lectura (prevista: 2026-12-02, cierre del día laboral; ~~2026-12-08 a 2026-12-13~~) | Chile y UTC | **≈ 10:10 UTC del 2026-12-03 (≈ 07:10 de Chile)** [inferido, no se anotó la hora exacta]. Fue al día siguiente de lo previsto. Ventana ≈ 1,71 días [cálculo] |
+| ¿La 14-07 desplegó antes de leer? ¿Toca alguna de las siete pantallas? | Sí/no y etiqueta | **No** desplegó: la versión sigue siendo `v14.5-abono-edicion` [consola] |
+| Versión (B0) | Etiqueta | `v14.5-abono-edicion` [consola] |
+| Arranques (B0) | Prefijo, `banner_utc`, `aplicacion_lista`, `ready_in`, con o sin clic | 3 arranques con prefijo y banner [consola]; `aplicacion_lista`, `ready_in` y clic: **no informado** |
+| Muestra de `access_desde` (B1) | «Se ve como el ejemplo: sí/no» (no pegues las líneas) | **No informado** |
+| `TOTAL` y las ocho líneas de `pantalla` (B2) | Tal cual salen | 457 y 3 × 499; tabla de B2 [consola] |
+| 499 por ruta y mayores de 2 s (B2) | Tal cual salen | 2 nuevo pedido, 1 listado; 3 respuestas sobre 2 s (B2) [consola] |
+| Desconexiones por día (B3) | Tal cual salen | 2026-12-02: 3 / 3 / 3 [consola] |
+| Registro más antiguo (B4) | Fecha y hora | `server.log` 2026-01-14 02:35:55; `access.log` 2026-11-01 18:24:22 UTC [consola] |
+| CPU (B5) | % antes y después | 0 % y 3 % (3,41 s) [consola] |
+| Descargas de PDF en la ventana | — | Ninguna [consola] |
+
+**Estado (2026-12-03): partes A y B informadas.** Cierre en [bitacora-05-06-cierre](../../99_bitacora/epica-05-rendimiento/bitacora-05-06-cierre.md).

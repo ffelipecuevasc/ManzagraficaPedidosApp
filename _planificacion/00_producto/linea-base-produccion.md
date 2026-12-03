@@ -232,3 +232,21 @@ Ventana: 2026-10-28 a 2026-11-30 (`access.log` en UTC, `server.log` en hora de C
 | Acceso: `POST` rechazado (200) | n = 26 · mediana 1,18 s · máximo 2,50 s | 2026-11-30 | Consola (`access.log`) |
 | Acceso: `POST` rechazados sobre el total de `POST` | 26 de 36 (72 %) | 2026-11-30 | Consola; porcentaje: cálculo |
 | Respuestas 502 en la ventana | 1 | 2026-11-30 | Consola (`access.log`) |
+
+### Medición final (05-06) · ventana desde 2026-12-01 17:11:35 UTC, ≈ 1,71 días, `v14.5-abono-edicion`
+
+Lectura ≈ 10:10 UTC del 2026-12-03 [inferido]. Mismo método que la 05-00; mediana siempre, p95 y máximo solo con n ≥ 20 (D4). Detalle en [bitacora-05-06-cierre](../99_bitacora/epica-05-rendimiento/bitacora-05-06-cierre.md).
+
+| Métrica | 05-00 | 05-06 | Fecha de medición | Fuente |
+| :------ | :---- | :---- | :---------------- | :----- |
+| Peticiones (sin estáticos) · 499 | 3.518 · 16 | 457 · 3 (2 nuevo pedido, 1 listado); no concluyente | 2026-12-03 | Consola (`access.log`) |
+| Detalle de pedido: mediana · p95 · máx (n) | 0,114 · 0,392 · 2,2 (969) | 0,111 · 0,295 · 0,464 (136) | 2026-12-03 | Consola |
+| Listado | 0,105 · 0,827 · 5,659 (884) | 0,154 · 0,735 · 6,905 (105); diferencia de mediana observada, no concluyente | 2026-12-03 | Consola |
+| Trabajo semanal | 0,145 · 0,739 · 1,906 (144) | 0,120 · 0,312 · 0,658 (21) | 2026-12-03 | Consola |
+| Panel | 0,442 · 1,792 · 5,288 (62) | 0,213 · no comparable (9) | 2026-12-03 | Consola |
+| Formulario de pago con pedido | parte de 0,120 · 1,114 · 6,643 (87, suma) | 0,140 · no comparable (13) | 2026-12-03 | Consola |
+| Estadísticas, detalle de pago, formulario sin pedido | 1 · 3 · 7 peticiones | 0 peticiones (sin datos) | 2026-12-03 | Consola |
+| Arranques en la ventana | 35 | 3 (05-02, 14-06 y uno suelto el 2026-12-02 13:22:13 UTC); `aplicacion_lista` no informado | 2026-12-03 | Consola (`server.log`) |
+| Desconexiones en `server.log` | — | 2026-12-02: 3 / 3 / 3 (broken pipe / SIGPIPE / write error) | 2026-12-03 | Consola |
+| CPU del Dashboard | 0 % · 5 % | 0 % · 3 % (3,41 s) | 2026-12-03 | Panel |
+| `access.log` más antiguo | — | 2026-11-01 18:24:22 UTC (la ventana de la 05-00 ya no se puede releer completa) | 2026-12-03 | Consola |

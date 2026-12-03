@@ -1,7 +1,7 @@
 # Iteración 05-06 · Medición final del servidor
 
 - **Épica:** 05 · Rendimiento del servidor
-- **Estado:** ~~**Pendiente (redactada el 2026-12-01; decisiones D1 a D7 abiertas, `PENDIENTE_DESARROLLADOR`).**~~ **En curso (2026-12-01, noche).** D1 a D7 resueltas por el desarrollador (sección «Decisiones resueltas»). Hecho en local: filtro de fecha UTC y comandos de producción probados con registros inventados ([evidencia-05-06](evidencia-05-06.md)), corrección de `arranque-en-frio.md`. ~~**Falta:** la réplica de día (parte A, no se corrió: era de noche) y la lectura~~ **Parte A informada (2026-12-01, 22:29, corrida de noche; [bitácora](../../99_bitacora/epica-05-rendimiento/bitacora-05-06-parte-a.md)); el panel no es comparable y su repetición de día es opcional. Falta** la lectura de producción (parte B, una sola vez ~~entre el 2026-12-08 y el 2026-12-13~~ el **2026-12-02 al cierre del día laboral**, hora de Chile; cambio del 2026-12-01 [dicho]). Bitácoras: [análisis](../../99_bitacora/epica-05-rendimiento/bitacora-05-06-analisis.md), [ejecución local](../../99_bitacora/epica-05-rendimiento/bitacora-05-06.md).
+- **Estado:** **Terminada (2026-12-03), sin despliegue** (D2 = A). Parte B leída ≈ 10:10 UTC del 2026-12-03 [inferido]; cierre en [bitacora-05-06-cierre](../../99_bitacora/epica-05-rendimiento/bitacora-05-06-cierre.md). Lo que sigue es el estado anterior, que se conserva: ~~**Pendiente (redactada el 2026-12-01; decisiones D1 a D7 abiertas, `PENDIENTE_DESARROLLADOR`).**~~ **En curso (2026-12-01, noche).** D1 a D7 resueltas por el desarrollador (sección «Decisiones resueltas»). Hecho en local: filtro de fecha UTC y comandos de producción probados con registros inventados ([evidencia-05-06](evidencia-05-06.md)), corrección de `arranque-en-frio.md`. ~~**Falta:** la réplica de día (parte A, no se corrió: era de noche) y la lectura~~ **Parte A informada (2026-12-01, 22:29, corrida de noche; [bitácora](../../99_bitacora/epica-05-rendimiento/bitacora-05-06-parte-a.md)); el panel no es comparable y su repetición de día es opcional. Falta** la lectura de producción (parte B, una sola vez ~~entre el 2026-12-08 y el 2026-12-13~~ el **2026-12-02 al cierre del día laboral**, hora de Chile; cambio del 2026-12-01 [dicho]). Bitácoras: [análisis](../../99_bitacora/epica-05-rendimiento/bitacora-05-06-analisis.md), [ejecución local](../../99_bitacora/epica-05-rendimiento/bitacora-05-06.md).
 - **Origen:** segunda mitad de la subfase 5.6 del plan; alcance 6 y criterio de término de la épica [doc].
 - **Tipo:** medición y documentación. **Sin código de la aplicación, sin migración** [inferido de D2 = A; ver D2].
 - **Depende de:** 05-00, 05-01, 05-02, 05-03 y 05-07 `Terminadas` [doc]. **Orden con la 14-07:** ~~ver D7~~ la 05-06 va antes (D7, decisión del desarrollador).
@@ -54,7 +54,7 @@ Repetir la medición de la 05-00 con el mismo método, las mismas tres vistas y 
 
 | # | Decisión | Efecto |
 | :- | :------- | :----- |
-| D1 | **B**, por vista intervenida | Reducción medida donde hubo cambio; «sin empeoramiento» en listado y trabajo semanal, con la medición de la 05-02 y la 05-03 |
+| D1 | **B**, por vista intervenida | Reducción medida donde hubo cambio; ~~«sin empeoramiento» en listado y trabajo semanal~~ **(2026-12-03, D8) comparación con el mismo método en listado y trabajo semanal**, con la medición de la 05-02 y la 05-03. **D8:** el listado da una diferencia observada, no concluyente; D1 = B se cierra con salvedad para el listado |
 | D2 | **A**, solo medición | Sin respaldo, etiqueta ni despliegue |
 | D3 | La ventana parte del **último despliegue que toque las siete pantallas** | Es la 05-02: 14:11:37 Chile = 17:11:37 UTC del 2026-12-01. La 14-06 no las toca [código, `git diff --stat`]. Una sola lectura ~~entre el 2026-12-08 y el 2026-12-13~~ el **2026-12-02 al cierre del día laboral** (cambio del 2026-12-01 [dicho]; ninguna regla fija la fecha: RDA-021 admite la lectura a demanda y «no concluyente» con pocos datos) |
 | D4 | Mediana siempre; p95 y máximo solo con n ≥ 20 | Implementado en el comando `pantalla` de la evidencia |
@@ -62,17 +62,19 @@ Repetir la medición de la 05-00 con el mismo método, las mismas tres vistas y 
 | D6 | Entran la corrección de `arranque-en-frio.md` y la comparación UTC; el PDF va aparte; AUD-05-035 se **propone** «no verificable», sin cerrarlo | Corrección hecha; comparación en B0; registro más antiguo en B4 |
 | D7 | **La 05-06 va antes que la 14-07** (contra la recomendación A del agente) | Si la 14-07 despliega antes de la lectura y toca alguna de las siete pantallas, **parte la ventana**: la lectura empieza en su `Starting uWSGI`. Si no las toca, su Reload es un arranque más. **Condición previa a la lectura:** comprobarlo antes de B0 |
 
-## Tablas «después» (Pendiente: sin cifras hasta las partes A y B)
+## Tablas «después» (2026-12-03: partes A y B informadas [consola])
 
 | Pantalla | Consultas réplica antes (05-00) → después | `response-time` antes (mediana · p95 · máx, n) → después | 499 antes → después |
 | :------- | :---------------------------------------- | :------------------------------------------------------- | :------------------ |
-| Detalle de pedido | 9 / 10 / 13 → **6 / 7 / 10** | 0,114 · 0,392 · 2,2 (969) → Pendiente | 1 de 971 → Pendiente |
-| Listado | 5 → **5** | 0,105 · 0,827 · 5,659 (884) → Pendiente | 5 de 893 → Pendiente |
-| Trabajo semanal | 8 → **8** | 0,145 · 0,739 · 1,906 (144) → Pendiente | 2 de 146 → Pendiente |
-| Panel | 11 (noche; 5 de día) → **no comparable (corrida de noche)** | 0,442 · 1,792 · 5,288 (62) → Pendiente | 2 de 81 → Pendiente |
-| Estadísticas de pagos | 104 → **6** | sin valor (1) → Pendiente | 0 de 1 → Pendiente |
-| Detalle de pago | 8 → **6** | no informado (3) → Pendiente | 0 de 3 → Pendiente |
-| Formulario de pago (con / sin pedido) | 9 / 6 → **7 / 6** | 0,120 · 1,114 · 6,643 (87, suma) → Pendiente | 0 de 81 / 1 de 7 → Pendiente |
+| Detalle de pedido | 9 / 10 / 13 → **6 / 7 / 10** | 0,114 · 0,392 · 2,2 (969) → **0,111 · 0,295 · 0,464 (136)** | 1 de 971 → **0 de 136** |
+| Listado | 5 → **5** | 0,105 · 0,827 · 5,659 (884) → **0,154 · 0,735 · 6,905 (105)**; diferencia de mediana observada, no concluyente | 5 de 893 → **1 de 106** |
+| Trabajo semanal | 8 → **8** | 0,145 · 0,739 · 1,906 (144) → **0,120 · 0,312 · 0,658 (21)** | 2 de 146 → **0 de 21** |
+| Panel | 11 (noche; 5 de día) → **no comparable (corrida de noche)** | 0,442 · 1,792 · 5,288 (62) → **0,213 · no comparable · no comparable (9)** | 2 de 81 → **0 de 9** |
+| Estadísticas de pagos | 104 → **6** | sin valor (1) → **sin datos (0)** | 0 de 1 → **0 de 0** |
+| Detalle de pago | 8 → **6** | no informado (3) → **sin datos (0)** | 0 de 3 → **0 de 0** |
+| Formulario de pago (con / sin pedido) | 9 / 6 → **7 / 6** | 0,120 · 1,114 · 6,643 (87, suma) → **con pedido 0,140 · no comparable · no comparable (13); sin pedido sin datos (0)** | 0 de 81 / 1 de 7 → **0 de 13 / 0 de 0** |
+
+Total de la ventana: 3 × 499 en 457 peticiones (2 en `GET /pedidos/nuevo/`, fuera de las siete pantallas). **3 < 20: no concluyente por ruta.** Veredicto por vista en la [bitácora de cierre](../../99_bitacora/epica-05-rendimiento/bitacora-05-06-cierre.md).
 
 Consultas «después» [consola, 2026-12-01 22:29, parte A de la [evidencia](evidencia-05-06.md)]: iguales al cierre de la 05-02 en todas las filas comparables. Los ms de la réplica son indicativos y no entran en el veredicto.
 
