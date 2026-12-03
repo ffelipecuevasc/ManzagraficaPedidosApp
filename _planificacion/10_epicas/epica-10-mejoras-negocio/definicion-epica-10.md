@@ -40,7 +40,8 @@ Las mejoras las idea y elige **el desarrollador**, sin una entrevista previa con
 | Iteración | Nombre |
 | :-------- | :----- |
 | 10-01 | Definición funcional de las mejoras del tablero |
-| 10-02 en adelante | Una iteración por mejora elegida en 10-01, en el orden que fije el desarrollador |
+| 10-02 | Alerta al iniciar un pedido sin pago (redactada el 2026-12-03, decisión del desarrollador; [iteracion-10-02](iteracion-10-02-alerta-al-iniciar-sin-pago.md)). Pantalla: detalle del pedido, no el tablero. Encaje en la épica: `PENDIENTE_DESARROLLADOR` |
+| ~~10-02 en adelante~~ 10-03 en adelante (2026-12-03) | Una iteración por mejora elegida en 10-01, en el orden que fije el desarrollador |
 
 ## Decisiones de la épica
 
