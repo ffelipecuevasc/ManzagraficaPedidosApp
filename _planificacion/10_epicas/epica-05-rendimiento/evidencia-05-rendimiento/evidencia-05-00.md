@@ -395,7 +395,7 @@ zcat -f $L/$D.access.log* | grep -E '" 502 ' \
 
 ## Parte E · Tu PC: consultas en la réplica
 
-**Comando (2026-11-30).** El script `../../../../scripts/diagnostico/consultas_por_pagina.py` existe (pasos 5 y 6 de la 05-00; modo fábrica ya medido, ver [bitacora-05-00-fabrica](../../99_bitacora/epica-05-rendimiento/bitacora-05-00-fabrica.md)). Corre **solo con la réplica** y se niega con otra base. En **[PC · PowerShell 7]**, en la raíz del repositorio, con `.venv` activo y el contenedor MySQL encendido (`docker compose up -d`):
+**Comando (2026-11-30).** El script `../../../../scripts/diagnostico/consultas_por_pagina.py` existe (pasos 5 y 6 de la 05-00; modo fábrica ya medido, ver [bitacora-05-00-fabrica](../../../99_bitacora/epica-05-rendimiento/bitacora-05-00-fabrica.md)). Corre **solo con la réplica** y se niega con otra base. En **[PC · PowerShell 7]**, en la raíz del repositorio, con `.venv` activo y el contenedor MySQL encendido (`docker compose up -d`):
 
 ```powershell
 $env:DB_NAME = "manzagrafica_replica"

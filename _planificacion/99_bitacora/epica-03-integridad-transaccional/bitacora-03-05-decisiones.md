@@ -12,7 +12,7 @@ El desarrollador resolvió el 2026-11-06 las ocho decisiones de la 03-05 (dichas
 
 | Archivo | Cambio |
 | :------ | :----- |
-| `10_epicas/epica-03-integridad-transaccional/evidencia-03-05.md` | Nuevo: partes A (PC), B (servidor), C (día 0), D (día 7 y cierre), E (retroceso) y F (limpieza de la réplica), con casillas y tablas por rellenar. |
+| ~~`10_epicas/epica-03-integridad-transaccional/evidencia-03-05.md`~~ `10_epicas/epica-03-integridad-transaccional/evidencia-03-integridad-transaccional/evidencia-03-05.md` (movido el 2026-12-03, commit `75113ce`) | Nuevo: partes A (PC), B (servidor), C (día 0), D (día 7 y cierre), E (retroceso) y F (limpieza de la réplica), con casillas y tablas por rellenar. |
 | `10_epicas/epica-03-integridad-transaccional/iteracion-03-05-validacion-y-despliegue-de-la-integridad.md` | Estado «Pendiente (redactada, decisiones resueltas)»; las ocho decisiones registradas con fecha; cabecera, tareas, criterios, fechas, riesgos (dos nuevos) y «No pude ver» ajustados; avisos 1 a 7 y 9 con su resolución; la `PENDIENTE_CLIENTE` de las horas de uso, tachada. Las tablas de opciones se conservan. |
 | `10_epicas/epica-03-integridad-transaccional/iteracion-03-02-erradicacion-supresion-silenciosa.md` | Nota fechada en «Despliegue»: la 03-04 cambió el ítem fallido a formulario con aviso. El texto original no se tocó. |
 | `10_epicas/epica-03-integridad-transaccional/iteracion-03-04-contrato-de-error-hacia-el-usuario.md` | Nota de corrección fechada junto a AUD-05-005 (el campo es el precio). |

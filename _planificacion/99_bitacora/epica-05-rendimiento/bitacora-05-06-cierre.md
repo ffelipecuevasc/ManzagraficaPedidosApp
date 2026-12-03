@@ -74,7 +74,7 @@ Regla D4: mediana siempre; p95 y máximo solo con n ≥ 20. Las consultas «desp
 
 ## 7. Archivos tocados
 
-- `10_epicas/epica-05-rendimiento/evidencia-05-06.md` (B0 a B5 y tabla final).
+- ~~`10_epicas/epica-05-rendimiento/evidencia-05-06.md`~~ `10_epicas/epica-05-rendimiento/evidencia-05-rendimiento/evidencia-05-06.md` (movido el 2026-12-03, commit `75113ce`) (B0 a B5 y tabla final).
 - `10_epicas/epica-05-rendimiento/iteracion-05-06-medicion-final-del-servidor.md` (estado, tabla «después», D1 con tachado).
 - `10_epicas/epica-05-rendimiento/definicion-epica-05.md` (estado, criterio de término con tachado, nota).
 - `00_producto/auditoria-tecnica.md` (notas de AUD-05-035, AUD-05-036, AUD-04-004 y AUD-05-034).
