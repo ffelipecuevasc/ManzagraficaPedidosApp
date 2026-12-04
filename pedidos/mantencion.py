@@ -35,7 +35,7 @@ from django.utils import timezone
 
 from .eventos import RETENCION_EVENTOS_DIAS, purgar_eventos, registrar_evento
 from .models import HistorialBD
-from .utils import generar_respaldo_mysql, limites_del_dia, registrar_metricas_diarias
+from .utils import RespaldoExcedioTope, generar_respaldo_mysql, limites_del_dia, registrar_metricas_diarias
 
 try:
     import resource  # Solo existe en Linux y macOS (PythonAnywhere); en Windows no.
@@ -44,11 +44,16 @@ except ImportError:  # pragma: no cover - depende del sistema operativo
 
 logger = logging.getLogger('pedidos.mantencion')
 
-# PENDIENTE_DESARROLLADOR (06-02, D3): se fijan después de medir el volcado (al menos 10 corridas
-# en la réplica con scripts/diagnostico/medir_volcado.py y un dato en producción el día 0).
-# Mientras valgan None no cortan ni avisan: el volcado corre sin tope.
-TOPE_VOLCADO_SEGUNDOS = None           # Segundos tras los cuales se corta el volcado de la mantención.
-UMBRAL_PRIMERA_VISITA_SEGUNDOS = None  # Segundos de la primera visita del día que se consideran lentos.
+# Fijados por el desarrollador el 2026-12-04 (06-02, D3), después de medir el volcado:
+#   - réplica local (15 corridas con `docker exec`): de 0,281 a 0,371 s, promedio 0,302 s. Es un piso:
+#     MySQL corre en la misma máquina, sin la red hacia PythonAnywhere;
+#   - producción (una sola corrida, con v6.1, `generar_respaldo_mysql()`): 2,359 s. Referencias de
+#     noviembre: 0,861 s y 1,994 s.
+# Con un solo dato de producción, el tope es amplio a propósito (unas 6 veces la corrida medida): corta
+# un volcado trabado, no uno lento. Revísalos si el volcado crece (hoy 1,6 MB) o si el tiempo de la
+# primera visita, que queda en `server.log`, se acerca al umbral.
+TOPE_VOLCADO_SEGUNDOS = 15             # Segundos tras los cuales se corta el volcado de la mantención.
+UMBRAL_PRIMERA_VISITA_SEGUNDOS = 5     # Segundos de la mantención de la primera visita que se consideran lentos.
 
 # Resultado de un paso.
 HECHO = 'hecho'
@@ -142,7 +147,17 @@ def _paso_respaldo(hoy, forzar_respaldo):
     corte = corte_vigente(hoy)
     if not forzar_respaldo and hay_respaldo_desde(corte):
         return NO_CORRESPONDE, f'el corte del {corte:%d-%m-%Y} ya tiene respaldo', None
-    ruta = generar_respaldo_mysql(tope_segundos=TOPE_VOLCADO_SEGUNDOS)
+    try:
+        ruta = generar_respaldo_mysql(tope_segundos=TOPE_VOLCADO_SEGUNDOS)
+    except RespaldoExcedioTope:
+        # Un corte por el tope es una condición esperada, no un error de programa: `generar_respaldo_mysql`
+        # ya mató a `mysqldump` y borró el .sql parcial. Se deja una línea legible, sin traza, y el
+        # corte sigue sin marca: se reintenta en la primera visita del día siguiente (un intento por día).
+        logger.warning('mantencion_diaria: el volcado pasó el tope de %s s y se cortó; el corte del %s '
+                       'queda pendiente para la primera visita del día siguiente',
+                       TOPE_VOLCADO_SEGUNDOS, f'{corte:%d-%m-%Y}')
+        return (FALLIDO, f'cortado por el tope de {TOPE_VOLCADO_SEGUNDOS} s; '
+                         f'el corte del {corte:%d-%m-%Y} queda pendiente', None)
     nombre = os.path.basename(ruta)
     # Evento de sistema (sin usuario): solo el nombre del archivo, sin rutas ni datos de negocio.
     registrar_evento('respaldo_generado', None, 'respaldo', None,

@@ -384,10 +384,11 @@ class RegistroDeLaEjecucionTests(MantencionBase):
         linea = next(l for l in lineas if 'mantencion_diaria: fin' in l)
         self.assertIn('sin procesos hijos', linea)
 
-    def test_el_umbral_de_la_primera_visita_no_tiene_valor_por_defecto(self):
-        # PENDIENTE_DESARROLLADOR hasta medir (D3): sin valor no corta ni avisa.
-        self.assertIsNone(mantencion.UMBRAL_PRIMERA_VISITA_SEGUNDOS)
-        self.assertIsNone(mantencion.TOPE_VOLCADO_SEGUNDOS)
+    def test_el_tope_y_el_umbral_son_los_que_fijo_el_desarrollador(self):
+        # Fase 2 (2026-12-04, D3): fijados tras medir. 15 s de tope del volcado (producción: 2,359 s
+        # con una corrida; réplica: 0,28 a 0,37 s) y 5 s de umbral de la primera visita.
+        self.assertEqual(mantencion.TOPE_VOLCADO_SEGUNDOS, 15)
+        self.assertEqual(mantencion.UMBRAL_PRIMERA_VISITA_SEGUNDOS, 5)
 
     def test_avisa_si_la_visita_pasa_el_umbral_cuando_el_desarrollador_lo_fija(self):
         with mock.patch.object(mantencion, 'UMBRAL_PRIMERA_VISITA_SEGUNDOS', 0.0):
@@ -531,6 +532,193 @@ class ConsultasDelPanelTests(MantencionBase):
     def test_la_primera_visita_con_los_tres_pasos(self):
         crear_pedido()
         self.assertEqual(self.contar(), self.CONSULTAS_PRIMERA_VISITA)
+
+
+# ---------------------------------------------------------------------------
+# 4. Ponerse al día (D2 = A): si nadie abrió el panel el 1 o el 15, la primera visita posterior respalda
+# ---------------------------------------------------------------------------
+class PonerseAlDiaTests(MantencionBase):
+    def test_sin_respaldo_del_corte_del_1_una_visita_el_dia_3_respalda(self):
+        self.respaldo_previo(date(2026, 9, 15))
+        self.visitar_panel(utc(2026, 10, 3))
+        self.assertEqual(self.generar.call_count, 1)
+
+    def test_una_segunda_visita_el_mismo_dia_no_repite(self):
+        self.respaldo_previo(date(2026, 9, 15))
+        self.visitar_panel(utc(2026, 10, 3, 9))
+        self.visitar_panel(utc(2026, 10, 3, 18))
+        self.assertEqual(self.generar.call_count, 1)
+
+    def test_con_la_marca_puesta_no_repite_aunque_la_visita_sea_tardia(self):
+        self.respaldo_previo(date(2026, 10, 1))
+        self.visitar_panel(utc(2026, 10, 3))
+        self.generar.assert_not_called()
+
+    def test_el_respaldo_tardio_cubre_el_corte_y_se_hace_otro_recien_el_15(self):
+        self.respaldo_previo(date(2026, 9, 15))
+        recorrido = [(utc(2026, 10, 3), 1), (utc(2026, 10, 10), 1), (utc(2026, 10, 14), 1),
+                     (utc(2026, 10, 15), 2), (utc(2026, 10, 16), 2)]
+        for momento, llamadas in recorrido:
+            with self.subTest(momento=momento):
+                self.visitar_panel(momento)
+                self.assertEqual(self.generar.call_count, llamadas)
+
+    def test_cambio_de_mes_el_corte_del_1_pendiente_se_respalda_el_2(self):
+        # Último respaldo: el del 1 de octubre. Nadie abrió el panel el 15 ni el 1 de noviembre.
+        self.respaldo_previo(date(2026, 10, 1))
+        self.visitar_panel(utc(2026, 11, 2))
+        self.assertEqual(self.generar.call_count, 1)
+        self.assertIn(nombre_de_respaldo(date(2026, 11, 2), hora='12-00-00'), self.nombres_en_backups())
+
+    def test_un_respaldo_del_15_no_cubre_el_corte_del_1_del_mes_siguiente(self):
+        self.respaldo_previo(date(2026, 10, 15))
+        self.visitar_panel(utc(2026, 11, 2))
+        self.assertEqual(self.generar.call_count, 1)
+
+    def test_un_corte_del_15_pendiente_se_respalda_el_16_sin_confundirlo_con_el_del_1(self):
+        self.respaldo_previo(date(2026, 10, 1))
+        self.visitar_panel(utc(2026, 10, 16))
+        self.assertEqual(self.generar.call_count, 1)
+
+    def test_el_cambio_de_anio_respalda_el_corte_del_1_de_enero(self):
+        self.respaldo_previo(date(2026, 12, 1))
+        with ayudas.congelar_hora(utc(2027, 1, 1)):
+            # La sesión de `setUp` vence antes de 2027: se inicia con el reloj fijado.
+            self.client.force_login(self.superusuario)
+        self.visitar_panel(utc(2027, 1, 1))
+        self.assertEqual(self.generar.call_count, 1)    # corte del 1 de enero pendiente
+        self.generar.reset_mock()
+        self.visitar_panel(utc(2027, 1, 2))
+        self.generar.assert_not_called()
+
+
+# ---------------------------------------------------------------------------
+# 4 bis. Tope del volcado (D3 = A): un volcado que lo excede no rompe el panel, no deja un .sql
+# parcial, deja el corte pendiente y no se reintenta el mismo día (decisión 1)
+# ---------------------------------------------------------------------------
+class TopeDelVolcadoTests(MantencionBase):
+    MOMENTO = utc(2026, 10, 15)
+
+    def setUp(self):
+        super().setUp()
+        # `generar_respaldo_mysql` lanza esto cuando `mysqldump` pasa el tope (y ya borró el parcial).
+        self.generar.side_effect = utils.RespaldoExcedioTope(TEXTO_TECNICO)
+
+    def visitar_con_corte(self, momento=None):
+        with self.assertLogs('pedidos.mantencion', 'WARNING') as registros:
+            respuesta = self.visitar_panel(momento or self.MOMENTO)
+        return respuesta, registros
+
+    def test_el_panel_no_se_rompe_y_no_muestra_texto_tecnico(self):
+        respuesta, _ = self.visitar_con_corte()
+        self.assertEqual(respuesta.status_code, 200)
+        contenido = respuesta.content.decode()
+        for texto in (TEXTO_TECNICO, 'RespaldoExcedioTope', 'Traceback', 'mysqldump'):
+            self.assertNotIn(texto, contenido)
+
+    def test_las_metricas_y_la_purga_ya_quedaron_hechas(self):
+        crear_evento(momento=self.MOMENTO - timedelta(days=366))
+        self.visitar_con_corte()
+        self.assertEqual(HistorialBD.objects.count(), 1)
+        self.assertEqual(RegistroEvento.objects.count(), 0)
+
+    def test_no_deja_un_archivo_parcial_ni_evento(self):
+        with self.captureOnCommitCallbacks(execute=True):
+            self.visitar_con_corte()
+        self.assertEqual(self.nombres_en_backups(), [])
+        self.assertEqual(RegistroEvento.objects.count(), 0)
+
+    def test_se_registra_de_forma_legible_sin_traza_ni_nombres_de_clase(self):
+        _, registros = self.visitar_con_corte()
+        self.assertEqual([r.levelname for r in registros.records], ['WARNING'])
+        mensaje = registros.records[0].getMessage()
+        self.assertIn('tope de 15 s', mensaje)
+        self.assertIn('15-10-2026', mensaje)                  # el corte que queda pendiente
+        self.assertIn('día siguiente', mensaje)
+        self.assertIsNone(registros.records[0].exc_info, 'un corte por tope es esperado: sin traza')
+        self.assertNotIn(TEXTO_TECNICO, mensaje)
+        self.assertNotIn('RespaldoExcedioTope', mensaje)
+
+    def test_el_resultado_del_paso_dice_que_el_corte_queda_pendiente(self):
+        with ayudas.congelar_hora(self.MOMENTO), self.assertLogs('pedidos.mantencion', 'WARNING'):
+            resultado = mantencion.ejecutar_mantencion()
+        paso = resultado.pasos['respaldo']
+        self.assertEqual(paso.estado, mantencion.FALLIDO)
+        self.assertIn('tope', paso.detalle)
+        self.assertIn('pendiente', paso.detalle)
+        self.assertNotIn(TEXTO_TECNICO, paso.detalle)
+
+    def test_la_mantencion_le_pasa_el_tope_al_volcado(self):
+        self.visitar_con_corte()
+        self.assertEqual(self.generar.call_args.kwargs['tope_segundos'], 15)
+
+    def test_no_se_reintenta_el_mismo_dia(self):
+        self.visitar_con_corte(utc(2026, 10, 15, 9))
+        self.visitar_panel(utc(2026, 10, 15, 11))
+        self.visitar_panel(utc(2026, 10, 15, 22))
+        self.assertEqual(self.generar.call_count, 1)
+
+    def test_el_corte_queda_pendiente_para_el_dia_siguiente(self):
+        self.visitar_con_corte(utc(2026, 10, 15, 9))
+        self.generar.side_effect = self.escribir_respaldo     # el volcado esta vez cabe en el tope
+        self.visitar_panel(utc(2026, 10, 16, 9))
+        self.assertEqual(self.generar.call_count, 2)
+        self.assertEqual(self.nombres_en_backups(), [nombre_de_respaldo(date(2026, 10, 16), hora='09-00-00')])
+        self.visitar_panel(utc(2026, 10, 17, 9))
+        self.assertEqual(self.generar.call_count, 2, 'ya cubierto: no hay más intentos')
+
+    def test_la_orden_manual_informa_y_termina_con_error_sin_texto_tecnico(self):
+        salida = StringIO()
+        with ayudas.congelar_hora(self.MOMENTO), self.assertLogs('pedidos.mantencion', 'WARNING'):
+            with self.assertRaises(CommandError) as contexto:
+                call_command('mantencion_diaria', stdout=salida)
+        self.assertIn('respaldo:', salida.getvalue())
+        self.assertIn('tope', salida.getvalue())
+        self.assertNotIn(TEXTO_TECNICO, salida.getvalue() + str(contexto.exception))
+
+
+# ---------------------------------------------------------------------------
+# Umbral de la primera visita (D3 = A): una visita lenta deja un WARNING
+# ---------------------------------------------------------------------------
+class UmbralDeLaPrimeraVisitaTests(MantencionBase):
+    MOMENTO = utc(2026, 10, 15)
+
+    @staticmethod
+    def reloj_que_avanza(segundos):
+        """Reloj falso: cada lectura es `segundos` posterior a la anterior (sin esperar de verdad)."""
+        contador = iter(range(0, 10_000))
+        return lambda: next(contador) * segundos
+
+    def ejecutar(self, segundos_por_lectura):
+        with mock.patch.object(mantencion.time, 'perf_counter', side_effect=self.reloj_que_avanza(segundos_por_lectura)), \
+                ayudas.congelar_hora(self.MOMENTO):
+            return mantencion.ejecutar_mantencion()
+
+    def test_una_visita_que_pasa_el_umbral_deja_un_warning_legible(self):
+        with self.assertLogs('pedidos.mantencion', 'WARNING') as registros:
+            resultado = self.ejecutar(3.0)                    # 7 intervalos de 3 s: 21 s
+        self.assertGreater(resultado.segundos, mantencion.UMBRAL_PRIMERA_VISITA_SEGUNDOS)
+        self.assertEqual([r.levelname for r in registros.records], ['WARNING'])
+        mensaje = registros.records[0].getMessage()
+        self.assertIn('21.00 s', mensaje)
+        self.assertIn('umbral de 5.00 s', mensaje)
+        self.assertIsNone(registros.records[0].exc_info)
+
+    def test_una_visita_rapida_no_deja_warning(self):
+        with self.assertNoLogs('pedidos.mantencion', 'WARNING'):
+            self.ejecutar(0.01)
+
+    def test_justo_en_el_umbral_no_avisa(self):
+        # El umbral se pasa, no se alcanza: 7 intervalos de 0,5 s (exactos en binario) suman 3,5 s.
+        with mock.patch.object(mantencion, 'UMBRAL_PRIMERA_VISITA_SEGUNDOS', 3.5):
+            with self.assertNoLogs('pedidos.mantencion', 'WARNING'):
+                self.ejecutar(0.5)
+
+    def test_el_aviso_no_depende_de_que_el_volcado_haya_corrido(self):
+        # Con el corte ya cubierto, igual avisa si las métricas y la purga tardaron.
+        self.respaldo_previo(date(2026, 10, 15))
+        with self.assertLogs('pedidos.mantencion', 'WARNING'):
+            self.ejecutar(3.0)
 
 
 # ---------------------------------------------------------------------------

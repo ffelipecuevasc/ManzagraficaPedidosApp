@@ -2,7 +2,7 @@
 
 Qué hace la aplicación sola cada día de Chile, cómo se dispara, cómo se ejecuta a mano y qué mirar si un paso falla. La decisión que lo sustenta es la RDA-026 (excepción a las reglas 5 y 8.10 de `AGENTS.md`); el diseño, la iteración 06-02 (`_planificacion/10_epicas/epica-06-mantencion-respaldos/`).
 
-> **Estado (2026-12-04, fase 1 de la 06-02):** el disparo, los pasos y la orden manual están en el código. Quedan `PENDIENTE_DESARROLLADOR` el **tope del volcado** y el **umbral de la primera visita** (ver la sección 6): mientras no se fijen, el volcado no tiene tope y no se avisa de visitas lentas. Nada de esto está desplegado.
+> **Estado (2026-12-04, fase 2 de la 06-02):** el disparo, los pasos y la orden manual están en el código, con el **tope del volcado en 15 s** y el **umbral de la primera visita en 5 s** (sección 6, con sus mediciones). Falta el despliegue y el día 0 (`evidencia-06-02.md`): hasta entonces, nada de esto corre en producción.
 
 ## 1. Qué hace
 
@@ -24,7 +24,7 @@ Tres pasos, siempre en este orden y cada uno **independiente** (si uno falla, lo
 
 - **El panel** (`GET /`, `dashboard`) llama a `mantencion_si_corresponde()`. Si **no hay fila de `HistorialBD` del día de Chile**, es la primera visita: ejecuta los tres pasos. Desde la segunda visita solo cuesta una consulta de lectura (la misma del chequeo de antes) y no escribe nada.
 - **Un solo intento de respaldo por día de Chile.** Como el respaldo corre en la primera visita, si el volcado se corta o falla, **el corte queda pendiente para la primera visita del día siguiente**. No se reintenta en cada visita.
-- La primera visita de un día con respaldo **espera el volcado** y el único worker queda ocupado. Por eso el volcado tendrá un tope de tiempo (sección 6).
+- La primera visita de un día con respaldo **espera el volcado** y el único worker queda ocupado. Por eso el volcado tiene un **tope de 15 s** (sección 6): si lo pasa, se corta, no deja un `.sql` parcial y el corte queda pendiente para el día siguiente.
 - `estadisticas_bd` **ya no escribe**: el panel es la única vista que escribe por GET.
 - El día del despliegue la fila de ese día suele existir ya (la creó una visita anterior al despliegue): ese día la mantención no corre sola. El día 0 se ejecuta a mano (sección 3).
 
@@ -64,6 +64,15 @@ mantencion_diaria: paso respaldo: hecho (respaldo_04-12-2026_09-15-02.sql (corte
 mantencion_diaria: fin; tiempo 1.26 s; CPU 0.03 s (con procesos hijos)
 ```
 
+Dos líneas `nivel=WARNING` son esperables y **no son errores de programa** (sin traza):
+
+```text
+mantencion_diaria: el volcado pasó el tope de 15 s y se cortó; el corte del 01-12-2026 queda pendiente para la primera visita del día siguiente
+mantencion_diaria: la visita tardó 6.40 s y pasó el umbral de 5.00 s
+```
+
+(Formato de ejemplo; las cifras no son mediciones.) La primera es el tope: el paso `respaldo` queda `fallido`, no se escribió ningún archivo ni evento y se reintenta **una vez por día**. La segunda es el umbral: solo avisa, no corta nada; mide la mantención de esa visita (métricas, purga y volcado), no el resto de la página.
+
 Para buscarlo: `grep "mantencion_diaria" server.log`. El **tiempo de la primera visita** es el que importa para el usuario (el worker está ocupado); la CPU no cuenta contra los 100 segundos diarios, que son de consolas y tareas, no de la web app. La CPU de la orden manual en consola **sí** los consume y por eso se mide con los procesos hijos.
 
 El único dato durable es la fila de `HistorialBD` (un día sin fila = nadie abrió el panel ese día) y el evento `respaldo_generado` sin usuario (pantalla de registros, filtro por tipo). El hueco entre respaldos se verá en la pantalla de la 06-04; el aviso por correo es de la Épica 11.
@@ -76,21 +85,34 @@ Cada fallo deja una línea `nivel=ERROR registrador=pedidos.mantencion … mensa
 | :--- | :-------- | :-------- |
 | `metricas` | La traza (suele ser la base) | Revisa que la base responde; la orden manual lo reintenta |
 | `purga` | La traza; el borrado es atómico: no quedó nada a medias | Reintenta con la orden manual; si borró de más, `retroceso.md`, caso 3 |
-| `respaldo` | La traza (`mysqldump` sin PATH, credenciales, disco lleno, volcado cortado por el tope) y `backups/` (no debe quedar un `.sql` parcial) | El corte sigue pendiente: se reintenta en la primera visita del día siguiente. Para no esperar, `python manage.py mantencion_diaria --forzar-respaldo` |
+| `respaldo` | La traza (`mysqldump` sin PATH, credenciales, disco lleno) y `backups/` (no debe quedar un `.sql` parcial). Un volcado cortado por el tope no deja traza: deja el `WARNING` de la sección 4 | El corte sigue pendiente: se reintenta en la primera visita del día siguiente. Para no esperar, `python manage.py mantencion_diaria --forzar-respaldo` (también con tope de 15 s). **Si el tope corta varios días seguidos**, el volcado creció o la red hacia la base se volvió lenta: mide de nuevo (sección 6) y sube el tope en `pedidos/mantencion.py` |
 
 - Si un paso falla **todos los días**, solo se nota en `server.log` hasta que existan la pantalla de la 06-04 y el aviso de la 11-01. Revisa el registro de errores después de cada despliegue.
 - Si el panel tarda de más el primer acceso del día, mira `tiempo` en la línea `fin`.
 - Si el respaldo corre pero no aparece el evento, el archivo igual marca el corte (no se repetirá).
 
-## 6. Pendientes de la medición (D3)
+## 6. Tope del volcado y umbral de la primera visita (D3)
 
-El volcado corre dentro de la petición. Antes de fijar su tope y el umbral aceptable de la primera visita hay que medirlo:
+El volcado corre dentro de la petición y retiene al único worker. El desarrollador fijó el 2026-12-04, en `pedidos/mantencion.py`, después de medir:
 
-1. **Réplica (al menos 10 corridas):** `scripts/diagnostico/medir_volcado.py`, solo con la base `manzagrafica_replica`; los volcados van a una carpeta temporal y no tocan `backups/`. El resultado es un **piso** (la réplica es local, sin la red hacia PythonAnywhere).
-2. **Producción, día 0:** `python manage.py mantencion_diaria --forzar-respaldo` en la consola; anota el tiempo de pared y la CPU de la línea final.
-3. El desarrollador fija `TOPE_VOLCADO_SEGUNDOS` y `UMBRAL_PRIMERA_VISITA_SEGUNDOS` en `pedidos/mantencion.py` (hoy `None`: sin tope y sin aviso). Un tope muy bajo deja de respaldar sin que nadie lo note (la prueba de la iteración lo cubre en la fase 2).
+| Constante | Valor | Qué hace |
+| :-------- | ----: | :------- |
+| `TOPE_VOLCADO_SEGUNDOS` | **15 s** | Corta `mysqldump`, borra el `.sql` parcial y deja el corte pendiente para el día siguiente |
+| `UMBRAL_PRIMERA_VISITA_SEGUNDOS` | **5 s** | Deja un `WARNING` si la mantención de la primera visita dura más. No corta nada |
 
-El tope vale **solo para la mantención**; el botón de la pantalla de la base no lo usa.
+**Mediciones en que se apoyan** (dichas por el desarrollador, [consola]):
+
+| Dónde | Resultado |
+| :---- | :-------- |
+| Réplica local, 15 corridas con `docker exec` | De 0,281 a 0,371 s, promedio 0,302 s; la primera (caché fría), 0,371 s; volcado de 1.627.123 bytes. **Es un piso:** MySQL corre en la misma máquina, sin la red hacia PythonAnywhere |
+| Producción, una corrida con `v6.1` (`generar_respaldo_mysql()`, 2026-12-04, 12:21 de Chile) | 2,359 s |
+| Referencias de noviembre (camino web) | 0,861 s y 1,994 s |
+
+Con **un solo dato de producción**, el margen del tope es amplio a propósito (unas 6 veces esa corrida): corta un volcado trabado, no uno lento. Un tope muy bajo dejaría de respaldar sin que nadie lo note. Revísalos si el volcado crece (hoy, 1,6 MB) o si el `tiempo` de la línea `fin` se acerca al umbral. El dato de producción del **día 0 de la 06-02** (`python manage.py mantencion_diaria --forzar-respaldo`, con tiempo de pared y CPU) se anota en la evidencia y afina estos valores.
+
+El tope vale **solo para la mantención** (y la orden manual, que es la misma lógica); el botón de la pantalla de la base no lo usa.
+
+**Cómo se mide el volcado en el PC del desarrollador.** `scripts/diagnostico/medir_volcado.py` **no sirve en ese equipo**: llama a `generar_respaldo_mysql()`, que ejecuta `mysqldump` desde el `PATH`, y el PC no lo tiene ni se instala (`replica-local.md`). Se midió ejecutando el volcado dentro del contenedor con `docker exec`, como el respaldo previo de la réplica (`replica-local.md`, paso del respaldo antes de refrescar), y anotando el tiempo de cada corrida. El script solo sirve en un equipo que tenga `mysqldump` en el `PATH` y la réplica local (se niega con cualquier otra base). **No se modificó** (hay que consultarlo): la propuesta, en el registro de pendientes, es que acepte medir por `docker exec`.
 
 ## 7. Cuidado con el servidor de pruebas y los scripts
 
