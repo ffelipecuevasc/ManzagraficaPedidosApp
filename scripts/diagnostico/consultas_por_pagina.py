@@ -70,6 +70,17 @@ class ErrorDeMedicion(Exception):
     """Algo impidió medir (faltan datos, o una pantalla no respondió 200)."""
 
 
+def sin_volcado_real():
+    """Reemplaza el volcado de la mantención diaria mientras se mide (06-02).
+
+    El panel (`/`) corre la mantención en la primera visita del día y, si el corte de los días 1 y
+    15 está pendiente, generaría un respaldo real con `mysqldump`: un archivo en `backups/` y la
+    rotación de los existentes, que ninguna transacción deshace. Medir no debe dejar eso.
+    """
+    from unittest import mock
+    return mock.patch('pedidos.mantencion.generar_respaldo_mysql', return_value='respaldo_de_medicion.sql')
+
+
 # ----------------------------------------------------------------------------------------
 # Funciones puras (no usan Django ni la base): por eso se pueden probar sin base de datos.
 # ----------------------------------------------------------------------------------------
@@ -379,6 +390,8 @@ def ejecutar_fabrica(emitir):
     # al final, la destruye. `interactive=False` evita la pregunta si quedó una base de pruebas vieja.
     ejecutor = DiscoverRunner(verbosity=0, interactive=False)
     setup_test_environment()
+    volcado = sin_volcado_real()
+    volcado.start()
     configuracion = ejecutor.setup_databases()
     try:
         nombre = connection.settings_dict['NAME']
@@ -397,6 +410,7 @@ def ejecutar_fabrica(emitir):
         informe_fabrica(emitir, etapas[N], etapas[N * FACTOR], django.get_version(), version_mysql)
     finally:
         ejecutor.teardown_databases(configuracion)
+        volcado.stop()
         teardown_test_environment()
     return codigo_de_salida(list(etapas[N].values()) + list(etapas[N * FACTOR].values()))
 
@@ -539,6 +553,8 @@ def ejecutar_replica(repeticiones, emitir):
 
     antes = conteos()
     setup_test_environment()      # agrega el host `testserver` a ALLOWED_HOSTS, solo en este proceso
+    volcado = sin_volcado_real()
+    volcado.start()
     try:
         with transaction.atomic():
             try:
@@ -551,6 +567,7 @@ def ejecutar_replica(repeticiones, emitir):
                 # sesión, ni `last_login`, ni el registro diario que hace el panel.
                 transaction.set_rollback(True)
     finally:
+        volcado.stop()
         teardown_test_environment()
     despues = conteos()
 

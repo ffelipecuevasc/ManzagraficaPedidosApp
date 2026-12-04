@@ -369,6 +369,7 @@ DATABASE_URL= DB_NAME=manzagrafica_e2e python manage.py runserver 127.0.0.1:8001
 - El puerto 8001 es solo de la base inventada: el hook bloquea todo comando que **lance** `runserver` en 8001 sin `DB_NAME=manzagrafica_e2e` y `DATABASE_URL=` vacía, y bloquea el mismo comando desde PowerShell. Las consultas que solo nombran `runserver` (`ps | grep`, `pgrep`, `Get-Process | Where-Object`, `curl`, `netstat`...) pasan.
 - El puerto 8000 sigue siendo el de la réplica. Puedes tener los dos servidores encendidos a la vez.
 - El agente lo levanta en segundo plano y lo detiene al terminar (`AGENTS.md`, sección 5).
+- **Desde la 06-02, el panel (`/`) corre la mantención diaria** (`docs/operacion/mantencion-diaria.md`) y, si en `backups/` no hay un respaldo posterior al último corte (día 1 o 15), ejecuta `mysqldump` contra la base del servidor, **cualquier día** y no solo el 1 o el 15. En el 8001 el agente no abre el panel; si necesitas revisarlo, hazlo con un respaldo reciente en `backups/`, o tú mismo en la réplica.
 - Para comprobar que quedó apagado: `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8001/accounts/login/` debe responder `000`. Tú puedes usar `netstat -ano | findstr :8001` en PowerShell: no debe mostrar nada escuchando.
 
 ### 11.6 Qué queda configurado

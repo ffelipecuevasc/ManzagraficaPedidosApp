@@ -16,7 +16,8 @@ from .forms import PedidoForm, PedidoEdicionForm, ClienteForm, CotizacionForm, P
 from .eventos import registrar_evento
 from .consultas import con_saldos
 from . import envio_unico
-from .utils import (generar_respaldo_mysql, restaurar_bd_mysql, registrar_metricas_diarias,
+from .mantencion import mantencion_si_corresponde
+from .utils import (generar_respaldo_mysql, restaurar_bd_mysql,
                     volcado_valido, TOPE_VOLCADO_BYTES, PREFIJO_EMERGENCIA, limites_del_mes)
 from datetime import timedelta, datetime
 from django.conf import settings
@@ -78,11 +79,12 @@ def _avisar_si_se_pierde_la_imagen(request):
 @login_required
 def dashboard(request):
     # ==========================================
-    # 0. GATILLO DE ESTADÍSTICAS
+    # 0. MANTENCIÓN DIARIA
     # ==========================================
-    # Única excepción a la regla 5 (AGENTS.md): la primera visita del día de Chile registra la
-    # fila de métricas; las siguientes no escriben (06-01, RDA-009, actualización 2026-12-03).
-    registrar_metricas_diarias()
+    # Única excepción a las reglas 5 y 8.10 (AGENTS.md; RDA-009 y RDA-026): la primera visita del
+    # día de Chile ejecuta métricas, purga y respaldo (los días 1 y 15), cada paso aislado. Las
+    # siguientes visitas no escriben. Nunca hace fallar al panel: un fallo queda en server.log.
+    mantencion_si_corresponde(request)
 
     ahora = timezone.localtime()
     hoy = ahora.date()  # Día de Chile (06-01, AUD-02-003)
@@ -1437,8 +1439,8 @@ def estadisticas_bd(request):
     Vista de Análisis de Base de Datos.
     Calcula KPIs de crecimiento y genera las coordenadas para el gráfico SVG.
     """
-    # 0. GATILLO: Asegurar que tenemos el dato de hoy
-    registrar_metricas_diarias()
+    # Solo lectura (regla 5): las métricas de hoy las registra la mantención diaria, que dispara el
+    # panel (06-02, RDA-026); esta vista dejó de escribir.
 
     # ==========================================
     # 1. KPI: ÚLTIMO RESPALDO (Lectura de Disco)

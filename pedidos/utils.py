@@ -130,7 +130,11 @@ def _borrar_si_existe(ruta):
         pass  # Nunca llegó a crearse: no queda nada que limpiar.
 
 
-def generar_respaldo_mysql(prefijo='respaldo'):
+class RespaldoExcedioTope(Exception):
+    """El volcado pasó el tope de tiempo: se cortó y no quedó ningún .sql parcial (06-02, D3)."""
+
+
+def generar_respaldo_mysql(prefijo='respaldo', tope_segundos=None):
     """
     Genera un respaldo .sql de la base de datos MySQL configurada en 'default'.
     Guarda el archivo en la carpeta 'backups/' y mantiene solo los 5 más recientes.
@@ -138,6 +142,11 @@ def generar_respaldo_mysql(prefijo='respaldo'):
 
     Con prefijo='emergencia' (04-04, D5) es el respaldo previo a restaurar: queda fuera de la
     rotación por cantidad y se conserva solo el último.
+
+    `tope_segundos` (06-02, D3) corta el volcado si pasa ese tiempo: lo usa solo la mantención
+    diaria, que corre dentro de una petición y retiene al único worker. Sin valor (el botón de
+    la pantalla de la base) el volcado no tiene tope. Al cortarse se borra el .sql parcial y se
+    lanza `RespaldoExcedioTope`.
     """
     # 1. Obtener configuración de la BD
     db_config = settings.DATABASES['default']
@@ -177,7 +186,12 @@ def generar_respaldo_mysql(prefijo='respaldo'):
                 db_name
             ]
             # Ejecutamos el comando y enviamos la salida (stdout) al archivo
-            subprocess.run(dump_cmd, stdout=f, stderr=subprocess.PIPE, check=True)
+            subprocess.run(dump_cmd, stdout=f, stderr=subprocess.PIPE, check=True,
+                           timeout=tope_segundos)
+    except subprocess.TimeoutExpired as e:
+        # `run` ya mató a mysqldump; queda borrar lo que alcanzó a escribir (06-02, R2).
+        _borrar_si_existe(filepath)
+        raise RespaldoExcedioTope(f'El volcado pasó el tope de {tope_segundos} s y se cortó') from e
     except subprocess.CalledProcessError as e:
         # Si falla (ej: contraseña incorrecta), borramos el archivo vacío y lanzamos error
         _borrar_si_existe(filepath)

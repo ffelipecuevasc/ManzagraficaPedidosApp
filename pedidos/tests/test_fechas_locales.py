@@ -23,7 +23,7 @@ from pedidos.utils import registrar_metricas_diarias
 
 from . import ayudas
 from .factorias import (
-    crear_cotizacion, crear_pago, crear_pedido, crear_usuario, momento_chile,
+    crear_cotizacion, crear_pago, crear_pedido, crear_superusuario, crear_usuario, momento_chile,
 )
 
 
@@ -167,9 +167,9 @@ class FechaEmisionPorDefectoTests(TestCase):  # D6, models.py:226
 
 
 # ---------------------------------------------------------------------------
-# Vistas de lectura sin escrituras (regla 5). Quedan fuera el panel (`/`), única excepción:
-# registra las métricas del día (RDA-009, actualización 2026-12-03), y `estadisticas_bd`, cuya
-# llamada a `registrar_metricas_diarias` la retira la 06-02.
+# Vistas de lectura sin escrituras (regla 5). Queda fuera el panel (`/`), única excepción: la
+# primera visita del día ejecuta la mantención diaria (RDA-009 y RDA-026). `estadisticas_bd` dejó
+# de escribir en la 06-02: su prueba (superusuario) está en `test_mantencion.py`.
 # ---------------------------------------------------------------------------
 class LecturaSinEscriturasTests(ConSesion):
     RUTAS = ['/pedidos/trabajo-semanal/', '/pedidos/estadisticas/', '/pagos/estadisticas/']
@@ -186,6 +186,21 @@ class LecturaSinEscriturasTests(ConSesion):
                     if c['sql'].lstrip().upper().startswith(('INSERT', 'UPDATE', 'DELETE'))
                 ]
                 self.assertEqual(escrituras, [])
+
+    def test_estadisticas_de_la_base_no_escriben(self):
+        # 06-02: `estadisticas_bd` (solo superusuario) dejó de registrar las métricas con GET. Antes
+        # insertaba una fila de `HistorialBD` en la primera visita del día.
+        self.client.force_login(crear_superusuario())
+        with ayudas.congelar_hora(utc(2026, 10, 15)):
+            with CaptureQueriesContext(connection) as consultas:
+                respuesta = self.client.get('/base_datos/estadisticas_bd/')
+        self.assertEqual(respuesta.status_code, 200)
+        escrituras = [
+            c['sql'] for c in consultas.captured_queries
+            if c['sql'].lstrip().upper().startswith(('INSERT', 'UPDATE', 'DELETE'))
+        ]
+        self.assertEqual(escrituras, [])
+        self.assertEqual(HistorialBD.objects.count(), 0)
 
     def test_el_panel_registra_una_sola_fila_por_dia_de_chile(self):
         # De mañana y de noche (22:00, ya día siguiente en UTC): una sola fila (AUD-01-006).
@@ -209,7 +224,8 @@ class LecturaSinEscriturasTests(ConSesion):
 
 
 # ---------------------------------------------------------------------------
-# Orden `mantencion_diaria` (D2 = A): herramienta manual, un solo paso (métricas).
+# Orden `mantencion_diaria` (D2 = A): herramienta manual. Desde la 06-02 ejecuta los tres pasos
+# (métricas, purga y respaldo); sus pruebas completas están en `test_mantencion.py`.
 # ---------------------------------------------------------------------------
 class MantencionDiariaTests(TestCase):
     def ejecutar(self, momento):

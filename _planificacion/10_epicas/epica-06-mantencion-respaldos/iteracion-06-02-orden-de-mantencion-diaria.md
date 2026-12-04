@@ -1,7 +1,7 @@
 # Iteración 06-02 · Orden de mantención diaria
 
 - **Épica:** 06 · Mantención automatizada y respaldos
-- **Estado:** **Pendiente (redactada el 2026-12-03; D1 a D6 decididas el 2026-12-03, dichas por el desarrollador en el chat).** ~~Pendiente (redactada el 2026-12-03; D1 a D6 abiertas).~~ No se ha escrito código, ni pruebas, ni migraciones, ni se ha tocado producción ([bitacora-06-02-redaccion](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-02-redaccion.md), [bitacora-06-02-decisiones](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-02-decisiones.md)). Siguen `PENDIENTE_DESARROLLADOR`: el umbral numérico de la primera visita y el tope del volcado, hasta medir (D3).
+- **Estado:** **Pendiente · fase 1 hecha en local el 2026-12-04, sin despliegue** (redactada el 2026-12-03; D1 a D6 decididas el 2026-12-03, dichas por el desarrollador en el chat). ~~Pendiente (redactada el 2026-12-03; D1 a D6 abiertas).~~ ~~No se ha escrito código, ni pruebas, ni migraciones, ni se ha tocado producción.~~ La fase 1 ([bitacora-06-02-fase-1](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-02-fase-1.md)) dejó la orquestación, la orden manual, el panel, `estadisticas_bd` sin escritura, las pruebas 1 a 3 y 5 a 10, el script de medición y la documentación operativa. **La fase 2** (el desarrollador mide el volcado y fija el tope y el umbral; después el agente completa la prueba 4 y la 4 bis, la evidencia y el despliegue) sigue abierta. Siguen `PENDIENTE_DESARROLLADOR`: el umbral numérico de la primera visita y el tope del volcado, hasta medir (D3); en el código son `None` (`pedidos/mantencion.py`) y no cortan ni avisan. Sin migraciones; no se tocó producción ([bitacora-06-02-redaccion](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-02-redaccion.md), [bitacora-06-02-decisiones](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-02-decisiones.md)).
 - **Nombre:** antes «Orden de mantención diaria y tarea programada»; el 2026-12-03 se descartó la tarea programada (RDA-009, actualización de esa fecha) y se quitó del nombre.
 - **Subfase del plan:** 6.2 (`plan-de-trabajo.md`, «FASE 6»; su texto sigue hablando de una tarea programada: propuesta de cambio en la bitácora de redacción).
 - **Depende de:** 06-01 `Terminada` (2026-12-03, `v6.1-fechas-locales`) [documento: registro].
@@ -143,24 +143,29 @@ Hoy la excepción cubre una sola cosa: `registrar_metricas_diarias()` escribe co
 - ~~**B · No: otra «Actualización» de la RDA-009, como la del 2026-12-03.** Qué pasa: sigue el precedente, sin número nuevo. Costo: un párrafo. Riesgo: una excepción a dos reglas de `AGENTS.md` queda enterrada dentro de la RDA de las métricas y es más difícil de encontrar.~~ **Descartada el 2026-12-03.** Razón [inferido]: una excepción a dos reglas de `AGENTS.md` merece su propia RDA y no quedar dentro de la de las métricas.
 - ~~**C · Sin RDA si D1 = B** (el POST diferido cumple la regla 5). Qué pasa: solo queda la excepción de la regla 8.10 por operación lenta, más pequeña. Costo: depende de D1. Riesgo: sigue siendo una excepción a una regla aceptada, que conviene escribir igual.~~ **Descartada el 2026-12-03.** Razón: depende de D1 = B, que se descartó.
 
-### Puntos de diseño que dejan abiertas las decisiones (a resolver al ejecutar; `PENDIENTE_DESARROLLADOR`)
+### Puntos de diseño que dejan abiertas las decisiones
 
-| Punto | De qué depende |
-| :---- | :------------- |
-| Marca de «ya se ejecutó la purga y el respaldo hoy» (la de las métricas es su fila de `HistorialBD`). Con D4 = A la marca del respaldo es el evento `respaldo_generado` sin usuario o un prefijo propio del archivo; el evento se escribe con `registrar_evento`, que absorbe sus errores (R9) | D2 y D4 |
-| **Cuántos intentos de respaldo por día de Chile.** D2 = A reintenta en cada visita posterior y D3 = A corta el volcado en el tope: si el volcado siempre se corta, cada visita retendría al worker hasta el tope (R10) | D2 y D3 |
-| Si el tope del volcado vale también para el botón web (`generar_respaldo_bd` comparte `generar_respaldo_mysql()`) o solo para la mantención | D3 |
-| Valor del tope del volcado y umbral numérico de la primera visita | D3 (tras medir) |
-| Nombre de la opción de la orden manual para forzar el respaldo | Alcance, punto 4 |
-| Qué pasa con `purgar_registros.py` | Alcance, punto 3 (eliminar o mover archivos exige consulta) |
-| ~~Cómo se cierra AUD-01-007~~ **Resuelto el 2026-12-03:** aceptada con excepción (RDA-009 y RDA-026); la escritura de `estadisticas_bd` se retira aquí | D6 |
+**Resueltos el 2026-12-03 (dicho por el desarrollador, antes de la fase 1) y registrados el 2026-12-04:**
+
+| # | Punto | Decisión | Cómo quedó en el código [código] |
+| :- | :---- | :------- | :------------------------------- |
+| 1 | Cuántos intentos de respaldo por día de Chile (R10) | **Uno.** Si el volcado se corta, el corte queda pendiente para el día siguiente | El respaldo corre solo en la primera visita del día (la que no encuentra fila de `HistorialBD`); no hay reintento en visitas posteriores del mismo día. Residual: si el paso de métricas falla y no deja fila, el chequeo sigue abierto ese día (ver bitácora, riesgos) |
+| 2 | Marca de «este corte ya se respaldó» (R9) | **El corte cuenta como respaldado si hay en `backups/` un respaldo, manual o automático, con fecha en el nombre igual o posterior al día del corte.** No depende de `registrar_evento` | `hay_respaldo_desde(corte)` lee los nombres `respaldo_dd-mm-aaaa_HH-MM-SS.sql`; no cuentan `emergencia_` ni `medicion_`, ni nombres que no calzan. `limpiar_backups_antiguos` conserva los 5 más recientes por fecha de modificación, así que el más reciente (el que marca el corte) nunca se borra (probado) |
+| 3 | Si el tope vale también para el botón web (R11) | **Solo para la mantención** | `generar_respaldo_mysql(prefijo, tope_segundos=None)`; `generar_respaldo_bd` no pasa tope. Al pasarlo: `subprocess.run(timeout=…)`, se borra el `.sql` parcial y se lanza `RespaldoExcedioTope` |
+| 4 | Nombre de la opción para forzar el respaldo | **`--forzar-respaldo`** | Respalda cualquier día; las métricas y la purga siguen sus reglas |
+| 5 | Qué pasa con `purgar_registros.py` | **No se toca** | La mantención llama a `purgar_eventos` directamente |
+| 6 | Rotación por cantidad (5) y R3 | **No se toca;** se documenta el riesgo R3 | Cada respaldo automático empuja fuera uno de los 5, incluido uno manual reciente, hasta la 06-03 (`docs/operacion/mantencion-diaria.md`, sección 1) |
+
+**Siguen abiertos (`PENDIENTE_DESARROLLADOR`):** el valor del tope del volcado (`TOPE_VOLCADO_SEGUNDOS`) y el umbral numérico de la primera visita (`UMBRAL_PRIMERA_VISITA_SEGUNDOS`), tras medir (D3). Valen `None`: no cortan ni avisan.
+
+~~Cómo se cierra AUD-01-007~~ **Resuelto el 2026-12-03:** aceptada con excepción (RDA-009 y RDA-026); la escritura de `estadisticas_bd` se retiró en la fase 1.
 
 ## Pruebas esperadas (regla 15: se escriben antes y fallan con el código actual)
 
 Ninguna ejecuta `mysqldump`: se reemplaza `generar_respaldo_mysql`, como hace R6c [documento: pruebas.md]. La hora se congela con `ayudas.congelar_hora`.
 
 1. **Pasos independientes:** si el paso de purga lanza una excepción, las métricas y el respaldo igual se ejecutan; y si falla el respaldo, las métricas y la purga ya quedaron hechas. El panel responde 200 en todos los casos y cada fallo deja un `logger.exception` (`assertLogs('pedidos.mantencion')`), sin texto técnico en la respuesta.
-2. **Día de respaldo en hora de Chile:** a las 22:00 de Chile del día 1 (01:00 UTC del día 2) **sí** respalda; a las 21:30 del día 31 (ya es día 1 en UTC) **no** respalda; el 15 sí, el 14 y el 16 no, y los días 28 a 31 no. Con `localdate()` y no con el día de UTC.
+2. **Día de respaldo en hora de Chile:** a las 22:00 de Chile del día 1 (01:00 UTC del día 2) **sí** respalda; a las 21:30 del día 31 (ya es día 1 en UTC) **no** respalda; el 15 sí, el 14 y el 16 no, y los días 28 a 31 no. Con `localdate()` y no con el día de UTC. **(Ajuste de la fase 1, 2026-12-04, por D2 = A y la marca del corte):** cada caso deja en `backups/` el respaldo del corte anterior, de modo que «no respalda» significa «el corte vigente ya está cubierto»; sin esa marca, el corte pendiente se respalda en cualquier día (prueba 4, fase 2).
 3. **Una vez por día:** la primera visita del día ejecuta los tres pasos y la segunda no ejecuta ninguno (no hay `INSERT`, `DELETE` ni llamada a `generar_respaldo_mysql`); la primera visita del día siguiente de Chile sí.
 4. **Ponerse al día (D2 = A):** sin respaldo del corte del día 1, una visita el día 3 respalda; una segunda visita el mismo día no repite. Sin respaldo del corte, pero con la marca puesta, no repite. Cambio de mes: el corte pendiente del día 15 de un mes se respalda el día 2 del siguiente sin confundirlo con el del día 1.
 4 bis. **Tope del volcado (D3 = A):** con `generar_respaldo_mysql` reemplazado por una función que excede el tope, el paso termina sin romper el panel, no deja un `.sql` parcial, registra el corte como pendiente y no vuelve a intentar más veces de las que fije el punto de diseño (R10).
@@ -177,7 +182,7 @@ Ninguna ejecuta `mysqldump`: se reemplaza `generar_respaldo_mysql`, como hace R6
 1. **Medir el volcado** en la réplica según D3 (al menos 10 corridas; el desarrollador) y anotar tiempo mínimo, mediana y máximo, sin datos de clientes. Con eso el desarrollador fija el umbral y el tope (`PENDIENTE_DESARROLLADOR` hasta entonces); sin esos valores no se escribe el paso del respaldo.
 2. Escribir las pruebas (fallan).
 3. Escribir la orquestación y moverla al panel; retirar la llamada de `estadisticas_bd`; extender la orden manual (alcance, puntos 1 a 8).
-4. Verificación local: `test`, `check`, `makemigrations --check --dry-run` (sin cambios: D4 = A no migra; si apareciera una migración, se detiene y se consulta), revisión de pantallas del panel y de «Estadísticas» de la base a 360 y 1280 px, claro y oscuro, si Playwright está disponible. **No abrir el panel en el servidor de pruebas un día 1 o 15** sin reemplazar el volcado: ese día correría `mysqldump` contra la base inventada [inferido].
+4. Verificación local: `test`, `check`, `makemigrations --check --dry-run` (sin cambios: D4 = A no migra; si apareciera una migración, se detiene y se consulta), revisión de pantallas del panel y de «Estadísticas» de la base a 360 y 1280 px, claro y oscuro, si Playwright está disponible. **No abrir el panel en el servidor de pruebas** sin reemplazar el volcado: con «ponerse al día» (D2 = A) corre `mysqldump` contra la base inventada **cualquier día** en que `backups/` no tenga un respaldo posterior al último corte, no solo el 1 o el 15 [inferido; ajuste del 2026-12-04]. En la fase 1 no se abrió el panel con Playwright.
 5. **Ensayo en la réplica** (desarrollador): respaldo de la réplica; `mantencion_diaria` y su opción de forzar el respaldo; verificar el archivo con `scripts/verificar_respaldo.py`.
 6. Documentación operativa, evidencia con los comandos exactos, bitácora y registro.
 
@@ -208,7 +213,7 @@ Ninguna ejecuta `mysqldump`: se reemplaza `generar_respaldo_mysql`, como hace R6
 4. El respaldo de los días 1 y 15 usa el día de Chile (probado con hora fijada).
 5. Despliegue con día 0 registrado en la evidencia: orden manual, respaldo manual verificado con `scripts/verificar_respaldo.py`, primera y segunda visita del panel (RDA-021).
 6. Al menos 10 corridas del volcado en la réplica y un dato en producción el día 0 anotados; CPU (con hijos) y tiempo de pared de la orden medidos en producción; **el umbral de la primera visita y el tope del volcado fijados por el desarrollador con esas cifras** (D3; hoy `PENDIENTE_DESARROLLADOR`), y el tope probado.
-7. ~~La decisión sobre la RDA-026 (D6) tomada y, si procede, escrita.~~ La RDA-026 está redactada y aceptada (2026-12-03); queda que el desarrollador edite `AGENTS.md` (reglas 5 y 8.10, líneas 50 y 199) con los textos propuestos, para que el documento protegido deje de contradecirla. La ejecución de la iteración **no empieza** con esa contradicción abierta [inferido de `AGENTS.md`, sección 11].
+7. ~~La decisión sobre la RDA-026 (D6) tomada y, si procede, escrita.~~ ~~La RDA-026 está redactada y aceptada; queda que el desarrollador edite `AGENTS.md` (reglas 5 y 8.10, líneas 50 y 199)…~~ **Cumplido (2026-12-04):** la RDA-026 está aceptada y `AGENTS.md` y el plan de trabajo ya la reflejan (commit `d22ae8c`); la fase 1 empezó sin contradicción abierta.
 8. **No bloquea el cierre:** el primer respaldo automático de un día 1 o 15 como evento por registrar (RDA-021).
 
 ## Riesgos
@@ -217,15 +222,15 @@ Ninguna ejecuta `mysqldump`: se reemplaza `generar_respaldo_mysql`, como hace R6
 | :- | :----- | :------------------- |
 | R1 | La primera visita de un día 1 o 15 espera el volcado, sumado al arranque en frío del worker | D3 = A: medir, fijar umbral y poner un tope de tiempo |
 | R2 | Un volcado cortado a mitad deja un `.sql` parcial que la rotación cuenta entre los 5 | La limpieza de `_borrar_si_existe` ya borra el archivo ante un fallo [código]; el tope de D3 debe hacer lo mismo |
-| R3 | La rotación por cantidad (5) borra un respaldo manual reciente con cada respaldo automático hasta que la 06-03 la rediseñe | `PENDIENTE_DESARROLLADOR`: aceptarlo hasta la 06-03 (cada respaldo manual ya se descarga y verifica en local, protocolo 00-02) o ajustar la rotación aquí |
+| R3 | La rotación por cantidad (5) borra un respaldo manual reciente con cada respaldo automático hasta que la 06-03 la rediseñe | **Aceptado y documentado (2026-12-04, punto de diseño 6):** la rotación no se toca; cada respaldo manual ya se descarga y verifica en local (protocolo 00-02). Documentado en `docs/operacion/mantencion-diaria.md`, sección 1 |
 | R4 | `mantencion_diaria` mide la CPU con `time.process_time()`, que **no incluye a los procesos hijos** [inferido de la documentación de Python]: la CPU de `mysqldump` quedaría fuera de la cifra | Sumar la CPU de los hijos (ver «Qué se aprende»); la prueba lo cubre |
 | R5 | Una consola y una visita al panel corren a la vez y duplican el respaldo | Baja probabilidad con un solo worker; la marca de «ya se hizo» (D2/D4) lo reduce |
 | R6 | La purga no se puede probar con datos reales hasta ~2027-10-25 | Prueba con eventos de fechas viejas fabricados |
 | R7 | Un día sin visitas no deja fila ni respaldo | D2 = A pone el respaldo al día; D5 = A: sin aviso, se ve en la 06-04 y el correo lo trae la Épica 11 |
-| R8 | ~~Excepción a las reglas 5 y 8.10 sin RDA~~ **(2026-12-03)** Con la RDA-026 aceptada, `AGENTS.md` (reglas 5 y 8.10, líneas 50 y 199) sigue sin reflejarla hasta que el desarrollador lo edite: contradicción vigente | Textos propuestos en [bitacora-06-02-decisiones](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-02-decisiones.md) |
-| R9 | **(Nuevo, 2026-12-03)** La marca de D2/D4 es el evento `respaldo_generado`, y `registrar_evento` absorbe sus errores [código]: si el evento no se escribe, el corte queda sin marca aunque el archivo exista y la visita siguiente lo respalda de nuevo | `PENDIENTE_DESARROLLADOR`: marca por prefijo del nombre del archivo, o comprobar el evento tras escribirlo; prueba en «Pruebas esperadas», punto 9 |
-| R10 | **(Nuevo, 2026-12-03)** D2 = A (reintentar en cada visita posterior) con D3 = A (el volcado se corta en el tope): si el volcado siempre se corta, cada visita del día retiene al único worker hasta el tope | `PENDIENTE_DESARROLLADOR`: cuántos intentos por día de Chile (punto de diseño) |
-| R11 | **(Nuevo, 2026-12-03)** El tope compartido con el botón web podría cortar respaldos manuales del superusuario | `PENDIENTE_DESARROLLADOR`: tope solo para la mantención o también para el botón (punto de diseño) |
+| R8 | ~~Excepción a las reglas 5 y 8.10 sin RDA~~ ~~Con la RDA-026 aceptada, `AGENTS.md` (reglas 5 y 8.10, líneas 50 y 199) sigue sin reflejarla hasta que el desarrollador lo edite: contradicción vigente~~ **Resuelto (2026-12-04):** el desarrollador alineó `AGENTS.md` (reglas 5 y 8.10, hosting y sección 11) y el plan de trabajo con la RDA-026 (commit `d22ae8c`) | — |
+| R9 | ~~La marca de D2/D4 es el evento `respaldo_generado`, y `registrar_evento` absorbe sus errores: si el evento no se escribe, el corte queda sin marca~~ **Resuelto (2026-12-04, punto de diseño 2):** la marca es el archivo en `backups/`, no el evento; un evento perdido no repite el respaldo | Probado: `EventosDelRespaldoTests.test_si_el_evento_no_se_escribe_el_corte_igual_queda_marcado` |
+| R10 | ~~Reintento del volcado en cada visita~~ **Resuelto (2026-12-04, punto de diseño 1):** un solo intento por día de Chile. Residual: si el paso de métricas falla y no deja fila de `HistorialBD`, el chequeo de «primera visita» sigue abierto y la purga y el respaldo se reintentan en cada visita de ese día | Aceptado el residual: una falla persistente de las métricas es una falla de la base y rompe el panel igual; se ve en `server.log` |
+| R11 | ~~El tope compartido con el botón web podría cortar respaldos manuales~~ **Resuelto (2026-12-04, punto de diseño 3):** el tope es un parámetro opcional que solo pasa la mantención | Probado: `TopeComoParametroTests` |
 
 ## Por qué va en este orden
 
@@ -264,8 +269,8 @@ La 06-03 (rotación y disco) y la 06-04 (pantalla de la base) leen y completan l
 ## Contradicciones detectadas (documentos que aún dicen lo anterior)
 
 1. **`definicion-epica-06.md`** hablaba de Tasks, hora en UTC, renovación cada cuatro semanas, «cuáles generó la tarea programada» y de un criterio de término atado a «la primera ejecución programada»: **reescrito en esta entrega**.
-2. **`plan-de-trabajo.md`** (D3, D8, 6.2 y el criterio de salida de la Fase 6) sigue hablando de tarea programada y de «vistas que ya no realizan escrituras»: solo se **propone** el texto en la bitácora.
-3. **`AGENTS.md`** (línea 50: la tarea diaria como característica del hosting; línea 199: «CPU de la tarea programada»; regla 5 y regla 8.10): solo se **proponen** los textos.
+2. ~~**`plan-de-trabajo.md`** (D3, D8, 6.2 y el criterio de salida de la Fase 6) sigue hablando de tarea programada y de «vistas que ya no realizan escrituras»: solo se **propone** el texto en la bitácora.~~ **Resuelta (2026-12-04):** el desarrollador alineó el plan con la RDA-026 (commit `d22ae8c`).
+3. ~~**`AGENTS.md`** (línea 50: la tarea diaria como característica del hosting; línea 199: «CPU de la tarea programada»; regla 5 y regla 8.10): solo se **proponen** los textos.~~ **Resuelta (2026-12-04):** el desarrollador editó `AGENTS.md` (commit `d22ae8c`).
 4. **«Épica 15 → AWS» [dicho]** frente a RDA-022 (AWS salió del plan) y a la ausencia de una Épica 15 en `_planificacion/`: **intención del desarrollador, no decisión ni plan documentado** (2026-12-03); no se cita como hecho. Si algún día se convierte en épica, necesitaría una RDA que reemplace en parte a la RDA-022.
 5. ~~**AUD-01-007** pide retirar la escritura de mantenimiento de las vistas de lectura; la decisión del 2026-12-03 conserva la del panel (D6).~~ **Aceptada con excepción el 2026-12-03** (RDA-009 y RDA-026): el panel conserva la escritura; `estadisticas_bd` la pierde en esta iteración.6. **Criterio de CPU** (plan 6.2, «sí aplica a las tareas programadas»): con el disparo por visita los 100 s no cuentan para la web app [dicho]; el criterio vigente es el tiempo de la primera visita (D3).
 7. **Nota de renovación de la tarea programada** que la definición asignaba a esta iteración (decisión del desarrollador del 2026-12-03): superada el mismo día por el descarte de las Tasks.
@@ -273,7 +278,7 @@ La 06-03 (rotación y disco) y la 06-04 (pantalla de la base) leen y completan l
 
 **Nuevas desde las decisiones del 2026-12-03** (se reportan, no se resuelven):
 
-9. **`AGENTS.md` frente a la RDA-026.** La RDA-026 queda aceptada, pero las reglas 5 y 8.10 de `AGENTS.md` (protegido) y sus líneas 50 y 199 siguen con su texto anterior hasta que el desarrollador las edite. Mientras tanto, la iteración contradice el documento.
+9. ~~**`AGENTS.md` frente a la RDA-026.** La RDA-026 queda aceptada, pero las reglas 5 y 8.10 de `AGENTS.md` (protegido) y sus líneas 50 y 199 siguen con su texto anterior hasta que el desarrollador las edite. Mientras tanto, la iteración contradice el documento.~~ **Resuelta (2026-12-04):** `AGENTS.md` ya refleja la RDA-026.
 10. **RDA-009 frente a D4 = A.** El texto base de la RDA-009 dice que la orden «registra su propia ejecución en la tabla de eventos»; D4 = A la registra en `server.log` y solo usa el evento `respaldo_generado` para los respaldos. La RDA-026 lo declara y la RDA-009 recibe una línea que remite a ella (`_planificacion/README.md`, 5.2).
 11. **D2 = A con D3 = A** pueden reintentar un volcado cortado en cada visita (R10).
 12. **Plan 6.2** dice que la orden registra su ejecución «en la tabla de eventos», lo que D4 = A contradice; el texto propuesto para el plan se ajustó en la bitácora de redacción.

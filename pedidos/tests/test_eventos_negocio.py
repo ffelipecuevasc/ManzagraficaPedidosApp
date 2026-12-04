@@ -238,4 +238,8 @@ class LecturasSinEventosTests(EventosNegocioBase):
             with self.subTest(ruta=ruta):
                 respuesta = self.ejecutar('get', ruta)
                 self.assertEqual(respuesta.status_code, 200)
-        self.assertFalse(RegistroEvento.objects.exists())
+        # Desde la 06-02 la primera visita al panel (`/`) corre la mantención diaria y, si el corte de
+        # los días 1 y 15 está pendiente, deja el evento `respaldo_generado` sin usuario (RDA-026).
+        # Ninguna otra lectura crea eventos.
+        self.assertFalse(RegistroEvento.objects.exclude(tipo='respaldo_generado').exists())
+        self.assertFalse(RegistroEvento.objects.filter(tipo='respaldo_generado').exclude(usuario=None).exists())
