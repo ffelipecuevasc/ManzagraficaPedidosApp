@@ -153,8 +153,8 @@ El registro diario sigue en manos del **panel**: la primera visita del día de C
 | 2 | Cumplido: `views.py` ya no tiene `TruncMonth`, `__date` ni `timezone.now().date()` (el único `TruncMonth` que queda es un comentario, `views.py:623`) | código, grep del 2026-12-03; `utils.py` no se volvió a revisar en el cierre documental (la bitácora de la ejecución local lo declara corregido) |
 | 3 | Cumplido en las pruebas (cero escrituras en trabajo semanal y estadísticas de pedidos y de pagos; el panel con su propia prueba de una fila por día) | consola (592 `OK`) |
 | 4 | Cumplido: respaldo previo `VÁLIDO` 20 de 20 y `CUMPLE D2`; ensayo en la réplica y en producción con 229/144/85; real: borradas 85, quedan 144, 0 sobrantes | consola |
-| 5 | Cumplido: día 0 en [evidencia-06-01](evidencia-06-mantencion-respaldos/evidencia-06-01.md). **Salvedad:** no consta el conteo posterior a las visitas al panel ni un chequeo del registro de errores posterior a las pantallas | dicho; consola |
-| 6 | Cumplido: [auditoría](../../00_producto/auditoria-tecnica.md) actualizada. La verificación en producción cubre la limpieza y la fecha del formulario de cotización a las 21:06; el resto se apoya en las pruebas | — |
+| 5 | Cumplido: día 0 en [evidencia-06-01](evidencia-06-mantencion-respaldos/evidencia-06-01.md). **Salvedad:** no consta la hora de las dos visitas al panel. ~~Tampoco el conteo posterior ni un chequeo del registro de errores posterior a las pantallas~~ constan: a las ~21:34 (después del último uso, 21:06) 144 filas, 144 días, 0 sobrantes y 5 `ERROR`, igual que antes | dicho; consola |
+| 6 | Cumplido: [auditoría](../../00_producto/auditoria-tecnica.md) actualizada. La verificación en producción cubre la limpieza, la fecha del formulario de cotización a las 21:06 (00:06 UTC: Chile en UTC−3 [consola]) y el chequeo de las ~21:34; el resto se apoya en las pruebas | — |
 
 El conteo del día siguiente (F3: 145 filas el 2026-12-04) queda `PENDIENTE_DESARROLLADOR` y no bloquea el cierre (evidencia, paso 6).
 

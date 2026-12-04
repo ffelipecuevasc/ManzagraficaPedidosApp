@@ -81,11 +81,14 @@ Si el modo real informa «Resultado inesperado», no borró nada (transacción):
 | :---- | :-------- | :----- |
 | 1. Conteo tras la limpieza | 144 filas (paso 3) | Comprobado (consola) |
 | 2. Panel dos veces | Abrió dos veces, sin errores | **Dicho** |
-| 2. Conteo después de las visitas | **No consta.** No se informó ni el conteo posterior ni la hora de las visitas al panel; el 144 es de hacia las 21:01 y no se sabe si es anterior o posterior a ellas | — |
+| 2. Hora de las dos visitas al panel | **No consta.** No se informó; el 144 de hacia las 21:01 no se puede ubicar frente a ellas | — |
+| 2. Conteo después de las visitas | ~~No consta.~~ **Comprobado (consola), ~21:34 de Chile (00:34 UTC en la consola):** `limpiar_historial_bd` (ensayo) dio **144 filas, 144 días de Chile, 0 sobrantes**. Es posterior a todo el uso del navegador (el último, a las 21:06): no hay filas duplicadas tras las visitas. No distingue si la fila de hoy ya la dejó la limpieza o la escribió la primera visita [inferido] | Comprobado (consola) |
 | 3. Trabajo semanal, estadísticas de pedidos (gráfico con datos) y de pagos | Sin errores | **Dicho** |
 | 4. «Nueva cotización» (solo el formulario) | A las 21:06 mostró la fecha de hoy | **Dicho** |
 
-- **Registro de errores** (**Comprobado (consola)**, 21:03:52): 5 líneas `nivel=ERROR` (`OSError: write error`, de `root`), **todas anteriores al Reload**; la última es del 15:01:02. Ese chequeo es **anterior al formulario de las 21:06** y, según lo informado, a las pantallas del día 0: **no consta un chequeo del registro posterior al uso de las pantallas**.
+- **Registro de errores** (**Comprobado (consola)**, 21:03:52): 5 líneas `nivel=ERROR` (`OSError: write error`, de `root`), **todas anteriores al Reload**; la última es del 15:01:02. Esa hora de `server.log` (21:03:52, Chile) coincidió con la que mostraba la consola de PythonAnywhere en UTC (00:03): Chile estaba en UTC−3.
+- **Registro de errores, chequeo posterior** (**Comprobado (consola)**, ~21:34 de Chile; 00:34 UTC en la consola): `grep -c nivel=ERROR` dio **5**, igual que a las 21:03:52. Es posterior a todo el uso del navegador (el último, a las 21:06), así que cubre el chequeo del registro que figuraba como «No consta»: ningún `ERROR` nuevo tras el uso de las pantallas.
+- **Franja del defecto.** Las 21:06 de Chile eran las 00:06 UTC del día siguiente (UTC−3, [consola]): la fecha de hoy que mostró «Nueva cotización» a esa hora [dicho] es la comprobación de F6 en la franja en que el defecto aparecía.
 
 ## 5. Regla de retroceso
 
@@ -104,4 +107,4 @@ Abre el panel al día siguiente y cuenta de nuevo: una fila más, la del nuevo d
 
 - `PENDIENTE_DESARROLLADOR`: el conteo del día siguiente (paso 6, 145 filas esperadas).
 - `PENDIENTE_DESARROLLADOR`: la fecha vigente de «Run until» de la web app en PythonAnywhere. La iteración registró 2027-01-03 [dicho] frente a 2027-01-01 en `evidencia-05-06.md:23`; no consta cuál rige hoy ni si se renovó.
-- No consta: el conteo de filas tras las visitas al panel (paso 4.2) y un chequeo del registro de errores posterior al uso de las pantallas.
+- No consta: la hora de las dos visitas al panel (paso 4.2). ~~El conteo de filas tras las visitas y un chequeo del registro de errores posterior al uso de las pantallas~~ constan desde el chequeo de las ~21:34 (paso 4).
