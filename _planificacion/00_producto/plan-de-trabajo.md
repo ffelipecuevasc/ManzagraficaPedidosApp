@@ -40,12 +40,12 @@ Estas nueve decisiones fueron tomadas antes de redactar el plan y explican por q
 |---|---|---|---|
 | D1 | Entorno de pruebas | Réplica local con volcado real de producción | Máxima fidelidad; los bugs detectados solo se manifiestan con historia acumulada |
 | D2 | Cambios de esquema autorizados | Clase 1 (metadatos) y Clase 2 (aditivos e índices). Clase 3 prohibida | Permite mejoras sin riesgo de pérdida de datos |
-| D3 | Plan de hosting | Gratuito, con tarea diaria heredada | Define las restricciones de la tabla anterior |
+| D3 | Plan de hosting | Gratuito; la tarea diaria heredada no se usa (se detiene si no se renueva) | Define las restricciones de la tabla anterior; la mantención corre con la primera visita del día al panel (RDA-009) |
 | D4 | Observabilidad | Tablas propias en MySQL para errores y eventos, con respaldo obligatorio a salida estándar | Control total y trazabilidad forense; la lista blanca descarta servicios externos |
 | D5 | Motor de pruebas | MySQL en Docker, idéntico a producción | El código depende de particularidades reales de MySQL |
 | D6 | Flujo de trabajo | Rama principal única con etiquetas antes de cada despliegue | Simplicidad para desarrollador individual, con retroceso garantizado |
 | D7 | Alcance del registro de eventos | Errores más eventos de negocio críticos | Auditoría útil sin coste por petición de lectura |
-| D8 | Uso de la tarea programada | Script único de mantención diaria orquestando tres responsabilidades | La plataforma solo concede una ranura |
+| D8 | Disparo de la mantención diaria | Una sola orden de gestión de mantención, disparada por la primera visita del día de Chile al panel y ejecutable a mano; tres pasos independientes | Un solo punto de disparo es más fácil de reemplazar al migrar de plataforma y no depende de un servicio que se detiene si no se renueva |
 | D9 | Compilación de estilos | Tailwind CSS v3 compilado localmente mediante pnpm | Elimina 400 KB de JavaScript en producción; pnpm reduce exposición a ataques de cadena de suministro |
 
 ### 1.3. Reglas de oro transversales
@@ -516,19 +516,21 @@ La auditoría de 0.1 determinó si el defecto está activo. Independientemente d
 - **Si el defecto estaba activo, planificar la limpieza de los registros espurios.** Esta es una operación destructiva sobre datos: requiere respaldo previo, ensayo en la réplica local, y verificación de que se conserva exactamente un registro representativo por día.
 - **Confirmar con la prueba de regresión de 2.4.**
 
-### 6.2. Externalización a tarea programada
+### 6.2. Orden de mantención diaria
 
 **El problema estructural.** El registro de métricas se ejecuta hoy dentro del ciclo de petición de dos vistas de lectura. Una operación de escritura periódica no pertenece al camino de respuesta de un usuario: añade latencia, se ejecuta un número impredecible de veces, y falla de forma invisible.
 
+**Decisión posterior (RDA-009 y RDA-026).** La tarea programada heredada no se usa, porque se detiene si no se renueva. La mantención diaria se dispara con la primera visita del día de Chile al panel, que queda como única excepción documentada a «GET nunca escribe» y a «nada lento en la petición», con un tope de tiempo para el volcado.
+
 **Trabajo a realizar:**
 
-- **Diseñar un único guion de mantención diaria**, conforme a la decisión D8, que orqueste tres responsabilidades: registro de métricas, purga de registros antiguos según las políticas de retención, y generación del respaldo de base de datos.
-- **Cada paso debe tener manejo de error independiente.** Si el respaldo falla, las métricas deben registrarse igualmente. Un guion de mantención que se detiene en el primer tropiezo es peor que tres guiones separados.
-- **El guion debe registrar su propia ejecución** en la tabla de eventos: inicio, resultado de cada paso, y fin. Es la única forma de detectar que dejó de ejecutarse.
-- **Implementarlo como orden de gestión del marco**, no como archivo suelto, para que herede la configuración y el acceso al modelo de datos.
-- **Vigilar el consumo de tiempo de procesador**, que en el plan gratuito está limitado a 100 segundos diarios y sí aplica a las tareas programadas.
-- **Retirar la invocación desde las vistas** una vez la tarea esté operativa y verificada.
-- **Considerar el escenario de tarea no ejecutada.** Si la tarea falla varios días seguidos, el gráfico de evolución mostrará huecos. Definir si eso es aceptable o si requiere aviso.
+- **Diseñar una única orden de mantención diaria**, conforme a la decisión D8, que orqueste tres responsabilidades (métricas, purga de registros antiguos según las políticas de retención y respaldo de base de datos de los días 1 y 15) y se dispare con la primera visita del día de Chile al panel; la misma orden se puede ejecutar a mano.
+- **Cada paso debe tener manejo de error independiente.** Si el respaldo falla, las métricas deben registrarse igualmente. Una orden de mantención que se detiene en el primer tropiezo es peor que tres órdenes separadas.
+- **La orden registra su propia ejecución** (inicio, resultado de cada paso y fin) en el registro del servidor, y deja el evento de respaldo generado, sin usuario, para cada respaldo automático; sin tipos de evento nuevos. Es la forma de detectar que dejó de ejecutarse.
+- **Implementarla como orden de gestión del marco**, no como archivo suelto, para que herede la configuración y el acceso al modelo de datos.
+- **Vigilar el tiempo de la primera visita del día**, porque con un solo worker el volcado retiene la web, y la CPU de las ejecuciones manuales en consola (incluidos los procesos hijos). Los 100 segundos de CPU diarios no cuentan para la web app.
+- **Retirar la invocación desde las estadísticas de la base de datos.** El panel la conserva como única excepción a la regla de que GET nunca escribe (RDA-009 y RDA-026).
+- **Considerar el escenario de días sin visita.** Si nadie abre el panel, ese día no hay fila de métricas ni respaldo; el respaldo se pone al día en la visita siguiente y el hueco se ve en la pantalla de estadísticas, sin aviso propio.
 
 ### 6.3. Gestión del disco
 
@@ -563,7 +565,7 @@ La auditoría de 0.1 determinó si el defecto está activo. Independientemente d
 - **Revisar el patrón de captura de rutas numéricas en la raíz**, que hace que cualquier ruta de un solo número se interprete como detalle de pedido.
 - **Homogeneizar la nomenclatura del código.** El proyecto mezcla castellano e inglés; conviene fijar un criterio único, aunque se aplique gradualmente.
 
-**Criterio de salida de la Fase 6:** la tarea diaria se ejecuta de forma autónoma y verificable, las vistas ya no realizan escrituras de mantenimiento, y el consumo de disco está bajo vigilancia.
+**Criterio de salida de la Fase 6:** la mantención diaria se ejecuta sola con la primera visita del día de Chile y es verificable en el registro, ninguna vista de lectura escribe salvo el panel (una fila de métricas por día de Chile y los pasos de mantención, RDA-009 y RDA-026), y el consumo de disco está bajo vigilancia.
 
 ---
 
