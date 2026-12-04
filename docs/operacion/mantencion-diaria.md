@@ -2,7 +2,7 @@
 
 Qué hace la aplicación sola cada día de Chile, cómo se dispara, cómo se ejecuta a mano y qué mirar si un paso falla. La decisión que lo sustenta es la RDA-026 (excepción a las reglas 5 y 8.10 de `AGENTS.md`); el diseño, la iteración 06-02 (`_planificacion/10_epicas/epica-06-mantencion-respaldos/`).
 
-> **Estado (2026-12-04, fase 2 de la 06-02):** el disparo, los pasos y la orden manual están en el código, con el **tope del volcado en 15 s** y el **umbral de la primera visita en 5 s** (sección 6, con sus mediciones). Falta el despliegue y el día 0 (`evidencia-06-02.md`): hasta entonces, nada de esto corre en producción.
+> **Estado (2026-12-04, noche):** **desplegado como `v6.2-mantencion-diaria`** (un solo `Starting uWSGI` a las 15:24:54) y con el día 0 hecho (`evidencia-06-02.md`). Tope del volcado **15 s** y umbral de la primera visita **5 s** (sección 6). La **primera visita automática real** es la del 2026-12-05; la 06-02 sigue `En revisión` hasta verla.
 
 ## 1. Qué hace
 
@@ -50,11 +50,19 @@ Tiempo total: 0.05 s. CPU: 0.03 s (con procesos hijos).
 ```
 
   (El ejemplo muestra el formato; no son mediciones.) En Windows dice `sin procesos hijos`: `resource` no existe y la CPU de `mysqldump` no se puede sumar; en PythonAnywhere (Linux) sí.
-- Si un paso falla, imprime el resumen y termina con error (`Fallaron estos pasos: …`), sin el texto técnico. La traza está en `server.log`.
+- Si un paso falla, imprime el resumen y termina con error (`Fallaron estos pasos: …`), sin el texto técnico. La traza sale **en la propia consola, por la salida de error**, no en `server.log` (ver la sección 4).
 
 ## 4. Qué queda en el registro
 
-Todo va al registrador `pedidos.mantencion` (`server.log` en PythonAnywhere; sin tipos de evento nuevos). Por ejecución (formato de ejemplo: los tiempos y el nombre del archivo no son mediciones):
+Todo va al registrador `pedidos.mantencion`, que escribe por la **salida de error del proceso** (sin tipos de evento nuevos). **Dónde queda depende de quién ejecuta:**
+
+| Quién ejecuta | Dónde queda el registro |
+| :------------ | :---------------------- |
+| La **primera visita** al panel (web app) | `server.log` de PythonAnywhere |
+| La **orden manual** en una consola | **La propia consola** (la salida de error), **no `server.log`**. Medido el 2026-12-04: tras la corrida de las 15:30, `server.log` no tenía líneas nuevas. Si quieres conservar el registro de una corrida manual, **pega lo que imprime la consola** |
+| Una visita con la fila del día ya existente | **Nada**: no es primera visita, no se ejecuta ni se registra |
+
+Por ejecución (formato de ejemplo: los tiempos y el nombre del archivo no son mediciones):
 
 ```text
 mantencion_diaria: inicio (día de Chile 2026-12-04)
@@ -73,13 +81,13 @@ mantencion_diaria: la visita tardó 6.40 s y pasó el umbral de 5.00 s
 
 (Formato de ejemplo; las cifras no son mediciones.) La primera es el tope: el paso `respaldo` queda `fallido`, no se escribió ningún archivo ni evento y se reintenta **una vez por día**. La segunda es el umbral: solo avisa, no corta nada; mide la mantención de esa visita (métricas, purga y volcado), no el resto de la página.
 
-Para buscarlo: `grep "mantencion_diaria" server.log`. El **tiempo de la primera visita** es el que importa para el usuario (el worker está ocupado); la CPU no cuenta contra los 100 segundos diarios, que son de consolas y tareas, no de la web app. La CPU de la orden manual en consola **sí** los consume y por eso se mide con los procesos hijos.
+Para buscar las visitas al panel: `grep "mantencion_diaria" server.log` (solo encuentra la **primera visita** de cada día, nunca la orden manual). El **tiempo de la primera visita** es el que importa para el usuario (el worker está ocupado); la CPU no cuenta contra los 100 segundos diarios, que son de consolas y tareas, no de la web app. La CPU de la orden manual en consola **sí** los consume y por eso se mide con los procesos hijos.
 
 El único dato durable es la fila de `HistorialBD` (un día sin fila = nadie abrió el panel ese día) y el evento `respaldo_generado` sin usuario (pantalla de registros, filtro por tipo). El hueco entre respaldos se verá en la pantalla de la 06-04; el aviso por correo es de la Épica 11.
 
 ## 5. Si un paso falla
 
-Cada fallo deja una línea `nivel=ERROR registrador=pedidos.mantencion … mensaje="mantencion_diaria: falló el paso <paso>"` con la traza, y el usuario no ve nada técnico.
+Cada fallo deja una línea `nivel=ERROR registrador=pedidos.mantencion … mensaje="mantencion_diaria: falló el paso <paso>"` con la traza, y el usuario no ve nada técnico. Si falló en una **visita**, está en `server.log`; si falló en la **orden manual**, salió por la consola (sección 4).
 
 | Paso | Qué mirar | Qué hacer |
 | :--- | :-------- | :-------- |
@@ -106,9 +114,10 @@ El volcado corre dentro de la petición y retiene al único worker. El desarroll
 | :---- | :-------- |
 | Réplica local, 15 corridas con `docker exec` | De 0,281 a 0,371 s, promedio 0,302 s; la primera (caché fría), 0,371 s; volcado de 1.627.123 bytes. **Es un piso:** MySQL corre en la misma máquina, sin la red hacia PythonAnywhere |
 | Producción, una corrida con `v6.1` (`generar_respaldo_mysql()`, 2026-12-04, 12:21 de Chile) | 2,359 s |
+| Producción, día 0 de `v6.2`: `mantencion_diaria --forzar-respaldo` (2026-12-04, 15:30) | Paso `respaldo` 2,49 s; purga 0,13 s; total 2,86 s; CPU 0,07 s; volcado de 1.634.952 bytes (dicho, [consola]) |
 | Referencias de noviembre (camino web) | 0,861 s y 1,994 s |
 
-Con **un solo dato de producción**, el margen del tope es amplio a propósito (unas 6 veces esa corrida): corta un volcado trabado, no uno lento. Un tope muy bajo dejaría de respaldar sin que nadie lo note. Revísalos si el volcado crece (hoy, 1,6 MB) o si el `tiempo` de la línea `fin` se acerca al umbral. El dato de producción del **día 0 de la 06-02** (`python manage.py mantencion_diaria --forzar-respaldo`, con tiempo de pared y CPU) se anota en la evidencia y afina estos valores.
+Con **dos datos de producción** (2,359 s y 2,49 s), el margen del tope es amplio a propósito (unas 6 veces esas corridas): corta un volcado trabado, no uno lento. Un tope muy bajo dejaría de respaldar sin que nadie lo note. Revísalos si el volcado crece (hoy, 1,6 MB) o si el `tiempo` de la línea `fin` se acerca al umbral. El dato del **día 0 de la 06-02** (`python manage.py mantencion_diaria --forzar-respaldo`, 2,49 s el paso del respaldo, 2,86 s en total y 0,07 s de CPU) está en la evidencia y es del mismo orden que la corrida anterior; los valores los ajusta el desarrollador si hace falta.
 
 El tope vale **solo para la mantención** (y la orden manual, que es la misma lógica); el botón de la pantalla de la base no lo usa.
 

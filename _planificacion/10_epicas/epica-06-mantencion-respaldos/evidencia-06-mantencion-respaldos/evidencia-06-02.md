@@ -3,13 +3,14 @@
 - **Iteración:** [iteracion-06-02](../iteracion-06-02-orden-de-mantencion-diaria.md) · [bitácora de la fase 2](../../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-02-fase-2.md)
 - **Fecha del pedido:** 2026-12-04 (horas de Chile)
 - **Pedido por:** Claude Code (Sonnet 5.5)
-- **Etiqueta:** `v6.2-mantencion-diaria` (propuesta del agente; la crea el desarrollador sobre el commit de la fase 2). **Partida y retroceso: `v6.1-fechas-locales`** (`83b7988`) [documento: despliegue.md, sección 5].
+- **Estado de esta evidencia (2026-12-04, noche):** **completada con lo que el desarrollador pegó de la consola el día 0** (viernes 2026-12-04). Queda `[consola pendiente]` solo lo del **2026-12-05** (sección 5: la primera visita automática real). La iteración sigue `En revisión`. Todas las horas son de Chile.
+- **Etiqueta:** `v6.2-mantencion-diaria` (anotada, objeto `9e3d960`) sobre el commit `652f096` [consola]. **Partida y retroceso: `v6.1-fechas-locales`** (`83b7988`) [documento: despliegue.md, sección 5].
 - **Quién ejecuta:** todo lo de este archivo lo ejecuta el **desarrollador**. El agente no ejecuta nada en producción (`AGENTS.md`, sección 6).
 - **Cambio de esquema:** ninguno (`makemigrations --check --dry-run`: «No changes detected»). Sin `pip` y sin `collectstatic`.
 - **Respaldo previo:** **obligatorio** (la purga borra filas de `RegistroEvento` y el respaldo rota los volcados). Va primero y antes del checkout.
 - **Criterios que dependen de esta evidencia:** 5 (día 0: orden manual, respaldo manual verificado, primera y segunda visita del panel) y 6 (CPU con hijos y tiempo de pared de la orden en producción) de la iteración; el 8 (primer respaldo automático de un día 1 o 15) no bloquea.
 
-> Este archivo existe solo porque el agente no puede tocar PythonAnywhere ni la base de producción. Lo que está marcado **`[consola]`** falta que lo pegue el desarrollador. Lo marcado **dicho** lo afirmó el desarrollador sin pegar la salida. Lo que no consta se escribe «No consta».
+> Este archivo existe solo porque el agente no puede tocar PythonAnywhere ni la base de producción. **Cómo se lee (completado el 2026-12-04):** **Comprobado (consola)** es lo que el desarrollador pegó o informó de una consola (PC o PythonAnywhere) ese día; **[inferido]** es una deducción del agente, por confirmar; **`[consola pendiente]`** es lo que falta (solo la sección 5, del 2026-12-05). Lo que no se informó se escribe «No consta».
 
 ## Qué intentó el agente
 
@@ -34,12 +35,12 @@ python manage.py showmigrations pedidos
 
 | # | Comprobación | Resultado |
 | :- | :----------- | :-------- |
-| 1 | Pruebas en verde | Agente, local [consola]: ver la sección «Pruebas» de la bitácora de la fase 2. Repítelo tú antes de etiquetar: `OK`, sin fallos |
-| 2 | `check --deploy` | Local con `SEGURIDAD_PRODUCCION` apagada salen las cinco de siempre (W004, W008, W009, W012, W016); en el servidor, **solo W005 y W021** (`despliegue.md`, sección 2). `[consola]` PENDIENTE_DESARROLLADOR |
-| 3 | `makemigrations --check --dry-run` | **Comprobado (agente, local [consola]):** «No changes detected» |
-| 4 | Migraciones nuevas | **Ninguna.** `showmigrations`: la misma lista que el servidor |
+| 1 | Pruebas en verde | **Comprobado (consola, desarrollador):** 671 pruebas, `OK` (el agente había obtenido lo mismo en local: 671, `OK`, 716 s) |
+| 2 | `check --deploy` | **No consta** la salida local (con `SEGURIDAD_PRODUCCION` apagada salen las cinco de siempre, W004, W008, W009, W012 y W016). En el servidor, **solo W005 y W021** (sección 3) |
+| 3 | `makemigrations --check --dry-run` | **Comprobado (consola, desarrollador):** sin cambios (el agente: «No changes detected») |
+| 4 | Migraciones nuevas | **Ninguna.** `showmigrations` en el servidor: `0001` a `0012`, todas `[X]` (sección 3) |
 | 5 | Respaldo verificado | Sección 1 |
-| 7 | Etiqueta anotada publicada | Sección 2 |
+| 7 | Etiqueta anotada publicada | Sección 2 (el servidor la trajo con `git fetch origin --tags`; la salida de `ls-remote` no se informó) |
 
 ## 1. Respaldo previo (obligatorio)
 
@@ -51,7 +52,7 @@ Sigue `docs/operacion/respaldo.md`, secciones 2 y 3. **Hazlo con `v6.1-fechas-lo
 ls -1 "$PROYECTO/backups"
 ```
 
-→ Lista antes (solo nombres): `[consola]` PENDIENTE_DESARROLLADOR
+→ Lista antes (solo nombres): **No consta** (no se informó la lista previa; el resultado de la rotación está en la sección 4.2).
 
 Genera **un solo** respaldo con el botón «Generar Nuevo Respaldo BD» y descárgalo directo a tu carpeta de respaldos. Después, **[PC · PowerShell 7]**:
 
@@ -61,7 +62,7 @@ $LASTEXITCODE
 (Get-FileHash "<ruta del volcado>" -Algorithm SHA256).Hash.ToLower()
 ```
 
-→ Resultado (archivo, bytes, SHA-256, `VÁLIDO` 20 de 20, `RESULTADO: CUMPLE D2`, código `0`): `[consola]` PENDIENTE_DESARROLLADOR
+→ Resultado: **Comprobado (consola):** `respaldo_04-12-2026_15-12-24.sql` (generado con el botón), **1.634.826 bytes**, `VÁLIDO` **20 de 20** tablas. Es **anterior al checkout** (15:12 frente a las 15:22) [inferido por las horas del nombre y del checkout]. **No consta:** el SHA-256, `CUMPLE D2` y el código de salida de este respaldo.
 
 - **Riesgo R3 (ya ocurrió una vez):** cada respaldo nuevo empuja fuera uno de los 5, también uno manual. El 2026-12-04 a las 12:21 la corrida de medición en producción empujó fuera `respaldo_01-12-2026_10-08-08.sql` [dicho]. Por eso **descarga y verifica cada respaldo antes de generar el siguiente** (este de la sección 1 y el forzado de la sección 4).
 - Si la verificación falla, no sigas (`respaldo.md`, «Si la verificación falla»).
@@ -85,7 +86,7 @@ git diff --stat v6.1-fechas-locales v6.2-mantencion-diaria -- . ":(exclude)_plan
 - `git status --short` **no debe mostrar nada** antes de etiquetar. `ls-remote` debe devolver una línea. Si `push` dice `rejected` o `already exists`, no la fuerces: usa el correlativo siguiente.
 - El diff debe mostrar solo código de esta iteración (`pedidos/mantencion.py`, `pedidos/utils.py`, `pedidos/views.py`, `pedidos/management/commands/mantencion_diaria.py` y pruebas/scripts). Un archivo ajeno: detente.
 
-→ Commit etiquetado y diff (archivos, líneas): `[consola]` PENDIENTE_DESARROLLADOR
+→ **Comprobado (consola):** etiqueta **anotada** `v6.2-mantencion-diaria` (objeto `9e3d960`) sobre el commit **`652f096`**. Diff contra `v6.1-fechas-locales`: **12 archivos de código, +1.494 −43**; **sin cambios** en `requirements.txt`, migraciones ni estáticos. **No consta:** la lista de los 12 archivos ni la salida de `git ls-remote`.
 
 ## 3. Despliegue en PythonAnywhere (`despliegue.md`, sección 3)
 
@@ -104,7 +105,7 @@ L=/var/log/manzagrafica.pythonanywhere.com.server.log
 grep -c "nivel=ERROR" "$L"
 ```
 
-→ `git status --short` **vacío**; `git describe` = `v6.1-fechas-locales`; conteo previo de `nivel=ERROR` (el 2026-12-03 eran 5): `[consola]` PENDIENTE_DESARROLLADOR
+→ **Comprobado (consola):** conteo previo de `nivel=ERROR` en `server.log`: **5** (igual que el 2026-12-03). **No consta:** la salida de `git status --short`, el `git rev-parse` y el `git describe` previos al checkout (se informó el checkout a las **15:22**).
 
 Trae y fija la etiqueta. **Solo `fetch` y `checkout`: nunca `git pull`, `merge`, `rebase`, `reset` ni el checkout de una rama** (incidente del 2026-11-03). El prompt debe decir `(HEAD detached at …)`:
 
@@ -118,7 +119,9 @@ python manage.py migrate --plan
 python manage.py check --deploy
 ```
 
-→ Esperado: `git describe` responde exactamente `v6.2-mantencion-diaria`; el diff de `requirements.txt`, migraciones y estáticos **vacío**; `migrate --plan` → `No planned migration operations.`; `check --deploy` **solo W005 y W021**. Si falta una de las cuatro, **no hagas el Reload** (el worker sigue con el código anterior y vuelves con el paso 6): `[consola]` PENDIENTE_DESARROLLADOR
+→ Esperado: `git describe` responde exactamente `v6.2-mantencion-diaria`; el diff de `requirements.txt`, migraciones y estáticos **vacío**; `migrate --plan` → `No planned migration operations.`; `check --deploy` **solo W005 y W021**. Si falta una de las cuatro, **no hagas el Reload** (el worker sigue con el código anterior y vuelves con el paso 6).
+
+→ **Comprobado (consola), checkout a las 15:22:** `showmigrations pedidos`: **`0001` a `0012`, todas `[X]`**; `migrate --plan`: **sin operaciones** (además mostró `mysql.W002`, de configuración: ver «Hallazgos»); `check --deploy`: **solo W005 y W021**. El diff de `requirements.txt`, migraciones y estáticos salió vacío (sección 2). **No consta** la salida literal de `git describe` tras el checkout.
 
 **Un solo Reload.** **[PA · Panel]** pestaña **Web** → **Reload manzagrafica.pythonanywhere.com**. Anota la hora aproximada del clic. Después, **[PA · Bash]**, con `DESDE_CL` unos minutos **antes** del clic, en hora de Chile y sin `<` ni `>`:
 
@@ -131,7 +134,9 @@ for f in "$S" "$S".*; do [ -f "$f" ] && zcat -f "$f"; done \
   | sort
 ```
 
-(Ajusta la fecha y la hora de `DESDE_CL`; el valor de arriba es solo un ejemplo.) → Esperado: **una sola** línea `Starting uWSGI`; esa hora es la oficial del Reload: `[consola]` PENDIENTE_DESARROLLADOR
+(Ajusta la fecha y la hora de `DESDE_CL`; el valor de arriba es solo un ejemplo.) → Esperado: **una sola** línea `Starting uWSGI`; esa hora es la oficial del Reload.
+
+→ **Comprobado (consola):** `Starting uWSGI` a las **15:24:54** (hora oficial del reinicio), **sin trazas**. El desarrollador anotó el Reload a las **15:25** (hora aproximada del clic; por la regla de `despliegue.md`, sección 3.6, vale la de `Starting uWSGI`). `nivel=ERROR` en `server.log`: **5 antes y 5 después**. **No consta** el valor de `DESDE_CL` que se usó ni que el filtro haya devuelto exactamente una línea (se informó un reinicio, sin trazas).
 
 ## 4. Día 0 (RDA-021)
 
@@ -143,7 +148,7 @@ for f in "$S" "$S".*; do [ -f "$f" ] && zcat -f "$f"; done \
 python manage.py limpiar_historial_bd
 ```
 
-→ `filas: N` (el 2026-12-03 eran 144 filas en 144 días; hoy se esperan 145 si abriste el panel hoy): `[consola]` PENDIENTE_DESARROLLADOR
+→ **Comprobado (consola):** **145 filas, 145 días de Chile, 0 sobrantes** (el 2026-12-03 eran 144 filas en 144 días: una fila más, la del nuevo día de Chile). Es el conteo que esperaba el pendiente F3 de la 06-01 (145 filas el 2026-12-04): **cumplido**. No se informó la hora de este conteo.
 
 **4.2 Orden manual con respaldo forzado** (respaldo manual del día 0, RDA-021; el respaldo del paso 1 ya debe estar descargado y verificado, por R3):
 
@@ -153,9 +158,13 @@ ls -1 "$PROYECTO/backups"
 grep "mantencion_diaria" "$L" | tail -n 8 | cut -c1-300
 ```
 
-→ Pega **la salida completa** de la orden: los tres pasos con su tiempo, el `Tiempo total` y la `CPU (con procesos hijos)`. **El tiempo del paso `respaldo` es el dato de producción de D3:** compáralo con el tope de 15 s (`TOPE_VOLCADO_SEGUNDOS`) y con la corrida del 2026-12-04 a las 12:21, 2,359 s [dicho]. Si el paso `respaldo` sale `fallido` por el tope, **detente**: avisa, no repitas la orden. Esperado: `metricas` en `hecho` o `no corresponde hoy` (si la fila de hoy ya existe), `purga` en `hecho` (0 eventos eliminados) y `respaldo` en `hecho` (está forzado), sin `ERROR`: `[consola]` PENDIENTE_DESARROLLADOR
+→ Pega **la salida completa** de la orden: los tres pasos con su tiempo, el `Tiempo total` y la `CPU (con procesos hijos)`. **El tiempo del paso `respaldo` es el dato de producción de D3:** compáralo con el tope de 15 s (`TOPE_VOLCADO_SEGUNDOS`) y con la corrida del 2026-12-04 a las 12:21, 2,359 s [dicho]. Si el paso `respaldo` sale `fallido` por el tope, **detente**: avisa, no repitas la orden. Esperado: `metricas` en `hecho` o `no corresponde hoy` (si la fila de hoy ya existe), `purga` en `hecho` (0 eventos eliminados) y `respaldo` en `hecho` (está forzado), sin `ERROR`.
 
-→ Lista de `backups/` después (solo nombres; debe aparecer un `respaldo_…` nuevo y habrá salido uno de los 5, R3): `[consola]` PENDIENTE_DESARROLLADOR
+> **Corrección del 2026-12-04 (hallazgo a):** la orden manual **no escribe en `server.log`**. Ese archivo es la salida de error de la web app; la consola de PythonAnywhere es otro proceso y su registro (`inicio`, `paso …`, `fin`) sale **en la propia consola, por la salida de error**. Por eso los `grep "mantencion_diaria" "$L"` de este paso y de la sección 5 solo encuentran líneas de **visitas al panel**, no de la orden manual. Para guardar el registro de una corrida manual, pega lo que imprime la consola.
+
+→ **Comprobado (consola), 15:30:** `metricas`: **no corresponde hoy** (la fila del día ya existía); `purga`: **0 eventos** en **0,13 s**; `respaldo`: **`respaldo_04-12-2026_15-30-22.sql`** en **2,49 s** (tope de 15 s: unas 6 veces de margen); **tiempo total 2,86 s; CPU 0,07 s**. En Linux la CPU de la orden suma los procesos hijos [código: `_cpu_total`]. Los 2,49 s del respaldo son del mismo orden que la corrida de las 12:21 (2,359 s [dicho]): **dos datos de producción**, ambos muy por debajo del tope de 15 s y del umbral de 5 s. **No consta:** el tiempo del paso `metricas`, que la salida de la orden haya traído `ERROR`, ni la salida completa pegada (solo las cifras).
+
+→ Lista de `backups/` después (**Comprobado (consola)**): **5 respaldos** (**03-12 ×2 y 04-12 ×3**) **y el directorio `tmp`**. **Se perdieron los dos respaldos del 01-12: el riesgo R3 se materializó** (rotación por cantidad, no se toca hasta la 06-03). Los tres del 04-12 son el de las 12:21 (medición), el de las 15:12:24 (previo, sección 1) y el forzado de las 15:30:22 [inferido por los nombres].
 
 **4.3 Verificar el respaldo forzado** (criterio 5 y RDA-021). Descárgalo desde la pestaña **Files** (`backups/<nombre que dijo la orden>`) y, en el PC:
 
@@ -164,14 +173,14 @@ python scripts\verificar_respaldo.py "<ruta del volcado>"
 $LASTEXITCODE
 ```
 
-→ `VÁLIDO` 20 de 20, `CUMPLE D2`, código `0`, SHA-256: `[consola]` PENDIENTE_DESARROLLADOR
+→ **Comprobado (consola):** `respaldo_04-12-2026_15-30-22.sql`, **1.634.952 bytes**, `VÁLIDO` **20 de 20**, código **`0`**, SHA-256 **`8fad0e7e39c002fca323ef79bd4207dbbcc1c152645de52cb5345e429fbcd269`**. **No consta** el texto `CUMPLE D2` (no se informó). Criterio 5 (respaldo manual verificado, RDA-021): **cumplido**.
 
 **4.4 «Estadísticas» de la base no escribe** (superusuario: `/base_datos/estadisticas_bd/`). Antes de abrir el panel:
 
 1. Abre «Estadísticas» **una vez**.
 2. **[PA · Bash]** `python manage.py limpiar_historial_bd` → `filas` debe ser **igual** al del paso 4.1.
 
-→ Hora de la visita, `filas` antes y después: `[consola]` PENDIENTE_DESARROLLADOR
+→ **Comprobado (consola) y dicho:** «Estadísticas» **no escribió** nada. El conteo se informó **una sola vez después de todo el uso del navegador** (4.4 y 4.5 juntos): **145 filas, 5 respaldos y 5 `nivel=ERROR`**, igual que antes de abrir las pantallas (145 filas del 4.1; 5 respaldos del 4.2; 5 errores de la sección 3). **No consta** el conteo separado entre «Estadísticas» y el panel, ni la hora de las visitas.
 
 **4.5 Panel dos veces.** Ábrelo **dos veces** seguidas (anota la hora de cada visita: el 2026-12-03 no constó). Después, **[PA · Bash]**:
 
@@ -180,7 +189,9 @@ python manage.py limpiar_historial_bd
 grep "mantencion_diaria" "$L" | tail -n 8 | cut -c1-300
 ```
 
-→ `filas` después: **como mucho una más** que en 4.1. Si hoy ya había una fila (visitas anteriores al despliegue), no cambia y **la mantención no corre sola hoy**: la fila del día es la marca de «primera visita» (por eso 4.2 se hace a mano). La **primera visita** de verdad se comprueba mañana (sección 5). Si el panel sí escribió la fila, el registro debe traer **un solo** bloque `inicio … fin` con el `tiempo` y la `CPU`; la segunda visita no agrega nada. `[consola]` PENDIENTE_DESARROLLADOR
+→ `filas` después: **como mucho una más** que en 4.1. Si hoy ya había una fila (visitas anteriores al despliegue), no cambia y **la mantención no corre sola hoy**: la fila del día es la marca de «primera visita» (por eso 4.2 se hace a mano). La **primera visita** de verdad se comprueba mañana (sección 5). Si el panel sí escribió la fila, el registro debe traer **un solo** bloque `inicio … fin` con el `tiempo` y la `CPU`; la segunda visita no agrega nada.
+
+→ **Comprobado (consola) y dicho:** el panel se abrió **dos veces** sin que apareciera **ninguna fila nueva ni ningún respaldo nuevo** (145 filas y 5 respaldos tras las visitas, como antes). Como la fila de hoy ya existía, **la mantención no corrió sola** el día 0: es lo esperado (la fila del día es la marca de «primera visita»). Esas visitas **tampoco dejan líneas de `mantencion_diaria` en `server.log`** [dicho; hallazgo a, esperado por diseño: sin primera visita, no se registra nada]. **No consta:** la hora de las dos visitas. La primera visita real queda para el 2026-12-05 (sección 5).
 
 **4.6 Pantallas y errores.** Abre el listado de pedidos (`/pedidos/lista/`) y el detalle de un pedido (`despliegue.md`, 3.7), sin errores. Cuenta los errores **después** de usar el navegador:
 
@@ -189,18 +200,21 @@ grep -c "nivel=ERROR" "$L"
 grep "nivel=" "$L" | tail -n 20 | cut -c1-200
 ```
 
-→ Conteo de `nivel=ERROR` (debe ser el de la sección 3: ningún `ERROR` nuevo) y, si hay líneas `nivel=WARNING` de `mantencion_diaria`, solo el tipo y la hora (sin copiar el texto completo): `[consola]` PENDIENTE_DESARROLLADOR
+→ Conteo de `nivel=ERROR` (debe ser el de la sección 3: ningún `ERROR` nuevo) y, si hay líneas `nivel=WARNING` de `mantencion_diaria`, solo el tipo y la hora (sin copiar el texto completo).
+
+→ **Comprobado (consola) y dicho:** las pantallas de pedidos, cotizaciones y clientes abren bien [dicho]. `nivel=ERROR`: **5 antes y 5 después** del Reload y del uso del navegador (**ningún `ERROR` nuevo**); `Starting uWSGI` sin trazas. **No consta** que se haya abierto el detalle de un pedido (el procedimiento de `despliegue.md`, 3.7, lo pide) ni si hubo líneas `WARNING`.
 
 ### Resultado del día 0
 
 | Punto | Resultado | Origen |
 | :---- | :-------- | :----- |
-| 4.1 Conteo antes | | `[consola]` PENDIENTE_DESARROLLADOR |
-| 4.2 Orden manual: tiempo de pared y CPU (con hijos), por paso y total | | `[consola]` PENDIENTE_DESARROLLADOR |
-| 4.3 Respaldo forzado verificado | | `[consola]` PENDIENTE_DESARROLLADOR |
-| 4.4 «Estadísticas» sin escritura (conteo antes = después) | | `[consola]` PENDIENTE_DESARROLLADOR |
-| 4.5 Panel dos veces: conteo y registro | | `[consola]` PENDIENTE_DESARROLLADOR |
-| 4.6 Pantallas y conteo de `nivel=ERROR` | | `[consola]` PENDIENTE_DESARROLLADOR |
+| 4.1 Conteo antes | 145 filas, 145 días de Chile, 0 sobrantes (cierra F3) | Comprobado (consola) |
+| 4.2 Orden manual: tiempo de pared y CPU, por paso y total | `metricas` no corresponde hoy; `purga` 0 eventos en 0,13 s; `respaldo` 2,49 s (tope 15 s); total 2,86 s; CPU 0,07 s (15:30) | Comprobado (consola) |
+| 4.2 Rotación | 5 respaldos (03-12 ×2, 04-12 ×3) y `tmp`; se perdieron los dos del 01-12 (**R3 materializado**) | Comprobado (consola) |
+| 4.3 Respaldo forzado verificado | `respaldo_04-12-2026_15-30-22.sql`, 1.634.952 bytes, `VÁLIDO` 20 de 20, código 0, SHA-256 `8fad0e7e…d269`; no consta `CUMPLE D2` | Comprobado (consola) |
+| 4.4 «Estadísticas» sin escritura | Sin escritura; conteo informado una sola vez, después de todo el uso: 145 filas | Comprobado (consola) y dicho |
+| 4.5 Panel dos veces | Sin fila ni respaldo nuevos (145 filas, 5 respaldos); la mantención no corrió sola (la fila de hoy ya existía); hora de las visitas: no consta | Comprobado (consola) y dicho |
+| 4.6 Pantallas y `nivel=ERROR` | Pedidos, cotizaciones y clientes abren bien; `nivel=ERROR`: 5 antes y 5 después | Dicho y comprobado (consola) |
 
 ## 5. Día siguiente (no bloquea el cierre)
 
@@ -211,9 +225,18 @@ python manage.py limpiar_historial_bd
 grep "mantencion_diaria" "$L" | tail -n 8 | cut -c1-300
 ```
 
-→ **Una fila más** (la del nuevo día) y un bloque `inicio … fin`: `metricas` `hecho`, `purga` `hecho` (0 eventos), `respaldo` `no corresponde hoy` (el corte del 01-12-2026 ya tiene respaldo, el del día 0), el `tiempo` de la visita por debajo de los 5 s del umbral y sin líneas `WARNING`. Resultado: `[consola]` PENDIENTE_DESARROLLADOR
+→ **Una fila más** (la del nuevo día) y un bloque `inicio … fin`: `metricas` `hecho`, `purga` `hecho` (0 eventos), `respaldo` `no corresponde hoy` (el corte del 01-12-2026 ya tiene respaldo, el del día 0), el `tiempo` de la visita por debajo de los 5 s del umbral y sin líneas `WARNING`. Aquí el `grep` sí sirve: la primera visita llega por la web y su registro **sí** va a `server.log`. Resultado: `[consola pendiente]` (2026-12-05): **146 filas** esperadas [inferido: las 145 de hoy más la del nuevo día], las líneas `mantencion_diaria` de la visita, `nivel=ERROR` en **5**, **5 respaldos**.
 
 **Primer respaldo automático de un día 1 o 15:** el próximo es el **2026-12-15** [inferido por calendario]: la primera visita al panel de ese día (o la primera posterior) genera el respaldo y deja el evento `respaldo_generado` sin usuario en la pantalla de registros. Sin plazo y **sin bloquear el cierre** (criterio 8, RDA-021). Resultado: `PENDIENTE_DESARROLLADOR`
+
+## Hallazgos del día 0 (2026-12-04)
+
+Ninguno bloquea; se abren en el [registro de pendientes](../../../00_producto/registro-pendientes.md) (sección 3).
+
+- **(a) La orden manual no deja líneas en `server.log`** (última línea de `Starting uWSGI`: 15:24:54, anterior a la corrida de las 15:30) [consola, dicho]. Tampoco las visitas al panel con fila del día ya existente. **Lo segundo es por diseño** (sin primera visita, `mantencion_si_corresponde` no ejecuta ni registra nada) [código]. **Lo primero se explica** porque `server.log` es la salida de error de la web app y la consola es otro proceso: su registro sale por la salida de error de la propia consola [inferido; `settings.LOGGING` manda todo a `stderr`]. Consecuencia: la corrida manual solo queda como lo que se pegue de la consola, y la documentación (`mantencion-diaria.md`) decía lo contrario (corregida el 2026-12-04). Si se quisiera un registro durable de la orden manual, **hace falta una decisión** (RDA-026 dice «`server.log`»; RDA-008 cierra el inventario de eventos).
+- **(b) «`fin; tiempo 2.86 s`» salió dos veces** en la corrida forzada [dicho]. En el código hay una sola llamada a `logger.info(...)` con esa línea [código] y las pruebas esperan exactamente una por ejecución (`test_deja_inicio_un_resultado_por_paso_con_su_tiempo_y_fin`). Causas posibles, sin confirmar [inferido]: un manejador duplicado en el proceso de la consola (entonces también se duplicarían `inicio` y `paso …`), o que se hayan leído juntas la línea del registro (`fin; tiempo …`) y la salida estándar de la orden (`Tiempo total: …`). Para distinguirlas hace falta la salida completa de la consola. `PENDIENTE_DESARROLLADOR`.
+- **(c) `tmp` en `backups/`** tiene fecha del 19-11 [dicho], de un procedimiento de subida anterior [inferido por la fecha: la restauración de la 04-04 subió el archivo a `backups/tmp/`]. No afecta a la mantención: `hay_respaldo_desde` ignora lo que no es un `respaldo_….sql` (probado en `MarcaDelCorteTests`) y la rotación solo cuenta archivos `.sql`.
+- **`mysql.W002` en `migrate --plan`:** **no es nuevo ni viene de v6.2.** Aparece desde la 00-05 y consta en la 00-07 y en los despliegues de `v5.1`, `v5.2` y `v14.5` (`despliegue.md`, sección 5); es el `sql_mode` de producción sin modo estricto, decidido en la 00-03 (AUD-02-020: esperada, no se silencia). Sin acción.
 
 ## 6. Regla de retroceso y retroceso (`retroceso.md`, caso 1)
 
@@ -243,6 +266,8 @@ python manage.py check
 
 ## Pendientes de esta evidencia
 
-- `[consola]` PENDIENTE_DESARROLLADOR: todo lo marcado arriba (secciones 0 a 5).
+- `[consola pendiente]` (2026-12-05, sección 5): la **primera visita automática real**: líneas de `mantencion_diaria` en `server.log`, `nivel=ERROR` en 5, 5 respaldos y 146 filas. **Es lo que falta para pasar la 06-02 a `Terminada`.**
+- `PENDIENTE_DESARROLLADOR`: el **primer respaldo automático** de un día 1 o 15 (próximo, 2026-12-15); no bloquea el cierre (criterio 8, RDA-021).
+- `PENDIENTE_DESARROLLADOR`: la salida completa de la consola de la corrida de las 15:30 (hallazgo b) y la decisión sobre el registro de la orden manual (hallazgo a).
 - `PENDIENTE_DESARROLLADOR`: la fecha vigente de «Run until» de la web app (heredado de la 06-01; no consta cuál rige hoy).
-- No consta: la hora de las visitas al panel del día 0 hasta que las anotes.
+- No consta: la hora de las visitas al panel del día 0, `CUMPLE D2` de los dos respaldos, el SHA-256 del respaldo previo, la lista de los 12 archivos del diff y la salida de `ls-remote`.
