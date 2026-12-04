@@ -121,7 +121,25 @@ Con **dos datos de producción** (2,359 s y 2,49 s), el margen del tope es ampli
 
 El tope vale **solo para la mantención** (y la orden manual, que es la misma lógica); el botón de la pantalla de la base no lo usa.
 
-**Cómo se mide el volcado en el PC del desarrollador.** `scripts/diagnostico/medir_volcado.py` **no sirve en ese equipo**: llama a `generar_respaldo_mysql()`, que ejecuta `mysqldump` desde el `PATH`, y el PC no lo tiene ni se instala (`replica-local.md`). Se midió ejecutando el volcado dentro del contenedor con `docker exec`, como el respaldo previo de la réplica (`replica-local.md`, paso del respaldo antes de refrescar), y anotando el tiempo de cada corrida. El script solo sirve en un equipo que tenga `mysqldump` en el `PATH` y la réplica local (se niega con cualquier otra base). **No se modificó** (hay que consultarlo): la propuesta, en el registro de pendientes, es que acepte medir por `docker exec`.
+**Cómo se mide el volcado en la réplica.** Con `scripts/diagnostico/medir_volcado.py`, desde la raíz del repositorio, con el `.venv` activo y Docker encendido (lo ejecuta el desarrollador):
+
+```powershell
+$env:DB_NAME = "manzagrafica_replica"
+python scripts/diagnostico/medir_volcado.py --corridas 15
+Remove-Item Env:DB_NAME
+```
+
+El script **elige solo cómo volcar y lo dice en el informe** (línea «Método»):
+
+| Si hay… | Método | Qué mide |
+| :------ | :----- | :------- |
+| `mysqldump` en el `PATH` | `generar_respaldo_mysql()` | La misma función de la mantención y del botón web |
+| No hay `mysqldump`, pero sí `docker` (el PC del desarrollador, `replica-local.md`) | `docker exec` contra el contenedor `manzagrafica-mysql` | El volcado dentro del contenedor, con la contraseña leída **dentro** del contenedor (`$MYSQL_ROOT_PASSWORD`, como en `replica-local.md`): el script ni la lee ni la imprime. **Incluye el costo del propio `docker exec`** (unas décimas de segundo) y **no pasa por `generar_respaldo_mysql()`**: mide el volcado, no esa función |
+| Ninguno de los dos | Se niega y lo explica | — |
+
+- Los **dos son un piso, no la cifra de producción** (MySQL local, sin la red hacia PythonAnywhere). El dato de producción es el de la orden manual en la consola.
+- En ambos, los volcados van a una carpeta temporal que se borra: **nada queda en `backups/`** y la rotación no toca los respaldos. Solo corre con la base `manzagrafica_replica`; con cualquier otra se niega.
+- El método `docker exec` replica la medición a mano que se hizo el 2026-12-04 (15 corridas, de 0,281 a 0,371 s). **El script adaptado todavía no se ha ejecutado contra Docker** (el agente no ejecuta `docker`, `mysql` ni `mysqldump`): la primera corrida real la hace el desarrollador, y sus cifras deberían caer en el mismo rango.
 
 ## 7. Cuidado con el servidor de pruebas y los scripts
 
