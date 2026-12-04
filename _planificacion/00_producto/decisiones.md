@@ -14,7 +14,7 @@ Las RDA-002 a RDA-010 registran las nueve decisiones D1 a D9 que el plan de trab
 | RDA-006 | Pruebas automatizadas contra MySQL en Docker idéntico a producción (D5) | Aceptada |
 | RDA-007 | Rama única `main` con etiqueta anotada antes de cada despliegue (D6) | Aceptada |
 | RDA-008 | Registro de eventos limitado a errores y eventos de negocio críticos (D7) | Aceptada |
-| RDA-009 | Una sola orden de gestión de mantención diaria (D8) | Aceptada |
+| RDA-009 | Una sola orden de gestión de mantención diaria (D8) | Aceptada; reemplazada en parte por RDA-026 (dónde se registra la ejecución) |
 | RDA-010 | Tailwind CSS v3 compilado localmente con pnpm (D9) | Aceptada |
 | RDA-011 | Épicas numeradas igual que las fases del plan | Reemplazada por RDA-014 |
 | RDA-012 | Procedimientos operativos en `docs/operacion/` | Aceptada |
@@ -31,6 +31,7 @@ Las RDA-002 a RDA-010 registran las nueve decisiones D1 a D9 que el plan de trab
 | RDA-023 | Lista de clientes: arreglo mínimo en la Épica 14, funciones reales y teléfonos internacionales en la Épica 10 ampliada | Aceptada |
 | RDA-024 | La Épica 14 pasa a ser «Mantenimiento: errores y mejoras puntuales» | Aceptada; enmienda a RDA-022 (solo el alcance de la Épica 14) |
 | RDA-025 | Playwright MCP solo en desarrollo local, contra una base inventada y nunca contra producción | Aceptada |
+| RDA-026 | La mantención diaria corre en la primera visita del día al panel: excepción a las reglas 5 y 8.10 de `AGENTS.md` | Aceptada |
 
 ---
 
@@ -77,6 +78,8 @@ Las RDA-002 a RDA-010 registran las nueve decisiones D1 a D9 que el plan de trab
 **Consecuencias:** sin servicios externos de monitoreo, sin entorno de preproducción y con arranque en frío inevitable.
 
 **Actualización 2026-10-20:** medido en 00-01, la tarea programada diaria del plan está disponible, pero la cuenta no tiene ninguna creada (el formulario para crearla está habilitado). La orden de mantención de RDA-009 tendrá que crearla. Detalle en `99_bitacora/epica-00-blindaje/bitacora-00-01-produccion.md`.
+
+**Actualización 2026-12-03 (RDA-009 y RDA-026):** la tarea programada diaria heredada **no se usa** desde el 2026-12-03: se detiene si no se renueva. La mantención diaria corre con la primera visita del día de Chile al panel. El resto de esta RDA (plan gratuito y sus límites) sigue vigente.
 
 ## RDA-005 · Observabilidad local en tablas propias de MySQL con respaldo a salida estándar (D4)
 
@@ -132,7 +135,9 @@ Las RDA-002 a RDA-010 registran las nueve decisiones D1 a D9 que el plan de trab
 
 **Actualización 2026-10-27 (decisión del desarrollador, reorganización RDA-014):** el paso de respaldo se ejecuta solo los días 1 y 15 de cada mes, en hora de Chile; métricas y purga siguen siendo diarias. Las automatizaciones de la Épica 11 se suman como un paso más, con su propio manejo de errores. Verificado en el panel (PDF de la pestaña **Tasks** del 2026-10-27) y en la ayuda de PythonAnywhere: la cuenta conserva una tarea diaria por ser anterior al 2026-01-15, y la tarea gratuita se detiene cada cuatro semanas si no se renueva (rutina de la 13-01). La orden se implementa en la 06-02.
 
-**Actualización 2026-12-03 (decisión del desarrollador, dicha por él; iteración 06-01):** el registro diario de métricas lo dispara la **primera visita del día de Chile al panel**, no una tarea programada. La aplicación la usan una o dos personas que abren el panel a diario; un solo punto de disparo es fácil de reemplazar cuando el sistema pase a la nube, y no depende de un servicio de la plataforma que se detiene si no se renueva. Es la única excepción a la regla 5 de `AGENTS.md` («GET nunca escribe»). La orden `mantencion_diaria` existe como herramienta manual que hace lo mismo. Las automatizaciones de la Épica 11 se disparan igual, con la primera visita del día (decisión del mismo día). La 13-01 vigila solo la web app. Cómo se disparan la purga y el respaldo de la 06-02 queda por decidir al redactarla (`PENDIENTE_DESARROLLADOR`).
+**Actualización 2026-12-03 (decisión del desarrollador, dicha por él; iteración 06-01):** el registro diario de métricas lo dispara la **primera visita del día de Chile al panel**, no una tarea programada. La aplicación la usan una o dos personas que abren el panel a diario; un solo punto de disparo es fácil de reemplazar cuando el sistema pase a la nube, y no depende de un servicio de la plataforma que se detiene si no se renueva. Es la única excepción a la regla 5 de `AGENTS.md` («GET nunca escribe»). La orden `mantencion_diaria` existe como herramienta manual que hace lo mismo. Las automatizaciones de la Épica 11 se disparan igual, con la primera visita del día (decisión del mismo día). La 13-01 vigila solo la web app. ~~Cómo se disparan la purga y el respaldo de la 06-02 queda por decidir al redactarla (`PENDIENTE_DESARROLLADOR`).~~ Decidido el 2026-12-03 en la RDA-026.
+
+**Actualización 2026-12-03:** la RDA-026 reemplaza en parte esta RDA en un punto: la orden **no** registra su ejecución en la tabla de eventos; la registra en `server.log` y solo usa el evento `respaldo_generado` (sin usuario) para los respaldos automáticos. El resto (orden única, tres pasos independientes, respaldo los días 1 y 15 en hora de Chile) sigue vigente.
 
 ## RDA-010 · Tailwind CSS v3 compilado localmente con pnpm (D9)
 
@@ -419,3 +424,41 @@ La lista blanca es exactamente lo que ofrece la barra del editor: `p`, `br`, `b`
 - Una versión nueva de `@playwright/mcp` se instala solo con consulta y con `--save-exact`; 0.0.86 depende de `playwright` `1.66.0-alpha-2026-11-18`, que queda fijado en el archivo de bloqueo.
 - La protección es de Claude Code. Otro agente (Antigravity, Codex) no lee `.claude/` ni sus hooks: si usa un MCP de navegador, rigen solo las reglas escritas de `AGENTS.md`.
 - Límite conocido: las listas de orígenes no detienen una redirección, y la ocultación de secretos de Playwright es una comodidad. Por eso el usuario de pruebas no tiene permisos de superusuario y sus credenciales no sirven fuera de la base inventada.
+
+## RDA-026 · La mantención diaria corre en la primera visita del día al panel: excepción a las reglas 5 y 8.10 de `AGENTS.md`
+
+- **Fecha:** 2026-12-03
+- **Estado:** Aceptada (decisión del desarrollador, dicha por él en el chat el 2026-12-03; D1 = A y D6 = A de la 06-02)
+- **Relacionadas:** RDA-009 (actualización del 2026-12-03; **la reemplaza en parte**, solo en dónde se registra la ejecución), RDA-008 (inventario cerrado de eventos, sin cambios), RDA-004 (plan gratuito), RDA-021 (día 0 y retroceso)
+- **Iteración:** [06-02](../10_epicas/epica-06-mantencion-respaldos/iteracion-06-02-orden-de-mantencion-diaria.md); decisiones D1 a D6 en [bitacora-06-02-decisiones](../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-02-decisiones.md)
+
+**Contexto:** el plan gratuito de PythonAnywhere tiene un solo worker, sin hilos ni Celery, y una tarea programada diaria que se detiene si no se renueva [documento: RDA-004, RDA-009; dicho]. El 2026-12-03 se descartó esa tarea y el registro de métricas pasó a la primera visita del día de Chile al panel, como única excepción a la regla 5 de `AGENTS.md` («GET nunca escribe»). La purga de eventos nunca se ejecuta (no hay quien la llame) y el respaldo de los días 1 y 15 necesita un disparador. Ambos pasos, puestos en esa misma visita, **amplían la excepción**: la purga borra filas, el respaldo escribe un archivo y un evento y corre un volcado de `mysqldump` dentro de la petición, lo que la regla 8.10 («ninguna tarea periódica ni operación lenta corre en el ciclo de una petición») prohíbe. Sin una RDA, la tarea contradice reglas aceptadas y `AGENTS.md`, sección 11, manda detenerse. El volcado de hoy no está medido (referencias: restauración de 6,2 s en la réplica [documento: 04-04]; peticiones de respaldo de 0,861 s y 1,994 s en noviembre [documento: respaldo.md]).
+
+**Decisión:**
+
+1. **Disparador.** La primera visita autenticada del día de Chile al panel (`dashboard`, GET) ejecuta la orden de mantención diaria, con tres pasos **independientes y en este orden**: métricas, purga de eventos y respaldo. Las visitas siguientes del mismo día no los repiten. La orden `mantencion_diaria` hace lo mismo desde una consola.
+2. **Excepción a la regla 5.** La mantención escribe, como mucho, una fila de `HistorialBD` por día de Chile (ya vigente), borra los eventos anteriores a la retención (hoy 365 días) y, los días 1 y 15 en hora de Chile, genera un respaldo (archivo en `backups/` y evento `respaldo_generado` sin usuario). **El panel es la única vista que escribe por GET**: `estadisticas_bd` deja de hacerlo en la 06-02. No se agregan otras excepciones sin una decisión del desarrollador.
+3. **Excepción a la regla 8.10 con tope.** El volcado corre dentro de la petición, con un **tope de tiempo**: si lo pasa, se corta, se borra el `.sql` parcial, se registra y el corte queda pendiente. El tope y el umbral aceptable de la primera visita **los fija el desarrollador después de medir** (al menos 10 corridas del volcado en la réplica y un dato en producción el día 0): `PENDIENTE_DESARROLLADOR`, no se inventan aquí. La excepción no cubre otras operaciones lentas (por ejemplo, la restauración desde la pantalla, que sigue en la lista de propuestas del registro).
+4. **Ponerse al día.** Si nadie abre el panel el 1 o el 15, el respaldo de ese corte se hace en la primera visita posterior. Cuántos intentos por día de Chile se permiten si el volcado se corta, y cómo se marca «este corte ya se respaldó»: `PENDIENTE_DESARROLLADOR` (puntos de diseño de la 06-02).
+5. **Aislamiento.** Cada paso tiene su propio manejo de error: un fallo se registra con `logger.exception` y no impide los otros ni rompe el panel (captura amplia permitida por la regla 8.4 porque el código no puede fallar hacia el usuario).
+6. **Registro.** Inicio, fin, resultado de cada paso, tiempo y CPU van a `server.log` (`pedidos.mantencion`); los respaldos automáticos dejan además `respaldo_generado` sin usuario. **Sin tipos de evento nuevos y sin migración** (RDA-008 no cambia). Esto reemplaza en parte a RDA-009, que decía «tabla de eventos».
+7. **Sin aviso en la 06-02.** Los días sin ejecución y la antigüedad del último respaldo se ven en la pantalla de la 06-04; un aviso por correo, si se quiere, es de la Épica 11.
+8. **AUD-01-007** (escritura de mantenimiento dentro de las vistas de lectura) queda **aceptada con excepción** por esta RDA y la RDA-009: la del panel se conserva y la de `estadisticas_bd` se retira.
+9. **`AGENTS.md`.** Las reglas 5 y 8.10 y sus líneas 50 y 199 deben reflejar esta RDA; los edita el desarrollador (textos propuestos en [bitacora-06-02-decisiones](../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-02-decisiones.md)). Mientras no lo haga, el documento contradice esta RDA y la ejecución de la 06-02 no debe empezar.
+
+**Alternativas consideradas:**
+
+- **Tasks de PythonAnywhere:** descartadas el 2026-12-03 (RDA-009): se detienen si no se renuevan.
+- **Hilos o Celery:** no disponibles en el plan gratuito [dicho].
+- **D1 B · Disparar purga y respaldo con un POST diferido desde JavaScript, después de cargar el panel** (descartada el 2026-12-03): agrega una ruta bajo `api/`, JavaScript y pruebas, y no libera al único worker mientras corre el volcado [inferido].
+- **D1 C · Solo manual, sin disparo automático** (descartada el 2026-12-03): contradice el objetivo de la Épica 06 («que el mantenimiento ocurra solo»); la orden manual se conserva igual como herramienta.
+- **D6 B · Otra «Actualización» de la RDA-009 en vez de una RDA** (descartada el 2026-12-03): una excepción a dos reglas de `AGENTS.md` merece su propia RDA y no quedar dentro de la de las métricas [inferido].
+- **D6 C · Sin RDA si el disparo diferido cumpliera la regla 5** (descartada el 2026-12-03): dependía de D1 B, que se descartó.
+
+**Consecuencias:**
+
+- Se gana: no hay tarea que renovar ni vigilar; un solo punto de disparo, que además es fácil de reemplazar cuando el sistema cambie de plataforma (esa migración, incluida la idea «Épica 15 → AWS», es una **intención del desarrollador, no una decisión ni un plan documentado**; si se concreta, hará falta una RDA que reemplace en parte a la RDA-022).
+- Se pierde: «GET nunca escribe» y «nada lento en la petición» tienen, desde ahora, una excepción documentada. Los días 1 y 15 la primera visita espera el volcado y el único worker queda ocupado.
+- Riesgos que quedan abiertos: reintentos del volcado cortado en cada visita; la marca de «ya se respaldó» depende de que se escriba el evento, y `registrar_evento` absorbe sus propios errores; el tope compartido con el botón web podría cortar respaldos manuales; la rotación por cantidad (5) puede empujar fuera un respaldo manual hasta la 06-03.
+- Se vigila: el tiempo de la primera visita del día (criterio de la Épica 06, que sustituye al de CPU contra los 100 segundos, que no aplica a la web app) y la CPU de las ejecuciones manuales en consola, contando los procesos hijos. Las automatizaciones de la Épica 11 se disparan igual (RDA-009); su umbral de tiempo sigue `PENDIENTE_DESARROLLADOR`.
+- Las pruebas nunca ejecutan `mysqldump`: reemplazan la función que lo lanza, como R6c.

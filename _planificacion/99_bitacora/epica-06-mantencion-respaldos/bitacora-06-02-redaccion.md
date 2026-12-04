@@ -1,7 +1,7 @@
 # Bitácora · 06-02 Redacción (2026-12-03)
 
 - **Fecha:** 2026-12-03 (hora de Chile)
-- **Alcance:** solo documentos. Sin código, pruebas, migraciones, comandos de base de datos, commit ni etiqueta. Nada en producción. No se decidió ninguna de las decisiones D1 a D6.
+- **Alcance:** solo documentos. Sin código, pruebas, migraciones, comandos de base de datos, commit ni etiqueta. Nada en producción. No se decidió ninguna de las decisiones D1 a D6. **(2026-12-03: las decidió el desarrollador, todas A; ver [bitacora-06-02-decisiones](bitacora-06-02-decisiones.md).)**
 - **Precondición:** la 06-01 está `Terminada` y publicada (`a71e646`, sin `amend`); las correcciones de la parte 1 de esta entrega van en un commit aparte.
 - **Origen de los datos:** [código], [documento], [consola], [dicho] e [inferido], como en la [iteración](../../10_epicas/epica-06-mantencion-respaldos/iteracion-06-02-orden-de-mantencion-diaria.md).
 
@@ -48,7 +48,7 @@
 1. **`definicion-epica-06.md`** (Tasks, UTC, renovación, «tarea programada», criterio de término) frente a la actualización de RDA-009 del 2026-12-03: **reescrita**.
 2. **`plan-de-trabajo.md`** (D3, D8, 6.2 y criterio de salida de la Fase 6) sigue con la tarea programada: **propuesta abajo**.
 3. **`AGENTS.md`**: línea 50 y línea 199 hablan de la tarea programada; y la **regla 5** (excepción solo para las métricas) y la **regla 8.10** («ninguna tarea periódica ni operación lenta corre en el ciclo de una petición») chocan con D1 = A: **propuesta abajo**, pendiente de D6.
-4. **«Épica 15 migrará todo a AWS» [dicho]** frente a **RDA-022** (AWS sale del plan; Épica 14 sin AWS) y a que no existe una Épica 15 en `_planificacion/` [documento]. No se cita como hecho; si el desarrollador la quiere nombrar, hace falta su definición.
+4. **(Precisado el 2026-12-03: es una intención del desarrollador, no una decisión ni un plan documentado; se anota como idea no documentada en el registro.) «Épica 15 migrará todo a AWS» [dicho]** frente a **RDA-022** (AWS sale del plan; Épica 14 sin AWS) y a que no existe una Épica 15 en `_planificacion/` [documento]. No se cita como hecho; si el desarrollador la quiere nombrar, hace falta su definición.
 5. **«El volcado no está medido» [dicho]** frente a las dos duraciones de petición de respaldo de `respaldo.md` (0,861 s y 1,994 s a 1,48 MB). No se contradicen del todo: son del camino web y de noviembre; se citan como referencia y no como medición (la iteración lo explica).
 6. **AUD-01-007** (Alta) pide sacar la escritura de mantenimiento de las vistas de lectura; la decisión conserva la del panel. Cómo se cierra: `PENDIENTE_DESARROLLADOR` (D6).
 7. **Criterio de CPU** del plan 6.2 («sí aplica a las tareas programadas») frente a «los 100 s no cuentan para la web app» [dicho]: el criterio pasa a ser el tiempo de la primera visita; el umbral numérico es `PENDIENTE_DESARROLLADOR` (D3).
@@ -75,10 +75,10 @@
 
 - Título actual: `### 6.2. Externalización a tarea programada`. Propuesto: `### 6.2. Orden de mantención diaria`.
 - Viñeta «Diseñar un único guion de mantención diaria…» → `**Diseñar una única orden de mantención diaria**, conforme a la decisión D8, que orqueste tres responsabilidades (métricas, purga y respaldo de los días 1 y 15) y se dispare con la primera visita del día de Chile al panel; la misma orden se puede ejecutar a mano.`
-- Viñeta «El guion debe registrar su propia ejecución en la tabla de eventos…» → `**La orden registra su propia ejecución** (inicio, resultado de cada paso y fin) en el registro del servidor y, si se decide, en la tabla de eventos (D4 de la 06-02).`
+- Viñeta «El guion debe registrar su propia ejecución en la tabla de eventos…» → `**La orden registra su propia ejecución** (inicio, resultado de cada paso y fin) ~~en el registro del servidor y, si se decide, en la tabla de eventos (D4 de la 06-02)~~ **(ajustado el 2026-12-03, D4 = A)** en el registro del servidor (`server.log`), y deja el evento `respaldo_generado`, sin usuario, para cada respaldo automático; sin tipos de evento nuevos.`
 - Viñeta «Vigilar el consumo de tiempo de procesador…» → `**Vigilar el tiempo de la primera visita del día**, porque con un solo worker el volcado retiene la web, y la CPU de las ejecuciones manuales en consola (incluidos los procesos hijos). Los 100 segundos de CPU no cuentan para la web app.`
 - Viñeta «Retirar la invocación desde las vistas…» → `**Retirar la invocación desde estadisticas_bd.** El panel la conserva como única excepción a la regla 5 (RDA-009, 2026-12-03).`
-- Viñeta «Considerar el escenario de tarea no ejecutada» → `**Considerar el escenario de días sin visita.** Si nadie abre el panel, ese día no hay fila de métricas ni respaldo; el respaldo se pone al día en la visita siguiente si se decide (D2) y el hueco se ve en la pantalla de la 06-04.`
+- Viñeta «Considerar el escenario de tarea no ejecutada» → `**Considerar el escenario de días sin visita.** Si nadie abre el panel, ese día no hay fila de métricas ni respaldo; el respaldo se pone al día en la visita siguiente (D2 = A, 2026-12-03) y el hueco se ve en la pantalla de la 06-04, sin aviso propio (D5 = A).`
 - Por qué: el texto actual describe una tarea que no existirá. Si no se cambia: quien lea el plan implementa la tarea descartada.
 
 **4. Criterio de salida de la Fase 6.**
@@ -101,13 +101,13 @@
 - Texto propuesto: `- Un cambio aumentaría el tiempo de arranque en frío, el consumo de disco, el número de consultas por página, el tiempo de la primera visita del día al panel (donde corre la mantención diaria) o el consumo de CPU de las consolas.`
 - Por qué: la tarea programada ya no existe; el recurso que se cuida ahora es el único worker. Si no se cambia: el punto de detención apunta a algo que no hay.
 
-**3. Regla 5 (sección 8) y regla 10 (condicionadas a D6).**
+**3. Regla 5 y regla 8.10 (sección 8; ~~«regla 10»~~ corregido el 2026-12-03; antes condicionadas a D6, que se decidió A: ver [bitacora-06-02-decisiones](bitacora-06-02-decisiones.md)).**
 
 - Regla 5, texto actual (final): `**Única excepción:** el panel (dashboard) llama a registrar_metricas_diarias(), que escribe como mucho una fila de HistorialBD por día de Chile (RDA-009, actualización del 2026-12-03). No se agregan otras excepciones sin una decisión del desarrollador.`
-- Propuesto (solo si D6 = A y D1 = A): `**Única excepción:** el panel (dashboard) llama a la mantención diaria, que en la primera visita autenticada del día de Chile escribe como mucho una fila de HistorialBD y ejecuta la purga de eventos y, los días 1 y 15, el respaldo (RDA-009 y RDA-026). No se agregan otras excepciones sin una decisión del desarrollador.`
-- Regla 10, texto actual (inicio): `Ninguna tarea periódica ni operación lenta corre en el ciclo de una petición: van a la orden de gestión de mantención diaria.`
+- Propuesto (solo si D6 = A y D1 = A; **ambas se cumplieron el 2026-12-03**, el texto final con los límites de la RDA-026 está en la bitácora de decisiones): `**Única excepción:** el panel (dashboard) llama a la mantención diaria, que en la primera visita autenticada del día de Chile escribe como mucho una fila de HistorialBD y ejecuta la purga de eventos y, los días 1 y 15, el respaldo (RDA-009 y RDA-026). No se agregan otras excepciones sin una decisión del desarrollador.`
+- Regla 8.10, texto actual (inicio): `Ninguna tarea periódica ni operación lenta corre en el ciclo de una petición: van a la orden de gestión de mantención diaria.`
 - Propuesto: `Ninguna tarea periódica ni operación lenta corre en el ciclo de una petición, salvo la orden de gestión de mantención diaria, que se dispara con la primera visita del día de Chile al panel (RDA-026) y tiene su propio tope de tiempo.`
-- Por qué: D1 = A pone un volcado dentro de una petición, que la regla 10 prohíbe. Si no se cambia: la 06-02 contradice una regla aceptada y la sección 11 manda detenerse.
+- Por qué: D1 = A pone un volcado dentro de una petición, que la regla 8.10 prohíbe. Si no se cambia: la 06-02 contradice una regla aceptada y la sección 11 manda detenerse.
 
 ### `decisiones.md` (solo si el desarrollador lo decide)
 
