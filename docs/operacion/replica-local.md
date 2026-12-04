@@ -191,7 +191,7 @@ Producción medida el 2026-10-20 (`linea-base-produccion.md`, secciones 5 y 7). 
 
 ## 8. Arrancar la aplicación
 
-Antes de abrir pantallas, termina la comparación de conteos con la línea base: **abrir «Estadísticas» agrega una fila a `pedidos_historialbd`** (AUD-01-006) y cambia ese conteo.
+Antes de abrir pantallas, termina la comparación de conteos con la línea base: ~~**abrir «Estadísticas» agrega una fila a `pedidos_historialbd`** (AUD-01-006) y cambia ese conteo.~~ **(Corregido el 2026-12-03, 06-01):** ya no hay una fila por visita, sino **una por día de Chile**: abrir el panel o «Estadísticas» agrega, como mucho, la fila del día (la primera visita) y las siguientes no escriben. Cuenta antes de abrirlos; si la réplica ya trae la fila de hoy, el conteo no cambia.
 
 ```powershell
 python manage.py showmigrations pedidos

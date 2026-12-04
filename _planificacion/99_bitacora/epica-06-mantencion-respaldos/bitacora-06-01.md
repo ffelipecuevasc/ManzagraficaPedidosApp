@@ -1,8 +1,9 @@
-# Bitácora · 06-01 Fechas locales y registro diario de métricas (implementación local)
+# Bitácora · 06-01 Fechas locales y registro diario de métricas (implementación y despliegue)
 
-- **Fecha:** 2026-12-03
-- **Estado al cerrar esta bitácora:** En revisión · implementada en local; falta el despliegue. No se cierra ningún hallazgo.
+- **Fecha:** 2026-12-03 (todas las horas son de Chile)
+- **Estado al cerrar esta bitácora:** **Terminada (2026-12-03), por instrucción expresa del desarrollador** (excepción a `AGENTS.md`, sección 10, paso 8, que deja la iteración en `En revisión`). ~~En revisión · implementada en local; falta el despliegue. No se cierra ningún hallazgo.~~ Desplegada como `v6.1-fechas-locales` (commit `83b7988`; partida y retroceso `v14.5-abono-edicion`, `a9c2c93`). AUD-02-003, AUD-01-006 y AUD-02-007 corregidos (ver [auditoría](../../00_producto/auditoria-tecnica.md)).
 - **Decisiones del desarrollador (2026-12-03, dichas por él):** D1, el panel conserva el registro diario de métricas (una fila por día de Chile; única excepción a la regla 5, RDA-009); D2 a D7 = A.
+- **Evidencia del despliegue:** [evidencia-06-01](../../10_epicas/epica-06-mantencion-respaldos/evidencia-06-mantencion-respaldos/evidencia-06-01.md). Origen de los datos: **consola** = pegado por el desarrollador; **dicho** = lo afirma él.
 
 ## Pruebas
 
@@ -10,7 +11,7 @@
 | :------ | :------------------ |
 | Línea base | 567 pruebas, `OK (expected failures=2)` (R8 y R9), 710 s |
 | Pruebas nuevas antes del arreglo | `test_fechas_locales.py`: 24 pruebas, 13 fallos y 7 errores; pasaban las 4 que fijan lo que no debe cambiar (dos días separados por la medianoche de Chile, julio en el gráfico con `TruncMonth` y las dos de D6) |
-| Después | **Por correr** tras el ajuste de D1 (el panel conserva el registro): se esperan 592 pruebas, `OK`, sin fallos esperados (R8 y R9 sin `@expectedFailure`). La corrida anterior al ajuste dio 591 `OK` [consola] |
+| Después | **592 pruebas, `OK`, sin fallos esperados, 571,9 s** (R8 y R9 sin `@expectedFailure`) [consola]. ~~**Por correr** tras el ajuste de D1: se esperan 592.~~ La corrida anterior al ajuste de D1 dio 591 `OK` [consola] |
 
 - Se ajustó `test_dinero.py`: `test_registra_metricas_diarias_una_vez` sigue esperando una fila al abrir el panel; el comentario ya no habla de «efecto aceptado», sino de la excepción a la regla 5 (D1).
 - Cabecera de `test_regresiones.py` (línea 10) corregida: R15 perdió la marca en la 05-02; R8 y R9 en la 06-01.
@@ -30,20 +31,53 @@
 
 Consultas: el gráfico anual pasó de una consulta agrupada con `TruncMonth` a una sola con 12 `Count` filtrados (sigue siendo 1). El panel sigue ejecutando las consultas de `registrar_metricas_diarias`: un `exists` en cada visita y, solo en la primera del día de Chile, el peso de la base, cuatro `count` y un `INSERT` [código; no medido con el script de consultas].
 
+## Despliegue y resultado (2026-12-03)
+
+Lo hizo el desarrollador; el agente no ejecutó nada en producción. Detalle y origen de cada dato en [evidencia-06-01](../../10_epicas/epica-06-mantencion-respaldos/evidencia-06-mantencion-respaldos/evidencia-06-01.md).
+
+| Paso | Resultado | Origen |
+| :--- | :-------- | :----- |
+| Réplica: re-medición (ensayo) | 229 filas, 144 días de Chile, 85 sobrantes | consola |
+| Réplica: respaldo previo | `replica_antes_06-01.sql`, 1.631.600 B, `5c3919a7bbfc…`, `VÁLIDO` 20 de 20, `CUMPLE D2` | consola |
+| Réplica: limpieza real | Borradas 85, quedan 144; reconteo con sobrantes 0 | consola |
+| Réplica: `mantencion_diaria` | Dos veces «ya existía la fila del día»; la rama «fila creada» no se ensayó ahí (la cubren las pruebas) | consola |
+| Respaldo de producción (con `v14.5` activo) | `respaldo_03-12-2026_20-44-38.sql`, 1.635.979 B, `1e7eefdaf058…`, `VÁLIDO` 20 de 20, `CUMPLE D2`, código 0; rotación a las 20:44:39 en `server.log`; checkout hacia las 20:53 | consola |
+| Servidor, antes del Reload | Diff de `requirements.txt`, migraciones y estáticos vacío; `migrate --plan` sin operaciones; `check --deploy` solo W005 y W021; sin `collectstatic` | consola |
+| Reload | Un solo `Starting uWSGI`, a las **20:55:03** | consola |
+| Diff de la etiqueta | 12 archivos, +937 −49: el código de la iteración más el hook de `.env`, `AGENTS.md` y dos archivos de la 14-07 (`75113ce`, `10f7717`), sin efecto en el servidor | consola |
+| Producción: limpieza (ensayo) | 229 filas, 144 días, 85 sobrantes: igual a la réplica | consola |
+| Producción: limpieza (real) | Borradas 85, quedan 144; reconteo 144 filas, 144 días, 0 sobrantes (~21:01) | consola |
+| CPU de la consola | 0,53 s y 0,63 s (user+sys); `mantencion_diaria` 0,01 s | consola |
+| Día 0 | Panel (2 veces), trabajo semanal, estadísticas de pedidos (gráfico con datos) y de pagos sin errores; «Nueva cotización» a las 21:06 mostró la fecha de hoy | **dicho** |
+| Registro de errores (21:03:52) | 5 `nivel=ERROR` (`OSError: write error`, `root`), todos anteriores al Reload (el último, 15:01:02) | consola |
+
+**Resultado:** correcto, sin retroceso. La limpieza dejó una fila por día de Chile y la regla de retroceso (5xx o conteo distinto del esperado) no se activó.
+
 ## Lo que no se hizo
 
-- **Re-medición en la réplica (paso 1):** no se corrió. La orden `limpiar_historial_bd` sin `--ejecutar` es la medición (solo cuenta); queda en `evidencia-06-01.md`, paso 0, para el desarrollador.
-- **Revisión de pantallas con Playwright:** no se hizo; no cambió ninguna plantilla ni estático, solo las cifras que calcula la vista. El día 0 de la evidencia revisa las pantallas.
-- Nada en producción.
+- **Revisión de pantallas con Playwright:** no se hizo; no cambió ninguna plantilla ni estático, solo las cifras que calcula la vista. Las pantallas las revisó el desarrollador el día 0 (dicho).
+- ~~**Re-medición en la réplica (paso 1):** no se corrió.~~ Hecha por el desarrollador antes del despliegue (tabla de arriba).
+- Nada en producción por parte del agente.
 
 ## Avisos
 
 1. **Inicio y fin de la orden van al registro, no a la tabla de eventos.** El encargo pedía «evento de inicio y fin», pero `RegistroEvento.TIPO_CHOICES` es un inventario cerrado y sumar un tipo es una migración de Clase 1 (comentario en `models.py`, RDA-008). Se dejó en `logging` (`pedidos.mantencion`) para no crear migración. **Por decidir (`PENDIENTE_DESARROLLADOR`):** si la 06-02 suma tipos de evento (migración) o se queda con el registro.
 2. «Ingresos del mes» ahora tiene límite superior (`fecha__lt` fin de mes). Antes contaba también pagos con fecha futura [inferido: efecto en datos reales no medido].
-3. En `views.py` usé `sed` para siete reemplazos de una línea, contra la regla 3 de «Scripts y comandos largos» de `AGENTS.md` (usar la herramienta de edición). Revisé el diff: solo cambian esas líneas.
-4. `estadisticas_bd` (`views.py:1436`) sigue escribiendo con GET hasta la 06-02; la prueba de cero escrituras la excluye a propósito, igual que al panel (D1).
+3. **`sed` en `views.py`.** Usé `sed` para siete reemplazos de una línea, contra la regla 3 de «Scripts y comandos largos» de `AGENTS.md` (usar la herramienta de edición). Revisé el diff: solo cambian esas líneas. Queda como desviación de proceso, sin efecto en el resultado.
+4. `estadisticas_bd` (`views.py:1436`) sigue escribiendo con GET hasta la 06-02; la prueba de cero escrituras la excluye a propósito, igual que al panel (D1). Con el chequeo corregido escribe como mucho una fila por día de Chile, igual que el panel.
+5. **La hora de las visitas al panel frente al conteo.** El día 0 pedía contar las filas antes y después de abrir el panel dos veces. Solo consta el conteo de hacia las 21:01 (144, tras la limpieza) [consola]; **las visitas al panel se informaron sin hora y sin un conteo posterior** [dicho]. No se puede afirmar con evidencia que la segunda visita no escribió; lo respalda la prueba automatizada del panel (una fila por día de Chile, la segunda visita no escribe) y el reconteo con 0 sobrantes. Lo confirma el conteo del día siguiente (`PENDIENTE_DESARROLLADOR`).
+6. **Registro de errores anterior al uso.** El chequeo de las 21:03:52 (5 `ERROR`, todos anteriores al Reload) es anterior al formulario de las 21:06 y a las pantallas del día 0 [consola; dicho]. No consta un chequeo posterior.
+7. **`despliegue.md`, sección 5, no tenía la fila de `v14.5-abono-edicion`** (el despliegue de la 14-06); la última fila previa a esta es la de `v5.2-consultas-por-fila`. La partida sale de [bitacora-14-06-cierre](bitacora-14-06-cierre.md) [documento] y del desarrollador [dicho]. No se rellenó esa fila: no es de esta iteración y no hay datos a mano.
 
 ## Pendiente
 
-- Re-medición y ensayo de la limpieza en la réplica; despliegue y día 0 (evidencia).
-- AUD-02-003, AUD-01-006 y AUD-02-007 se cierran al verificar en producción.
+- `PENDIENTE_DESARROLLADOR`: **F3**, abrir el panel el **2026-12-04** y contar `HistorialBD`: se esperan **145 filas** [inferido: 144 más la del nuevo día de Chile]. No bloquea el cierre.
+- `PENDIENTE_DESARROLLADOR`: fecha vigente de «Run until» de la web app en PythonAnywhere (2027-01-03 [dicho] frente a 2027-01-01 en `evidencia-05-06.md:23`; no consta cuál rige ni si se renovó).
+- La 06-02 sigue pendiente (retira la escritura de `estadisticas_bd` y amplía `mantencion_diaria`). La Épica 06 **no se cierra**.
+
+## Hallazgos de la auditoría
+
+AUD-02-003 (incluye F10), AUD-01-006 y AUD-02-007 quedan **corregidos** el 2026-12-03, con la evidencia que cada uno tiene (ver la [auditoría](../../00_producto/auditoria-tecnica.md)).
+
+- **Líneas movidas de AUD-02-003** [código; documento]: `fecha_hoy` estaba en `:932` y `:997` y la fecha sugerida en `:1093` (auditoría del 2026-11-28); en la redacción de esta iteración eran `:946`, `:1011` y `:1107`; en `v6.1-fechas-locales` están en `:947`, `:1012` y `:1108` (la fecha inicial de `CotizacionForm`, en `:941`). Los números `:942`, `:1007`, `:1103` y `:936` que la nota de la auditoría dio a mitad de la implementación quedaron obsoletos.
+- **Qué se verificó en producción y qué no.** En producción se verificó la limpieza (una fila por día de Chile: 144 días, 0 sobrantes) [consola] y que «Nueva cotización» a las 21:06 mostró la fecha de hoy [dicho]. A las 21:06 de Chile en horario de verano (UTC−3 [inferido]) ya es el día siguiente en UTC, así que esa comprobación cae en la franja en que el defecto aparecía (F6). El resto de F1 a F10 y el panel a esa hora se apoyan en las pruebas con hora fijada (592 `OK`); no hay otra medición en producción en esa franja.

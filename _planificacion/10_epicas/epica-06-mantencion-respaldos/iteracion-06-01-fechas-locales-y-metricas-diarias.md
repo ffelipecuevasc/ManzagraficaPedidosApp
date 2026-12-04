@@ -1,7 +1,8 @@
 # Iteración 06-01 · Fechas locales y registro diario de métricas
 
 - **Épica:** 06 · Mantención automatizada y respaldos
-- **Estado:** **En revisión (2026-12-03): implementada en local; falta el despliegue** ([bitacora-06-01](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-01.md), [evidencia-06-01](evidencia-06-mantencion-respaldos/evidencia-06-01.md)). Pendiente también la re-medición en la réplica (paso 1). **Decisiones del desarrollador (2026-12-03, dichas por él): D1, el panel conserva el registro diario de métricas (una fila por día de Chile); D2 a D7 = A.**
+- **Estado:** **Terminada (2026-12-03), por instrucción expresa del desarrollador** (excepción a `AGENTS.md`, sección 10, paso 8, que deja la iteración en `En revisión`). Desplegada como `v6.1-fechas-locales` (commit `83b7988`; partida y retroceso `v14.5-abono-edicion`, `a9c2c93`), un solo `Starting uWSGI` a las 20:55:03; limpieza en producción: borradas 85, quedan 144 filas en 144 días de Chile, 0 sobrantes; 592 pruebas `OK` ([bitacora-06-01](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-01.md), [evidencia-06-01](evidencia-06-mantencion-respaldos/evidencia-06-01.md)). Pendiente sin bloquear el cierre (`PENDIENTE_DESARROLLADOR`): el conteo del día siguiente (F3, 145 filas esperadas el 2026-12-04) y la fecha vigente de «Run until». **Decisiones del desarrollador (2026-12-03, dichas por él): D1, el panel conserva el registro diario de métricas (una fila por día de Chile); D2 a D7 = A.**
+- ~~**Estado:** En revisión (2026-12-03): implementada en local; falta el despliegue. Pendiente también la re-medición en la réplica (paso 1).~~
 - ~~**Estado:** Pendiente (redactada el 2026-12-03; D1 a D7 abiertas)~~ ([bitacora-06-01-redaccion](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-01-redaccion.md)).
 - **Subfase del plan:** 6.1 (`plan-de-trabajo.md`, «FASE 6»).
 - **Depende de:** Épicas 01, 02 y 03; 14-07 cerrada (cumplido el 2026-12-03) [documento: registro, sección 1].
@@ -9,7 +10,7 @@
 - **Hallazgos que cierra:** AUD-02-003 (Alta), AUD-01-006 (Alta), AUD-02-007 (Baja, alcance vigente: `TruncMonth`). **Prepara** AUD-03-003 (Baja; lo cierra la 06-04) [documento: auditoría].
 - **Cambio de esquema:** ninguno previsto. **Si la ejecución descubriera que hace falta una migración, se detiene y se consulta** (`AGENTS.md`, sección 11).
 - **Respaldo previo al despliegue:** **obligatorio**, porque la iteración borra filas de `HistorialBD` en producción (operación destructiva sobre datos, decisión de la épica) [documento: definición de la 06].
-- **Etiqueta:** `PENDIENTE_DESARROLLADOR` (D7). Retroceso: la versión estable vigente al desplegar (hoy `v14.5-abono-edicion` según el registro [documento], sin verificar en el servidor).
+- **Etiqueta:** `v6.1-fechas-locales` (D7 = A), commit `83b7988`. Retroceso: `v14.5-abono-edicion` (`a9c2c93`) [dicho; documento: bitacora-14-06-cierre]. ~~`PENDIENTE_DESARROLLADOR` (D7). Retroceso: la versión estable vigente al desplegar (hoy `v14.5-abono-edicion` según el registro [documento], sin verificar en el servidor).~~ **Desde aquí, el destino de retroceso del despliegue siguiente es `v6.1-fechas-locales`.**
 - **Archivos que tocará la ejecución (previsto):** `pedidos/views.py`, `pedidos/utils.py` (`registrar_metricas_diarias`), `pedidos/models.py` (solo la línea 242, sin migración), dos órdenes nuevas en `pedidos/management/commands/` y `pedidos/tests/`. No toca configuración, dependencias ni estáticos.
 
 ## Objetivo
@@ -143,6 +144,19 @@ El registro diario sigue en manos del **panel**: la primera visita del día de C
 4. Limpieza ensayada en la réplica y ejecutada en producción con respaldo previo verificado; una fila por día de Chile.
 5. Despliegue con día 0 registrado en la evidencia.
 6. AUD-02-003, AUD-01-006 y AUD-02-007 corregidos en la auditoría con su evidencia.
+
+**Resultado de los criterios (2026-12-03, cierre por instrucción expresa del desarrollador):**
+
+| # | Resultado | Origen |
+| :- | :-------- | :----- |
+| 1 | Cumplido: 592 pruebas `OK`, sin fallos esperados (R8 y R9 sin la marca), 571,9 s | consola |
+| 2 | Cumplido: `views.py` ya no tiene `TruncMonth`, `__date` ni `timezone.now().date()` (el único `TruncMonth` que queda es un comentario, `views.py:623`) | código, grep del 2026-12-03; `utils.py` no se volvió a revisar en el cierre documental (la bitácora de la ejecución local lo declara corregido) |
+| 3 | Cumplido en las pruebas (cero escrituras en trabajo semanal y estadísticas de pedidos y de pagos; el panel con su propia prueba de una fila por día) | consola (592 `OK`) |
+| 4 | Cumplido: respaldo previo `VÁLIDO` 20 de 20 y `CUMPLE D2`; ensayo en la réplica y en producción con 229/144/85; real: borradas 85, quedan 144, 0 sobrantes | consola |
+| 5 | Cumplido: día 0 en [evidencia-06-01](evidencia-06-mantencion-respaldos/evidencia-06-01.md). **Salvedad:** no consta el conteo posterior a las visitas al panel ni un chequeo del registro de errores posterior a las pantallas | dicho; consola |
+| 6 | Cumplido: [auditoría](../../00_producto/auditoria-tecnica.md) actualizada. La verificación en producción cubre la limpieza y la fecha del formulario de cotización a las 21:06; el resto se apoya en las pruebas | — |
+
+El conteo del día siguiente (F3: 145 filas el 2026-12-04) queda `PENDIENTE_DESARROLLADOR` y no bloquea el cierre (evidencia, paso 6).
 
 ## Por qué va en este orden
 

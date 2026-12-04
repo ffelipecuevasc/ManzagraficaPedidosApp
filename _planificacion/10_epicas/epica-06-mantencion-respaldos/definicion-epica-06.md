@@ -1,10 +1,10 @@
 # Épica 06 · Mantención automatizada y respaldos
 
-- **Estado:** Pendiente
+- **Estado:** ~~Pendiente~~ **En curso (2026-12-03):** la **06-01 está `Terminada`** (desplegada como `v6.1-fechas-locales`, `83b7988`; cierre por instrucción expresa del desarrollador, excepción a `AGENTS.md`, sección 10, paso 8; [iteración](iteracion-06-01-fechas-locales-y-metricas-diarias.md), [bitácora](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-01.md), [evidencia](evidencia-06-mantencion-respaldos/evidencia-06-01.md)). La 06-02 a la 06-05 siguen pendientes; la Épica **no se cierra**.
 - **Fase del plan:** 6, subfases 6.1 a 6.3 (`plan-de-trabajo.md`, «FASE 6»), separada el 2026-10-27 (anexo del plan, RDA-014). Las subfases 6.4 a 6.6 pasaron a la Épica 07.
 - **Objetivo:** que el mantenimiento ocurra solo, una vez al día y fuera del ciclo de las peticiones, que la base se respalde automáticamente los días 1 y 15 de cada mes, y que el módulo de base de datos de la web muestre información útil y entregue los respaldos al usuario.
 - **Precondición:** Épicas 01, 02 y 03 completas. Se ejecuta después de la Épica 05. **(2026-12-03, decisión del desarrollador, dicha por él):** también después de la **14-07**: la 06-01 espera el cierre de la 14-07.
-- **Última revisión:** ~~2026-10-27 (separación de la antigua Épica 06; respaldo programado y rediseño del módulo de base de datos agregados).~~ 2026-12-03 (alineación 06-00: se agrega la 06-05, modo estricto de `sql_mode`; se precisa el alcance de AUD-02-007 en la 06-01; [bitácora](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-00-alineacion.md)).
+- **Última revisión:** 2026-12-03 (noche: cierre de la 06-01, estado y criterios; sin otros cambios). ~~2026-10-27 (separación de la antigua Épica 06; respaldo programado y rediseño del módulo de base de datos agregados).~~ 2026-12-03 (alineación 06-00: se agrega la 06-05, modo estricto de `sql_mode`; se precisa el alcance de AUD-02-007 en la 06-01; [bitácora](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-00-alineacion.md)).
 - **Nota (2026-12-03):** esa última revisión es anterior a las RDA-021 a RDA-025. El 2026-12-03 solo se actualizaron el orden frente a la 14-07, el criterio de término de la tarea diaria (RDA-021), la nota de renovación de la 06-02 y dónde se retira la escritura del panel; el resto no se revisó contra esas RDA y se revisa al redactar cada iteración.
 
 ## Alcance
@@ -25,7 +25,7 @@
 
 | Iteración | Nombre | Origen |
 | :-------- | :----- | :----- |
-| 06-01 | Fechas locales y registro diario de métricas | 6.1 |
+| 06-01 | Fechas locales y registro diario de métricas (**Terminada el 2026-12-03**, `v6.1-fechas-locales`) | 6.1 |
 | 06-02 | Orden de mantención diaria y tarea programada | 6.2, con el respaldo de los días 1 y 15 |
 | 06-03 | Gestión del disco | 6.3 |
 | 06-04 | Rediseño del módulo de base de datos | Nueva (reorganización 2026-10-27, AUD-03-003) |
@@ -60,8 +60,8 @@
 
 - ~~La tarea diaria se ejecuta sola durante siete días seguidos y cada ejecución deja su evento.~~ **(2026-12-03, alineado con la RDA-021, decisión del desarrollador):** la orden de mantención se ejecuta a mano en producción el día 0 y se verifica, y la primera ejecución programada de la tarea diaria deja su evento. Sin plazo de observación.
 - ~~Un respaldo generado por la tarea un día 1 o 15 existe en el servidor, se verifica con `scripts/verificar_respaldo.py` y queda su evento.~~ **(2026-12-03, alineado con la RDA-021, decisión del desarrollador):** el día 0 se genera un respaldo manual en producción y se verifica con `scripts/verificar_respaldo.py`. El primer respaldo programado de un día 1 o 15 queda como evento por registrar, sin plazo: no bloquea el cierre.
-- Ninguna vista de lectura escribe en la base (prueba con conteo de escrituras), salvo el panel, que registra como mucho una fila de métricas por día de Chile (RDA-009, actualización del 2026-12-03).
-- Las regresiones de fechas en UTC de la 02-04 pasan de fallo esperado a verde con la 06-01: R8 (el panel y el chequeo diario de métricas usan el día de Chile; incluye que una visita a las 22:00 de Chile no escriba una segunda fila de `HistorialBD` el mismo día) y R9 (los ingresos del mes usan el mes de Chile). La regresión prevista de métricas duplicadas (R5) no se confirmó: el duplicado real lo cubre R8 (corregido el 2026-10-27).
+- Ninguna vista de lectura escribe en la base (prueba con conteo de escrituras), salvo el panel, que registra como mucho una fila de métricas por día de Chile (RDA-009, actualización del 2026-12-03). **(Avance 2026-12-03, 06-01):** probado para trabajo semanal y las estadísticas de pedidos y de pagos; `estadisticas_bd` sigue escribiendo con GET (una fila por día de Chile como mucho) hasta la 06-02, que retira la llamada: **criterio abierto**.
+- Las regresiones de fechas en UTC de la 02-04 pasan de fallo esperado a verde con la 06-01: R8 (el panel y el chequeo diario de métricas usan el día de Chile; incluye que una visita a las 22:00 de Chile no escriba una segunda fila de `HistorialBD` el mismo día) y R9 (los ingresos del mes usan el mes de Chile). La regresión prevista de métricas duplicadas (R5) no se confirmó: el duplicado real lo cubre R8 (corregido el 2026-10-27). **(Cumplido el 2026-12-03, 06-01):** R8 y R9 sin la marca de fallo esperado, 592 pruebas `OK` [consola]; limpieza de `HistorialBD` en producción con 144 filas en 144 días de Chile y 0 sobrantes [consola].
 - El uso de disco tiene un umbral vigilado por la orden de mantención.
 - (2026-12-03) La medición con `STRICT_TRANS_TABLES` en la réplica queda registrada en la bitácora de la 06-05 (qué falla y qué no), sin cambios en producción.
 - La pantalla de estadísticas de la base muestra el uso de disco, la antigüedad del último respaldo y las filas por tabla con datos de la orden diaria.
