@@ -33,6 +33,7 @@ Las RDA-002 a RDA-010 registran las nueve decisiones D1 a D9 que el plan de trab
 | RDA-025 | Playwright MCP solo en desarrollo local, contra una base inventada y nunca contra producción | Aceptada |
 | RDA-026 | La mantención diaria corre en la primera visita del día al panel: excepción a las reglas 5 y 8.10 de `AGENTS.md` | Aceptada; actualizada el 2026-12-05 (la prueba de que corrió es la fila de `HistorialBD` del día; los logs de PythonAnywhere no son prueba fiable) |
 | RDA-027 | Respaldos en el servidor: rotación en dos cajones y medición del disco de solo lectura | Aceptada |
+| RDA-028 | Módulo de base de datos (06-04): tres bloques en un despliegue, lectura del disco en la petición y descarga de respaldos por GET | Aceptada; excepción puntual a RDA-007 |
 
 ---
 
@@ -113,6 +114,8 @@ Las RDA-002 a RDA-010 registran las nueve decisiones D1 a D9 que el plan de trab
 **Decisión:** se trabaja en `main`. Antes de cada despliegue, el desarrollador crea una etiqueta anotada con el formato definido en `docs/operacion/despliegue.md`. Los agentes no crean ramas salvo pedido explícito y nunca hacen commits, etiquetas ni despliegues.
 **Alternativas consideradas:** una rama por iteración con merge a `main` (descartado como flujo por defecto: agrega pasos sin aportar retroceso adicional para una sola persona).
 **Consecuencias:** `main` puede contener trabajo aún no desplegado; la etiqueta, no la punta de `main`, marca lo que está en producción. Un despliegue lleva un solo propósito.
+
+**Actualización 2026-12-05 (decisión del desarrollador, dicha por él; RDA-028):** una excepción puntual para la iteración 06-04, que reúne tres bloques de solo lectura en un solo despliegue y una sola etiqueta, con un commit por bloque. La regla general no cambia.
 
 ## RDA-008 · Registro de eventos limitado a errores y eventos de negocio críticos (D7)
 
@@ -513,3 +516,37 @@ La lista blanca es exactamente lo que ofrece la barra del editor: `p`, `br`, `b`
 - **Un recorrido incompleto (por el tope o por una carpeta ilegible) no declara nivel**: precisa el «no entrega un “normal” falso» del punto 4; no cambia lo decidido.
 - **Se mantiene la regla de revisión** de «Se pierde»: la base fija se recalibra en cada despliegue si el panel y *(base fija + medido)* difieren en más de 2 MiB. Aviso: la orden suma bytes aparentes y `du` y el panel cuentan bloques; subestima unos 2 KiB por archivo chico de `media/` [inferido]; no se cambió el código.
 - **Texto de `AGENTS.md`, sección 4** («512 MiB de disco compartidos entre archivos y MySQL»): ya no es exacto; propuesta en [bitacora-06-03-fase-2](../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-03-fase-2.md).
+
+## RDA-028 · Módulo de base de datos (06-04): tres bloques en un despliegue, lectura del disco en la petición y descarga de respaldos por GET
+
+- **Fecha:** 2026-12-05
+- **Estado:** Aceptada (decisión del desarrollador, dicha por él en el chat el 2026-12-05; D1 a D7 de la 06-04)
+- **Relacionadas:** RDA-007 (**excepción puntual**), RDA-002 (los volcados traen datos personales), RDA-008 (inventario cerrado de eventos: **no cambia**), RDA-026 (la mantención y la «última mantención» desde `HistorialBD`), RDA-027 (rotación y medición del disco: **no cambian**), RDA-021 (día 0 y retroceso), RDA-004 (plan gratuito)
+- **Iteración:** [06-04](../10_epicas/epica-06-mantencion-respaldos/iteracion-06-04-rediseno-del-modulo-de-base-de-datos.md); redacción y alineación en [bitacora-06-04-redaccion](../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-04-redaccion.md)
+
+**Contexto:** la 06-04 rediseña el módulo de base de datos en tres bloques de solo lectura: (A) la pantalla de estadísticas, (B) una orden que cuenta los pedidos duplicados históricos y (C) la lista de respaldos con descarga. Tres cosas chocan con reglas vigentes: la RDA-007 manda «un despliegue, un propósito»; la regla 8.10 de `AGENTS.md` prohíbe operaciones lentas dentro de una petición y la pantalla mide el disco (0,047 a 0,363 s medidos **en consola** el día 0 de la 06-03; dentro de una petición no se midió); y la regla 8.5 reserva GET para lecturas, mientras que la descarga entrega volcados con datos personales. Antes, para bajar un respaldo existente había que generar otro (cada uno empuja el cajón 1) o entrar a la pestaña Files de PythonAnywhere.
+
+**Decisión:**
+
+1. **Un despliegue, tres bloques.** Los bloques B, A y C (en ese orden) se ejecutan en tres tandas, con **un commit por bloque**, y se despliegan juntos con **una sola etiqueta** (propuesta `v6.4-modulo-bd`; retroceso `v6.3-gestion-disco`). Es una **excepción puntual a la RDA-007**, solo para la 06-04. El retroceso **por bloque** es un `git revert` del commit del bloque y un despliegue nuevo; el retroceso total vuelve a la etiqueta anterior.
+2. **Medición del disco en la petición.** La pantalla de estadísticas llama a `disco.medir_disco` (sin recalcular nada, sin consultar la base) con su tope de 2,0 s. Si la medición queda incompleta, **no declara nivel**. El **umbral de tiempo** de la medición dentro de la petición queda **abierto hasta el día 0** (`PENDIENTE_DESARROLLADOR`; propuesta: 1,0 s, tras cinco aperturas leyendo la pestaña Red). Si lo pasa, rige la escalera de la iteración (caché local, botón «Medir ahora», quitar el bloque).
+3. **Texto de la regla 8.10** (lo aplica el desarrollador en `AGENTS.md`; este documento no lo edita): «Una **lectura de solo lectura con tope de tiempo**, visible solo para un superusuario y que no se repite por sí sola (la medición del disco en la pantalla de la base de datos, RDA-028) no cuenta como operación lenta; su tiempo dentro de la petición se mide en el día 0 de la iteración que la agrega.» Hasta que se aplique, esta RDA es la referencia.
+4. **Descarga de respaldos.** Un GET solo para superusuario, que **no escribe** nada. El nombre debe cumplir, con `fullmatch` y en ASCII, el patrón `(respaldo|emergencia)_dd-mm-aaaa_HH-MM-SS.sql` con fecha y hora reales (**el respaldo `emergencia_` también se descarga**) **y** estar entre los archivos regulares de `backups/` (el listado real, que incluye los `emergencia_`); la ruta se arma con el nombre del listado, nunca con el texto recibido. Cualquier fallo responde el mismo 404. Cabecera `Cache-Control: no-store` y una línea `INFO` complementaria (los logs de PythonAnywhere no son prueba fiable, RDA-026).
+5. **Duplicados históricos.** Una orden de gestión de solo lectura **cuenta** pedidos con el mismo cliente, los mismos ítems (producto y cantidad) y hasta 60 s de diferencia. **Nunca borra**: borrar es con confirmación del cliente, caso por caso, y queda fuera. La evidencia lleva conteos, nunca datos de clientes. El conteo es un piso (los duplicados ya borrados no aparecen).
+6. **Última mantención y último respaldo.** La «última mantención» y los días sin fila salen de `HistorialBD`; el «último respaldo» sale de la fecha del nombre del archivo, con alerta sobre 16 días.
+
+**Alternativas consideradas:**
+
+- **Un despliegue por bloque** (descartada por D1: tres etiquetas y tres ventanas para tres cambios de solo lectura relacionados).
+- **Descarga solo de `respaldo_…`** (D3 literal; descartada por D5): dejaba sin enlace el respaldo de emergencia, que es la copia previa a una restauración y se conserva solo el último.
+- **Descarga por POST con un evento nuevo** (descartada por D3 y por RDA-008: un tipo de evento nuevo es una migración Clase 1 y obliga a estimar de nuevo el crecimiento).
+- **Medir el disco solo desde la consola** (descartada: la 06-03 entregó la función para que la 06-04 la mostrara).
+- **Mostrar los duplicados en la pantalla** (descartada: una operación que crece con la tabla, dentro de una petición con un solo worker, sin beneficio; va en una orden).
+
+**Consecuencias:**
+
+- Se gana: ver el disco, el último respaldo real y la mantención sin consola; bajar un respaldo que ya existe (incluido el de emergencia) sin generar otro; saber cuántos duplicados hubo.
+- Se pierde: un retroceso **parcial** no es instantáneo (es un despliegue nuevo) y, si algo falla el día 0, el retroceso total quita también lo que sí funciona. **No quedará rastro de quién descargó un volcado** (D3 y RDA-008; la línea `INFO` es complementaria); un evento «respaldo descargado» sería otra decisión (migración Clase 1). Un superusuario con sesión abierta puede bajar **todos** los volcados, incluidos los antiguos, que pueden contener datos ya borrados (RDA-002).
+- Se vigila: el tiempo de la petición de la pantalla (día 0); el número de superusuarios (por contar el día 0); que ningún 200 de la descarga entregue un nombre que no esté en `backups/` (motivo de retroceso inmediato del bloque C).
+
+**Qué no cambia:** la rotación en dos cajones y que `emergencia_` queda fuera de ellos y se conserva solo el último (RDA-027, D3 de la 06-03); el inventario cerrado de eventos (RDA-008); la mantención diaria y su excepción (RDA-026); la regla 8.5 salvo lo ya dicho (una vista que solo entrega un archivo existente lee y no escribe); no hay migración ni tipos de evento nuevos; AUD-02-024 **sigue abierto** (la copia fuera del servidor es de la Épica 14).

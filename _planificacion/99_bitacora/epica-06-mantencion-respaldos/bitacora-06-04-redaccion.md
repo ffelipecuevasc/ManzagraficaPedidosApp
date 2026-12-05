@@ -143,3 +143,64 @@ Todo es **[código]** salvo que diga otra cosa; los números de línea son de ho
 - `Épica 6 - Iteración 06-04: agrega la orden contar_duplicados, de solo lectura, con su lógica y sus pruebas (bloque B).`
 - `Épica 6 - Iteración 06-04: rediseña las estadísticas de la base con disco, último respaldo, mantención y crecimiento mensual (bloque A).`
 - `Épica 6 - Iteración 06-04: lista los respaldos con origen y rotación y agrega la descarga solo para superusuario (bloque C).`
+
+---
+
+## Alineación (2026-12-05)
+
+- **Alcance:** solo documentos. Sin código, pruebas, migraciones ni `manage.py`; no abrí `backups/`; sin commit. No edité `AGENTS.md`, `plan-de-trabajo.md` ni `DESIGN.md`. **Lo de arriba no se reescribe** (las bitácoras no se editan después de entregadas): esta sección dice qué quedó superado.
+- **Decisiones del desarrollador (dichas en el chat, 2026-12-05):** **D5** = P11 ampliar (la descarga también sirve `emergencia_`); **D6** = la RDA-028 se escribe como `Aceptada`; **D7** = ejecución en tres tandas (orden B, A, C), un commit por bloque, un solo despliegue y una sola etiqueta; el umbral de tiempo de la medición en la petición queda abierto hasta el día 0 (propuesta 1,0 s, tras cinco aperturas con la pestaña Red).
+
+### Qué cambió
+
+| Archivo | Cambio |
+| :------ | :----- |
+| `10_epicas/…/iteracion-06-04-rediseno-del-modulo-de-base-de-datos.md` | D5 a D7 registradas; P10 y P11 reescritos (patrón `(respaldo\|emergencia)_…`, segunda guarda con los `emergencia_`, patrón de descarga aparte del de la rotación); P8 y P9 con el caso `emergencia_`; **pruebas: 43 → 48** (C14 a C18 nuevas; C7 y C11 precisadas, ninguna quitada); aviso 2 pasa de «pide decisión» a «decidido»; hallazgos, criterios, pasos (tres tandas) y día 0 ajustados. Estado: `Pendiente`, decisiones cerradas salvo el umbral del día 0 |
+| `00_producto/decisiones.md` | **RDA-028 creada (`Aceptada`, 2026-12-05)**, fila en el índice y una «Actualización» breve en la RDA-007 que remite a ella (regla 5.2: las actualizaciones van al final de la RDA) |
+| `00_producto/auditoria-tecnica.md` | **AUD-02-019: `Resuelto en 06-03 (v6.3-gestion-disco, 2026-12-05)`** con enlace a la evidencia y su salvedad; **AUD-02-024: sigue `Abierto`**, con nota de que la 06-04 agrega el enlace del `emergencia_`; sección de notas nueva al final |
+| `00_producto/registro-pendientes.md` | Estado, entrada de alineación, fila 06-04, P11 resuelto, umbral con D7, textos y RDA, historial |
+| `10_epicas/…/definicion-epica-06.md` | Estado, última revisión, alcance 4 (D5), «Para la redacción de 06-04» (P11 resuelto) y fila 06-04 |
+
+### Qué se verificó en esta tanda (lectura del 2026-12-05)
+
+- **[código] `listar_respaldos` ya entrega los `emergencia_`.** Devuelve todos los archivos regulares de `backups/`, sin filtrar por nombre (`utils.py:317-332`). Lo que los deja fuera de la rotación es `clasificar_respaldos`, que solo reconoce `respaldo_…` y pone el resto en `ignorados` (`utils.py:283-314`). **Esto corrige la premisa del encargo** («`listar_respaldos` no los entrega hoy»): la segunda guarda ya los incluye sin tocar esa función. Lo que sí hay que agregar es un patrón de descarga aparte de `_NOMBRE_DE_RESPALDO` (que no debe pasar a reconocer `emergencia_`, porque la rotación cambiaría). Las pruebas C14 y C18 fijan que `listar_respaldos` los entrega, para que un cambio futuro no rompa la guarda.
+- **[código] El respaldo de emergencia no deja evento `respaldo_generado`:** `restaurar_bd` llama a `generar_respaldo_mysql(prefijo='emergencia')` sin `registrar_evento` (`views.py:1375-1380`); el evento que deja la restauración es `restauracion_ejecutada` (`views.py:1405`). Por eso su «origen» en la lista sale del prefijo («Previo a una restauración»), no de la consulta de eventos.
+- **[código] La pantalla de respaldos ya marca «Emergencia»** (`views.py:1288`, `respaldar_bd.html:102-104`; prueba `test_restauracion_endurecida.py:330-337`); D5 le suma el enlace.
+- **[documento]** RDA-007 y RDA-027 completas; AUD-02-019 y AUD-02-024 (fila y notas); `evidencia-06-03` (D) para el cierre de AUD-02-019.
+
+### Qué quedó superado en el texto de arriba
+
+- «**Solo P11 pide decisión**» y el aviso 2 («Pide decisión (P11)»): **decidido por D5**.
+- «**43 pruebas**»: ahora **48**.
+- «**RDA-028 propuesta, no creada**» y la sección «RDA propuesta (no creada)»: **la RDA-028 está escrita y `Aceptada`** (con ajustes a D5 y al texto de la regla 8.10). Los textos de abajo para `AGENTS.md` y `plan-de-trabajo.md` siguen siendo **propuestas** que aplica el desarrollador.
+- En «Pendiente»: «confirmar P1 a P16 (decida P11)» queda en «confirmar P1 a P16» (P11 cerrado), y «decida si la RDA-028 se escribe» queda cerrado por D6.
+- La propuesta de `AGENTS.md`, punto 4 (regla 8.5), dice «descarga de un respaldo»: ahora también cubre el de emergencia (ver abajo).
+- «Commits sugeridos» para la ejecución: siguen valiendo (un commit por bloque, D7). El del bloque C dice «agrega la descarga solo para superusuario»; puedes añadir «y del respaldo de emergencia» si te cabe.
+
+### Cambios pendientes en `AGENTS.md` y `plan-de-trabajo.md` (los hace el desarrollador)
+
+**`AGENTS.md`** (documento protegido; propuesta según su sección 2):
+
+1. **Sección 8, regla 8.10.** Agregar, antes de «Ningún servicio externo de terceros en tiempo de ejecución del servidor…»: «Una **lectura de solo lectura con tope de tiempo**, visible solo para un superusuario y que no se repite por sí sola (la medición del disco en la pantalla de la base de datos, RDA-028) no cuenta como operación lenta; su tiempo dentro de la petición se mide en el día 0 de la iteración que la agrega.» **Por qué:** es el texto de la RDA-028 (punto 3); mientras no esté en `AGENTS.md`, la regla dice literalmente lo contrario. **Si no se hace:** la RDA-028 y el documento se contradicen y `AGENTS.md`, sección 11, manda detenerse.
+2. **Sección 4, «Hosting».** Cambiar «512 MiB de disco compartidos entre archivos y MySQL» por «512 MiB de disco para los archivos de la cuenta (la base MySQL no cuenta contra la cuota: medido el 2026-12-05, RDA-027)». **Sigue sin constar aplicado** (viene de la 06-03).
+3. **Sección 5, «Comandos».** Agregar `python manage.py medir_disco` (uso del disco, solo lectura) y `python manage.py contar_duplicados` (pedidos duplicados históricos, solo lectura; `--ids` lista los números). Esta última existirá cuando se ejecute el bloque B; conviene agregarla en esa tanda.
+4. **Sección 8, regla 8.5 (opcional).** Agregar al final: «Una vista que solo **entrega un archivo ya existente** (la descarga de un respaldo o del respaldo de emergencia) lee y no escribe: responde GET, es solo para superusuario y valida el nombre contra el listado real.»
+
+**`plan-de-trabajo.md`:**
+
+1. **Agregar el apartado 6.3 bis** (texto en «Propuestas de texto» de arriba). Un ajuste a D5: en el cuarto punto, «permitir descargar los reconocidos» pasa a «permitir descargar los respaldos y el respaldo de emergencia».
+2. **Corregir el 6.3** («Reducir la retención de volcados…» y «registro de evento cuando se cruce un umbral»): sigue **sin constar aplicado** (viene de la 06-03; texto en `bitacora-06-03-redaccion.md`).
+
+### Avisos de esta tanda
+
+1. **La premisa sobre `listar_respaldos` era inexacta** (arriba). Lo digo para que no se escriba código para algo que ya funciona.
+2. **AUD-02-019 se marcó `Resuelto en 06-03` con evidencia resumida:** el día 0 informó el resultado de las rotaciones, **no** las listas de `ls -l backups/` ni si coincidieron palabra por palabra con la vista previa (lo dice la evidencia). La salvedad (clics repetidos, copia fuera del servidor) quedó escrita. Si prefieres esperar la rotación automática del 2026-12-15, se revierte el estado.
+3. **AUD-02-024 no se cierra:** el enlace de descarga cubre una parte del hallazgo («sin enlace de descarga»); sigue el mismo disco y la rotación puede reemplazar el de emergencia por otro (solo se conserva el último).
+4. **La RDA-028 punto 3 funciona como referencia hasta que apliques la regla 8.10.** Está dicho en la RDA.
+5. **Nueva superficie de datos personales:** el respaldo de emergencia lleva los mismos datos que cualquier volcado (RDA-002). No suma un riesgo nuevo respecto de los demás, pero **hoy nadie lo puede bajar sin entrar a Files**; D5 lo hace accesible a cualquier superusuario. Quedó en la RDA-028 («Consecuencias»).
+6. **Toqué la RDA-007** con una «Actualización» de dos líneas que remite a la RDA-028. No me lo pediste; la regla 5.2 de `_planificacion/README.md` lo pide (la RDA aceptada no se contradice sin dejar rastro). Si prefieres que no esté, se quita.
+7. **Qué no pude ver:** producción (cuántos superusuarios hay, cuánto tarda la petición, si existe un `emergencia_` hoy en el servidor); `backups/`; el texto actual de `plan-de-trabajo.md` fuera de las líneas 501 a 541; los archivos que enumeré como no leídos en «Qué no pude ver ni verificar» de arriba siguen sin leerse.
+
+### Commit sugerido para esta alineación (una línea, ≤ 200 caracteres)
+
+`Épica 6 - Iteración 06-04: alinea la 06-04 con D5 a D7 (descarga también de emergencia_, RDA-028 Aceptada, tres tandas) y marca AUD-02-019 resuelta; solo documentos.`
