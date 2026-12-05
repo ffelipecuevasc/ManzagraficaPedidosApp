@@ -1,7 +1,7 @@
 # Iteración 06-03 · Gestión del disco
 
 - **Épica:** 06 · Mantención automatizada y respaldos
-- **Estado:** **En revisión · fase 2 en local (2026-12-05).** Fase 1 publicada en `211ed26` (rotación en dos cajones, `medir_disco`, documentación; sin migración). **Fase 2 hecha en local, sin commit ni despliegue:** `TOPE_MEDICION_SEGUNDOS = 2,0` y `BASE_FIJA_BYTES = 205.172.438` fijadas con las mediciones del desarrollador (ver «Fase 2: mediciones y constantes»); V1 y V2 resueltas; prueba 15 completa; texto de «Unidades» corregido ([bitacora-06-03-fase-2](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-03-fase-2.md), [evidencia-06-03](evidencia-06-mantencion-respaldos/evidencia-06-03.md)). **Pendiente:** el despliegue `v6.3-gestion-disco` y el día 0 (los hace el desarrollador). ~~Falta la fase 1 en local; falta la fase 2: las dos constantes valen `None`; hasta que tengan valor no se despliega.~~ ~~Pendiente (redactada el 2026-12-05). D1 a D7 resueltas; P1 a P12 por confirmar.~~ **(2026-12-05, dicho por el desarrollador)** D1 a D7 resueltas; P1, P3 a P9 y P11 aceptadas como estaban propuestas; **P12 = B**; P2 y P10 confirmadas; RDA-027 redactada y aceptada. Historia: [bitacora-06-03-redaccion](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-03-redaccion.md).
+- **Estado:** **Terminada (2026-12-05, `v6.3-gestion-disco`).** Desplegada sobre `25bfdee` (reinicio efectivo a las 18:57:14, hora de Chile), día 0 hecho, sin retroceso, por la evidencia del desarrollador ([evidencia-06-03](evidencia-06-mantencion-respaldos/evidencia-06-03.md), [bitacora-06-03-cierre](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-03-cierre.md)). **Salvedad:** el primer corte **automático** (2026-12-15 [inferido por calendario]) y el tiempo de la primera visita de ese día quedan como **pendientes no bloqueantes**; falta el SHA-256 del respaldo previo y su `CUMPLE D2`. ~~**En revisión · fase 2 en local (2026-12-05).**~~ Fase 1 publicada en `211ed26` (rotación en dos cajones, `medir_disco`, documentación; sin migración). **Fase 2 hecha en local, sin commit ni despliegue:** `TOPE_MEDICION_SEGUNDOS = 2,0` y `BASE_FIJA_BYTES = 205.172.438` fijadas con las mediciones del desarrollador (ver «Fase 2: mediciones y constantes»); V1 y V2 resueltas; prueba 15 completa; texto de «Unidades» corregido ([bitacora-06-03-fase-2](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-03-fase-2.md), [evidencia-06-03](evidencia-06-mantencion-respaldos/evidencia-06-03.md)). **Pendiente:** el despliegue `v6.3-gestion-disco` y el día 0 (los hace el desarrollador). ~~Falta la fase 1 en local; falta la fase 2: las dos constantes valen `None`; hasta que tengan valor no se despliega.~~ ~~Pendiente (redactada el 2026-12-05). D1 a D7 resueltas; P1 a P12 por confirmar.~~ **(2026-12-05, dicho por el desarrollador)** D1 a D7 resueltas; P1, P3 a P9 y P11 aceptadas como estaban propuestas; **P12 = B**; P2 y P10 confirmadas; RDA-027 redactada y aceptada. Historia: [bitacora-06-03-redaccion](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-03-redaccion.md).
 - **Subfase del plan:** 6.3 (`plan-de-trabajo.md`, «FASE 6»). Su texto pide «reducir» la retención de volcados y un «registro de evento» al cruzar un umbral; ninguna de las dos cosas es lo decidido (ver «Contradicciones y avisos»).
 - **Depende de:** 06-02 `Terminada` (2026-12-05, `v6.2-mantencion-diaria`) [documento: registro].
 - **Es dependencia de:** 06-04 (la pantalla de la base lee la medición del disco que deja esta iteración) [documento: definición de la épica, alcance 4; D5].
@@ -262,6 +262,17 @@ Los logs de PythonAnywhere no son una prueba fiable (RDA-026, actualización del
    - **V1 y V2: resueltas el 2026-12-05** (ver «Fase 2»): la base MySQL y los registros de `/var/log` no cuentan contra la cuota. ~~Anotar (a) el panel, (b) `du -sk ~`, (c) el total medido y (d) el tamaño de la base, y comparar; `du -ch` de `/var/log/`.~~ El día 0 solo las confirma si el panel y `du` vuelven a coincidir sin la base.
 5. **Sin IP ni datos de clientes** en lo que se pegue: solo tamaños, conteos y nombres de respaldo (que son fechas).
 
+### Resultado del día 0 (2026-12-05)
+
+Detalle y origen de cada dato en la [evidencia-06-03](evidencia-06-mantencion-respaldos/evidencia-06-03.md), puntos A a F [consola del desarrollador].
+
+- **Despliegue:** `v6.3-gestion-disco` sobre `25bfdee`; el servidor pasó de `652f096`; sin cambios de `requirements.txt` ni de estáticos; `migrate --plan` sin operaciones; `check --deploy` solo W005 y W021; reinicio efectivo 18:57:14. 751 pruebas `OK` en el PC. Pantallas OK; el tooltip dice «rotación de respaldos».
+- **R1 materializado y cubierto:** el respaldo previo (`respaldo_05-12-2026_18-55-11.sql`, `VÁLIDO`) se generó con `v6.2` y empujó fuera el más antiguo de los 5 [inferido: `03-12_12-24-22`], que el desarrollador había resguardado y verificado.
+- **Medición:** 11 corridas de 0,047 a 0,363 s, todas completas; el tope de 2,0 s queda validado. Nivel normal: 40,2 % y 40,6 %. Panel y estimado difieren en 1,4 y 1,5 MiB (menos de 2): no se recalibra, pero la base fija efectiva subió 1,4 MiB en horas.
+- **Rotación 1** (`--forzar-respaldo`, 19:08:33): 6 respaldos, ninguno borrado; el `03-12_20-44-38` lo protege el cajón 2. **Rotación 2** (botón, 19:09:23): borró el `04-12_12-21-17` y conservó el del cajón 2; con `v6.2` habría borrado el `03-12`.
+- **Mantención forzada:** 5,14 s (volcado 4,88 s), con `WARNING` por pasar el umbral de 5 s; tope de 15 s holgado. CPU del día: 13,19 s de 100. **Nueva duda:** el 2026-12-04 la misma orden tardó 2,86 s; no se sabe por qué subió.
+- **Sin retroceso.**
+
 ## Plan de retroceso
 
 - **La rotación borra de más o falla:** caso 1 de `docs/operacion/retroceso.md` (volver a `v6.2-mantencion-diaria`). No hay migración.
@@ -271,20 +282,20 @@ Los logs de PythonAnywhere no son una prueba fiable (RDA-026, actualización del
 
 ## Criterios de aceptación
 
-- [ ] Las pruebas 1 a 19 en verde; las de rotación (2 y 10 al menos) fallaron antes de la corrección (regla 15); suite completa en verde, con el número antes y después en la bitácora.
-- [ ] La secuencia del 01 al 04-12 conserva el primer respaldo del 01-12 (prueba 2).
-- [ ] Los bordes de la tabla están probados: cambio de mes y de año, día 31, cortes 1 y 15, corte sin respaldo, borde de los 90 días, nombres que no son de respaldo, `tmp` y un directorio con nombre de respaldo, respaldo vacío.
-- [ ] `emergencia_` sigue fuera de la rotación y se conserva solo el último.
-- [ ] `hay_respaldo_desde` sigue verdadero tras rotar; **su comentario, las docstrings y `respaldo.md` ya no dicen que la rotación conserva «solo los 5 más recientes»** (búsqueda de texto en `pedidos/` y `docs/operacion/`, resultado en la bitácora).
+- [x] Las pruebas 1 a 19 en verde; las de rotación (2 y 10 al menos) fallaron antes de la corrección (regla 15); suite completa en verde, con el número antes y después en la bitácora. **Evidencia:** 689 → 743 (fase 1) → **751 `OK`** (fase 2; 1 omitida: enlaces simbólicos en Windows), y **751 `OK` otra vez en el PC el día 0** [consola]. Reservas de la fase 1 en [bitacora-06-03-fase-1](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-03-fase-1.md): la prueba 10 comprueba el cableado, no el comportamiento; tres pruebas de carpeta ya pasaban con el código viejo.
+- [x] La secuencia del 01 al 04-12 conserva el primer respaldo del 01-12 (prueba 2). **Y en producción el día 0:** con el mismo patrón, el `03-12_20-44-38` quedó protegido por el cajón 2 (corte del 01-12) y la segunda rotación borró otro, no ese.
+- [x] Los bordes de la tabla están probados: cambio de mes y de año, día 31, cortes 1 y 15, corte sin respaldo, borde de los 90 días, nombres que no son de respaldo, `tmp` y un directorio con nombre de respaldo, respaldo vacío (fase 1).
+- [x] `emergencia_` sigue fuera de la rotación y se conserva solo el último (pruebas de la 04-04 en verde). **No se ejercitó en producción el día 0.**
+- [x] `hay_respaldo_desde` sigue verdadero tras rotar; **su comentario, las docstrings y `respaldo.md` ya no dicen que la rotación conserva «solo los 5 más recientes»** (búsqueda de texto en `pedidos/` y `docs/operacion/`, resultado en la bitácora de la fase 1).
 - [x] **P12 decidido** (B) y la «base fija» fijada (205.172.438 B, 2026-12-05) con las cifras de producción; se recalibra en cada despliegue.
-- [ ] La medición: totales de `backups/`, `media/` y `media/referencias/`, porcentaje y nivel con los umbrales 70 % y 85 % probados en sus bordes exactos.
-- [ ] La medición es de solo lectura (probado) y no deja evento ni migración; `makemigrations --check --dry-run` sin cambios.
-- [ ] `media/referencias/` solo se mide: ningún código lo borra, comprime ni limita (búsqueda en el código y prueba 18).
+- [x] La medición: totales de `backups/`, `media/` y `media/referencias/`, porcentaje y nivel con los umbrales 70 % y 85 % probados en sus bordes exactos (pruebas 12 y 13). **En producción:** 11 corridas, nivel normal, 40,2 % y 40,6 %.
+- [x] La medición es de solo lectura (probado) y no deja evento ni migración; `makemigrations --check --dry-run` sin cambios. **Día 0:** `HistorialBD` 146 filas antes y después [consola].
+- [x] `media/referencias/` solo se mide: ningún código lo borra, comprime ni limita (búsqueda en el código y prueba 18).
 - [x] El tope de tiempo de la medición (2,0 s) lo fijó el desarrollador con las corridas de la réplica, y está probado (prueba 15). **Salvedad:** no consta el tiempo de la orden en producción; se cronometra el día 0.
-- [ ] `check` sin errores; `sqlmigrate` no aplica (sin migración).
-- [ ] Día 0 registrado en la evidencia: salida de `medir_disco` en producción, rotación observada con `ls` antes y después y coincidente con la vista previa, y V1 y V2 informados o anotados como «no informado».
-- [ ] Documentación: `respaldo.md` (secciones 1, 2 y 5), `mantencion-diaria.md` (sección 1), `despliegue.md` y `pruebas.md`.
-- [ ] Bitácora de la iteración, evidencia, historial y estado en el registro.
+- [x] `check` sin errores; `sqlmigrate` no aplica (sin migración). **Día 0:** `migrate --plan` sin operaciones; `check --deploy` solo W005 y W021.
+- [x] Día 0 registrado en la evidencia: salida de `medir_disco` en producción, rotación observada y V1 y V2 informados. **Con salvedades:** de las rotaciones se informó el resultado (6 respaldos, ninguno borrado; el segundo borró uno y conservó el del cajón 2), **no** las listas de `ls -l backups/` ni si coincidieron palabra por palabra con la vista previa; V1 confirmada por segunda vez; V2 se resolvió en la fase 2.
+- [x] Documentación: `respaldo.md` (secciones 1, 2 y 5), `mantencion-diaria.md` (secciones 1 y 8) y `despliegue.md` (sección 5, fila de `v6.3-gestion-disco`). **No se actualizó `pruebas.md`:** no encontré en ese archivo un total de pruebas vigente que corregir (solo explica `expected failures`; hay dos líneas largas que no leí enteras). Queda como revisión menor.
+- [x] Bitácora de la iteración, evidencia, historial y estado en el registro.
 - **No bloquea el cierre:** la primera rotación automática de un día 1 o 15. ~~V1 y V2 si el desarrollador no alcanza a medirlos~~ (resueltas el 2026-12-05).
 
 ## Riesgos

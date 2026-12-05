@@ -3,7 +3,7 @@
 - **Fecha del pedido:** 2026-12-05
 - **Pedido por:** Claude Code (Sonnet 5.5), al terminar la **fase 1** (local)
 - **Criterios que dependen de esta evidencia:** las dos constantes de la **fase 2** (`TOPE_MEDICION_SEGUNDOS`, P7, y `BASE_FIJA_BYTES`, P12 = B), V1 y V2, y el día 0 del despliegue de `v6.3-gestion-disco` (propuesta).
-- **Estado (2026-12-05, fase 2):** los puntos **1 y 2 están respondidos** por el desarrollador (consola, pegadas en el chat; abajo, resumidas) y las dos constantes quedaron fijadas (`2,0` y `205.172.438`). **Sigue pendiente el punto 3** (despliegue y día 0), con una incorporación: **cronometrar `medir_disco` en producción**.
+- **Estado (2026-12-05, cierre):** los tres puntos están **respondidos** por el desarrollador (consola, pegadas en el chat; abajo, resumidas). Las dos constantes quedaron fijadas (`2,0` y `205.172.438`) y el **día 0** del despliegue de `v6.3-gestion-disco` (sobre `25bfdee`) se hizo el 2026-12-05. ~~Sigue pendiente el punto 3.~~
 
 > Este archivo existe solo porque el agente no puede obtener estos datos por su cuenta. Responde solo lo que se pide. **Sin IP ni datos de clientes:** solo tamaños, conteos, tiempos y nombres de respaldo (que son fechas).
 
@@ -113,11 +113,63 @@ python manage.py shell -c "from pedidos.models import RegistroEvento as R; print
 
 8. **Nuevo en la fase 2:** en el paso 3, **cronometra** `medir_disco` en producción (la línea «Tiempo de la medición») y anota el uso del panel en ese minuto. Con eso se comprueba el tope de 2,0 s con `media/` real y se aplica la **regla de recalibración**: si el panel y *(base fija + total medido)* difieren en más de 2 MiB, hay una base fija nueva (panel en bytes − «Exacto» de `medir_disco`).
 
-- **Respuesta:** (listas de `backups/` antes y después, salidas de `medir_disco` con su tiempo, uso del panel, línea del evento, resultado de la verificación)
+- **Respuesta [consola del desarrollador, día 0, 2026-12-05]:** pegada en el chat y resumida aquí (sin IP ni datos de clientes; los nombres de respaldo son fechas). Los datos son del desarrollador; el agente no ejecutó nada en producción ni abrió `backups/`. Lo que calculo yo va marcado [derivado] o [inferido].
+
+### A. Antes del despliegue (en el PC y en el servidor)
+
+| Paso | Resultado [consola] |
+| :--- | :------------------ |
+| Suite en el PC | **751 pruebas `OK`** (1 omitida); `makemigrations --check --dry-run`: sin cambios |
+| Resguardo de R1 (el más antiguo de los 5 que empuja el respaldo previo) | `respaldo_03-12-2026_12-24-22.sql`, descargado: `VÁLIDO`, código 0 |
+| Respaldo previo (generado con `v6.2`) | `respaldo_05-12-2026_18-55-11.sql`: `VÁLIDO`. **No constan** su SHA-256, su tamaño ni `CUMPLE D2` |
+| Etiqueta | `v6.3-gestion-disco` sobre `25bfdee` |
+| Servidor | de `652f096` (`v6.2-mantencion-diaria`) a la etiqueta; **sin cambios** de `requirements.txt` ni de estáticos; `migrate --plan`: sin operaciones; `check --deploy`: solo W005 y W021 |
+| Reinicio efectivo | **18:57:14** (`Starting uWSGI`, hora de Chile) |
+
+**R1 se materializó como estaba previsto** [inferido]: el respaldo previo (18:55:11) se generó con la rotación de `v6.2` y empujó fuera el más antiguo de los cinco, el `03-12_12-24-22`. Estaba resguardado.
+
+### B. Pantallas
+
+Pantallas revisadas por el desarrollador: **OK**. El tooltip de «Emergencia» dice «rotación de respaldos». No se informó el ancho ni el modo (claro u oscuro): **no consta** si se miró también a 360 px.
+
+### C. Medición del disco en producción
+
+- **11 corridas** de `medir_disco`: de **0,047 a 0,363 s**, todas «completa». El **tope de 2,0 s queda validado** con `media/` real: la peor corrida es 5,5 veces menor [derivado: 2,0 / 0,363].
+- **Nivel normal:** 40,2 % y luego 40,6 % [consola]. Coinciden con los estimados de abajo (206,1 y 207,6 MiB de 512) [derivado]: el segundo es el de después de los respaldos [inferido].
+- **Uso del panel y de `du`, primera lectura:** `du -sk ~` = **212.484 KiB**, igual al panel (**207,5**). Estimado de la orden: **206,1** → diferencia **1,4 MiB**.
+- **Tras los dos respaldos nuevos:** panel **209,1**; estimado **207,6** → diferencia **1,5 MiB**.
+- **Recalibración (regla: más de 2 MiB):** no corresponde [derivado: 1,4 y 1,5 son menores que 2]. La base fija **no se cambió**.
+- **V1 confirmada por segunda vez:** el panel coincide con `du` del directorio personal y no suma la base MySQL.
+- **La base fija efectiva subió 1,4 MiB en pocas horas:** el panel supera lo estimado por la orden en 1,4 MiB, así que la base fija efectiva anda en ≈ 197,1 MiB frente a los 195,7 con que se fijó [derivado: 195,7 + 1,4]. **No se informó la causa** y no la afirmo. Queda anotado para recalibrar en el próximo despliegue si la diferencia pasa de 2 MiB.
+
+### D. Rotación observada
+
+| | Rotación 1 | Rotación 2 |
+| :-- | :--------- | :--------- |
+| Cómo | `mantencion_diaria --forzar-respaldo` a las 19:08:33 | Botón web, 19:09:23, usuario 1 (el desarrollador quiso descargar y generó otro) |
+| Resultado | **6 respaldos, ninguno borrado**; `respaldo_03-12-2026_20-44-38.sql` queda protegido por el cajón 2 (corte del 01-12) | Se borró `respaldo_04-12-2026_12-21-17.sql`; se conservó el `03-12` del cajón 2. Verificado: `VÁLIDO` |
+| Frente a lo esperado | Lo esperado en esta evidencia (6 sin borrar, el más antiguo protegido por el corte) | Coincide con la regla de dos cajones [inferido: los 5 más recientes y el primero de cada corte; el borrado es el más antiguo de los tres del 04-12] |
+
+- **Con `v6.2` se habría borrado el `03-12`** (dicho por el desarrollador): es justo el defecto que corrige la 06-03 (AUD-02-019). **Primer caso real de rotación que protege un respaldo de corte.**
+- **No consta** si la lista de `ls -l backups/` de antes y de después coincidió palabra por palabra con la vista previa de `medir_disco` (se informó el resultado de las rotaciones, no las listas). Tampoco consta el SHA-256 de los respaldos nuevos.
+- **Eventos `respaldo_generado`:** el forzado, con usuario `None` y «Origen: mantencion_diaria»; el del botón, con usuario 1.
+- **`HistorialBD`:** **146 filas antes y 146 después** (la orden y la medición no escriben).
+
+### E. Mantención forzada y CPU
+
+- **5,14 s** en total, con el volcado en **4,88 s**; la aplicación escribió el `WARNING` por pasar el **umbral de 5 s** (es un aviso, no un error). El **tope del volcado, de 15 s, queda holgado** (4,88 s).
+- **Atención:** el día 0 de la 06-02 la misma orden tardó 2,86 s (volcado 2,49 s). **Se desconoce por qué subió** (volcado más grande, consola o servidor más cargados): no consta, no se interpreta. Es lo que motiva el pendiente de observar la primera visita del 2026-12-15.
+- **CPU del día:** **13,19 s de 100** [consola; incluye la consola de despliegue y las pruebas del día 0].
+
+### F. Qué queda sin ver
+
+- La primera rotación **automática** de un día 1 o 15 (el 2026-12-15 [inferido por calendario]): no bloquea el cierre.
+- El tiempo de la **primera visita web** del 2026-12-15, con la mantención que ese día incluye el respaldo.
+- SHA-256 y `CUMPLE D2` del respaldo previo; el ancho y el modo de las pantallas.
 
 ## Lo que no se pudo verificar
 
-- Que `medir_disco` funcione contra el `backups/` real y contra `media/` con archivos reales: las pruebas usan carpetas temporales; el agente no abre `backups/` ni ejecuta la orden contra él.
+- ~~Que `medir_disco` funcione contra el `backups/` real y contra `media/` con archivos reales.~~ **Visto el día 0:** 11 corridas completas contra producción, hechas por el desarrollador (el agente no abre `backups/` ni ejecuta la orden contra él).
 - La prueba de enlaces simbólicos queda **omitida en Windows** (crear enlaces exige privilegios); se ejecuta donde el sistema lo permite.
-- ~~El tiempo real de la medición (P7), la conversión del panel (MB frente a MiB), V1 y V2.~~ **Fase 2:** la conversión (MiB), V1 y V2 quedaron resueltas. **Sigue sin verse** el tiempo de `medir_disco` en producción (solo se midió con `find` y `du`) y que la orden funcione contra el `backups/` y el `media/` reales.
+- ~~El tiempo real de la medición (P7), la conversión del panel (MB frente a MiB), V1 y V2.~~ **Fase 2:** la conversión (MiB), V1 y V2 quedaron resueltas. **Día 0:** el tiempo de `medir_disco` en producción es de 0,047 a 0,363 s.
 - Que la primera rotación automática de un día 1 o 15 (el siguiente es el 2026-12-15 [inferido por calendario]) coincida con la vista previa: queda como evento por registrar, sin plazo y sin bloquear el cierre.
