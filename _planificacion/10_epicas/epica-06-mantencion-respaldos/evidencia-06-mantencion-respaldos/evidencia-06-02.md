@@ -3,7 +3,7 @@
 - **Iteración:** [iteracion-06-02](../iteracion-06-02-orden-de-mantencion-diaria.md) · [bitácora de la fase 2](../../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-02-fase-2.md)
 - **Fecha del pedido:** 2026-12-04 (horas de Chile)
 - **Pedido por:** Claude Code (Sonnet 5.5)
-- **Estado de esta evidencia (2026-12-04, noche):** **completada con lo que el desarrollador pegó de la consola el día 0** (viernes 2026-12-04). Queda `[consola pendiente]` solo lo del **2026-12-05** (sección 5: la primera visita automática real). La iteración sigue `En revisión`. Todas las horas son de Chile.
+- **Estado de esta evidencia (2026-12-05):** **completa.** El día 0 (viernes 2026-12-04) con lo que el desarrollador pegó de la consola; la primera visita automática real (2026-12-05) en la sección 5, con la fila de `HistorialBD` del día como evidencia principal. La iteración quedó **`Terminada` el 2026-12-05** (decisión del desarrollador), con la salvedad de la sección 5 (el tiempo de la visita web no consta). ~~Queda `[consola pendiente]` solo lo del 2026-12-05. La iteración sigue `En revisión`.~~ Todas las horas son de Chile, salvo donde se dice UTC.
 - **Etiqueta:** `v6.2-mantencion-diaria` (anotada, objeto `9e3d960`) sobre el commit `652f096` [consola]. **Partida y retroceso: `v6.1-fechas-locales`** (`83b7988`) [documento: despliegue.md, sección 5].
 - **Quién ejecuta:** todo lo de este archivo lo ejecuta el **desarrollador**. El agente no ejecuta nada en producción (`AGENTS.md`, sección 6).
 - **Cambio de esquema:** ninguno (`makemigrations --check --dry-run`: «No changes detected»). Sin `pip` y sin `collectstatic`.
@@ -216,16 +216,42 @@ grep "nivel=" "$L" | tail -n 20 | cut -c1-200
 | 4.5 Panel dos veces | Sin fila ni respaldo nuevos (145 filas, 5 respaldos); la mantención no corrió sola (la fila de hoy ya existía); hora de las visitas: no consta | Comprobado (consola) y dicho |
 | 4.6 Pantallas y `nivel=ERROR` | Pedidos, cotizaciones y clientes abren bien; `nivel=ERROR`: 5 antes y 5 después | Dicho y comprobado (consola) |
 
-## 5. Día siguiente (no bloquea el cierre)
+## 5. Día siguiente: la primera visita automática real (2026-12-05)
 
-Abre el panel **una vez** al día siguiente y repite el conteo. La primera visita del día de Chile ejecuta la mantención sola:
+Se abre el panel **una vez** al día siguiente y se repite el conteo. La primera visita del día de Chile ejecuta la mantención sola:
 
 ```bash
 python manage.py limpiar_historial_bd
 grep "mantencion_diaria" "$L" | tail -n 8 | cut -c1-300
 ```
 
-→ **Una fila más** (la del nuevo día) y un bloque `inicio … fin`: `metricas` `hecho`, `purga` `hecho` (0 eventos), `respaldo` `no corresponde hoy` (el corte del 01-12-2026 ya tiene respaldo, el del día 0), el `tiempo` de la visita por debajo de los 5 s del umbral y sin líneas `WARNING`. Aquí el `grep` sí sirve: la primera visita llega por la web y su registro **sí** va a `server.log`. Resultado: `[consola pendiente]` (2026-12-05): **146 filas** esperadas [inferido: las 145 de hoy más la del nuevo día], las líneas `mantencion_diaria` de la visita, `nivel=ERROR` en **5**, **5 respaldos**.
+→ Lo que se esperaba: **una fila más** (la del nuevo día) y un bloque `inicio … fin` en `server.log`: `metricas` `hecho`, `purga` `hecho` (0 eventos), `respaldo` `no corresponde hoy` (el corte del 01-12-2026 ya tiene respaldo), el `tiempo` de la visita por debajo de los 5 s del umbral y sin líneas `WARNING`.
+
+> **Corrección del 2026-12-05.** El `grep` sobre `server.log` **no sirvió como prueba**: los logs de PythonAnywhere no son una prueba fiable de que la mantención corrió (ver los datos de abajo). La prueba principal es **la fila de `HistorialBD` del día y su hora**, que solo crea la mantención. Lo que la sección decía de que «la primera visita llega por la web y su registro sí va a `server.log`» **no se pudo comprobar**.
+
+### Resultado (2026-12-05; datos de la consola y de los archivos de log entregados por el desarrollador)
+
+**Verificado** = comprobado en la base, en la consola o en un archivo de log que el desarrollador entregó. **Inferido** = deducción, por confirmar. Sin direcciones IP ni cadenas de consulta: solo rutas y horas.
+
+| Dato | Resultado | Origen |
+| :--- | :-------- | :----- |
+| Antes de la visita | **145 filas**, 5 respaldos, 5 `nivel=ERROR`. Sin tareas programadas: la pestaña **Tasks** está vacía | Verificado (consola); lo de Tasks, dicho |
+| Después de la visita | **146 filas, 146 días de Chile, 0 sobrantes**; **los mismos 5 respaldos** (el corte del día 1 ya tenía respaldo: no correspondía respaldar); **5** `nivel=ERROR` | Verificado (consola) |
+| Segunda visita | **No creó otra fila** | Verificado (consola) |
+| Hora de la fila del día | Se creó el **2026-12-05 a las 16:17:24 UTC (13:17:24, hora de Chile)** | Verificado en la base |
+| Quién crea esa fila | El único código que la crea es la mantención (`pedidos/mantencion.py`, paso `metricas`, que llama a `registrar_metricas_diarias`); la única otra escritura es la de las pruebas, y el panel de administración no registra el modelo | Verificado leyendo el código |
+| Hora que anotó el desarrollador | 13:19 y 13:20 (las dos visitas). La diferencia de unos 2 minutos con las 13:17:24 se atribuye a la anotación | Dicho; la atribución es **inferida** |
+| Log de accesos | A las 16:18:55 UTC (13:18:55 de Chile) hay un `GET /pedidos/lista/` con el panel (`/`) como referer: coherente con una visita previa al panel | Verificado en el log de accesos; la coherencia es **inferida** |
+| Líneas de `mantencion_diaria` en los logs | **Ninguna**, en `server.log`, `error.log` ni `access.log` (rotados incluidos) | Verificado (archivos entregados) |
+| Control de los logs | El respaldo del botón del 2026-12-04 a las 15:12 (hora de Chile) **existe como archivo**, pero ni esa petición ni el mensaje «Respaldo antiguo eliminado» de su rotación aparecen en el log de accesos, en `error.log` ni en `server.log` | Verificado (archivos entregados) |
+| Qué se concluye del control | Los logs de la consola de PythonAnywhere están **incompletos o van atrasados**: que falte una línea no prueba que algo no ocurrió | **Inferido** |
+| Tiempo de la mantención en la web | **No consta.** La única medición del tiempo de la mantención es la de la orden manual del día 0: **2,86 s** (el umbral de 5 s es informativo: solo deja un `WARNING`) | No consta; orden manual: verificado (sección 4.2) |
+
+**Criterio no cumplido: «línea con tiempo y CPU de la visita web».** No se vio, en ningún log, el bloque `inicio … fin` con el `tiempo` y la `CPU` de la visita al panel. No se puede afirmar ni negar que se escribió: no hay evidencia fiable en ninguno de los dos sentidos. **Salvedad del cierre:** el tiempo de la primera visita web no está medido en producción; solo el de la orden manual.
+
+**Hallazgo (b)** (la línea «fin» duplicada de la orden manual): sin evidencia nueva; **sigue abierto**.
+
+**Cierre (decisión del desarrollador, 2026-12-05, dicha por él en el chat):** la 06-02 queda **`Terminada`** con la fila de `HistorialBD` del día como evidencia principal, porque los logs de PythonAnywhere no son confiables como prueba. Lo que prueba la fila: la mantención se ejecutó en la primera visita del día de Chile (146 filas, una por día), no se repitió en la segunda visita y no creó ningún respaldo ese día (los mismos 5). Lo que **no** prueba: el tiempo de esa visita, ni que la purga y el chequeo del respaldo hayan corrido. Esos dos pasos no dejan huella visible ese día: el respaldo no correspondía (el corte del día 1 ya estaba cubierto) y la purga no tenía nada que borrar (se esperan 0 eventos purgables hasta ~2027-10-25 [inferido]). Los cubren las pruebas automatizadas y la corrida manual del día 0.
 
 **Primer respaldo automático de un día 1 o 15:** el próximo es el **2026-12-15** [inferido por calendario]: la primera visita al panel de ese día (o la primera posterior) genera el respaldo y deja el evento `respaldo_generado` sin usuario en la pantalla de registros. Sin plazo y **sin bloquear el cierre** (criterio 8, RDA-021). Resultado: `PENDIENTE_DESARROLLADOR`
 
@@ -266,7 +292,7 @@ python manage.py check
 
 ## Pendientes de esta evidencia
 
-- `[consola pendiente]` (2026-12-05, sección 5): la **primera visita automática real**: líneas de `mantencion_diaria` en `server.log`, `nivel=ERROR` en 5, 5 respaldos y 146 filas. **Es lo que falta para pasar la 06-02 a `Terminada`.**
+- ~~`[consola pendiente]` (2026-12-05, sección 5): la primera visita automática real~~ **Hecha el 2026-12-05** (sección 5): 146 filas, 5 respaldos y 5 `ERROR`; la fila del día es la prueba. **Criterio no cumplido:** la línea con el tiempo y la CPU de la visita web (ningún log de PythonAnywhere la muestra, y esos logs no son fiables). La 06-02 pasó a `Terminada` el 2026-12-05 por decisión del desarrollador, con esa salvedad.
 - `PENDIENTE_DESARROLLADOR`: el **primer respaldo automático** de un día 1 o 15 (próximo, 2026-12-15); no bloquea el cierre (criterio 8, RDA-021).
 - `PENDIENTE_DESARROLLADOR`: la salida completa de la consola de la corrida de las 15:30 (hallazgo b) y la decisión sobre el registro de la orden manual (hallazgo a).
 - `PENDIENTE_DESARROLLADOR`: la fecha vigente de «Run until» de la web app (heredado de la 06-01; no consta cuál rige hoy).

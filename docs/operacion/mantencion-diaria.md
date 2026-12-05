@@ -2,7 +2,7 @@
 
 Qué hace la aplicación sola cada día de Chile, cómo se dispara, cómo se ejecuta a mano y qué mirar si un paso falla. La decisión que lo sustenta es la RDA-026 (excepción a las reglas 5 y 8.10 de `AGENTS.md`); el diseño, la iteración 06-02 (`_planificacion/10_epicas/epica-06-mantencion-respaldos/`).
 
-> **Estado (2026-12-04, noche):** **desplegado como `v6.2-mantencion-diaria`** (un solo `Starting uWSGI` a las 15:24:54) y con el día 0 hecho (`evidencia-06-02.md`). Tope del volcado **15 s** y umbral de la primera visita **5 s** (sección 6). La **primera visita automática real** es la del 2026-12-05; la 06-02 sigue `En revisión` hasta verla.
+> **Estado (2026-12-05):** **desplegado como `v6.2-mantencion-diaria`** (un solo `Starting uWSGI` el 2026-12-04 a las 15:24:54) y **comprobado**: la primera visita automática real (2026-12-05) dejó la fila de `HistorialBD` del día, **146 filas** (`evidencia-06-02.md`, sección 5). Tope del volcado **15 s** y umbral de la primera visita **5 s** (sección 6). **La prueba de que la mantención corrió es la fila de la base, no los logs** (sección 4).
 
 ## 1. Qué hace
 
@@ -81,7 +81,27 @@ mantencion_diaria: la visita tardó 6.40 s y pasó el umbral de 5.00 s
 
 (Formato de ejemplo; las cifras no son mediciones.) La primera es el tope: el paso `respaldo` queda `fallido`, no se escribió ningún archivo ni evento y se reintenta **una vez por día**. La segunda es el umbral: solo avisa, no corta nada; mide la mantención de esa visita (métricas, purga y volcado), no el resto de la página.
 
-Para buscar las visitas al panel: `grep "mantencion_diaria" server.log` (solo encuentra la **primera visita** de cada día, nunca la orden manual). El **tiempo de la primera visita** es el que importa para el usuario (el worker está ocupado); la CPU no cuenta contra los 100 segundos diarios, que son de consolas y tareas, no de la web app. La CPU de la orden manual en consola **sí** los consume y por eso se mide con los procesos hijos.
+### Cómo comprobar que la mantención corrió: la fila de la base
+
+**La prueba es la fila de `HistorialBD` del día de Chile y su hora**, no los logs. La crea el paso `metricas` y nada más en la aplicación (`pedidos/mantencion.py`); desde el 2026-12-05 es el criterio de la RDA-026 (actualización de esa fecha).
+
+**[PA · Bash]** (con el `venv` activo, en el proyecto). Ambos solo leen:
+
+```bash
+python manage.py limpiar_historial_bd
+python manage.py shell -c "from django.utils import timezone; from pedidos.models import HistorialBD; [print(timezone.localtime(f)) for f in HistorialBD.objects.order_by('-fecha_registro').values_list('fecha_registro', flat=True)[:3]]"
+```
+
+- La primera orden, en modo ensayo, **solo cuenta** (no borra): `filas`, días de Chile y sobrantes. Se espera **una fila por día de Chile y 0 sobrantes**; un día sin fila significa que nadie abrió el panel ese día (o que el paso `metricas` falló: en ese caso debería haber un `ERROR` en el log de ese día, si el log lo muestra).
+- La segunda imprime la **hora, en Chile**, de las tres últimas filas. La hora de la fila de hoy es la de la primera visita. (Esta segunda línea no la ensayó el agente: usa solo la API de Django y no muestra datos de clientes.)
+- **Qué prueba y qué no.** La fila prueba que la mantención se ejecutó en esa visita y que la segunda visita no la repitió (no hay una segunda fila). **No prueba** cuánto tardó ni que la purga y el chequeo del respaldo hayan corrido: esos dos no dejan huella visible cuando no hay nada que hacer (sin eventos purgables, corte ya cubierto). Un respaldo sí queda como archivo en `backups/` y como evento `respaldo_generado`.
+- **Medido el 2026-12-05:** 146 filas en 146 días, 0 sobrantes; la fila de ese día se creó a las 13:17:24 de Chile [consola del desarrollador].
+
+### Los logs son complementarios
+
+Los logs de PythonAnywhere **no son una prueba fiable**: el 2026-12-05 no mostraron ninguna línea de `mantencion_diaria` aunque la fila de la base prueba que corrió, y un control con el respaldo del botón del 2026-12-04 (existe el archivo, pero su petición y el mensaje de la rotación no aparecen en `server.log`, `error.log` ni `access.log`) muestra que son incompletos o van atrasados [inferido]. Úsalos para **diagnosticar** cuando estén (el tiempo y la CPU de la visita, los `WARNING` y la traza de un fallo), **nunca** para concluir que algo no ocurrió.
+
+Para buscar las visitas al panel: `grep "mantencion_diaria" server.log` (solo encuentra la **primera visita** de cada día, nunca la orden manual, y **puede no encontrar nada aunque la mantención haya corrido**). El **tiempo de la primera visita** es el que importa para el usuario (el worker está ocupado); la CPU no cuenta contra los 100 segundos diarios, que son de consolas y tareas, no de la web app. La CPU de la orden manual en consola **sí** los consume y por eso se mide con los procesos hijos.
 
 El único dato durable es la fila de `HistorialBD` (un día sin fila = nadie abrió el panel ese día) y el evento `respaldo_generado` sin usuario (pantalla de registros, filtro por tipo). El hueco entre respaldos se verá en la pantalla de la 06-04; el aviso por correo es de la Épica 11.
 
@@ -95,7 +115,7 @@ Cada fallo deja una línea `nivel=ERROR registrador=pedidos.mantencion … mensa
 | `purga` | La traza; el borrado es atómico: no quedó nada a medias | Reintenta con la orden manual; si borró de más, `retroceso.md`, caso 3 |
 | `respaldo` | La traza (`mysqldump` sin PATH, credenciales, disco lleno) y `backups/` (no debe quedar un `.sql` parcial). Un volcado cortado por el tope no deja traza: deja el `WARNING` de la sección 4 | El corte sigue pendiente: se reintenta en la primera visita del día siguiente. Para no esperar, `python manage.py mantencion_diaria --forzar-respaldo` (también con tope de 15 s). **Si el tope corta varios días seguidos**, el volcado creció o la red hacia la base se volvió lenta: mide de nuevo (sección 6) y sube el tope en `pedidos/mantencion.py` |
 
-- Si un paso falla **todos los días**, solo se nota en `server.log` hasta que existan la pantalla de la 06-04 y el aviso de la 11-01. Revisa el registro de errores después de cada despliegue.
+- Si un paso falla **todos los días**, solo se nota en `server.log` (cuando el log lo muestra: ver «Los logs son complementarios») hasta que existan la pantalla de la 06-04 y el aviso de la 11-01. Revisa el registro de errores después de cada despliegue.
 - Si el panel tarda de más el primer acceso del día, mira `tiempo` en la línea `fin`.
 - Si el respaldo corre pero no aparece el evento, el archivo igual marca el corte (no se repetirá).
 
