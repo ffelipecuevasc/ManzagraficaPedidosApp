@@ -122,7 +122,7 @@ El proyecto ya tiene funcionalidad de respaldo, pero adolece de un defecto conce
 - **Establecer un criterio de verificación de integridad.** Como mínimo: tamaño esperado, presencia de las sentencias de cierre del volcado, y conteo de tablas. Un respaldo que no se ha verificado no cuenta como respaldo.
 - **Definir dónde y con qué protección se almacenan localmente.** Estos archivos contienen nombres, teléfonos y montos de clientes reales. Requieren cifrado de disco y no deben acabar nunca en un directorio sincronizado a la nube sin cifrar, ni mucho menos en el repositorio.
 - **Establecer la cadencia:** un respaldo descargado antes de cada despliegue de fase, más uno semanal de rutina.
-- **Reducir la retención en servidor.** Cinco volcados completos en un disco de 512 MiB compartido con la base de datos es una temeridad. Con extracción local establecida, dos o tres bastan.
+- ~~**Reducir la retención en servidor.** Cinco volcados completos en un disco de 512 MiB compartido con la base de datos es una temeridad. Con extracción local establecida, dos o tres bastan.~~ **(2026-12-05, decisión del desarrollador, 06-03)** La retención en servidor no se reduce: rota en dos cajones (los 5 más recientes y, por cada corte de los días 1 y 15 de los últimos 90 días, el primer respaldo con fecha igual o posterior). Ocupa unos 11 o 12 volcados, cerca del 3,5 % de 512 MiB, y se vigila con la medición de la 06-03.
 
 **Criterio de salida:** existe al menos un respaldo íntegro de producción, descargado, verificado y almacenado de forma segura fuera del servidor.
 
@@ -534,10 +534,24 @@ La auditoría de 0.1 determinó si el defecto está activo. Independientemente d
 
 ### 6.3. Gestión del disco
 
-- **Definir y aplicar la política de retención** de las tablas de registro, ejecutada por el guion de mantención.
-- **Reducir la retención de volcados en servidor** conforme a lo establecido en 0.2.
-- **Añadir vigilancia del espacio disponible** al guion de mantención, con registro de evento cuando se cruce un umbral. Quedarse sin disco en un plan con 512 MiB compartidos entre datos, respaldos, registros y archivos subidos es un escenario realista, no teórico.
-- **Revisar el crecimiento del directorio de imágenes de referencia**, que también consume el mismo presupuesto y hoy no tiene política alguna.
+- **Política de retención de las tablas de registro:** ya cubierta. `RegistroEvento` se purga a los 365 días (06-02) y `HistorialBD` no se purga, porque el gráfico anual usa todo el historial (D7 de la 06-03).
+- **Rotar los volcados en servidor por antigüedad y no solo por cantidad** (dos cajones, D1 de la 06-03; AUD-02-019).
+- **Medir el uso del disco con una función de solo lectura y una orden (`medir_disco`)**, con umbrales de 70 % (amarillo) y 85 % (rojo) de 512 MiB, sin evento nuevo (RDA-008) y sin que corra en la mantención diaria (D2 y D5 de la 06-03). La pantalla es de la 06-04. **El porcentaje se calcula sobre lo medido más una base fija (RDA-027); sin base fija la orden no calcula el nivel.** La base fija de producción fue de 205.172.438 bytes el 2026-12-05 y se recalibra en cada despliegue; la base MySQL y los registros de PythonAnywhere no cuentan contra la cuota; el panel cuenta en MiB. Un recorrido incompleto no declara nivel.
+- **Medir el crecimiento de `media/referencias/`** sin borrar, comprimir ni limitar nada (D4 de la 06-03); el tope de 5 MiB por imagen ya existe.
+
+### 6.3 bis. Rediseño del módulo de base de datos (Épica 06, iteración 06-04)
+
+**El problema.** La pantalla de estadísticas muestra seis filas sueltas y un crecimiento calculado «30 registros atrás»; el «último respaldo» se toma de la fecha de modificación del archivo y se rotula «exitoso» sin comprobar nada; no hay forma de ver desde la aplicación el uso del disco ni si la mantención corrió; y para bajar un respaldo que ya existe hay que generar otro o entrar a PythonAnywhere.
+
+**Trabajo a realizar:**
+
+- **Mostrar el disco** con la función de solo lectura de 6.3 (uso frente a 512 MiB, nivel, aviso de que solo vale en producción).
+- **Mostrar el último respaldo por la fecha de su nombre**, con alerta si pasan más de 16 días, y la última mantención y los días sin fila desde `HistorialBD`.
+- **Mostrar la base mes a mes**, en MiB, sin librerías nuevas.
+- **Una orden de solo lectura** que cuente los pedidos duplicados históricos (mismo cliente, mismos ítems, hasta 60 s de diferencia). No borra nada.
+- **Listar los respaldos con su origen y su lugar en la rotación, y permitir descargar los reconocidos, incluido el de emergencia** (solo superusuario, nombre validado, sin escribir).
+
+**Un solo despliegue** para los tres trabajos, por decisión del desarrollador (excepción declarada a RDA-007).
 
 ### 6.4. Modularización del módulo de vistas
 
@@ -565,7 +579,7 @@ La auditoría de 0.1 determinó si el defecto está activo. Independientemente d
 - **Revisar el patrón de captura de rutas numéricas en la raíz**, que hace que cualquier ruta de un solo número se interprete como detalle de pedido.
 - **Homogeneizar la nomenclatura del código.** El proyecto mezcla castellano e inglés; conviene fijar un criterio único, aunque se aplique gradualmente.
 
-**Criterio de salida de la Fase 6:** la mantención diaria se ejecuta sola con la primera visita del día de Chile y es verificable en el registro, ninguna vista de lectura escribe salvo el panel (una fila de métricas por día de Chile y los pasos de mantención, RDA-009 y RDA-026), y el consumo de disco está bajo vigilancia.
+**Criterio de salida de la Fase 6:** la mantención diaria se ejecuta sola con la primera visita del día de Chile y es verificable en el registro, ninguna vista de lectura escribe salvo el panel (una fila de métricas por día de Chile y los pasos de mantención, RDA-009 y RDA-026), y el consumo de disco tiene umbrales fijados y se mide con una orden de solo lectura y, desde la 06-04, en la pantalla de la base.
 
 ---
 

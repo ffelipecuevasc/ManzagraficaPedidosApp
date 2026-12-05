@@ -47,7 +47,7 @@ Si algo de lo anterior está en conflicto, detente y pregunta.
 - **Herramientas de Node:** solo `pnpm`, con versiones exactas y archivo de bloqueo versionado. Hoy `package.json` tiene una sola dependencia de desarrollo, `@playwright/mcp` (RDA-025); la 08-05 agrega Tailwind. Node no se usa en PythonAnywhere.
 - **Navegador del agente (solo desarrollo, RDA-025):** Playwright MCP, configurado en `.mcp.json` y `.claude/mcp/playwright.config.json`, con Microsoft Edge sin ventana. Trabaja solo contra `http://127.0.0.1:8001` con la base inventada `manzagrafica_e2e`. Instalación y uso en `docs/operacion/pruebas.md`, sección 11.
 - **IDE y repositorio:** PyCharm Pro; GitHub, rama única `main` con etiquetas anotadas antes de cada despliegue.
-- **Hosting:** PythonAnywhere, plan gratuito: 512 MiB de disco compartidos entre archivos y MySQL, un solo worker uWSGI de un núcleo (sin hilos ni Celery), una tarea programada diaria que no se usa porque se detiene si no se renueva, 100 segundos de CPU diarios para consolas y tareas (no cuentan para la web app), acceso saliente restringido a lista blanca, hibernación por inactividad y expiración de la web app si la cuenta no registra actividad.
+- **Hosting:** PythonAnywhere, plan gratuito: 512 MiB de disco para los archivos de la cuenta (código, entorno, caché, `media/` y `backups/`; la base MySQL y los registros de `/var/log` no cuentan, medido el 2026-12-05; el panel rotula «MB» pero cuenta en MiB), un solo worker uWSGI de un núcleo (sin hilos ni Celery), una tarea programada diaria que no se usa porque se detiene si no se renueva, 100 segundos de CPU diarios para consolas y tareas (no cuentan para la web app), acceso saliente restringido a lista blanca, hibernación por inactividad y expiración de la web app si la cuenta no registra actividad.
 
 ## 5. Comandos
 
@@ -71,6 +71,12 @@ python manage.py sqlmigrate pedidos <numero_de_migracion>
 
 # Estado de las migraciones en la base local
 python manage.py showmigrations pedidos
+
+# Uso del disco: mide backups/ y media/ de solo lectura, muestra el porcentaje de la cuota
+# y la vista previa de la rotación; no borra nada
+python manage.py medir_disco
+# Pedidos duplicados históricos, de solo lectura (se agrega en la 06-04); --ids lista los números
+python manage.py contar_duplicados
 
 # Contenedor MySQL local (compose.yaml en la raíz; lo ejecuta el desarrollador)
 docker compose up -d
@@ -156,7 +162,7 @@ En Claude Code, el hook `.claude/hooks/bloquear_comandos_fragiles.py` bloquea es
 7. **Configuración.** Se importa siempre como `from django.conf import settings`, nunca desde el módulo del proyecto. Los secretos y las credenciales vienen solo de variables de entorno; `.env.example` documenta las variables sin valores.
 8. **Registro, no `print`.** El diagnóstico usa `logging` y el servicio de registro del proyecto. Ningún `print` en código de aplicación.
 9. **Arranque liviano.** Las bibliotecas pesadas que usa una sola vista (por ejemplo WeasyPrint) se importan dentro de la función que las necesita: con un solo worker que hiberna, cada importación al arrancar se paga en cada arranque en frío.
-10. **Un worker, peticiones en serie.** Ninguna tarea periódica ni operación lenta corre en el ciclo de una petición: van a la orden de gestión de mantención diaria. **Única excepción:** esa misma orden, cuando la dispara la primera visita del día de Chile al panel, con un tope de tiempo para el volcado (RDA-026). Ningún servicio externo de terceros en tiempo de ejecución del servidor: la lista blanca de PythonAnywhere lo impide.
+10. **Un worker, peticiones en serie.** Ninguna tarea periódica ni operación lenta corre en el ciclo de una petición: van a la orden de gestión de mantención diaria. **Única excepción:** esa misma orden, cuando la dispara la primera visita del día de Chile al panel, con un tope de tiempo para el volcado (RDA-026). Una **lectura de solo lectura con tope de tiempo**, visible solo para un superusuario y que no se repite por sí sola (la medición del disco en la pantalla de la base de datos, RDA-028) no cuenta como operación lenta; su tiempo dentro de la petición se mide en el día 0 de la iteración que la agrega. Ningún servicio externo de terceros en tiempo de ejecución del servidor: la lista blanca de PythonAnywhere lo impide.
 11. **Disco escaso.** Toda tabla nueva nace con su política de retención y su purga implementada en la misma iteración. Ningún registro guarda objetos completos ni archivos.
 12. **Consultas.** En listados y detalles, los totales y saldos se calculan con anotaciones del conjunto de consulta (`annotate`, `Coalesce`, `Sum`), no con propiedades del modelo que consultan la base por fila. Las relaciones que la plantilla recorre se cargan con `select_related` o `prefetch_related`. Toda optimización registra en la bitácora el número de consultas antes y después.
 13. **Dinero y cantidades.** Los montos son enteros en pesos chilenos. Las cantidades se convierten con `Decimal`, nunca con `float`. El IVA es el 19 % del valor neto, redondeado al peso.
