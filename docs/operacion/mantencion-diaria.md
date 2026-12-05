@@ -179,12 +179,31 @@ python manage.py medir_disco
 
 Qué muestra:
 
-- `backups/`, `media/` y `media/referencias/` (esta última está **dentro** de `media/`: no se suma dos veces) con su tamaño en **MiB** (1 MiB = 1.048.576 bytes) y también en **MB** de 1.000.000 bytes, porque el panel de PythonAnywhere informa en MB y no se sabe qué conversión usa: contrástalo con `du`.
-- «registros: no medido (V2)»: la aplicación no tiene archivos de registro propios y los de PythonAnywhere están fuera del proyecto.
-- **Es un piso**: no incluye el código, el entorno ni la caché, ni los registros, ni (por verificar, V1) la base de datos. El «tamaño de la base» va aparte, solo informativo.
-- **La base fija y el nivel.** El porcentaje de la cuota (512 MiB) se calcula sobre lo medido **más una base fija** (lo que usa la cuenta y la orden no recorre). Mientras la base fija no tenga valor (se fija en la fase 2 de la 06-03), la orden **no calcula el nivel** y lo dice: un «normal» sería falso. Con valor, el nivel es **amarillo desde el 70 %** y **rojo desde el 85 %**.
+- `backups/`, `media/` y `media/referencias/` (esta última está **dentro** de `media/`: no se suma dos veces) con su tamaño en **MiB** (1 MiB = 1.048.576 bytes) y también en MB de 1.000.000 bytes, solo como referencia. **El panel de PythonAnywhere rotula «MB» pero cuenta en MiB** (medido el 2026-12-05: `du -sk ~` dio 211.020 KiB = 206,07 MiB y el panel marcó 206,1).
+- «registros: no se miden»: los de PythonAnywhere están en `/var/log`, fuera de tu carpeta, y **no cuentan** contra la cuota (V2, medido el 2026-12-05: 800 KiB fuera del panel).
+- **Es un piso**: no incluye el código, el entorno ni la caché; de eso se encarga la base fija (abajo). **La base MySQL no cuenta contra la cuota** (V1, medido el 2026-12-05: el panel coincide con `du` del directorio personal más `/tmp`, sin sumarle la base de 2,48 MB). El «tamaño de la base» va aparte, solo informativo.
+- **La base fija y el nivel.** El porcentaje de la cuota (512 MiB) se calcula sobre lo medido **más una base fija** (`BASE_FIJA_BYTES` en `pedidos/disco.py`: lo que usa la cuenta y la orden no recorre). Con ella, el nivel es **amarillo desde el 70 %** y **rojo desde el 85 %**. Si la constante valiera `None`, la orden no calcularía el nivel y lo diría: un «normal» sería falso. **Con la medición incompleta tampoco hay nivel.**
 - **Reparto de `backups/`** (vista previa de la rotación): cuántos respaldos hay en el cajón 1 y en el cajón 2, cuáles se borrarían en el próximo respaldo y cuántos archivos están fuera de la rotación.
-- **«Medición INCOMPLETA»** si el recorrido pasó el tope de tiempo (también se fija en la fase 2) o no pudo leer una carpeta: las cifras son entonces aún más bajas que lo real.
-- **Tiempo de la medición**, para fijar ese tope.
+- **«Medición INCOMPLETA»** si el recorrido pasó el tope de tiempo (`TOPE_MEDICION_SEGUNDOS`, 2,0 s) o no pudo leer una carpeta: las cifras son entonces aún más bajas que lo real y no se declara nivel.
+- **Tiempo de la medición.**
 
 Qué hacer con el resultado: **rojo** es cierto (el disco está cerca de llenarse); **normal** no garantiza que haya espacio, porque la medición es un piso. `media/referencias/` solo se mide: nada lo borra, lo comprime ni lo limita.
+
+### De dónde salen las dos constantes (fase 2, 2026-12-05)
+
+Todo en producción con `v6.2`, consola del desarrollador, a las 20:24 UTC:
+
+| Dato | Valor | Origen |
+| :--- | ----: | :----- |
+| `backups/` | 8.170.235 B | `find`/`du` de bytes aparentes: 5 respaldos y un `.gitkeep` de 0 B |
+| `media/` | 2.741.807 B | 10 archivos; incluye `media/referencias/` (728.847 B, 2 archivos) |
+| Total medido | 10.912.042 B | suma de las dos filas anteriores |
+| `du -sk ~` | 211.020 KiB = 216.084.480 B | bloques de disco del directorio personal |
+| Panel de PythonAnywhere | 206,1 «MB» de 512,0 (40 %) | 216.084.480 B = 206,07 MiB: el panel cuenta en MiB |
+| **Base fija** | **205.172.438 B** (195,7 MiB) | 216.084.480 − 10.912.042 |
+| Tope de tiempo | 2,0 s | dicho por el desarrollador; la réplica midió 0,155 s en frío y 0,012 a 0,014 s en caliente (11 corridas) |
+
+- **Recalibrar la base fija en cada despliegue.** Compara el uso del panel con *base fija + total medido* (en MiB). Si difieren en **más de 2 MiB**, calcula una base nueva (panel en bytes − total medido en la línea «Exacto») y cámbiala en `pedidos/disco.py`. La base fija cambia cuando cambian el código, las dependencias o la caché (`~/.cache` pesaba 32 MiB).
+- **Bytes aparentes frente a bloques.** `du` y el panel cuentan bloques; la orden suma bytes aparentes. Subestima unos 2 KiB por cada archivo chico de `media/` [inferido de bloques de 4 KiB; no medido]. La base fija absorbe la diferencia de hoy, no la de los archivos nuevos: con muchas imágenes nuevas, recalibra antes.
+- **El nivel es solo referencial fuera de producción.** La base fija es la de producción: en la réplica o en tu máquina el porcentaje y el nivel no describen ningún disco real. Las cifras de `backups/` y `media/` locales sí son las de esa carpeta.
+- **Pendiente:** el tiempo de `medir_disco` en producción no se cronometró (solo `find` y `du`); queda para el día 0 del despliegue.

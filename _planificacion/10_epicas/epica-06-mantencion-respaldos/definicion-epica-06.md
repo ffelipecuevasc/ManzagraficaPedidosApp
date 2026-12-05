@@ -27,7 +27,7 @@
 | :-------- | :----- | :----- |
 | 06-01 | Fechas locales y registro diario de métricas (**Terminada el 2026-12-03**, `v6.1-fechas-locales`) | 6.1 |
 | 06-02 | Orden de mantención diaria (~~y tarea programada~~; redactada el 2026-12-03, `Pendiente`, ~~D1 a D6 abiertas~~ D1 a D6 decididas el 2026-12-03 (todas A); [iteración](iteracion-06-02-orden-de-mantencion-diaria.md)) | 6.2, con el respaldo de los días 1 y 15 |
-| 06-03 | Gestión del disco (**En revisión · fase 1 en local, 2026-12-05**; D1 a D7 y P12 = B decididas; RDA-027; [iteración](iteracion-06-03-gestion-del-disco.md); faltan la fase 2, que fija el tope y la base fija, y el despliegue; ~~redactada el 2026-12-05, `Pendiente`~~; depende de la 06-02, `Terminada`, y es dependencia de la 06-04) | 6.3 |
+| 06-03 | Gestión del disco (**En revisión · fase 2 en local, 2026-12-05**; D1 a D7 y P12 = B decididas; RDA-027; [iteración](iteracion-06-03-gestion-del-disco.md); tope de 2,0 s y base fija de 205.172.438 B fijados, V1 y V2 resueltas; falta el despliegue y el día 0; ~~faltan la fase 2, que fija el tope y la base fija;~~ ~~redactada el 2026-12-05, `Pendiente`~~; depende de la 06-02, `Terminada`, y es dependencia de la 06-04) | 6.3 |
 | 06-04 | Rediseño del módulo de base de datos | Nueva (reorganización 2026-10-27, AUD-03-003) |
 | 06-05 | Modo estricto de `sql_mode` (AUD-02-020) | D4 de la 04-05; iteración propia desde el 2026-12-03. Orden y dependencias: `PENDIENTE_DESARROLLADOR` |
 

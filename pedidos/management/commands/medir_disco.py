@@ -30,31 +30,35 @@ class Command(BaseCommand):
 
         escribir(f'Medición del disco (solo lectura) · día de Chile {m.hoy:%d-%m-%Y}')
         escribir(f'Cuota del plan: {formatear_mib(m.cuota)} ({formatear_numero(m.cuota)} bytes).')
-        escribir('Unidades: 1 MiB = 1.048.576 bytes. El panel de PythonAnywhere informa en MB; aquí cada '
-                 'cifra también va en MB de 1.000.000 bytes para compararla, pero no se sabe si el panel '
-                 'usa esa conversión: contrástala con `du` (fase 2).')
+        escribir('Unidades: 1 MiB = 1.048.576 bytes. El panel de PythonAnywhere rotula «MB» pero cuenta en '
+                 'MiB (medido el 2026-12-05). Las cifras en MB de 1.000.000 bytes van solo como referencia.')
         escribir('')
         escribir(f'  backups/: {_tamano(m.backups)}')
         escribir(f'  media/: {_tamano(m.media)}')
         escribir(f'    media/referencias/ (incluida en media/): {_tamano(m.referencias)}')
-        escribir('  registros: no medido (V2): la aplicación no tiene archivos de registro propios y los '
-                 'de PythonAnywhere están fuera del proyecto.')
+        escribir('  registros: no se miden. Los de PythonAnywhere están fuera de tu carpeta y no cuentan '
+                 'contra la cuota (V2, medido el 2026-12-05); la aplicación no tiene registros propios.')
         escribir(f'Total medido: {formatear_mib(m.total_medido)} '
                  f'({formatear_numero(m.total_medido / _MB, 1)} MB; '
                  f'{formatear_numero(m.porcentaje_medido, 1)} % de la cuota). '
                  f'Exacto: {formatear_numero(m.total_medido)} bytes.')
-        escribir('Es un piso: no incluye el código, el entorno ni la caché, ni los registros de '
-                 'PythonAnywhere, ni (por verificar, V1) la base de datos.')
+        escribir('Es un piso: no incluye el código, el entorno ni la caché (los cubre la base fija, más '
+                 'abajo). La base de datos MySQL no cuenta contra la cuota (V1, medido el 2026-12-05).')
         escribir('')
 
         if m.base_fija is None:
-            escribir('Base fija: sin valor (se fija en la fase 2 con la cifra de uso del panel de '
-                     'PythonAnywhere). Mientras no tenga valor no se calcula el nivel: un «normal» sería falso.')
+            escribir('Base fija: sin valor. Mientras no tenga valor no se calcula el nivel: un «normal» sería falso.')
         else:
-            escribir(f'Base fija: {formatear_mib(m.base_fija)} (código, entorno y caché que esta orden no recorre).')
+            escribir(f'Base fija: {formatear_mib(m.base_fija)} (código, entorno y caché que esta orden no recorre; '
+                     'es la de producción, así que fuera de producción el nivel es solo referencial).')
             escribir(f'Usado estimado: {formatear_mib(m.usado)} = {formatear_numero(m.porcentaje, 1)} % de la '
                      f'cuota (solo lo medido: {formatear_numero(m.porcentaje_medido, 1)} %).')
-            escribir(f'Nivel: {m.nivel} (amarillo desde {disco.UMBRAL_AMARILLO} %, rojo desde {disco.UMBRAL_ROJO} %).')
+            if m.nivel is None:
+                escribir('Nivel: no se calcula porque la medición quedó incompleta (el porcentaje de arriba '
+                         'es un piso).')
+            else:
+                escribir(f'Nivel: {m.nivel} (amarillo desde {disco.UMBRAL_AMARILLO} %, '
+                         f'rojo desde {disco.UMBRAL_ROJO} %).')
 
         if m.peso_base_mib is None:
             escribir('Tamaño de la base (informativo, no entra en el porcentaje): no disponible.')

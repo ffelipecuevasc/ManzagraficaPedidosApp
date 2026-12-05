@@ -1,7 +1,7 @@
 # Iteración 06-03 · Gestión del disco
 
 - **Épica:** 06 · Mantención automatizada y respaldos
-- **Estado:** **En revisión · fase 1 en local (2026-12-05).** Pasos 1 a 5 y el 7 parcial hechos: pruebas primero, rotación en dos cajones, `medir_disco` y documentación; sin migración, sin commit ni etiqueta, sin tocar producción ([bitacora-06-03-fase-1](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-03-fase-1.md), [evidencia-06-03](evidencia-06-mantencion-respaldos/evidencia-06-03.md)). **Falta la fase 2:** el desarrollador mide (≥ 10 corridas de `medir_disco` en la réplica y las cifras de producción de solo lectura) y fija las dos constantes que hoy valen `None` (`TOPE_MEDICION_SEGUNDOS`, P7, y `BASE_FIJA_BYTES`, P12 = B); después, el agente completa la prueba 15 con el valor y el despliegue con su día 0. **Hasta que esas dos constantes tengan valor, no se despliega.** ~~Pendiente (redactada el 2026-12-05). D1 a D7 resueltas; P1 a P12 por confirmar.~~ **(2026-12-05, dicho por el desarrollador)** D1 a D7 resueltas; P1, P3 a P9 y P11 aceptadas como estaban propuestas; **P12 = B**; P2 y P10 confirmadas; RDA-027 redactada y aceptada. Historia: [bitacora-06-03-redaccion](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-03-redaccion.md).
+- **Estado:** **En revisión · fase 2 en local (2026-12-05).** Fase 1 publicada en `211ed26` (rotación en dos cajones, `medir_disco`, documentación; sin migración). **Fase 2 hecha en local, sin commit ni despliegue:** `TOPE_MEDICION_SEGUNDOS = 2,0` y `BASE_FIJA_BYTES = 205.172.438` fijadas con las mediciones del desarrollador (ver «Fase 2: mediciones y constantes»); V1 y V2 resueltas; prueba 15 completa; texto de «Unidades» corregido ([bitacora-06-03-fase-2](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-03-fase-2.md), [evidencia-06-03](evidencia-06-mantencion-respaldos/evidencia-06-03.md)). **Pendiente:** el despliegue `v6.3-gestion-disco` y el día 0 (los hace el desarrollador). ~~Falta la fase 1 en local; falta la fase 2: las dos constantes valen `None`; hasta que tengan valor no se despliega.~~ ~~Pendiente (redactada el 2026-12-05). D1 a D7 resueltas; P1 a P12 por confirmar.~~ **(2026-12-05, dicho por el desarrollador)** D1 a D7 resueltas; P1, P3 a P9 y P11 aceptadas como estaban propuestas; **P12 = B**; P2 y P10 confirmadas; RDA-027 redactada y aceptada. Historia: [bitacora-06-03-redaccion](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-03-redaccion.md).
 - **Subfase del plan:** 6.3 (`plan-de-trabajo.md`, «FASE 6»). Su texto pide «reducir» la retención de volcados y un «registro de evento» al cruzar un umbral; ninguna de las dos cosas es lo decidido (ver «Contradicciones y avisos»).
 - **Depende de:** 06-02 `Terminada` (2026-12-05, `v6.2-mantencion-diaria`) [documento: registro].
 - **Es dependencia de:** 06-04 (la pantalla de la base lee la medición del disco que deja esta iteración) [documento: definición de la épica, alcance 4; D5].
@@ -70,7 +70,7 @@ El 2026-12-01 el desarrollador generó tres respaldos manuales, uno antes de cad
 | Imágenes de referencia | `ImageField(upload_to='referencias/')`; no tienen política alguna | [código: `models.py:55`; plan 6.3] |
 | Tamaño de la base | Se calcula a diario con `obtener_peso_real_bd()` (`information_schema`, datos más índices) y queda en `HistorialBD.tamano_mb` | [código: `utils.py:298-324`, `models.py:303-318`] |
 | Archivos de registro propios de la app | **Ninguno:** todo va a `stderr`; `server.log`, `error.log` y `access.log` los produce PythonAnywhere | [código: `settings.py:340-345`] |
-| ¿La base MySQL cuenta contra los 512 MiB? | **No está verificado.** `AGENTS.md` y el plan lo dan por dicho; **esta iteración no lo afirma ni lo descarta**. **Indicio, no prueba:** el 2026-10-20 el panel marcó 180,8 MB y `du` 181 MB; si la base (2,20 MB, referencial) contara, el panel marcaría ≈ 183. Los redondeos, los momentos distintos de cada cifra y el desfase del panel impiden concluir | Punto por verificar V1 |
+| ¿La base MySQL cuenta contra los 512 MiB? | **Resuelto el 2026-12-05 [consola]: NO cuenta** (ver «Fase 2»). Lo que sigue es la situación de la redacción, **superada**: **No estaba verificado.** `AGENTS.md` y el plan lo dan por dicho; **esta iteración no lo afirma ni lo descarta**. **Indicio, no prueba:** el 2026-10-20 el panel marcó 180,8 MB y `du` 181 MB; si la base (2,20 MB, referencial) contara, el panel marcaría ≈ 183. Los redondeos, los momentos distintos de cada cifra y el desfase del panel impiden concluir | Punto por verificar V1 |
 
 ### 5. Retención de registros: lo que ya está cubierto
 
@@ -160,7 +160,7 @@ Ninguno cambia lo decidido; cada uno es un hueco que la regla necesita llenar. *
 | P4 | Dónde vive el código | La clasificación y el análisis del nombre en `utils.py` (ya tiene `PREFIJO_EMERGENCIA` y la rotación); `mantencion.py` los importa; la medición, en un módulo propio | `utils.py` no puede importar de `mantencion.py` (ya importa de `utils`): evita un ciclo |
 | P5 | La ventana de 90 días y «hoy» | `corte >= hoy − 90 días` (inclusive), con `hoy = timezone.localdate()` inyectable en la función | Hace probables los bordes sin congelar el reloj en todas las pruebas |
 | P6 | «Sin logs» | La medición no escribe líneas de registro en el camino normal; **un fallo inesperado sí** deja `logger.exception` (regla 8.4) | Con los logs no confiables (RDA-026, actualización del 2026-12-05) el resultado se lee de la salida de la orden, no del registro |
-| P7 | Tope de tiempo de la medición | Constante con valor **`PENDIENTE_DESARROLLADOR`**, fijada **después de medir** (≥ 10 corridas de `medir_disco` en la réplica y 3 en producción el día 0), con margen amplio, como en la 06-02 (D3). Mientras tanto vale `None` y no corta. Al cortarse, el resultado dice «incompleta» y es un piso | No invento una cifra. **La réplica no trae `media/`** (respaldo.md, sección 7): el tiempo de recorrer `media/` solo se mide en producción |
+| P7 | Tope de tiempo de la medición | **Fijado el 2026-12-05: 2,0 s** (ver «Fase 2»). Antes: constante con valor **`PENDIENTE_DESARROLLADOR`**, fijada **después de medir** (≥ 10 corridas de `medir_disco` en la réplica y 3 en producción el día 0), con margen amplio, como en la 06-02 (D3). Mientras tanto vale `None` y no corta. Al cortarse, el resultado dice «incompleta» y es un piso | No invento una cifra. **La réplica no trae `media/`** (respaldo.md, sección 7): el tiempo de recorrer `media/` solo se mide en producción |
 | P8 | Tamaño de la base | La orden lo muestra como **dato informativo aparte** (`obtener_peso_real_bd()`, ya existe), **sin sumarlo al porcentaje** hasta resolver V1 | Es una línea y no agrega consultas peligrosas; ayuda a resolver V1. Si el desarrollador no lo quiere, se quita |
 | P9 | Vista previa de la rotación | `medir_disco` muestra cuántos respaldos hay en cada cajón y cuáles se borrarían, **sin borrar** | Es la forma de verificar la rotación en producción sin depender de logs (día 0) |
 | P10 | «Registros» (D2) | **No medidos por ahora:** la app no tiene archivos de registro propios [código] y los de PythonAnywhere están fuera del proyecto. La orden dice «registros: no medido (V2)» | No puedo medir lo que no sé dónde está ni si cuenta contra la cuota. Si el desarrollador sabe la ruta, se agrega. **Aparta parte de D2:** ver aviso 6 |
@@ -190,7 +190,8 @@ Ninguna ejecuta `mysqldump` (se reemplaza `generar_respaldo_mysql`, como en la 0
 12. Suma bytes y archivos de `backups/` (incluye `tmp/`), `media/` y `media/referencias/` (esta última **dentro** de `media/`: no se cuenta dos veces en el total); carpetas inexistentes valen 0 sin error.
 13. **Umbrales con enteros** (`usado × 100 ≥ cuota × 70`, con el `usado` que fije P12): justo bajo el 70 % es normal; **exactamente 70 %** es amarillo; justo bajo el 85 % es amarillo; **exactamente 85 %** es rojo. El 100 % y más no revienta.
 14. **Solo lectura:** la carpeta queda igual (nombres, tamaños y fechas), cero escrituras en la base, ningún `registrar_evento`, y `makemigrations --check --dry-run` sin cambios.
-15. **Tope de tiempo:** con el reloj reemplazado, el recorrido se corta, el resultado dice `completa=False` y la orden lo avisa; sin tope, no corta.
+15. **Tope de tiempo:** con el reloj reemplazado, el recorrido se corta, el resultado dice `completa=False` y la orden lo avisa; sin tope, no corta. **Fase 2:** con el valor decidido (2,0 s) y un reloj que avanza medio segundo por lectura, corta tras dos archivos; con un reloj quieto, no corta; y **un recorrido cortado (o una carpeta ilegible) queda sin nivel**.
+15 bis. **Fase 2, con las cifras de producción del 2026-12-05:** los mismos bytes (`backups/` 8.170.235, `media/` 2.741.807, `referencias` 728.847) más la base fija dan 216.084.480 bytes = **40,2 %, nivel «normal»**; el panel cuenta en MiB (211.020 KiB = 206,1); las constantes valen lo decidido; la orden muestra la base fija y el nivel, y su texto de unidades ya no dice «no se sabe».
 16. No sigue enlaces simbólicos; un archivo que desaparece a mitad del recorrido se ignora.
 17. `call_command('medir_disco')`: imprime totales con unidades, porcentaje con coma decimal, nivel y la vista previa de la rotación (P9); **no imprime nombres de imágenes ni rutas**; sin `print`.
 18. `media/referencias/` no se modifica (prueba de que la orden no borra nada, junto con la 14).
@@ -203,9 +204,40 @@ Ninguna ejecuta `mysqldump` (se reemplaza `generar_respaldo_mysql`, como en la 0
 3. **[Agente]** Escribir las pruebas de medición 12 a 19 (fallan).
 4. **[Agente]** Implementar la función de medición, los umbrales y la orden `medir_disco`. El tope de tiempo queda como constante sin valor (P7).
 5. **[Agente]** Verificación local: `python manage.py test pedidos`, `check`, `makemigrations --check --dry-run` (sin cambios), búsqueda de los textos viejos de la rotación. **No hay pantallas tocadas** (ninguna plantilla ni estático); la pantalla «Respaldar BD» solo lista más archivos y no se modifica.
-6. **[Desarrollador]** Correr `medir_disco` en la réplica (≥ 10 corridas) y anotar los tiempos; con eso fija el tope (P7). El agente completa la prueba 15 con ese valor y deja la evidencia. **La orden solo lee tamaños; el agente no abre `backups/` ni sus archivos** (`AGENTS.md`, sección 6).
+6. **[Desarrollador]** Correr `medir_disco` en la réplica (≥ 10 corridas) y anotar los tiempos; con eso fija el tope (P7). El agente completa la prueba 15 con ese valor y deja la evidencia. **La orden solo lee tamaños; el agente no abre `backups/` ni sus archivos** (`AGENTS.md`, sección 6). **Hecho el 2026-12-05** (11 corridas en la réplica y cifras de producción; ver «Fase 2»).
 7. **[Agente]** Documentación operativa, evidencia del despliegue con comandos exactos, bitácora y registro.
 8. **[Agente]** Dejar la iteración en `En revisión` con el resumen, el respaldo previo y el mensaje de commit.
+
+## Fase 2: mediciones y constantes (2026-12-05)
+
+Salidas de consola pegadas por el desarrollador **[consola]**; lo que deduzco lo marco **[inferido]**. El agente no ejecutó nada en producción ni abrió `backups/`.
+
+| Dato | Valor | Origen |
+| :--- | ----: | :----- |
+| `medir_disco` en la réplica, 11 corridas | 0,155 s la primera (en frío); 0,012 a 0,014 s las otras diez | [consola] La réplica no trae `media/` |
+| Producción con `v6.2` (`find`/`du`, 20:24 UTC): `backups/` | 8.170.235 B | [consola] 6 archivos: 5 respaldos y un `.gitkeep` de 0 B |
+| Ídem `media/` | 2.741.807 B | [consola] 10 archivos; incluye `media/referencias/` (728.847 B en 2) |
+| **Total medido** | **10.912.042 B** | suma de las dos filas anteriores |
+| `du -sk ~` | 211.020 KiB = 216.084.480 B | [consola] bloques de disco |
+| Panel de PythonAnywhere, a la misma hora | 206,1 «MB» de 512,0 (40 %) | [consola] |
+| Panel en MiB | 216.084.480 / 1.048.576 = 206,07 | [inferido] el panel rotula «MB» pero cuenta en MiB: en MB serían 216,1 |
+| **Base fija** | **205.172.438 B** (195,7 MiB) | 216.084.480 − 10.912.042 |
+| Base MySQL | 2,48 MB | [consola] **no entra en la cuota (V1)**: el panel coincide con `du` del directorio personal más `/tmp` (8 KiB), sin sumarla |
+| `/var/log` | 800 KiB | [consola] fuera del directorio personal: **V2** resuelta, no cuentan |
+| `du` frente a bytes aparentes | 211.020 KiB frente a 185.940 KiB aparentes del directorio personal | [consola] |
+| `~/.cache` | 32 MiB | [consola] parte de la base fija |
+
+**Constantes fijadas** (`pedidos/disco.py`):
+
+- **`TOPE_MEDICION_SEGUNDOS = 2,0`** (P7), dicho por el desarrollador. Es más de diez veces la corrida en frío de la réplica. **Limitación:** el tiempo de `medir_disco` en producción **no se cronometró** (solo `find` y `du`) y la réplica no recorre `media/`; el día 0 debe cronometrar la orden allí. Si el tope se quedara corto en producción, la orden lo dice («INCOMPLETA») y no declara nivel.
+- **`BASE_FIJA_BYTES = 205.172.438`** (P12 = B). Con ella, la producción del 2026-12-05 da 216.084.480 B = **40,2 %: «normal»** (el panel dice 40 %).
+
+**Reglas que quedan:**
+
+1. **Recalibrar en cada despliegue.** Si el uso del panel y *(base fija + medido)* difieren en más de 2 MiB, se calcula una base nueva (panel en bytes − total medido) y se cambia la constante. Un despliegue cambia el código y las dependencias, que son parte de la base fija.
+2. **Bytes aparentes frente a bloques.** El panel y `du` cuentan bloques; la orden suma bytes aparentes, así que **subestima unos 2 KiB por cada archivo chico de `media/`** [inferido: bloques de 4 KiB]. La base fija absorbe la diferencia de hoy. **No se cambia el código ahora** (decisión del desarrollador); si `media/` crece mucho, la recalibración lo compensa.
+3. **El nivel es solo referencial fuera de producción:** la base fija es la de producción, así que en la réplica el porcentaje no describe ningún disco real.
+4. **Un recorrido incompleto no declara nivel** (cambio de la fase 2; antes calculaba el nivel con un piso cortado, que podía decir «normal» sin serlo).
 
 ## Despliegue y día 0 (RDA-021; lo hace el desarrollador)
 
@@ -226,9 +258,8 @@ Los logs de PythonAnywhere no son una prueba fiable (RDA-026, actualización del
 1. **Rotación.** La vista previa de `medir_disco` **antes** del respaldo forzado debe decir qué borraría; después del respaldo forzado, `ls -l backups/` debe **coincidir con esa vista previa**. Lo esperado: el respaldo previo (generado con `v6.2`) ya dejó 5 archivos, y el forzado suma un sexto; el más antiguo es el primero ≥ cada corte de la ventana, así que lo protege el cajón 2 y **no se borra ninguno** (quedan 6) [inferido: por la regla y con los nombres de la evidencia; se recalcula con los nombres reales antes de ejecutar].
 2. **Qué hizo la mantención.** El respaldo forzado deja el evento `respaldo_generado` sin usuario («Origen: mantencion_diaria»): se ve en la tabla de eventos (base), no en los logs.
 3. **Sin escrituras de más.** El conteo de `HistorialBD` no cambia por la medición (la orden no escribe) y es una fila por día de Chile.
-4. **El disco.** La salida de `medir_disco` (con su tiempo, que alimenta el tope de P7) y V1/V2:
-   - **V1 · ¿cuenta la base?** Anotar, en el mismo momento: (a) el uso de disco que muestra el panel de PythonAnywhere, con su fecha; (b) `du -sk ~` en la consola; (c) el total de `medir_disco`; (d) el tamaño de la base (P8). Si (a) ≈ (b), la base no cuenta o no está en el directorio personal; si (a) ≈ (b) + (d), cuenta. **Cuidado:** no sé qué rutas cuenta PythonAnywhere exactamente ni cada cuánto actualiza la cifra [inferido]; por eso se comparan tres números y no se afirma a ojo.
-   - **V2 · «registros»:** `du -ch` de los archivos de registro de la web app que haya en `/var/log/` (los nombrados `server.log`, `error.log` y `access.log`, y sus rotados) y compararlos con (a) y (b). Solo tamaños; ninguna línea.
+4. **El disco.** La salida de `medir_disco` en producción, **con su tiempo** (el primer dato real de producción para el tope de 2,0 s) y la **recalibración de la base fija**: anota el uso del panel (con fecha y hora) y compáralo con *base fija + total medido*; si difieren en más de 2 MiB, hay base nueva (regla 1 de «Fase 2»).
+   - **V1 y V2: resueltas el 2026-12-05** (ver «Fase 2»): la base MySQL y los registros de `/var/log` no cuentan contra la cuota. ~~Anotar (a) el panel, (b) `du -sk ~`, (c) el total medido y (d) el tamaño de la base, y comparar; `du -ch` de `/var/log/`.~~ El día 0 solo las confirma si el panel y `du` vuelven a coincidir sin la base.
 5. **Sin IP ni datos de clientes** en lo que se pegue: solo tamaños, conteos y nombres de respaldo (que son fechas).
 
 ## Plan de retroceso
@@ -245,16 +276,16 @@ Los logs de PythonAnywhere no son una prueba fiable (RDA-026, actualización del
 - [ ] Los bordes de la tabla están probados: cambio de mes y de año, día 31, cortes 1 y 15, corte sin respaldo, borde de los 90 días, nombres que no son de respaldo, `tmp` y un directorio con nombre de respaldo, respaldo vacío.
 - [ ] `emergencia_` sigue fuera de la rotación y se conserva solo el último.
 - [ ] `hay_respaldo_desde` sigue verdadero tras rotar; **su comentario, las docstrings y `respaldo.md` ya no dicen que la rotación conserva «solo los 5 más recientes»** (búsqueda de texto en `pedidos/` y `docs/operacion/`, resultado en la bitácora).
-- [ ] **P12 decidido** (sobre qué se calcula el porcentaje) y, si es B, la «base fija» fijada con la medición del día 0.
+- [x] **P12 decidido** (B) y la «base fija» fijada (205.172.438 B, 2026-12-05) con las cifras de producción; se recalibra en cada despliegue.
 - [ ] La medición: totales de `backups/`, `media/` y `media/referencias/`, porcentaje y nivel con los umbrales 70 % y 85 % probados en sus bordes exactos.
 - [ ] La medición es de solo lectura (probado) y no deja evento ni migración; `makemigrations --check --dry-run` sin cambios.
 - [ ] `media/referencias/` solo se mide: ningún código lo borra, comprime ni limita (búsqueda en el código y prueba 18).
-- [ ] El tope de tiempo de la medición lo fijó el desarrollador con las corridas, y está probado.
+- [x] El tope de tiempo de la medición (2,0 s) lo fijó el desarrollador con las corridas de la réplica, y está probado (prueba 15). **Salvedad:** no consta el tiempo de la orden en producción; se cronometra el día 0.
 - [ ] `check` sin errores; `sqlmigrate` no aplica (sin migración).
 - [ ] Día 0 registrado en la evidencia: salida de `medir_disco` en producción, rotación observada con `ls` antes y después y coincidente con la vista previa, y V1 y V2 informados o anotados como «no informado».
 - [ ] Documentación: `respaldo.md` (secciones 1, 2 y 5), `mantencion-diaria.md` (sección 1), `despliegue.md` y `pruebas.md`.
 - [ ] Bitácora de la iteración, evidencia, historial y estado en el registro.
-- **No bloquea el cierre:** la primera rotación automática de un día 1 o 15; V1 y V2 si el desarrollador no alcanza a medirlos (quedan como `PENDIENTE_DESARROLLADOR`).
+- **No bloquea el cierre:** la primera rotación automática de un día 1 o 15. ~~V1 y V2 si el desarrollador no alcanza a medirlos~~ (resueltas el 2026-12-05).
 
 ## Riesgos
 
@@ -268,7 +299,9 @@ Los logs de PythonAnywhere no son una prueba fiable (RDA-026, actualización del
 | R6 | **La medición es un piso, y muy lejano del total:** omite el código, el entorno, la caché y lo que PythonAnywhere cuente además (la base, los registros). Con los datos del 2026-10-20 mide ≈ 1,8 % y la cuenta usaba 35 %: **sin P12 los umbrales no avisarían a tiempo**. Un «normal» no garantiza que haya espacio | **Decidir P12 antes de ejecutar**; decirlo en la salida de la orden y en la documentación; V1 y V2 |
 | R7 | **Recorrer `media/` en una petición** (cuando la 06-04 la use en una pantalla) podría ser lento con un solo worker | El tope de tiempo; la 06-04 debe medir y decidir (aviso 4) |
 | R8 | Una consola y una visita al panel rotan a la vez: un archivo ya no está al borrarlo | Se trata como ya borrado (el borrado es idempotente); no es un error del usuario |
-| R9 | Los umbrales de 70 % y 85 % están sobre una cuota cuyo conteo exacto no consta | Se registran como aceptados por el desarrollador; se revisan cuando V1 esté resuelto |
+| R9 | ~~Los umbrales de 70 % y 85 % están sobre una cuota cuyo conteo exacto no consta~~ **Reducido (2026-12-05):** V1 y V2 resueltas y el panel cuenta en MiB; sigue siendo una estimación por la base fija y por bytes aparentes frente a bloques | Recalibrar la base fija en cada despliegue (diferencia mayor a 2 MiB) |
+| R10 | **La base fija envejece:** código, dependencias y caché cambian; `media/` crece y la orden subestima unos 2 KiB por archivo chico | Regla 1 de «Fase 2»; el panel de PythonAnywhere sigue siendo la referencia |
+| R11 | **El tope de 2,0 s no se cronometró en producción** (solo la réplica, sin `media/`) | El día 0 cronometra la orden; un corte se ve como «INCOMPLETA» y sin nivel, no como un «normal» falso |
 
 ## Por qué va en este orden
 
@@ -297,7 +330,7 @@ Detalle, con los textos propuestos, en [bitacora-06-03-redaccion](../../99_bitac
 2. **«Registro de evento al cruzar el umbral» (plan 6.3)** frente a **RDA-008** (inventario cerrado) y a D2 (sin evento). Se sigue D2.
 3. **«Umbral vigilado por la orden de mantención»** (criterio de término de la épica y dependencia que escribió la 06-02) frente a **D5**: la medición no corre en la mantención. Se propone reformular el criterio; **pide confirmación**.
 4. **Regla 8.10 (nada lento en la petición):** la rotación corre dentro del paso de respaldo, que ya está bajo la excepción de la RDA-026 (no hay excepción nueva). La **medición no corre en ninguna petición** en esta iteración; la 06-04 tendrá que decidirlo para su pantalla.
-5. **`AGENTS.md` y el plan dicen que la cuota se comparte con MySQL;** esta iteración no lo da por verificado (V1).
+5. **`AGENTS.md` y el plan dicen que la cuota se comparte con MySQL;** la redacción no lo daba por verificado (V1). **Resuelto el 2026-12-05 [consola]: la base MySQL no entra en la cuota** (el panel coincide con `du` del directorio personal más `/tmp`). Texto propuesto para `AGENTS.md`, sección 4, en [bitacora-06-03-fase-2](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-03-fase-2.md); lo aplica el desarrollador.
 6. **«Registros» (D2)** no se pueden medir desde la aplicación (P10).
 7. **Fecha del encargo:** los archivos son del 01-12; se borraron el 04-12.
 8. **RDA:** propongo una RDA-027; no la creé.

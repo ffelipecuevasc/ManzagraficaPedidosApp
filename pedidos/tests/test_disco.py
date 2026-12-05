@@ -2,8 +2,9 @@
 
 La función mide `backups/`, `media/` y `media/referencias/` (esta última dentro de `media/`), sin
 escribir nada en el disco ni en la base y sin dejar eventos ni líneas de registro. Los umbrales se
-comparan con enteros. La base fija (P12) y el tope de tiempo (P7) valen `None` hasta la fase 2:
-mientras la base fija sea `None` no se calcula el nivel.
+comparan con enteros. La base fija (P12) y el tope de tiempo (P7) se fijaron en la fase 2
+(2026-12-05) con las mediciones del desarrollador; sin base fija (`None`) o con la medición
+incompleta no se calcula el nivel.
 """
 import contextlib
 import os
@@ -25,6 +26,15 @@ from .test_rotacion_respaldos import SECUENCIA_01_AL_04, nombre
 
 CUOTA = 512 * 1024 * 1024
 
+# Producción con `v6.2`, 2026-12-05 (consola del desarrollador, `find` y `du`): `backups/` 8.170.235 B
+# (5 respaldos y un `.gitkeep` de 0 B); `media/` 2.741.807 B en 10 archivos, 728.847 B de ellos en
+# `media/referencias/` (2 archivos). El panel marcó 206,1 de 512,0 y `du -sk ~` 211.020 KiB.
+BACKUPS_PRODUCCION = 8_170_235
+MEDIA_PRODUCCION = 2_741_807
+REFERENCIAS_PRODUCCION = 728_847
+TOTAL_MEDIDO_PRODUCCION = BACKUPS_PRODUCCION + MEDIA_PRODUCCION      # 10.912.042
+PANEL_EN_BYTES = 216_084_480                                         # 211.020 KiB
+
 
 class NivelTests(SimpleTestCase):
     def test_con_una_cuota_redonda_los_bordes_son_exactos(self):
@@ -42,9 +52,16 @@ class NivelTests(SimpleTestCase):
     def test_las_constantes_son_las_decididas(self):
         self.assertEqual(disco.CUOTA_BYTES, CUOTA)
         self.assertEqual((disco.UMBRAL_AMARILLO, disco.UMBRAL_ROJO), (70, 85))
-        # Fase 2: el desarrollador las fija con mediciones; hasta entonces no cortan ni calculan.
-        self.assertIsNone(disco.TOPE_MEDICION_SEGUNDOS)
-        self.assertIsNone(disco.BASE_FIJA_BYTES)
+        # Fase 2 (2026-12-05): tope dicho por el desarrollador; base fija = panel - total medido.
+        self.assertEqual(disco.TOPE_MEDICION_SEGUNDOS, 2.0)
+        self.assertEqual(disco.BASE_FIJA_BYTES, PANEL_EN_BYTES - TOTAL_MEDIDO_PRODUCCION)
+        self.assertEqual(disco.BASE_FIJA_BYTES, 205_172_438)
+
+    def test_el_panel_cuenta_en_mib_aunque_diga_mb(self):
+        # `du -sk ~` dio 211.020 KiB a la misma hora en que el panel marcó 206,1 «MB» de 512,0.
+        self.assertEqual(PANEL_EN_BYTES, 211_020 * 1024)
+        self.assertEqual(round(PANEL_EN_BYTES / disco.MIB, 1), 206.1)
+        self.assertNotEqual(round(PANEL_EN_BYTES / 1_000_000, 1), 206.1)   # 216,1 si fueran MB de verdad
 
     def test_formato_chileno_de_las_cifras(self):
         self.assertEqual(disco.formatear_numero(536870912), '536.870.912')
@@ -111,7 +128,7 @@ class MedicionTests(BaseDeMedicion):
 
     def test_sin_base_fija_no_hay_porcentaje_ni_nivel(self):
         self.escribir('backups/respaldo_01-12-2026_08-00-00.sql', 100)
-        medicion = disco.medir_disco(incluir_base=False)
+        medicion = disco.medir_disco(incluir_base=False, base_fija=None)
         self.assertIsNone(medicion.base_fija)
         self.assertIsNone(medicion.usado)
         self.assertIsNone(medicion.porcentaje)
@@ -192,6 +209,69 @@ class MedicionTests(BaseDeMedicion):
         with mock.patch.object(disco, 'TOPE_MEDICION_SEGUNDOS', 0):
             self.assertFalse(disco.medir_disco(incluir_base=False).completa)
 
+    def test_el_tope_decidido_corta_a_los_2_segundos_y_no_antes(self):
+        # Prueba 15 con el valor de la fase 2: el reloj avanza medio segundo por lectura.
+        for i in range(10):
+            self.escribir(f'media/pedidos/{i}.png', 1)
+        lecturas = iter(x * 0.5 for x in range(1000))
+        cortada = disco.medir_disco(incluir_base=False, reloj=lambda: next(lecturas))
+        self.assertFalse(cortada.completa)
+        # Inicio en 0,0 (límite 2,0). Lecturas: 0,5 (la carpeta `pedidos`), 1,0 y 1,5 (dos archivos
+        # contados) y 2,0: vence, así que el tercero ya no se cuenta.
+        self.assertEqual(cortada.media.archivos, 2)
+        # Un reloj que no avanza nunca llega a los 2 segundos: la medición queda completa.
+        entera = disco.medir_disco(incluir_base=False, reloj=lambda: 0.0)
+        self.assertTrue(entera.completa)
+        self.assertEqual(entera.media.archivos, 10)
+
+    def escribir_produccion(self):
+        """La misma foto de bytes que la producción del 2026-12-05 (los nombres son inventados)."""
+        for dia in (1, 3, 4):
+            self.escribir(f'backups/{nombre(date(2026, 12, dia), "10-00-00")}', 1_634_047)
+        for dia in (4, 5):
+            self.escribir(f'backups/{nombre(date(2026, 12, dia), "12-00-00")}', 1_634_047)
+        self.escribir('backups/.gitkeep', 0)
+        for i in range(8):
+            self.escribir(f'media/pedidos/{i}.png', 251_620)
+        self.escribir('media/referencias/a.png', 364_423)
+        self.escribir('media/referencias/b.png', 364_424)
+
+    def test_con_la_base_decidida_la_produccion_del_2026_12_05_es_normal_y_da_40_2_por_ciento(self):
+        self.escribir_produccion()
+        medicion = disco.medir_disco(incluir_base=False, hoy=date(2026, 12, 5))
+        self.assertEqual((medicion.backups.bytes, medicion.media.bytes, medicion.referencias.bytes),
+                         (BACKUPS_PRODUCCION, MEDIA_PRODUCCION, REFERENCIAS_PRODUCCION))
+        self.assertEqual(medicion.total_medido, TOTAL_MEDIDO_PRODUCCION)
+        self.assertEqual(medicion.base_fija, 205_172_438)
+        self.assertEqual(medicion.usado, PANEL_EN_BYTES)
+        self.assertEqual(round(medicion.porcentaje, 1), 40.2)
+        self.assertEqual(medicion.nivel, 'normal')
+        self.assertTrue(medicion.completa)
+
+    def test_con_el_tope_vencido_la_medicion_queda_incompleta_y_sin_nivel(self):
+        self.escribir_produccion()
+        with mock.patch.object(disco, 'TOPE_MEDICION_SEGUNDOS', 0):
+            medicion = disco.medir_disco(incluir_base=False)
+        self.assertFalse(medicion.completa)
+        self.assertIsNone(medicion.nivel)      # un piso cortado no puede decir «normal»
+        self.assertLess(medicion.total_medido, TOTAL_MEDIDO_PRODUCCION)
+
+    def test_una_carpeta_ilegible_tambien_deja_la_medicion_incompleta_y_sin_nivel(self):
+        self.escribir('media/pedidos/a.png', 1)
+        media = os.path.join(self.raiz, 'media')
+        original = os.scandir
+
+        def scandir(ruta):
+            if ruta == media:
+                raise PermissionError('sin permiso')
+            return original(ruta)
+
+        with mock.patch.object(disco.os, 'scandir', side_effect=scandir), \
+                self.assertLogs('pedidos.disco', 'WARNING'):
+            medicion = disco.medir_disco(incluir_base=False)
+        self.assertFalse(medicion.completa)
+        self.assertIsNone(medicion.nivel)
+
     def test_no_sigue_enlaces_simbolicos(self):
         with tempfile.TemporaryDirectory() as fuera:
             with open(os.path.join(fuera, 'grande.bin'), 'wb') as archivo:
@@ -241,15 +321,40 @@ class OrdenMedirDiscoTests(BaseDeMedicion):
         self.escribir('media/referencias/foto.png', 1024 * 1024)
         texto = self.ejecutar()
         for esperado in ('backups/: 2,0 MiB', 'media/: 1,0 MiB', 'media/referencias/', 'Total medido: 3,0 MiB',
-                         'piso', 'registros: no medido (V2)', '536.870.912', '1.048.576', 'MB',
+                         'piso', 'registros: no se miden', 'no cuentan contra la cuota (V2',
+                         'La base de datos MySQL no cuenta contra la cuota (V1',
+                         '536.870.912', '1.048.576', 'MB',
                          'Tamaño de la base', 'no entra en el porcentaje'):
             self.assertIn(esperado, texto)
 
     def test_sin_base_fija_lo_dice_y_no_calcula_el_nivel(self):
-        texto = self.ejecutar()
+        with mock.patch.object(disco, 'BASE_FIJA_BYTES', None):
+            texto = self.ejecutar()
         self.assertIn('Base fija: sin valor', texto)
         self.assertIn('no se calcula el nivel', texto)
         self.assertNotIn('Nivel: normal', texto)
+
+    def test_con_la_base_decidida_muestra_su_valor_y_el_nivel_normal(self):
+        texto = self.ejecutar()
+        self.assertIn('Base fija: 195,7 MiB', texto)     # 205.172.438 bytes
+        self.assertIn('Nivel: normal', texto)
+        self.assertIn('Tiempo de la medición', texto)
+        self.assertIn('(completa)', texto)
+
+    def test_las_unidades_dicen_que_el_panel_cuenta_en_mib(self):
+        texto = self.ejecutar()
+        self.assertIn('El panel de PythonAnywhere rotula «MB» pero cuenta en MiB', texto)
+        self.assertNotIn('no se sabe', texto)
+        self.assertNotIn('fase 2', texto)
+        self.assertNotIn('por verificar', texto)
+
+    def test_con_la_medicion_incompleta_no_muestra_nivel(self):
+        self.escribir('media/pedidos/a.png', 1)
+        with mock.patch.object(disco, 'TOPE_MEDICION_SEGUNDOS', 0):
+            texto = self.ejecutar()
+        self.assertIn('Nivel: no se calcula', texto)
+        self.assertNotIn('Nivel: normal', texto)
+        self.assertIn('INCOMPLETA', texto)
 
     def test_con_base_fija_muestra_las_dos_cifras_y_el_nivel(self):
         self.escribir('backups/respaldo_01-12-2026_08-00-00.sql', 1024 * 1024)

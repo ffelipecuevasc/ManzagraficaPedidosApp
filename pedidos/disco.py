@@ -10,12 +10,14 @@ Reglas:
 - **Solo lectura.** Mira nombres y tamaños; no abre ningún archivo, no escribe en el disco ni en la
   base, no deja eventos (RDA-008) y no escribe líneas de registro en el camino normal (P6). Un fallo
   inesperado sí deja `logger`, como pide la regla 8.4.
-- **Es un piso.** No incluye el código, el entorno ni la caché, ni los registros de PythonAnywhere
-  (V2) y no se sabe si la base cuenta contra la cuota (V1). Por eso el porcentaje se calcula sobre
-  lo medido más una **base fija** (P12 = B), constante que se fija en la fase 2 con la cifra del
-  panel. Mientras valga `None` **no se calcula el nivel**: nunca un «normal» falso.
+- **Es un piso.** No incluye el código, el entorno ni la caché. La base MySQL (V1) y los registros de
+  PythonAnywhere (V2) no cuentan contra la cuota (medido el 2026-12-05). Por eso el porcentaje se
+  calcula sobre lo medido más una **base fija** (P12 = B), constante fijada en la fase 2 con la cifra
+  del panel. Si valiera `None` **no se calcula el nivel**: nunca un «normal» falso.
 - **Tope de tiempo** (P7): si el recorrido pasa el tope, se corta y el resultado queda `completa=False`
-  (sigue siendo un piso). `TOPE_MEDICION_SEGUNDOS` vale `None` hasta la fase 2 y entonces no corta.
+  (sigue siendo un piso) y **sin nivel**. Con `TOPE_MEDICION_SEGUNDOS = None` no corta.
+- **Nivel solo referencial fuera de producción:** la base fija es la de producción; en la réplica o en
+  una máquina de desarrollo el porcentaje y el nivel no describen ningún disco real.
 - **Enteros para los umbrales:** `usado * 100 >= cuota * 70`, sin decimales, para que el borde exacto
   caiga donde debe.
 - No corre en la mantención diaria ni en ninguna petición (aviso 3 y 5 de la redacción de la 06-03).
@@ -42,13 +44,26 @@ NORMAL = 'normal'
 AMARILLO = 'amarillo'
 ROJO = 'rojo'
 
-# Fase 2 (los fija el desarrollador con mediciones; mientras valgan `None` no cortan ni calculan):
-#   - tope de tiempo del recorrido, en segundos (P7): tras ≥ 10 corridas de `medir_disco` en la
-#     réplica y 3 en producción. La réplica no trae `media/`, así que ese tiempo solo sale de producción;
-#   - base fija en bytes (P12 = B): lo que usa la cuenta y la orden no recorre (código, entorno, caché).
-#     Es la cifra de uso del panel de PythonAnywhere menos el total medido en el mismo momento.
-TOPE_MEDICION_SEGUNDOS = None
-BASE_FIJA_BYTES = None
+# Constantes de la fase 2 (2026-12-05), fijadas con mediciones del desarrollador:
+#
+# - Tope de tiempo del recorrido, en segundos (P7): 2,0, dicho por el desarrollador. Medido: 11
+#   corridas en la réplica (la primera, en frío, 0,155 s; las otras diez, 0,012 a 0,014 s). La réplica no
+#   trae `media/`. En producción solo se midió con `find` y `du` (6 archivos en `backups/` y 10 en `media/`);
+#   no se cronometró `medir_disco` allí. Es un margen de más de 10 veces sobre la corrida en frío local.
+# - Base fija en bytes (P12 = B): lo que cuenta la cuenta y la orden no recorre (código, entorno y caché,
+#   por ejemplo `~/.cache`, 32 MiB). Es el uso del panel de PythonAnywhere menos el total medido a la misma
+#   hora, ambos de producción con `v6.2` el 2026-12-05 (20:24 UTC):
+#       panel: 206,1 «MB» de 512,0 y `du -sk ~` = 211.020 KiB = 216.084.480 bytes (206,07 MiB: el panel
+#       rotula «MB» pero cuenta en MiB);
+#       medido: `backups/` 8.170.235 + `media/` 2.741.807 = 10.912.042 bytes (bytes aparentes);
+#       base fija = 216.084.480 - 10.912.042 = 205.172.438 bytes (195,7 MiB).
+#   La base MySQL no entra en la cuota (V1) ni los registros de `/var/log` (V2): el panel coincide con
+#   `du` del directorio personal más `/tmp`. Revísala en cada despliegue: si el panel y (base fija + medido)
+#   difieren en más de 2 MiB, hay que recalibrarla (docs/operacion/mantencion-diaria.md, sección 8).
+#   Aviso: `du` cuenta bloques y la orden bytes aparentes, así que la medición subestima unos 2 KiB por
+#   cada archivo chico nuevo de `media/`; la base fija absorbe la diferencia de hoy, no la de mañana.
+TOPE_MEDICION_SEGUNDOS = 2.0
+BASE_FIJA_BYTES = 205_172_438
 
 _CONSTANTE = object()   # «Usa el valor de la constante del módulo»; `None` ya significa «sin valor».
 
@@ -90,7 +105,7 @@ class MedicionDisco:
     base_fija: int | None
     usado: int | None                # total_medido + base_fija; `None` sin base fija.
     porcentaje: float | None
-    nivel: str | None                # `None` si no hay base fija: no se calcula.
+    nivel: str | None                # `None` sin base fija o con la medición incompleta: no se calcula.
     completa: bool
     segundos: float
     peso_base_mib: float | None      # Informativo; no entra en el porcentaje (P8).
@@ -174,15 +189,18 @@ def medir_disco(base_dir=None, hoy=None, tope_segundos=_CONSTANTE, base_fija=_CO
             logger.exception('medir_disco: no se pudo leer el tamaño de la base')
 
     total = en_backups.total.bytes + en_media.total.bytes
+    completa = en_backups.completa and en_media.completa
     usado = None if base_fija is None else total + base_fija
+    # Un recorrido cortado es un piso aún más bajo: no se declara un nivel (un «normal» sería falso).
+    nivel = None if usado is None or not completa else nivel_de(usado, cuota)
     return MedicionDisco(
         backups=en_backups.total, media=en_media.total, referencias=en_media.subtotal,
         reparto=reparto, total_medido=total, cuota=cuota,
         porcentaje_medido=total * 100 / cuota,
         base_fija=base_fija, usado=usado,
         porcentaje=None if usado is None else usado * 100 / cuota,
-        nivel=None if usado is None else nivel_de(usado, cuota),
-        completa=en_backups.completa and en_media.completa,
+        nivel=nivel,
+        completa=completa,
         segundos=reloj() - inicio,
         peso_base_mib=peso_base,
         hoy=hoy,

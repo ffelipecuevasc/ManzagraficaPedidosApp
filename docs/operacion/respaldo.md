@@ -93,7 +93,7 @@ Motivo: hasta el 2026-10-20, los volcados del servidor se hicieron sin calendari
 
 | Dónde | Cuántos | Estado |
 | :---- | :------ | :----- |
-| Servidor (`backups/`) | ~~5, los que conserva hoy la aplicación~~ **Desde la 06-03 (RDA-027):** dos cajones, los 5 más recientes y el primer respaldo de cada corte (día 1 y 15) de los últimos 90 días (unos 11 o 12 en total) | ~~Decidido por el desarrollador el 2026-10-20~~ Decidido por el desarrollador el 2026-12-05 (`v6.3-gestion-disco`, propuesta; fase 1 en local) |
+| Servidor (`backups/`) | ~~5, los que conserva hoy la aplicación~~ **Desde la 06-03 (RDA-027):** dos cajones, los 5 más recientes y el primer respaldo de cada corte (día 1 y 15) de los últimos 90 días (unos 11 o 12 en total) | ~~Decidido por el desarrollador el 2026-10-20~~ Decidido por el desarrollador el 2026-12-05 (`v6.3-gestion-disco`, propuesta; fases 1 y 2 en local, sin desplegar) |
 | Carpeta de respaldos definida por el desarrollador | Los 4 volcados semanales más recientes y el previo a cada despliegue, hasta que se cierre la fase siguiente | Confirmado por el desarrollador el 2026-10-21 |
 
 Con la retención local vigente, un volcado previo a un despliegue de la fase N se puede borrar cuando la fase N+1 queda terminada.

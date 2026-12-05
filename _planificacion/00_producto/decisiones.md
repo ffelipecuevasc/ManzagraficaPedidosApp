@@ -505,3 +505,11 @@ La lista blanca es exactamente lo que ofrece la barra del editor: `p`, `br`, `b`
 - Se pierde: la retención en el servidor sube de 5 a unos 12 volcados; un volcado hecho a mano con otro nombre ya no se rota y hay que borrarlo a mano; la medición es un piso y depende de una constante (la base fija) que hay que revisar cuando cambien las dependencias.
 - Se vigila: el tamaño del volcado (creció 13,7 % entre el 2026-10-20 y el 2026-12-03); la cuota y si la base cuenta contra ella (V1); y que el cajón 2 pueda quedar protegiendo un respaldo malo (no se valida su contenido; el protocolo de `respaldo.md` sigue verificando cada respaldo descargado).
 - Retroceder el código a `v6.2-mantencion-diaria` hace que la rotación vieja borre los archivos del cajón 2 en el primer respaldo: descarga antes los que quieras conservar.
+
+**Nota del 2026-12-05 (fase 2 de la 06-03; la decisión no cambia):**
+
+- **Constantes fijadas.** Tope de tiempo de la medición: **2,0 s** (dicho por el desarrollador; la réplica midió 0,155 s en frío y 0,012 a 0,014 s en caliente, 11 corridas; en producción no se cronometró la orden). Base fija: **205.172.438 bytes** = uso del panel (216.084.480 B = `du -sk ~`, 211.020 KiB) − total medido (10.912.042 B), producción con `v6.2`, 20:24 UTC. Con ellas, ese día da 40,2 % de 512 MiB, nivel «normal».
+- **V1 y V2 resueltas** (las que el punto 4 de la decisión dejaba sin afirmar): la base MySQL (2,48 MB) **no** cuenta contra la cuota y los registros de `/var/log` (800 KiB) tampoco: el panel coincide con `du` del directorio personal más `/tmp`. El panel rotula «MB» pero **cuenta en MiB**.
+- **Un recorrido incompleto (por el tope o por una carpeta ilegible) no declara nivel**: precisa el «no entrega un “normal” falso» del punto 4; no cambia lo decidido.
+- **Se mantiene la regla de revisión** de «Se pierde»: la base fija se recalibra en cada despliegue si el panel y *(base fija + medido)* difieren en más de 2 MiB. Aviso: la orden suma bytes aparentes y `du` y el panel cuentan bloques; subestima unos 2 KiB por archivo chico de `media/` [inferido]; no se cambió el código.
+- **Texto de `AGENTS.md`, sección 4** («512 MiB de disco compartidos entre archivos y MySQL»): ya no es exacto; propuesta en [bitacora-06-03-fase-2](../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-03-fase-2.md).
