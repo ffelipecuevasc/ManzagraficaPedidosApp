@@ -8,13 +8,23 @@ Cómo generar, descargar, verificar y guardar un respaldo de la base de producci
 
 ## 1. Antes de empezar: cómo rota el servidor
 
-La aplicación guarda los volcados en `backups/` del servidor y conserva **solo los 5 más recientes** (`limpiar_backups_antiguos`, `mantener=5`). Cada volcado nuevo borra el más antiguo.
+> **Estado (2026-12-05):** la rotación en dos cajones está implementada en local (fase 1 de la 06-03) y **todavía no está desplegada**. Hasta que se despliegue `v6.3-gestion-disco`, el servidor sigue conservando **solo los 5 más recientes** por fecha de modificación (`mantener=5`): cada volcado nuevo borra el más antiguo, incluso uno manual reciente.
 
-- **Cada clic en «Generar Nuevo Respaldo BD» crea un volcado** y desplaza al más antiguo de los 5. Haz un solo clic y espera la descarga.
+La aplicación guarda los volcados en `backups/` del servidor y los rota **en dos cajones** (`limpiar_backups_antiguos`, iteración 06-03, RDA-027), después de generar cada volcado:
+
+1. **Cajón 1:** los **5 más recientes**, según la fecha y la hora del nombre del archivo.
+2. **Cajón 2:** por cada **corte** (día 1 y día 15) de los **últimos 90 días**, **el primer respaldo con fecha igual o posterior al corte** (que no esté vacío). Solo se borra por antigüedad: cuando su corte sale de los 90 días. Un respaldo nuevo nunca lo desplaza.
+3. Se borra lo que no está en ninguno de los dos cajones. Con el volcado de hoy son unos 11 o 12 archivos (cerca del 3,5 % de los 512 MiB).
+
+**Solo rotan los archivos llamados `respaldo_DD-MM-AAAA_HH-MM-SS.sql`.** Cualquier otro archivo de `backups/` (un volcado hecho a mano con otro nombre, `medicion_…`, notas, la carpeta `tmp/`) **no se cuenta ni se borra**: si ya no lo necesitas, bórralo tú. El respaldo de emergencia sigue aparte (ver más abajo).
+
+Para ver cómo repartiría la rotación lo que hay hoy en el servidor, **sin borrar nada**, corre `python manage.py medir_disco` (sección «Reparto de backups/»).
+
+- **Cada clic en «Generar Nuevo Respaldo BD» crea un volcado.** Los clics repetidos siguen empujando el cajón 1 (los 5 más recientes), pero ya no se llevan el primer respaldo de cada corte (cajón 2). Haz un solo clic y espera la descarga.
 - **Ese botón es un enlace GET** (`/base_datos/respaldar_bd/accion/`). Cada vez que esa dirección se abre se crea un volcado: al recargar la página, al reabrir la pestaña o al volver a pulsar el enlace en el historial del navegador. No abras esa dirección varias veces. Se corrige en la iteración 04-01 (AUD-02-006).
-- **Cada restauración crea además un volcado de emergencia** antes de restaurar, que también cuenta como uno de los 5. **Desde `v4.6-restauracion` (04-04, implementada, pendiente de ensayo y despliegue):** se llama `emergencia_DD-MM-AAAA_HH-MM-SS.sql`, **no cuenta** entre los 5 ni lo borra la rotación, y se conserva **solo el último** (cada restauración nueva borra el anterior). «Respaldar BD» lo marca con la etiqueta «Emergencia». Si no sale completo (estructura de la 04-04, D2), la restauración se cancela y la base no se toca.
+- **Cada restauración crea además un volcado de emergencia** antes de restaurar, que también cuenta como uno de los 5. **Desde `v4.6-restauracion` (04-04, implementada, pendiente de ensayo y despliegue):** se llama `emergencia_DD-MM-AAAA_HH-MM-SS.sql`, **no cuenta** entre los cajones ni lo borra la rotación, y se conserva **solo el último** (cada restauración nueva borra el anterior). «Respaldar BD» lo marca con la etiqueta «Emergencia». Si no sale completo (estructura de la 04-04, D2), la restauración se cancela y la base no se toca.
 - **Desde `v4.6-restauracion`, «Restaurar» solo acepta** un `.sql` (sin importar mayúsculas) de hasta 20 MB, con la estructura de un volcado de esta aplicación (cabecera `-- MySQL dump`, línea de cierre, tablas `pedidos_pedido` y `django_migrations`, sin `CREATE DATABASE`, `DROP DATABASE`, `USE`, `GRANT` ni `CREATE USER`), y exige escribir `RESTAURAR`. Un volcado hecho a mano con `--databases` o `--skip-comments` se rechaza: usa las opciones de la opción B.
-- Con 5 volcados de unos 1,4 MB (6,19 MB medidos el 2026-10-20), el disco no es el límite: la cuota es de 512 MB y se usaba el 35 %.
+- Con 5 volcados de unos 1,4 MB (6,19 MB medidos el 2026-10-20), el disco no era el límite: la cuota es de 512 MB y se usaba el 35 %. Con la rotación en dos cajones el servidor guarda unos 11 o 12 volcados de unos 1,6 MB (el de producción del 2026-12-03 pesaba 1.635.979 bytes). Cuánto ocupa el disco se mide con `python manage.py medir_disco` (06-03); la orden mide un piso de lo que cuenta PythonAnywhere, no el total.
 
 **Hora del nombre del archivo.** El nombre (`respaldo_DD-MM-AAAA_HH-MM-SS.sql`) lleva la **hora de Chile**, porque `TIME_ZONE = 'America/Santiago'` fija la zona horaria del proceso. La fecha y hora que muestra el servidor (panel de archivos o `ls -l`) está en **UTC**. Ejemplo medido: `respaldo_20-10-2026_13-09-17.sql` figura a las 16:09 UTC (3 horas de diferencia en horario de verano), y `respaldo_22-06-2026_20-37-15.sql`, a las 00:37 UTC del día siguiente (4 horas de diferencia en horario de invierno).
 
@@ -30,7 +40,7 @@ La aplicación guarda los volcados en `backups/` del servidor y conserva **solo 
 
 1. Genera el volcado desde una consola Bash con `mysqldump`, con las mismas opciones que usa la aplicación (`--no-tablespaces --set-gtid-purged=OFF`). No agregues `--skip-comments`: esa opción quita la línea de cierre que el script verifica.
 2. Descarga el archivo desde la pestaña **Files** del panel.
-3. Un volcado hecho a mano dentro de `backups/` también cuenta en la rotación la próxima vez que la aplicación genere uno.
+3. **Desde la 06-03,** un volcado hecho a mano dentro de `backups/` **no rota**: la rotación solo reconoce los archivos `respaldo_DD-MM-AAAA_HH-MM-SS.sql`. Si lo nombras así (con la fecha y hora de Chile), entra en la rotación como cualquier otro; con otro nombre se queda en `backups/` hasta que lo borres tú. Tampoco lo cuenta ni lo borra la aplicación.
 
 Guarda la descarga **directamente** en la carpeta de respaldos definida por el desarrollador. No la dejes en `Descargas`, ni en el escritorio, ni dentro del repositorio.
 
@@ -83,7 +93,7 @@ Motivo: hasta el 2026-10-20, los volcados del servidor se hicieron sin calendari
 
 | Dónde | Cuántos | Estado |
 | :---- | :------ | :----- |
-| Servidor (`backups/`) | 5, los que conserva hoy la aplicación | Decidido por el desarrollador el 2026-10-20 |
+| Servidor (`backups/`) | ~~5, los que conserva hoy la aplicación~~ **Desde la 06-03 (RDA-027):** dos cajones, los 5 más recientes y el primer respaldo de cada corte (día 1 y 15) de los últimos 90 días (unos 11 o 12 en total) | ~~Decidido por el desarrollador el 2026-10-20~~ Decidido por el desarrollador el 2026-12-05 (`v6.3-gestion-disco`, propuesta; fase 1 en local) |
 | Carpeta de respaldos definida por el desarrollador | Los 4 volcados semanales más recientes y el previo a cada despliegue, hasta que se cierre la fase siguiente | Confirmado por el desarrollador el 2026-10-21 |
 
 Con la retención local vigente, un volcado previo a un despliegue de la fase N se puede borrar cuando la fase N+1 queda terminada.

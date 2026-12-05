@@ -32,6 +32,7 @@ Las RDA-002 a RDA-010 registran las nueve decisiones D1 a D9 que el plan de trab
 | RDA-024 | La Épica 14 pasa a ser «Mantenimiento: errores y mejoras puntuales» | Aceptada; enmienda a RDA-022 (solo el alcance de la Épica 14) |
 | RDA-025 | Playwright MCP solo en desarrollo local, contra una base inventada y nunca contra producción | Aceptada |
 | RDA-026 | La mantención diaria corre en la primera visita del día al panel: excepción a las reglas 5 y 8.10 de `AGENTS.md` | Aceptada; actualizada el 2026-12-05 (la prueba de que corrió es la fila de `HistorialBD` del día; los logs de PythonAnywhere no son prueba fiable) |
+| RDA-027 | Respaldos en el servidor: rotación en dos cajones y medición del disco de solo lectura | Aceptada |
 
 ---
 
@@ -469,3 +470,38 @@ La lista blanca es exactamente lo que ofrece la barra del editor: `p`, `br`, `b`
 - **Qué cambia.** (1) Punto 6 (**Registro**): lo que la aplicación escribe en `server.log` (`inicio`, resultado de cada paso, `fin`, `WARNING` del tope y del umbral) sigue igual, pero queda como **complementario**: sirve para diagnosticar cuando está, y que falte **no prueba** que la mantención no corrió. (2) «**Se vigila** el tiempo de la primera visita del día»: no se puede vigilar por logs. Hasta que exista otra forma (la pantalla de la 06-04 y, si se quiere, el correo de la 11-01), solo consta el tiempo de la orden manual (2,86 s el día 0). El `WARNING` del umbral de 5 s también depende de los logs: no hay garantía de verlo.
 - **Qué no cambia.** El disparador (la primera visita del día de Chile al panel), la excepción a las reglas 5 y 8.10, los tres pasos independientes, el tope de 15 s y el umbral de 5 s, y la ausencia de tipos de evento nuevos. No contradice lo decidido: precisa **qué cuenta como evidencia** de que corrió.
 - **Consecuencia.** La 06-02 se cerró `Terminada` el 2026-12-05 con la fila de `HistorialBD` como evidencia principal y la salvedad de que **no consta el tiempo de la primera visita web**. La 06-04 debe leer la «última mantención» **desde la base** (la fila de `HistorialBD`), no desde los logs.
+
+## RDA-027 · Respaldos en el servidor: rotación en dos cajones y medición del disco de solo lectura
+
+- **Fecha:** 2026-12-05
+- **Estado:** Aceptada (decisión del desarrollador, dicha por él en el chat el 2026-12-05; D1 a D7 y P12 = B de la 06-03)
+- **Relacionadas:** RDA-008 (inventario cerrado de eventos: **no cambia**), RDA-026 (la rotación corre dentro del paso de respaldo de la primera visita del día; **sin excepción nueva**; cierra el riesgo de «la rotación por cantidad puede empujar fuera un respaldo manual hasta la 06-03»), RDA-004 (plan gratuito, 512 MiB), RDA-002 (los volcados traen datos personales), RDA-021 (día 0)
+- **Iteración:** [06-03](../10_epicas/epica-06-mantencion-respaldos/iteracion-06-03-gestion-del-disco.md); redacción en [bitacora-06-03-redaccion](../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-03-redaccion.md)
+
+**Contexto:** la rotación por cantidad (los 5 más recientes por fecha de modificación) borró entre el 2026-12-04 y el día 0 de la 06-02 los tres respaldos del 2026-12-01, incluido el primero de ese corte, empujados por tres respaldos nuevos. Además, el plan de trabajo (0.2 y 6.3) y AUD-01-014 pedían «reducir» la retención a dos o tres volcados, y la definición de la Épica 06 pedía retener más. La decisión de conservar cinco volcados (2026-10-20) era provisoria y nunca fue una RDA. La cuota del plan es de 512 MiB.
+
+**Decisión:**
+
+1. **Rotación en dos cajones.** Rotan los respaldos con nombre `respaldo_dd-mm-aaaa_HH-MM-SS.sql`, ordenados por la fecha y la hora del nombre. **Cajón 1:** los 5 más recientes. **Cajón 2:** por cada corte (día 1 y 15) de los últimos 90 días, el primer respaldo no vacío con fecha igual o posterior al corte (la misma lógica de la marca de la mantención). El cajón 2 se borra solo por antigüedad. Con el volcado de hoy son unos 11 o 12 archivos, cerca del 3,5 % de 512 MiB.
+2. **Lo que no se reconoce no se cuenta ni se borra.** Cualquier archivo de `backups/` que no calce con ese nombre (incluidos volcados hechos a mano con otro nombre) queda fuera de la rotación. El respaldo `emergencia_` mantiene su regla: fuera de la rotación y solo el último.
+3. **Medición del disco de solo lectura.** Una función mide `backups/`, `media/` y `media/referencias/` (esta última dentro de `media/`), con un tope de tiempo, y la orden `python manage.py medir_disco` la muestra. No escribe en la base, no deja evento nuevo (RDA-008), no migra y no escribe líneas de registro en el camino normal. **No corre en la mantención diaria**; la pantalla que la muestra es de la 06-04.
+4. **Umbrales y base.** Amarillo desde el 70 % y rojo desde el 85 % de 512 MiB, comparados con enteros. El porcentaje se calcula sobre **lo medido más una «base fija»** (el código, el entorno y la caché, que la orden no recorre), constante que se fija con una medición del día 0. Mientras la base fija no tenga valor, la orden **no calcula el nivel**: muestra lo medido, avisa que es un piso y no entrega un «normal» falso. Los registros de PythonAnywhere no se miden (V2) y no se afirma si la base MySQL cuenta contra la cuota (V1).
+5. **`media/referencias/`** solo se mide: no se borra, no se comprime y no se limita.
+6. **`HistorialBD` no se purga** (el gráfico anual usa todo el historial); la retención de los registros de eventos ya la cubre la purga de la 06-02.
+7. **La restauración dentro de la petición** queda fuera de esta decisión y va a la Épica 14.
+8. **Criterio de término de la Épica 06.** «El uso de disco tiene un umbral vigilado por la orden de mantención» pasa a: el umbral lo calcula `medir_disco` y lo muestra la 06-04.
+
+**Alternativas consideradas:**
+
+- **Reducir a dos o tres volcados** (plan 0.2 y 6.3, AUD-01-014): descartada; no protege el primer respaldo de cada corte.
+- **Conservar 5 por cantidad:** descartada; es el defecto que borró los tres respaldos del 2026-12-01.
+- **Un evento al cruzar un umbral** (plan 6.3): descartada; RDA-008 cierra el inventario y agregar un tipo es una migración.
+- **Medir en la mantención diaria:** descartada; sin evento, sin tabla y con logs poco fiables no habría dónde dejar el resultado.
+- **Calcular el porcentaje solo sobre lo medido** (D2 al pie de la letra) y **sobre todo el proyecto** (`BASE_DIR`): descartadas (P12 = B); con las cifras del 2026-10-20, lo medido era ≈ 1,8 % de 512 y la cuenta usaba el 35 %, así que los umbrales no habrían avisado a tiempo.
+
+**Consecuencias:**
+
+- Se gana: ningún respaldo de corte desaparece por el simple paso de los clics; la rotación es una función pura, probada en sus bordes; el uso del disco se puede consultar sin tocar nada.
+- Se pierde: la retención en el servidor sube de 5 a unos 12 volcados; un volcado hecho a mano con otro nombre ya no se rota y hay que borrarlo a mano; la medición es un piso y depende de una constante (la base fija) que hay que revisar cuando cambien las dependencias.
+- Se vigila: el tamaño del volcado (creció 13,7 % entre el 2026-10-20 y el 2026-12-03); la cuota y si la base cuenta contra ella (V1); y que el cajón 2 pueda quedar protegiendo un respaldo malo (no se valida su contenido; el protocolo de `respaldo.md` sigue verificando cada respaldo descargado).
+- Retroceder el código a `v6.2-mantencion-diaria` hace que la rotación vieja borre los archivos del cajón 2 en el primer respaldo: descarga antes los que quieras conservar.

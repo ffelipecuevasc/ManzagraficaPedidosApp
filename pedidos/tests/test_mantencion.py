@@ -758,21 +758,23 @@ class MarcaDelCorteTests(MantencionBase):
         os.rmdir(self.backups)
         self.assertFalse(self.cubierto())
 
-    def test_la_rotacion_por_cantidad_nunca_borra_la_marca(self):
-        # Seis respaldos: la rotación conserva los 5 más recientes por fecha de modificación y el
-        # que marca el corte es el más reciente de todos, así que nunca se lo lleva.
-        for i, dia in enumerate((1, 2, 3, 4, 5, 15)):
+    def test_la_rotacion_nunca_borra_la_marca(self):
+        # 06-03 (dos cajones). Seis respaldos: el que marca el corte es el más reciente de todos y
+        # está en el cajón 1; además el primero (día 1) es el primero ≥ el corte del 1-10 y queda
+        # protegido en el cajón 2, así que no se borra ninguno. El orden es el del nombre, no el de
+        # la fecha de modificación.
+        for i, dia in enumerate((15, 5, 4, 3, 2, 1)):
             ruta = self.respaldo_previo(date(2026, 10, dia))
-            os.utime(ruta, (1_700_000_000 + i, 1_700_000_000 + i))
-        utils.limpiar_backups_antiguos(self.backups, mantener=5)
-        self.assertEqual(len(self.nombres_en_backups()), 5)
+            os.utime(ruta, (1_700_000_000 + i, 1_700_000_000 + i))   # la fecha de modificación va al revés
+        utils.limpiar_backups_antiguos(self.backups, hoy=date(2026, 10, 15))
+        self.assertEqual(len(self.nombres_en_backups()), 6)
         self.assertTrue(self.cubierto())
 
     def test_la_rotacion_no_toca_el_de_emergencia_ni_lo_cuenta(self):
         emergencia = self.respaldo_previo(date(2026, 10, 1), prefijo='emergencia')
         for dia in range(2, 9):
             self.respaldo_previo(date(2026, 10, dia))
-        utils.limpiar_backups_antiguos(self.backups, mantener=5)
+        utils.limpiar_backups_antiguos(self.backups, hoy=date(2026, 10, 9))
         self.assertTrue(os.path.exists(emergencia))
 
 

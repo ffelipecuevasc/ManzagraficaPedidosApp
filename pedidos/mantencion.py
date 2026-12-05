@@ -24,7 +24,6 @@ volcado se corta, el corte queda pendiente para la visita del día siguiente.
 """
 import logging
 import os
-import re
 import time
 from dataclasses import dataclass, field
 from datetime import date
@@ -35,7 +34,10 @@ from django.utils import timezone
 
 from .eventos import RETENCION_EVENTOS_DIAS, purgar_eventos, registrar_evento
 from .models import HistorialBD
-from .utils import RespaldoExcedioTope, generar_respaldo_mysql, limites_del_dia, registrar_metricas_diarias
+from .utils import (
+    RespaldoExcedioTope, corte_vigente, fecha_del_respaldo, generar_respaldo_mysql, limites_del_dia,
+    registrar_metricas_diarias,
+)
 
 try:
     import resource  # Solo existe en Linux y macOS (PythonAnywhere); en Windows no.
@@ -60,13 +62,9 @@ HECHO = 'hecho'
 NO_CORRESPONDE = 'no corresponde hoy'
 FALLIDO = 'fallido'
 
-DIAS_DE_CORTE = (1, 15)
-PREFIJO_RESPALDO = 'respaldo'
-# `<prefijo>_dd-mm-aaaa_HH-MM-SS.sql`, el nombre que da `generar_respaldo_mysql`. Solo cuentan los
-# `respaldo_`: el de emergencia (previo a restaurar) y los de medición no cubren el corte.
-_NOMBRE_DE_RESPALDO = re.compile(
-    rf'^{PREFIJO_RESPALDO}_(\d{{2}})-(\d{{2}})-(\d{{4}})_\d{{2}}-\d{{2}}-\d{{2}}\.sql$'
-)
+# El análisis del nombre de un respaldo y de los cortes (días 1 y 15) vive en `utils.py`, que también
+# lo usa la rotación (06-03): solo cuentan los `respaldo_dd-mm-aaaa_HH-MM-SS.sql`; el de emergencia
+# (previo a restaurar) y los de medición no cubren el corte.
 
 
 @dataclass
@@ -94,36 +92,22 @@ class ResultadoMantencion:
 # ---------------------------------------------------------------------------
 # Corte de respaldo y su marca en backups/
 # ---------------------------------------------------------------------------
-def corte_vigente(hoy):
-    """El último corte (día 1 o 15) que ya pasó o es hoy, como fecha de Chile."""
-    return date(hoy.year, hoy.month, 15 if hoy.day >= 15 else 1)
-
-
-def _fecha_del_respaldo(nombre):
-    """Fecha de Chile que lleva el nombre de un respaldo; `None` si el nombre no es de un respaldo."""
-    coincidencia = _NOMBRE_DE_RESPALDO.match(nombre)
-    if coincidencia is None:
-        return None
-    dia, mes, anio = (int(valor) for valor in coincidencia.groups())
-    try:
-        return date(anio, mes, dia)
-    except ValueError:
-        return None  # Un nombre con fecha imposible no es un respaldo nuestro.
-
-
 def hay_respaldo_desde(corte):
     """¿Hay en `backups/` un respaldo con fecha en el nombre igual o posterior al `corte`?
 
     La marca es el archivo mismo, no el evento `respaldo_generado`: `registrar_evento` absorbe sus
-    errores (R9) y un evento perdido repetiría el respaldo. La rotación por cantidad conserva los 5
-    más recientes, así que el más reciente, que es el que marca el corte, nunca se la lleva.
+    errores (R9) y un evento perdido repetiría el respaldo. La rotación en dos cajones (06-03,
+    RDA-027) nunca se la lleva: el respaldo más reciente, que es el que marca el corte vigente, está
+    siempre en el cajón 1 (los 5 más recientes), y el cajón 2 protege además, por cada corte de los
+    últimos 90 días, el primer respaldo con fecha igual o posterior, que es justo lo que esta
+    función busca. Un respaldo nuevo no desplaza a ese primer respaldo.
     """
     directorio = os.path.join(settings.BASE_DIR, 'backups')
     try:
         nombres = os.listdir(directorio)
     except FileNotFoundError:
         return False  # Todavía no hay carpeta: no hay respaldos.
-    return any((fecha := _fecha_del_respaldo(nombre)) is not None and fecha >= corte for nombre in nombres)
+    return any((fecha := fecha_del_respaldo(nombre)) is not None and fecha >= corte for nombre in nombres)
 
 
 # ---------------------------------------------------------------------------

@@ -30,7 +30,7 @@ Seguridad:
       `consultas_por_pagina.py`); con cualquier otra se niega sin conectarse. El volcado por
       `docker exec` apunta siempre a `manzagrafica_replica`, nunca a otra base.
     - Los volcados van a una carpeta temporal (se apunta `BASE_DIR` solo en este proceso), así que
-      nada queda en `backups/` ni la rotación por cantidad toca sus respaldos. La carpeta se borra
+      nada queda en `backups/` ni la rotación toca sus respaldos. La carpeta se borra
       al terminar.
     - Los dos métodos dan un PISO, no la cifra de producción: la réplica corre MySQL en Docker en la
       misma máquina, sin la red hacia el servidor de PythonAnywhere. El dato de producción se mide

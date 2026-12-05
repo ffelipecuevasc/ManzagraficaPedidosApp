@@ -4,6 +4,7 @@ from .models import HistorialBD, Pedido, Cliente, Cotizacion, Producto
 from datetime import date, datetime, time, timedelta
 from django.conf import settings
 from contextlib import contextmanager
+from dataclasses import dataclass
 import codecs
 import glob
 import re
@@ -137,11 +138,13 @@ class RespaldoExcedioTope(Exception):
 def generar_respaldo_mysql(prefijo='respaldo', tope_segundos=None):
     """
     Genera un respaldo .sql de la base de datos MySQL configurada en 'default'.
-    Guarda el archivo en la carpeta 'backups/' y mantiene solo los 5 más recientes.
+    Guarda el archivo en la carpeta 'backups/' y aplica la rotación en dos cajones (06-03, RDA-027):
+    los 5 más recientes y, por cada corte de los días 1 y 15 de los últimos 90 días, el primer
+    respaldo con fecha igual o posterior (`limpiar_backups_antiguos`).
     Retorna la ruta absoluta del archivo generado.
 
     Con prefijo='emergencia' (04-04, D5) es el respaldo previo a restaurar: queda fuera de la
-    rotación por cantidad y se conserva solo el último.
+    rotación y se conserva solo el último.
 
     `tope_segundos` (06-02, D3) corta el volcado si pasa ese tiempo: lo usa solo la mantención
     diaria, que corre dentro de una petición y retiene al único worker. Sin valor (el botón de
@@ -202,9 +205,8 @@ def generar_respaldo_mysql(prefijo='respaldo', tope_segundos=None):
         _borrar_si_existe(filepath)
         raise
 
-    # 4. POLÍTICA DE ROTACIÓN (PASO 3 del Plan)
-    # Limpiar backups antiguos, mantener solo los 5 más recientes
-    limpiar_backups_antiguos(backup_dir, mantener=5)
+    # 4. POLÍTICA DE ROTACIÓN (06-03, RDA-027): dos cajones, ver `limpiar_backups_antiguos`.
+    limpiar_backups_antiguos(backup_dir, mantener=RESPALDOS_RECIENTES)
 
     # D5: del respaldo de emergencia se conserva solo el último.
     if filename.startswith(PREFIJO_EMERGENCIA):
@@ -218,31 +220,141 @@ def generar_respaldo_mysql(prefijo='respaldo', tope_segundos=None):
 
     return filepath
 
-def limpiar_backups_antiguos(directorio, mantener=5):
+# ==========================================
+# ROTACIÓN DE RESPALDOS (iteración 06-03, D1, RDA-027)
+# ==========================================
+PREFIJO_RESPALDO = 'respaldo'
+DIAS_DE_CORTE = (1, 15)
+RESPALDOS_RECIENTES = 5       # Cajón 1: los más recientes.
+DIAS_DE_PROTECCION = 90       # Cajón 2: los cortes de los últimos 90 días (extremos incluidos).
+
+# `<prefijo>_dd-mm-aaaa_HH-MM-SS.sql`, el nombre que da `generar_respaldo_mysql`. Solo estos nombres
+# rotan: el de emergencia (04-04, D5) tiene su propia regla y todo lo demás ni se cuenta ni se borra.
+_NOMBRE_DE_RESPALDO = re.compile(
+    rf'^{PREFIJO_RESPALDO}_(\d{{2}})-(\d{{2}})-(\d{{4}})_(\d{{2}})-(\d{{2}})-(\d{{2}})\.sql$'
+)
+
+
+def momento_del_respaldo(nombre):
+    """Fecha y hora (de Chile, sin zona) que lleva el nombre de un respaldo; `None` si no es uno."""
+    coincidencia = _NOMBRE_DE_RESPALDO.match(nombre)
+    if coincidencia is None:
+        return None
+    dia, mes, anio, hora, minuto, segundo = (int(valor) for valor in coincidencia.groups())
+    try:
+        return datetime(anio, mes, dia, hora, minuto, segundo)
+    except ValueError:
+        return None  # Una fecha u hora imposible: no es un respaldo nuestro.
+
+
+def fecha_del_respaldo(nombre):
+    """Fecha de Chile del nombre de un respaldo; `None` si el nombre no es de un respaldo."""
+    momento = momento_del_respaldo(nombre)
+    return None if momento is None else momento.date()
+
+
+def corte_vigente(hoy):
+    """El último corte (día 1 o 15) que ya pasó o es hoy, como fecha de Chile."""
+    return date(hoy.year, hoy.month, 15 if hoy.day >= 15 else 1)
+
+
+def cortes_de_la_ventana(hoy, dias=DIAS_DE_PROTECCION):
+    """Los cortes (días 1 y 15) con `hoy - dias <= corte <= hoy`, del más antiguo al más reciente."""
+    desde = hoy - timedelta(days=dias)
+    cortes = []
+    anio, mes = desde.year, desde.month
+    while date(anio, mes, 1) <= hoy:
+        cortes.extend(corte for corte in (date(anio, mes, dia) for dia in DIAS_DE_CORTE)
+                      if desde <= corte <= hoy)
+        anio, mes = (anio + 1, 1) if mes == 12 else (anio, mes + 1)
+    return cortes
+
+
+@dataclass(frozen=True)
+class ClasificacionRespaldos:
+    """Qué hace la rotación con cada archivo de `backups/`. Solo nombres: ninguna ruta ni contenido."""
+    cajon_1: tuple      # Los más recientes, del más nuevo al más antiguo.
+    cajon_2: tuple      # Protegidos por un corte (puede incluir archivos que también están en el cajón 1).
+    a_borrar: tuple     # Los que no están en ningún cajón, del más antiguo al más nuevo.
+    ignorados: tuple    # Nombres que no son de respaldo: ni se cuentan ni se borran.
+    por_corte: dict     # Corte -> nombre del respaldo que lo protege, o `None` si no hay.
+
+
+def clasificar_respaldos(respaldos, hoy, recientes=RESPALDOS_RECIENTES, dias=DIAS_DE_PROTECCION):
+    """Decide qué conservar y qué borrar; no toca el disco. `respaldos` es un iterable de (nombre, bytes).
+
+    Cajón 1: los `recientes` más recientes por la fecha y hora del nombre. Cajón 2: por cada corte de
+    la ventana, el primer respaldo no vacío con fecha igual o posterior al corte. Se borra el resto.
     """
-    Busca archivos .sql en el directorio, los ordena por fecha
-    y borra los más viejos para dejar solo la cantidad 'mantener'.
+    reconocidos, ignorados = [], []
+    for nombre, tamano in respaldos:
+        momento = momento_del_respaldo(nombre)
+        if momento is None:
+            ignorados.append(nombre)
+        else:
+            reconocidos.append((momento, nombre, tamano))
+    reconocidos.sort()
+
+    cajon_1 = [nombre for _, nombre, _ in reconocidos[max(len(reconocidos) - recientes, 0):]]
+    cajon_1.reverse()
+
+    por_corte = {}
+    for corte in cortes_de_la_ventana(hoy, dias):
+        por_corte[corte] = next((nombre for momento, nombre, tamano in reconocidos
+                                 if tamano > 0 and momento.date() >= corte), None)
+    protegidos = {nombre for nombre in por_corte.values() if nombre is not None}
+
+    conservados = set(cajon_1) | protegidos
+    return ClasificacionRespaldos(
+        cajon_1=tuple(cajon_1),
+        cajon_2=tuple(nombre for _, nombre, _ in reconocidos if nombre in protegidos),
+        a_borrar=tuple(nombre for _, nombre, _ in reconocidos if nombre not in conservados),
+        ignorados=tuple(sorted(ignorados)),
+        por_corte=por_corte,
+    )
+
+
+def listar_respaldos(directorio):
+    """(nombre, bytes) de los archivos regulares de `directorio`, sin entrar en subcarpetas ni seguir
+    enlaces. Solo mira nombres y tamaños; nunca abre un archivo. Sin carpeta: lista vacía."""
+    archivos = []
+    try:
+        with os.scandir(directorio) as entradas:
+            for entrada in entradas:
+                try:
+                    if entrada.is_symlink() or not entrada.is_file(follow_symlinks=False):
+                        continue
+                    archivos.append((entrada.name, entrada.stat(follow_symlinks=False).st_size))
+                except FileNotFoundError:
+                    continue  # Desapareció mientras se listaba: ya no hay nada que contar.
+    except FileNotFoundError:
+        return []  # Todavía no hay carpeta: no hay respaldos.
+    return archivos
+
+
+def limpiar_backups_antiguos(directorio, mantener=RESPALDOS_RECIENTES, hoy=None,
+                             dias_de_proteccion=DIAS_DE_PROTECCION):
+    """Rota los respaldos de `directorio` en dos cajones y devuelve la clasificación que aplicó.
+
+    Cajón 1: los `mantener` más recientes. Cajón 2: por cada corte (día 1 y 15) de los últimos
+    `dias_de_proteccion` días, el primer respaldo con fecha igual o posterior al corte. Se borra lo
+    demás, empezando por lo más antiguo. Solo rotan los `respaldo_dd-mm-aaaa_HH-MM-SS.sql`: el de
+    emergencia y cualquier otro archivo ni se cuentan ni se borran. `hoy` es el día de Chile.
     """
-    # Patrón para encontrar solo archivos SQL. El de emergencia queda fuera de la rotación por
-    # cantidad (04-04, D5: excepción mínima que la 06-03 hereda al rediseñar la rotación).
-    pattern = os.path.join(directorio, "*.sql")
-    lista_backups = [ruta for ruta in glob.glob(pattern)
-                     if not os.path.basename(ruta).startswith(PREFIJO_EMERGENCIA)]
-
-    # Ordenar por fecha de modificación (del más viejo al más nuevo)
-    lista_backups.sort(key=os.path.getmtime)
-
-    # Si hay más archivos de los permitidos...
-    if len(lista_backups) > mantener:
-        # ...obtenemos los que sobran (los primeros de la lista son los más viejos)
-        a_borrar = lista_backups[:-mantener]
-
-        for archivo in a_borrar:
-            try:
-                os.remove(archivo)
-                logger.info("Respaldo antiguo eliminado: %s", archivo)
-            except OSError as e:
-                logger.warning("Error al borrar respaldo antiguo %s", archivo, exc_info=True)
+    if hoy is None:
+        hoy = timezone.localdate()
+    clasificacion = clasificar_respaldos(listar_respaldos(directorio), hoy, mantener, dias_de_proteccion)
+    for nombre in clasificacion.a_borrar:
+        ruta = os.path.join(directorio, nombre)
+        try:
+            os.remove(ruta)
+        except FileNotFoundError:
+            continue  # Otro proceso (una consola) ya lo borró: el resultado es el mismo.
+        except OSError:
+            logger.warning("Error al borrar respaldo antiguo %s", ruta, exc_info=True)
+        else:
+            logger.info("Respaldo antiguo eliminado: %s", ruta)
+    return clasificacion
 
 def restaurar_bd_mysql(ruta_archivo_sql):
     """

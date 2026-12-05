@@ -142,7 +142,8 @@ class GenerarRespaldoTests(SimpleTestCase):
         antiguo = time.time() - 3600
         os.utime(viejo, (antiguo, antiguo))
         for i in range(6):
-            ruta = escribir(self.backups, f'respaldo_0{i}-01-2026_00-00-00.sql', b'x')
+            # 06-03: la rotación reconoce el nombre completo; el día 0 del nombre anterior no existe.
+            ruta = escribir(self.backups, f'respaldo_{i + 1:02d}-01-2026_00-00-00.sql', b'x')
             os.utime(ruta, (antiguo + i + 1, antiguo + i + 1))
         utils.limpiar_backups_antiguos(self.backups, mantener=5)
         nombres = self.sql_en_backups()

@@ -1,11 +1,11 @@
 # Iteración 06-03 · Gestión del disco
 
 - **Épica:** 06 · Mantención automatizada y respaldos
-- **Estado:** **Pendiente (redactada el 2026-12-05).** Las decisiones D1 a D7 están resueltas (dichas por el desarrollador en el chat el 2026-12-05). Quedan **puntos de diseño con propuesta mía por confirmar** (tabla «Puntos de diseño») y tres puntos `PENDIENTE_DESARROLLADOR`: **P12 (sobre qué base se calculan los umbrales; el más importante)**, el tope de tiempo de la medición (P7) y si la base cuenta contra la cuota (V1). No se ha escrito código, ni pruebas, ni migraciones; no se tocó producción ([bitacora-06-03-redaccion](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-03-redaccion.md)).
+- **Estado:** **En revisión · fase 1 en local (2026-12-05).** Pasos 1 a 5 y el 7 parcial hechos: pruebas primero, rotación en dos cajones, `medir_disco` y documentación; sin migración, sin commit ni etiqueta, sin tocar producción ([bitacora-06-03-fase-1](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-03-fase-1.md), [evidencia-06-03](evidencia-06-mantencion-respaldos/evidencia-06-03.md)). **Falta la fase 2:** el desarrollador mide (≥ 10 corridas de `medir_disco` en la réplica y las cifras de producción de solo lectura) y fija las dos constantes que hoy valen `None` (`TOPE_MEDICION_SEGUNDOS`, P7, y `BASE_FIJA_BYTES`, P12 = B); después, el agente completa la prueba 15 con el valor y el despliegue con su día 0. **Hasta que esas dos constantes tengan valor, no se despliega.** ~~Pendiente (redactada el 2026-12-05). D1 a D7 resueltas; P1 a P12 por confirmar.~~ **(2026-12-05, dicho por el desarrollador)** D1 a D7 resueltas; P1, P3 a P9 y P11 aceptadas como estaban propuestas; **P12 = B**; P2 y P10 confirmadas; RDA-027 redactada y aceptada. Historia: [bitacora-06-03-redaccion](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-03-redaccion.md).
 - **Subfase del plan:** 6.3 (`plan-de-trabajo.md`, «FASE 6»). Su texto pide «reducir» la retención de volcados y un «registro de evento» al cruzar un umbral; ninguna de las dos cosas es lo decidido (ver «Contradicciones y avisos»).
 - **Depende de:** 06-02 `Terminada` (2026-12-05, `v6.2-mantencion-diaria`) [documento: registro].
 - **Es dependencia de:** 06-04 (la pantalla de la base lee la medición del disco que deja esta iteración) [documento: definición de la épica, alcance 4; D5].
-- **RDA relacionadas:** RDA-026 (la rotación corre dentro del paso de respaldo de la primera visita del día; sin excepción nueva), RDA-008 (inventario cerrado de eventos: **no cambia**), RDA-007 (un despliegue, un propósito; etiqueta), RDA-021 (día 0 y retroceso), RDA-004 (plan gratuito), RDA-002 (los volcados traen datos personales). **Propuesta, no creada:** RDA-027 sobre la política de retención y vigilancia del disco (texto en la bitácora de redacción).
+- **RDA relacionadas:** RDA-026 (la rotación corre dentro del paso de respaldo de la primera visita del día; sin excepción nueva), RDA-008 (inventario cerrado de eventos: **no cambia**), RDA-007 (un despliegue, un propósito; etiqueta), RDA-021 (día 0 y retroceso), RDA-004 (plan gratuito), RDA-002 (los volcados traen datos personales). **RDA-027** (rotación en dos cajones y medición del disco de solo lectura): **Aceptada el 2026-12-05** ([decisiones.md](../../00_producto/decisiones.md)).
 - **Hallazgos que trata:** **AUD-02-019** (Media, rotación por cantidad): lo cierra la rotación en dos cajones. **AUD-01-014** (Media, respaldos en el mismo disco): **no lo cierra** (la copia fuera del servidor es de la Épica 14) y su acción recomendada («retención de dos o tres en servidor») queda contradicha por D1: ver avisos. **AUD-02-023** (las imágenes de `media/` no están en el respaldo): solo se **mide** (D4); la copia es de la Épica 14.
 - **Cambio de esquema:** **ninguno.** Sin tablas nuevas (regla 8.11), sin tipos de evento nuevos (RDA-008), sin migración. Si la ejecución descubriera que hace falta una, se detiene y se consulta (`AGENTS.md`, sección 11).
 - **Respaldo previo al despliegue:** **obligatorio**, y por una razón concreta: esta iteración cambia el código que **borra** respaldos. Ver «Despliegue», paso 1: el respaldo previo se genera con la rotación vieja y empuja fuera el más antiguo de los 5 actuales.
@@ -16,7 +16,7 @@
   - Un módulo nuevo para la medición, p. ej. `pedidos/disco.py` (nombre `PENDIENTE_DESARROLLADOR`) y la orden `pedidos/management/commands/medir_disco.py`.
   - `pedidos/tests/` (dos archivos nuevos y el ajuste de `test_mantencion.py`, `MarcaDelCorteTests`, y de `test_errores.py:112`).
   - `docs/operacion/respaldo.md` (secciones 1, 2 y 5), `docs/operacion/mantencion-diaria.md` (sección 1, R3), `docs/operacion/despliegue.md` (fila de la etiqueta) y `docs/operacion/pruebas.md`.
-  - **No toca** `models.py`, migraciones, plantillas, estáticos, `settings.py`, `requirements.txt` ni `PedidosApp/`.
+  - **No toca** `models.py`, migraciones, estáticos, `settings.py`, `requirements.txt` ni `PedidosApp/`. **Hecho en la fase 1 (real):** `pedidos/utils.py`, `pedidos/mantencion.py`, `pedidos/disco.py` (nuevo), `pedidos/management/commands/medir_disco.py` (nuevo), `pedidos/tests/test_rotacion_respaldos.py` y `test_disco.py` (nuevos), ajustes a `test_mantencion.py`, `test_errores.py` y `test_restauracion_endurecida.py`, el tooltip de `respaldar_bd.html` («rotación de 5» pasó a «rotación de respaldos»; es un texto, no un estilo), el comentario de `scripts/diagnostico/medir_volcado.py`, y `docs/operacion/` (`respaldo.md`, `mantencion-diaria.md`, `retroceso.md`).
 
 ## Objetivo
 
@@ -98,7 +98,7 @@ El 2026-12-01 el desarrollador generó tres respaldos manuales, uno antes de cad
 4. **Cajón 2:** para cada **corte** (día 1 y 15) con `hoy − 90 días ≤ corte ≤ hoy` (extremos incluidos, P5), se protege **el primer respaldo reconocido, no vacío (P3), con fecha del nombre igual o posterior al corte**. Es un conjunto: un mismo archivo puede proteger a más de un corte.
 5. **Se borran** los reconocidos que no están en ningún cajón. El cajón 2 solo pierde un archivo **por antigüedad**: cuando su corte sale de la ventana de 90 días, o cuando ya no es el primero ≥ corte. Un respaldo nuevo nunca desplaza a un archivo del cajón 2.
 
-**Propiedades que las pruebas fijan:** nunca borra el más reciente; con 5 o menos respaldos no borra nada; ejecutarla dos veces seguidas no borra más; el cajón 2 tiene como mucho 7 archivos (la ventana de 90 días contiene 6 o 7 cortes [inferido por calendario]) y el total no pasa de 12.
+**Propiedades que las pruebas fijan:** nunca borra el más reciente; con 5 o menos respaldos no borra nada; ejecutarla dos veces seguidas no borra más; el cajón 2 tiene como mucho 7 archivos (la ventana de 90 días contiene entre 5 y 7 cortes: **probado con el calendario de 2026 y 2027**; la redacción decía «6 o 7» y se corrigió) y el total no pasa de 12.
 
 **Tamaño del conjunto.** D1 propuso ~11 archivos (5 + 6 cortes) y ≈3,3 % de 512 MiB [dicho]; con el volcado del 2026-12-03 (1.635.979 B), 11 archivos son ≈17,2 MiB (≈3,4 %) y 12 son ≈18,7 MiB (≈3,7 %) [cálculo mío]. El volcado crece (+13,7 % en 6 semanas): la vigilancia de D2 está para eso.
 
@@ -148,9 +148,9 @@ No hay opciones tachadas: el desarrollador las decidió en el chat y yo no tengo
 | D6 | La restauración dentro de la petición queda fuera de la 06-03; anotada para la Épica 14 | Nada |
 | D7 | `HistorialBD` no se purga (el gráfico anual usa todo el historial); la retención de registros ya la cubre la purga de eventos (06-02) | Nada |
 
-### Puntos de diseño: mi propuesta, por confirmar al empezar la ejecución
+### Puntos de diseño: propuesta del agente, **confirmados el 2026-12-05** (dicho por el desarrollador)
 
-Ninguno cambia lo decidido; cada uno es un hueco que la regla necesita llenar. Si el desarrollador no dice otra cosa, se ejecuta la propuesta.
+Ninguno cambia lo decidido; cada uno es un hueco que la regla necesita llenar. **P1, P3 a P9 y P11: aceptadas como están. P2 y P10: confirmadas. P12 = B** (la fila de abajo conserva las tres opciones; la elegida es la B). En la fase 1, la base fija y el tope valen `None` (P12 y P7).
 
 | # | Punto | Propuesta | Por qué |
 | :- | :---- | :-------- | :------ |

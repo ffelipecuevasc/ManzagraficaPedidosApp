@@ -18,7 +18,8 @@ Tres pasos, siempre en este orden y cada uno **independiente** (si uno falla, lo
 
 - Cuenta **cualquier** `respaldo_dd-mm-aaaa_HH-MM-SS.sql`, hecho a mano (botón de la pantalla de la base) o por la mantención. **No** cuentan el de emergencia (`emergencia_…`, el previo a restaurar) ni los de medición.
 - La marca es el **archivo**, no el evento. `registrar_evento` absorbe sus errores y un evento perdido no repite el respaldo.
-- La rotación (5 respaldos por cantidad) no toca la marca: conserva los más recientes y el que marca el corte es el más reciente. Pero **cada respaldo automático empuja fuera uno de los 5, también uno manual reciente** (R3, hasta que la 06-03 rediseñe la rotación por antigüedad): descarga y verifica en tu equipo los respaldos manuales que quieras conservar (`respaldo.md`).
+- ~~La rotación (5 respaldos por cantidad) no toca la marca… cada respaldo automático empuja fuera uno de los 5, también uno manual reciente (R3, hasta que la 06-03 rediseñe la rotación por antigüedad)~~ **Desde la 06-03 (RDA-027)** la rotación es en **dos cajones**: los 5 más recientes y, por cada corte (día 1 y 15) de los últimos 90 días, el primer respaldo con fecha igual o posterior. No toca la marca: el respaldo más reciente está siempre en el cajón 1. **R3 queda resuelto para los cortes:** el primer respaldo de cada corte ya no se pierde por los respaldos que vengan después. Los clics repetidos siguen empujando el cajón 1. Hasta que `v6.3` esté desplegada, sigue valiendo la rotación vieja: descarga y verifica en tu equipo los respaldos que quieras conservar (`respaldo.md`).
+- **Esta orden no mide el disco.** Eso lo hace `python manage.py medir_disco` (solo lectura; sección 8). La mantención solo rota al generar un respaldo.
 
 ## 2. Cómo se dispara
 
@@ -167,3 +168,23 @@ El panel dispara la mantención y, **cualquier día** sin respaldo posterior al 
 
 - Las pruebas reemplazan el volcado (`pedidos/tests/__init__.py`) y `consultas_por_pagina.py` también.
 - **No abras el panel en el servidor de pruebas (8001) ni en la réplica (8000) sin saber si `backups/` tiene un respaldo posterior al último corte**: generaría un archivo real y la rotación podría borrar respaldos reales. En el 8001, el agente no abre el panel.
+
+## 8. Medir el disco: `medir_disco` (iteración 06-03, RDA-027)
+
+```powershell
+python manage.py medir_disco
+```
+
+**Solo lee** nombres y tamaños: no abre ningún archivo, no escribe en el disco ni en la base, no deja eventos ni líneas de registro, y **no borra nada** (aunque muestre qué borraría la rotación). **No corre en la mantención diaria**: la corres tú cuando quieras ver cómo está el disco; la pantalla de la base (06-04) la mostrará.
+
+Qué muestra:
+
+- `backups/`, `media/` y `media/referencias/` (esta última está **dentro** de `media/`: no se suma dos veces) con su tamaño en **MiB** (1 MiB = 1.048.576 bytes) y también en **MB** de 1.000.000 bytes, porque el panel de PythonAnywhere informa en MB y no se sabe qué conversión usa: contrástalo con `du`.
+- «registros: no medido (V2)»: la aplicación no tiene archivos de registro propios y los de PythonAnywhere están fuera del proyecto.
+- **Es un piso**: no incluye el código, el entorno ni la caché, ni los registros, ni (por verificar, V1) la base de datos. El «tamaño de la base» va aparte, solo informativo.
+- **La base fija y el nivel.** El porcentaje de la cuota (512 MiB) se calcula sobre lo medido **más una base fija** (lo que usa la cuenta y la orden no recorre). Mientras la base fija no tenga valor (se fija en la fase 2 de la 06-03), la orden **no calcula el nivel** y lo dice: un «normal» sería falso. Con valor, el nivel es **amarillo desde el 70 %** y **rojo desde el 85 %**.
+- **Reparto de `backups/`** (vista previa de la rotación): cuántos respaldos hay en el cajón 1 y en el cajón 2, cuáles se borrarían en el próximo respaldo y cuántos archivos están fuera de la rotación.
+- **«Medición INCOMPLETA»** si el recorrido pasó el tope de tiempo (también se fija en la fase 2) o no pudo leer una carpeta: las cifras son entonces aún más bajas que lo real.
+- **Tiempo de la medición**, para fijar ese tope.
+
+Qué hacer con el resultado: **rojo** es cierto (el disco está cerca de llenarse); **normal** no garantiza que haya espacio, porque la medición es un piso. `media/referencias/` solo se mide: nada lo borra, lo comprime ni lo limita.

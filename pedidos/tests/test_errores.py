@@ -103,14 +103,20 @@ class ErroresSinMiddlewareTests(TestCase):
 
 class PrintsDiagnosticoTests(TestCase):
     def test_borrado_de_respaldos_antiguos_se_registra(self):
+        import tempfile
+        from datetime import date
+
         from pedidos import utils
 
-        with mock.patch.object(utils.glob, 'glob', return_value=['a.sql', 'b.sql']), \
-                mock.patch.object(utils.os.path, 'getmtime', side_effect=[1, 2]), \
-                mock.patch.object(utils.os, 'remove', side_effect=[None]):
+        # 06-03: la rotación solo reconoce `respaldo_dd-mm-aaaa_HH-MM-SS.sql`; se usa una carpeta real.
+        with tempfile.TemporaryDirectory() as carpeta:
+            for nombre in ('respaldo_01-01-2026_00-00-00.sql', 'respaldo_02-01-2026_00-00-00.sql'):
+                with open(f'{carpeta}/{nombre}', 'wb') as archivo:
+                    archivo.write(b'x')
             with self.assertLogs('pedidos.utils', 'INFO') as capturado:
-                utils.limpiar_backups_antiguos('respaldos', mantener=1)
-        self.assertIn('Respaldo antiguo eliminado: a.sql', capturado.output[0])
+                utils.limpiar_backups_antiguos(carpeta, mantener=1, hoy=date(2026, 12, 4))
+        self.assertIn('Respaldo antiguo eliminado: ', capturado.output[0])
+        self.assertIn('respaldo_01-01-2026_00-00-00.sql', capturado.output[0])
 
     def test_creacion_de_pedido_invalida_registra_solo_nombres_de_campos(self):
         self.client.force_login(crear_usuario())
