@@ -1,0 +1,390 @@
+# Iteración 06-04 · Rediseño del módulo de base de datos
+
+- **Épica:** 06 · Mantención automatizada y respaldos
+- **Estado:** **Pendiente (redactada el 2026-12-05).** Solo documentos: no se escribió código, pruebas ni migraciones, no se ejecutó nada y no se abrió `backups/`. D1 a D4 dichas por el desarrollador el 2026-12-05; P1 a P16 son propuesta del agente, por confirmar (solo **P11 pide decisión**). Historia: [bitacora-06-04-redaccion](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-04-redaccion.md).
+- **Subfase del plan:** ninguna. `plan-de-trabajo.md` no tiene un apartado para el rediseño del módulo; entró a la Épica 06 en la reorganización del 2026-10-27 (AUD-03-003). Texto propuesto para el plan en la bitácora de redacción.
+- **Depende de:** 06-02 y 06-03 `Terminadas` (2026-12-05) [documento: registro]; 04-01 `Terminada` (`v4.1-mutaciones-post`, 2026-11-18) [documento: registro e iteración 04-01; en el código `generar_respaldo_bd` ya lleva `@require_POST`, `views.py:1301`, y la plantilla ya no recarga, `test_mutaciones_post.py:124-130`]. **No pude ver producción**, así que el estado real de la 04-01 allí es el que dicen los documentos.
+- **Es dependencia de:** nada. **D4:** va **antes** de la 06-05 (la definición de la épica decía «orden `PENDIENTE_DESARROLLADOR`»: queda decidido).
+- **RDA relacionadas:** RDA-007 (un despliegue, un propósito: **D1 declara aquí una excepción**, ver «Excepción a la RDA-007»), RDA-002 (los volcados traen datos personales), RDA-008 (inventario cerrado de eventos: **no cambia**), RDA-009 y RDA-026 (la «última mantención» sale de `HistorialBD`, no de los logs), RDA-027 (rotación y medición del disco), RDA-021 (día 0 y retroceso), RDA-004 (plan gratuito). **RDA-028 propuesta, no creada** (bitácora de redacción).
+- **Hallazgos que trata:** **AUD-03-003** (Baja; pantalla con 6 filas, «30 registros atrás»): lo cierra el bloque A. **AUD-04-001** (Alta): entrega la **consulta de duplicados históricos** que el hallazgo pide; **no lo cierra** (siguen el indicador de carga de la 08-07 y la decisión sobre lo que se encuentre). **AUD-02-024** (Media; el respaldo de emergencia no tiene enlace de descarga): **solo se cierra si P11 = sí**; con D3 literal queda abierto. **AUD-03-002** ya lo cerró la 04-01 (no se toca). **AUD-02-019** lo cerró la 06-03.
+- **Cambio de esquema:** **ninguno.** Sin tablas ni columnas nuevas, sin tipos de evento nuevos (RDA-008), sin migración. Si la ejecución descubriera que hace falta una, se detiene y se consulta (`AGENTS.md`, sección 11).
+- **Respaldo previo al despliegue:** el de rutina del protocolo (`despliegue.md`). Ningún bloque escribe en la base ni borra archivos; el respaldo no es por riesgo de datos. Recuerda que cada respaldo nuevo empuja el cajón 1 (06-03).
+- **Etiqueta:** `v6.4-modulo-bd` (**propuesta**; la crea el desarrollador). Retroceso: `v6.3-gestion-disco` (`25bfdee`) [documento: registro; despliegue.md, sección 5].
+- **Archivos que tocará la ejecución (previsto) [inferido]:**
+  - Nuevos: `pedidos/base_datos.py` (datos de la pantalla: último respaldo, mantención, mes a mes; nombre `PENDIENTE_DESARROLLADOR`), `pedidos/duplicados.py` y `pedidos/management/commands/contar_duplicados.py`.
+  - Modificados: `pedidos/views.py` (`estadisticas_bd`, `respaldar_bd`, la tarjeta del `dashboard` y la vista nueva de descarga), `pedidos/urls.py`, `pedidos/utils.py` (solo endurecer `_NOMBRE_DE_RESPALDO`, P10), `pedidos/templates/pedidos/estadisticas_bd.html`, `respaldar_bd.html` y, por P2, la tarjeta de `dashboard.html`.
+  - Pruebas nuevas en `pedidos/tests/` (tres archivos, uno por bloque) y el ajuste de `test_acceso.py`.
+  - Documentación: `docs/operacion/respaldo.md` (descarga desde la pantalla), `mantencion-diaria.md` (cómo leer la «última mantención») y `despliegue.md` (fila de la etiqueta).
+  - **No toca** `models.py`, migraciones, `settings.py`, `requirements.txt`, estáticos ni `PedidosApp/`. Si hiciera falta uno de ellos, se detiene y se consulta.
+
+## Objetivo
+
+Que la pantalla de la base de datos **diga la verdad con datos que ya son confiables**: cuánto disco queda, cuál es de verdad el último respaldo y si la mantención está corriendo, cuánto crece la base mes a mes; que el desarrollador pueda **ver cuántos pedidos duplicados hubo en el pasado** sin tocar ninguno; y que pueda **descargar un respaldo que ya existe** sin generar otro (cada clic que genera uno empuja la rotación).
+
+## Cómo se lee este documento
+
+Cada dato lleva su origen: **[código]** (leído el 2026-12-05), **[documento]** (otro archivo de `_planificacion/` o `docs/`), **[consola]** (medido y pegado por el desarrollador en un documento: es lo único «medido» que hay; yo no medí nada), **[dicho]** (lo afirma el desarrollador en el chat), **[inferido]** (deducción mía, por confirmar) o **[cálculo mío]**. Lo que **propongo** y no está decidido lo digo así. Los ejemplos de «Qué se aprende» **no son código del proyecto**.
+
+## Qué pasa hoy (evidencia)
+
+### E1. «Último respaldo» se calcula por fecha de modificación, en tres lugares, y miente de cuatro maneras
+
+| Lugar | Qué hace [código] |
+| :---- | :---------------- |
+| `dashboard`, `views.py:95-106` (tarjeta «Seguridad MySQL BD») | Toma todo `*.sql` de `backups/` (`f.endswith('.sql')`), elige `max(..., key=os.path.getmtime)` y muestra `datetime.fromtimestamp(mtime)` |
+| `estadisticas_bd`, `views.py:1448-1463` | Lo mismo, y además **fija el texto «Copia de seguridad exitosa»** si existe cualquier `.sql` (`views.py:1463`) |
+| `respaldar_bd`, `views.py:1275-1292` | Lista todo `*.sql` con `entry.stat().st_mtime`, ordena por esa fecha y pone en «Estado» un «Disponible» fijo (`respaldar_bd.html:113-118`) |
+
+Frente a lo que ya decidió y desplegó la 06-03 (P1: la fecha y hora **del nombre**; P2: lo que no reconoce ni cuenta ni borra; P3: los vacíos no cuentan), las pantallas hacen lo contrario [código]:
+
+1. **Un archivo copiado o tocado cambia su fecha de modificación** (por ejemplo, al subirlo desde la pestaña Files de PythonAnywhere): el «último respaldo» pasa a ser ese, no el más reciente [inferido por lectura; la prueba A1 lo confirma al fallar].
+2. **`emergencia_…sql` cuenta como último respaldo**, aunque la marca del corte (`hay_respaldo_desde`) y la rotación ya lo ignoran [código: `mantencion.py:95-110`, `utils.py:283-314`].
+3. **Un `.sql` de 0 bytes cuenta como «Copia de seguridad exitosa»**: el servidor no mira el tamaño (`views.py:1454-1463`). `generar_respaldo_mysql` borra los vacíos que él mismo crea, pero uno hecho a mano o copiado a medias no.
+4. **La zona horaria depende del proceso:** `fromtimestamp` usa la del proceso. En el servidor es la de Chile [inferido: Django fija `TZ` con `TIME_ZONE = 'America/Santiago'`, `settings.py:243`]; en el PC del desarrollador es la del PC.
+
+**No hay evidencia de que alguno de los cuatro haya ocurrido en producción** [no medido; no pude ver `backups/`]. Son defectos de diseño, no incidentes.
+
+### E2. El crecimiento «30 registros atrás» está desfasado y rotulado como «30 días»
+
+- `views.py:1475-1491`: `historial[count - 30]`. Con el último registro en el índice `count - 1`, el índice `count - 30` está **29 registros atrás**, no 30 [código; la cuenta es mía y la prueba A8 la fija].
+- La plantilla lo rotula «Crecimiento (30 días)» (`estadisticas_bd.html:53`). Solo equivale a días si hay **una fila por día**, y no siempre la hay: un día sin visita al panel no deja fila (RDA-026), y antes de la 06-01 había 187 filas en 121 días y una cobertura del 47 % [documento: AUD-03-003]. Hoy hay 146 filas en 146 días de Chile [consola: 2026-12-05], pero ese conteo no dice si los días son consecutivos.
+- Con 30 filas o menos compara contra la primera y **sigue rotulando «30 días»**; con `peso_anterior == 0` devuelve un **100 % inventado** (`views.py:1480-1483`).
+
+### E3. El gráfico dibuja 6 filas, no meses
+
+- `views.py:1500-1558`: `historial.order_by('-fecha_registro')[:6][::-1]`, etiquetas `%d %b`; la plantilla lo dice: «Últimos 6 registros» (`estadisticas_bd.html:88-89`). El alcance de la épica pide **crecimiento mensual**.
+- El eje parte de 0 con techo `max × 1,2` (`views.py:1513`): con una base de ≈ 2,2 a 2,5 unidades y variaciones de centésimas, la línea sale casi plana [inferido; AUD-03-003 ya lo describe con datos de antes del 2026-12].
+- El SVG no tiene texto alternativo ni tabla equivalente; el `preserveAspectRatio="none"` deforma los círculos (`estadisticas_bd.html:100`) [código]. `AGENTS.md`, regla 8.17, exige contraste y foco; **no medí el contraste de lo que hay**.
+- **La unidad miente un poco:** `tamano_mb` se calcula dividiendo por `1024 * 1024` (`utils.py:433`), o sea **MiB**, y la pantalla lo rotula «MB» (`estadisticas_bd.html:44`). La 06-03 ya aprendió que el panel de PythonAnywhere rotula «MB» y cuenta MiB; aquí es la propia aplicación.
+
+### E4. Textos que la 06-03 dejó viejos o que no son verdad
+
+- **`respaldar_bd.html:131`: «Se conservan automáticamente los últimos 5 archivos.»** Es falso desde `v6.3-gestion-disco` (rotación en dos cajones: hasta ≈ 12). La búsqueda de texto que exigía el criterio de la 06-03 buscaba «solo los 5 más recientes» y no encontró esta frase [código; la búsqueda de hoy en `pedidos/` la ubica en esa línea].
+- `estadisticas_bd.html:12` («Database Monitoring Dashboard») está en inglés (`AGENTS.md`, regla 7.1). `estadisticas_bd.html:26` («Servidor Online», con un punto verde que parpadea) y `:28` («MySQL 8.0») son **texto fijo**: nada comprueba que el servidor esté en línea [código].
+
+### E5. Lo que el desarrollador necesita y la pantalla no entrega
+
+- **El disco:** `medir_disco()` existe desde la 06-03 y nada en pantalla la consume. La orden solo corre desde una consola [código: `disco.py`, `medir_disco.py`].
+- **La mantención:** no hay forma de ver desde la aplicación que corrió. La prueba que fijó la RDA-026 es la fila de `HistorialBD` del día [documento: RDA-026, actualización del 2026-12-05] y hoy solo se ve con un conteo en consola [documento: `mantencion-diaria.md`, línea 107: «El hueco entre respaldos se verá en la pantalla de la 06-04»].
+- **Descargar un respaldo que ya existe:** `generar_respaldo_bd` solo genera uno **nuevo** y lo entrega (`views.py:1302-1314`). Para bajar uno existente hay que usar la pestaña Files de PythonAnywhere [documento: `respaldo.md`, sección 2, opción B]. **Caso real:** el día 0 de la 06-03 el desarrollador «quiso descargar y generó otro» (botón web, 19:09:23), y esa rotación borró el `04-12_12-21-17` [consola: evidencia-06-03, D].
+- **El origen del respaldo:** `respaldar_bd` no distingue el de la mantención del manual. El dato existe: el evento `respaldo_generado` con `usuario` nulo y «Origen: mantencion_diaria» en el resumen (`mantencion.py:147-148`), o con usuario si lo hizo el botón (`views.py:1308`) [código; confirmado en producción el día 0 de la 06-03: el forzado con usuario `None`, el del botón con usuario 1, [consola]].
+
+### E6. Duplicados: qué dato hay y qué no
+
+- `Pedido` **no tiene** campo de fecha de creación. `fecha_solicitud = DateTimeField(default=timezone.now)` (`models.py:57`) **no está en `PedidoForm`** (`forms.py:102`: `exclude = ['fecha_solicitud', ...]`): se fija al crear por los tres caminos (`crear_pedido`, `duplicar_pedido`, `convertir_a_pedido`) y la edición no la cambia. **Solo el admin podría editarla**: `PedidoAdmin` (`admin.py:15-21`) no la declara de solo lectura [código]. El admin de pedidos tuvo 0 peticiones en la medición de la 05-00 [documento: registro]. Por eso la propongo como el instante de creación (P13).
+- **El caso que originó el hallazgo:** el 2026-10-27, dos `POST /pedidos/nuevo/` con menos de 0,3 s entre ambos crearon los pedidos 916 y 917, y **el cliente borró el 917** [documento: AUD-04-001]. Un duplicado ya borrado no deja rastro en `Pedido`: **el conteo que entregue la consulta es un piso**, no la cifra del problema. El cliente dice que le pasa «2 o 3 veces» [documento: AUD-04-001].
+- **Lo ya medido hacia adelante:** la 00-07 midió `segundos_repetidos=0` en 12 de 13 días después del 2026-11-04 (el 2026-11-08 salió sin registro) y la lectura anticipada de la 03-05 reportó `grupos_repetidos=0` [documento: evidencia-00-07; registro, entrada del 2026-11-18; no vi las salidas, solo lo que resumen esos documentos]. **Lo que falta** es la mirada hacia atrás: «¿hubo duplicados en días anteriores?» [documento: registro, sección 3].
+- **Falsos positivos posibles, por código:** `duplicar_pedido` (14-02) crea un pedido con el **mismo cliente y los mismos ítems** que el original (`views.py:552-566`): no cae en la ventana de 60 s salvo que el usuario duplique dos veces seguidas o duplique un pedido recién creado, y en ambos casos **sí** sería un duplicado. `convertir_a_pedido` no puede duplicar: bloquea la cotización y una aceptada vuelve a su detalle (`views.py:1044-1048`).
+
+### E7. Cómo se ve el módulo a hoy [documento: 05-00, 06-03]
+
+- `estadisticas_bd` hace 5 consultas propias (`exists`, `last`, `count`, `historial[count-30]` o `first`, y las 6 filas) [código; **el total medido de la página no consta**: la 05-00 midió siete pantallas y esta no estaba entre ellas].
+- `respaldar_bd` hace 4 `COUNT` (`views.py:1264-1269`) [código].
+
+## Alcance
+
+Tres bloques, **un solo despliegue** (D1). Cada bloque tiene sus pruebas y su retroceso.
+
+### Bloque A · La pantalla «Estadísticas»
+
+1. **Disco** (P7): la función de `pedidos/disco.py`, sin recalcular nada: uso estimado frente a 512 MiB, nivel (normal, amarillo desde 70 %, rojo desde 85 %), desglose (`backups/`, `media/` y `referencias`, base fija) y el aviso de que **el nivel solo vale en producción**.
+2. **Último respaldo** (P1, P3) por la fecha del nombre, con **alerta si pasan más de 16 días**, y el corte vigente.
+3. **Última mantención** (P4) desde `HistorialBD`, con los días sin fila.
+4. **Filas por tabla** (P5) y **crecimiento mensual de la base** con un gráfico mes a mes (P6), en MiB.
+5. La tarjeta del panel usa el mismo «último respaldo» (P2).
+6. Textos en español, sin afirmaciones falsas (P14).
+
+### Bloque B · Duplicados históricos (solo lectura)
+
+La orden `python manage.py contar_duplicados` (P12, P13): cuenta, no borra. Se ensaya primero en la réplica y después la corre el desarrollador en producción.
+
+### Bloque C · Lista de respaldos con descarga
+
+La pantalla de respaldos lista cada `.sql` con fecha del nombre, tamaño, **origen** (P9), **lugar en la rotación** (P8) y, para los reconocidos, un enlace de **descarga** (P10). Corrige el pie «últimos 5 archivos».
+
+## Excepción a la RDA-007
+
+La RDA-007 manda «un despliegue, un propósito». **D1** (dicha por el desarrollador el 2026-12-05) junta tres bloques en un solo despliegue. Se declara aquí como excepción consciente. Lo que la hace tolerable:
+
+- Los tres bloques son **de solo lectura** (ninguno escribe en la base ni borra un archivo) y comparten el mismo propósito: «ver y bajar lo que hay en el módulo de la base».
+- Cada bloque llega en **su propio commit** (P15), de modo que un retroceso parcial es un `git revert` de ese commit más un despliegue nuevo, y no un retroceso de todo.
+- El bloque más delicado, la descarga (C), es el último en escribirse y el que tiene más pruebas de borde.
+- **Costo:** si algo falla en el día 0, el retroceso total (`v6.3-gestion-disco`) quita también lo que sí funciona. Es la contrapartida que D1 acepta.
+
+La excepción debería quedar escrita en una RDA (propuesta de texto en la bitácora de redacción); no la creé.
+
+## Decisiones (D1 a D4, dichas por el desarrollador el 2026-12-05)
+
+No hay opciones tachadas: las dijo en el chat y yo no tengo las alternativas que descartó.
+
+| # | Decisión | Qué deja abierto |
+| :- | :------- | :--------------- |
+| D1 | **Una sola iteración con tres bloques:** A) pantalla (disco, última mantención, respaldos, tablas, crecimiento); B) consulta de duplicados históricos de solo lectura; C) lista de respaldos con descarga. Un despliegue. Cada bloque con sus pruebas y su retroceso; el despliegue es uno solo (RDA-007) y **declara la excepción** | Cómo se parte en commits (P15) |
+| D2 | **Duplicado = mismo cliente + mismos ítems (producto y cantidad) + creados con hasta 60 s de diferencia.** Solo cuenta; nunca borra. La evidencia lleva conteos, nunca datos de clientes. **Borrar es con confirmación del cliente, caso por caso, y queda fuera** | Qué instante usar, cómo encadenar, qué hacer con los vacíos (P13) |
+| D3 | **Descarga:** solo superusuario, nombre validado contra el patrón `respaldo_dd-mm-aaaa_HH-MM-SS.sql`, sin rutas, GET que no escribe | Si el de emergencia entra al patrón (**P11**); cómo se valida (P10) |
+| D4 | La 06-04 va **antes** que la 06-05 | Nada |
+
+## Puntos de diseño (propuesta del agente)
+
+Ninguno cambia lo decidido salvo donde lo digo. **Solo P11 pide decisión.** Los demás se aceptan o se corrigen al confirmar la iteración.
+
+| # | Punto | Propuesta | Por qué | ¿Decide el desarrollador? |
+| :- | :---- | :-------- | :------ | :------------------------ |
+| P1 | Qué es «el último respaldo» | **Una sola función** (`ultimo_respaldo`) que usa `listar_respaldos` y `momento_del_respaldo` de la 06-03: el reconocido (`respaldo_dd-mm-aaaa_HH-MM-SS.sql`) **no vacío** de mayor fecha y hora **del nombre**. `emergencia_` y los nombres no reconocidos no cuentan. La pantalla muestra esa fecha y hora, nunca la de modificación. **Se retira «Copia de seguridad exitosa»**: la aplicación no valida el contenido (eso lo hace `verificar_respaldo.py`, del protocolo); el texto dice «Último respaldo reconocido» y, si no hay, «Sin respaldos reconocidos» | Es la misma regla que ya usan la marca del corte y la rotación (P1 a P3 de la 06-03): dos respuestas distintas a «¿cuál es el último?» son peor que una. Resuelve E1 | No |
+| P2 | La tarjeta del panel | `dashboard` (`views.py:95-106`) usa la misma función. Sin consultas nuevas: reemplaza un `listdir` y un `getmtime` por `listar_respaldos`. Si prefieres no tocar el panel, se quita este punto | Si solo cambia `estadisticas_bd`, la app mostraría dos «últimos respaldos» distintos. Cuesta tres líneas y una prueba. **Toca una pantalla que D1 no nombra** | No |
+| P3 | La alerta de 16 días | `(hoy − fecha del nombre).days > 16`, con `hoy = timezone.localdate()`. Constante `DIAS_ALERTA_RESPALDO = 16`. Sin respaldos reconocidos: alerta también. **Además, una línea fija:** «Corte vigente: dd-mm-aaaa, con respaldo / sin respaldo (se pone al día en la próxima visita al panel)», con la misma lógica de `hay_respaldo_desde` | Pedido por el desarrollador. **Aviso de cálculo:** entre el 15 y el 1 siguiente hay 17 días en los meses de 31 días (enero, marzo, mayo, julio, agosto, octubre y diciembre) [cálculo mío], así que la **mañana del día 1, antes de la primera visita al panel**, la alerta saldría encendida sin que nada haya fallado. La línea del corte lo explica. El umbral queda como se pidió | No |
+| P4 | Última mantención | La fila más reciente de `HistorialBD`, en hora de Chile (`timezone.localtime`), con «hace N días» (por día de Chile). **Días sin fila:** de los últimos 30 días de Chile, sin contar hoy y sin contar los anteriores a la primera fila, cuántos no tienen fila. Una consulta con rango explícito de instantes (regla 8.6), conteo en Python. El texto dice: «Un día sin fila significa que nadie abrió el panel ese día; no es un fallo». **Sin color de alerta**: la 06-02 (D5 = A) decidió no avisar y dejar el hueco visible aquí | La prueba de que la mantención corre es la fila (RDA-026). La hora de la fila es la del **inicio** de la mantención (el paso `metricas` es el primero), no su duración. **Límite honesto:** la fila prueba que la mantención empezó, no que la purga y el respaldo terminaron bien; el respaldo se vigila con P3, la purga **no tiene señal** (propuesta en la bitácora) | No |
+| P5 | Filas por tabla | Los cuatro totales de la **última fila de `HistorialBD`** (pedidos, clientes, cotizaciones, productos) y «de qué día son». **Cero consultas** extra: salen de la misma fila de P4. Pagos, ítems y eventos no entran: cada uno exigiría un `COUNT` más o una columna nueva (migración) | La orden diaria ya dejó esos datos; recalcularlos con `COUNT` en vivo es el defecto que AUD-03-003 describe al revés. Cada tabla extra cuesta una consulta por visita | No |
+| P6 | Crecimiento mensual y gráfico | Una consulta (`fecha_registro >= inicio del día de hace 400 días`, ≤ ≈ 400 filas) y agrupación **en Python por mes de Chile** (nada de `TruncMonth`: regla 8.6). El tamaño de cada mes es **el último registro del mes**. KPI: «Crecimiento del mes» = tamaño actual menos el último registro del mes anterior (MiB y %); sin mes anterior o con base 0: «sin datos para comparar» (hoy muestra 0 % o un 100 % inventado). Gráfico: **barras por mes, hasta 12**, SVG del servidor sin librerías, con `role="img"`, `<title>` y **una tabla con los mismos valores**; el mes en curso, marcado «parcial». **Unidad MiB**: la cifra ya es MiB (`utils.py:433`); no se cambia el modelo (el `help_text` de `HistorialBD.tamano_mb` dice «Megabytes»: corregirlo es una migración Clase 1, fuera de alcance) | Cierra E2 y E3 y es lo que pide el alcance de la épica. **El disco** (`backups/`, `media/`) **no tiene historial** y D2 de la 06-03 prohíbe tabla o evento para crearlo: el «crecimiento mensual» del disco **no se puede mostrar**; lo más cercano es el tamaño de cada respaldo en la lista (P8), que sigue al de la base | No |
+| P7 | El disco en la pantalla | La vista llama `disco.medir_disco(incluir_base=False)` (**no recalcula nada**; evita la lectura de `information_schema`, porque el tamaño de la base ya sale de P5/P6). Muestra: barra con el porcentaje, el nivel **con texto e ícono** (no solo color), MiB usados de 512, desglose y `segundos`. Si `nivel` es `None`: «Medición incompleta, sin nivel»; si `base_fija` es `None`: «sin base fija». **Aviso siempre visible:** «La base fija es la de producción: fuera de producción el porcentaje y el nivel no describen ningún disco real»; con `settings.DEBUG` verdadero, un aviso reforzado. **No recorre nada a mano y no captura excepciones inesperadas** (un error de programa da 500 con traza, como manda la regla 8.4: la medición ya absorbe sus fallos esperados y vuelve «incompleta») | D5 de la 06-03: la pantalla es de esta iteración. Costo en la petición y qué hacer si falla: ver «El costo del disco en la petición» | No |
+| P8 | Lista de respaldos | Orden por **fecha del nombre** (de más a menos reciente); los no reconocidos y `emergencia_` al final. Columnas: archivo, fecha del respaldo (la del nombre), tamaño en MiB, **origen** (P9), **«Rotación»** (reemplaza al «Disponible» fijo: «Cajón 1», «Protegido por el corte del dd-mm-aaaa», «Se borraría en la próxima rotación», «Fuera de la rotación») y descarga. Usa `clasificar_respaldos`, la función pura de la 06-03. **Se corrige el pie «últimos 5 archivos»** | Mostrar qué se borrará es lo que hace útil la descarga: si un archivo «se borraría», conviene bajarlo. Es la vista previa que ya imprime `medir_disco` (P9 de la 06-03), no lógica nueva. **Si no quieres la columna «Rotación», se deja el «Disponible» y se corrige solo el pie** | No |
+| P9 | Origen del respaldo | Una consulta a `RegistroEvento` (`tipo='respaldo_generado'`, `momento >= hace 400 días`; `values_list('resumen', 'usuario_id')`) y se busca el nombre del archivo en cada `resumen`. **Usuario nulo → «Mantención diaria»** (como dijo el desarrollador); con usuario → «Manual»; sin evento → «Sin registro de origen». Sin consultas por fila | El inventario de eventos no cambia (RDA-008). **Tres límites que la pantalla debe decir o las pruebas fijar:** (a) «Mantención diaria» incluye también la orden manual `mantencion_diaria` y `--forzar-respaldo`: el evento no los distingue; (b) `usuario` es `SET_NULL` (`models.py:348`): un respaldo hecho por un usuario que se borró después se leería «Mantención diaria»; (c) un evento perdido (`registrar_evento` absorbe sus errores) o purgado (365 días) deja «Sin registro de origen». No se agrega una marca de texto al resumen para evitar (b): acoplaría la pantalla a una frase | No |
+| P10 | La descarga | Ruta `GET base_datos/respaldar_bd/descargar/<nombre>/` (nombre `descargar_respaldo_bd`), `@login_required`, `@user_passes_test(es_superusuario)` y solo GET y HEAD. **Doble guarda, en este orden:** (1) el nombre pasa `re.fullmatch` con el patrón **ASCII estricto** y una fecha y hora reales; (2) **ese nombre debe estar entre los archivos regulares que devuelve `listar_respaldos`** y la ruta se arma con el nombre **del listado**, no con el texto recibido. Todo fallo, incluido un archivo que desaparece entre el listado y la apertura (`FileNotFoundError`), responde **el mismo 404**. `FileResponse(..., as_attachment=True)` (streaming), `Cache-Control: no-store` y una línea `INFO` con el nombre y `extra={'request': request}` (método, ruta y usuario). **Sin evento y sin escribir nada** (D3). **Se endurece `_NOMBRE_DE_RESPALDO`** con `re.ASCII` y `fullmatch`, con su prueba primero | El patrón de la 06-03 usa `\d` y `$`: en cadenas de texto `\d` acepta dígitos de otros alfabetos y `$` acepta un salto de línea final [inferido de Python; la prueba C6 lo confirma al fallar]. Para rotar es inocuo; para entregar un archivo **no basta**. La doble guarda hace que, aunque el patrón tuviera un hueco, nunca se abra un nombre que no esté ya en `backups/` | No |
+| **P11** | **El respaldo de emergencia y la descarga** | **Propuesta: ampliar el patrón a `(respaldo\|emergencia)_dd-mm-aaaa_HH-MM-SS.sql`** (mismo rigor, mismas dos guardas). **Si no se amplía (D3 literal), `emergencia_…` no tiene enlace y AUD-02-024 («sin enlace de descarga») sigue abierto** | El de emergencia es la copia previa a una restauración [documento: 04-04, D5]: justo el que más importa bajar antes de que el siguiente lo reemplace (se conserva solo el último). Tiene los mismos datos personales que cualquier otro volcado (RDA-002), así que no suma riesgo. **Cambia D3**, por eso decides tú | **Sí** |
+| P12 | Dónde corre la consulta de duplicados | **Una orden de gestión de solo lectura, no la pantalla** (`contar_duplicados`, lógica en `pedidos/duplicados.py`). Imprime conteos con punto de miles y coma decimal, sin `print` (usa `self.stdout`). **Sin nombres, resúmenes ni montos.** Con `--ids` agrega, para el desarrollador, los **números de pedido** de cada grupo y su fecha, para buscarlos en la app | Es un conteo histórico que se corre una vez y a veces: dentro de una petición con un solo worker sería una operación que crece con la tabla (regla 8.10) sin beneficio. D2 pide que la evidencia lleve conteos; los números de pedido no son datos de clientes, pero **se quedan en la consola del desarrollador**. Si lo quieres también en pantalla, el costo cambia y se rediseña | No |
+| P13 | Qué es exactamente «duplicado» (afina D2, no la cambia) | **Instante:** `fecha_solicitud` (E6). **Firma:** cliente más el **multiconjunto** de `(producto, cantidad)` de sus ítems (se ignoran el orden y el precio unitario; las cantidades se comparan como `Decimal`, regla 8.13). **Grupo:** pedidos de la misma firma, ordenados por fecha, donde la diferencia entre **consecutivos** es ≤ 60 s (**inclusive**: «hasta 60 s»); una cadena de tres a 40 s cada uno es un grupo de 3. **Cuenta:** grupos, pedidos en grupos y **sobrantes** (pedidos menos grupos). **Desglose informativo, sin cambiar el conteo:** grupos de 2 y de 3 o más; diferencia máxima ≤ 5 s y ≤ 60 s; **sin ítems** (la firma vacía es débil: dos pedidos sin ítems del mismo cliente en 60 s igualan trivialmente); con el mismo `resumen_pedido`; con el mismo `valor_venta`; por **mes de Chile** del primer pedido del grupo | La definición de D2 deja huecos: ¿entre consecutivos o desde el primero?, ¿qué pasa con la firma vacía?, ¿qué instante? El desglose deja que el desarrollador y el cliente vean cuántos son claramente un doble envío (mismo resumen, pocos segundos) y cuántos son dudosos, **sin que yo decida por ellos qué es un duplicado**. **Límites:** (a) los duplicados ya borrados no aparecen (E6); (b) un pedido cuyos ítems se editaron después tiene otra firma; (c) la fecha se podría haber editado desde el admin | No |
+| P14 | Textos de la pantalla | Título «Estadísticas de la base de datos»; se **retira «Servidor Online»** y el punto que parpadea (nada lo comprueba); «MySQL 8.0» se puede dejar como dato de la versión; todo en MiB; trato de tú, frases cortas y botones que dicen lo que hacen (`DESIGN.md`, sección 10). Un pie fijo dice qué mide la pantalla y qué no: el disco es estimado, la base MySQL no cuenta contra la cuota (V1), el nivel solo vale en producción y las cifras del día son las de la última mantención | Cierra E4. Afirmar algo que nadie comprueba es peor que no decir nada | No |
+| P15 | Orden de trabajo y commits | **B, luego A, luego C**, un commit por bloque (el desarrollador los hace; propongo un mensaje por bloque en la bitácora). **Un solo despliegue y una sola etiqueta.** B va primero porque es independiente y permite correr la réplica pronto; C va último porque es lo más delicado | Hace real el «retroceso por bloque» de D1 y deja la descarga con la revisión más fresca | No |
+| P16 | Cómo se mide el costo de las dos pantallas | Prueba con `CaptureQueriesContext` **escrita antes** y registrada en la bitácora (antes y después, regla 8.12). Meta de consultas propias: `estadisticas_bd` de **5 a 1** (toda `HistorialBD` sale de una sola consulta); `respaldar_bd` de **4 a 5** (las 4 de conteo más la de eventos); `dashboard` **sin cambio**. El tiempo de la petición no se mide en pruebas (frágil): se lee el día 0 | Regla 8.12. Menos consultas en la pantalla que más se mira de las dos; una más en la de respaldos, por el origen | No |
+
+## El costo del disco en la petición (regla 8.10)
+
+La regla 8.10 prohíbe operaciones lentas dentro de una petición. La medición del disco recorre `backups/` y `media/`, así que corresponde **medirla y justificarla**, no suponerla.
+
+| Dato | Valor | Origen |
+| :--- | :---- | :----- |
+| `medir_disco` en producción, 11 corridas (consola, **no dentro de una petición**) | **0,047 a 0,363 s**, todas completas | [consola: evidencia-06-03, C] |
+| `medir_disco` en la réplica, 11 corridas (sin `media/`) | 0,155 s en frío; 0,012 a 0,014 s en caliente | [consola: iteración 06-03, «Fase 2»] |
+| Tope de la medición | **2,0 s**; la peor corrida de producción es 5,5 veces menor | [código: `disco.py:65`; derivado: 2,0 / 0,363] |
+| Archivos recorridos el 2026-12-05 | `backups/`: 5 respaldos y un `.gitkeep`; `media/`: 10 archivos | [consola: iteración 06-03] |
+| Crecimiento del trabajo | `backups/` hasta ≈ 12 archivos de ≈ 1,6 MB; `media/` **sin tope total** (5 MiB por imagen, `limite_acceso.py:36`) | [documento: RDA-027, 06-03] |
+| Costo de la **petición completa** (consultas, plantilla, medición) | **No consta.** Nunca se midió una petición de esta pantalla | [no medido] |
+
+**Por qué se acepta medir en la pantalla** (propuesta): la ve solo un superusuario, una o pocas veces al día; no es el panel (que corre la mantención); la medición tiene tope y, si lo pasa, **no declara nivel** y la página sigue cargando; y el peor tiempo medido está lejos del tope. **Lo que no tengo** es el tiempo dentro de la petición.
+
+**Cómo se mide el día 0 sin logs:** la pantalla muestra `segundos` de la medición (ya existe en `MedicionDisco`) y el desarrollador lee el tiempo total de la petición en la pestaña Red del navegador, cinco aperturas.
+
+**Umbral:** lo fija el desarrollador tras esas cinco aperturas (`PENDIENTE_DESARROLLADOR`, como el tope y el umbral de la 06-02 y la 06-03). **Propuesta:** la medición, hasta 1,0 s (la mitad del tope y casi tres veces la peor corrida de consola).
+
+**Qué hacer si falla** (escalera; cada peldaño es un cambio nuevo y exige su propio despliegue, fuera de esta iteración salvo que falle el día 0):
+
+1. **La medición sale «incompleta» una vez:** la pantalla ya lo dice y no declara nivel. Se repite; no se retrocede.
+2. **Pasa el umbral o sale incompleta de forma repetida:** guardar la **última medición completa** en la caché `default` (`LocMemCache`, ya configurada en `settings.py:283-286`, sin tocar la configuración) durante unos minutos y mostrar «medido hace N min». La caché se vacía con cada recarga o hibernación de la web app (`settings.py:280-282`).
+3. **Sigue lenta:** la pantalla deja de medir al cargar y ofrece un botón «Medir ahora» por POST (lectura, sin escribir).
+4. **Peor caso:** se quita el bloque del disco de la pantalla y `medir_disco` queda solo en consola, como hoy (retroceso del bloque A en esa parte).
+
+El resto de los bloques no depende de la medición.
+
+## La consulta de duplicados en detalle (bloque B)
+
+- **Lectura:** dos consultas, sin consulta por fila (regla 8.12). (1) `Pedido.objects.order_by('cliente_id', 'fecha_solicitud').values_list('id', 'cliente_id', 'fecha_solicitud', 'resumen_pedido', 'valor_venta')`; con ≈ 1.100 pedidos [documento: 1.049 el 2026-11-30; el pedido #1104 el 2026-12-01] son unos miles de filas. (2) Los ítems **solo de los pedidos candidatos** (los que tienen otro del mismo cliente a ≤ 60 s): `ItemPedido.objects.filter(pedido_id__in=…).values_list('pedido_id', 'producto_id', 'cantidad')`. La agrupación y los desgloses se hacen en Python.
+- **Fechas:** el mes del desglose se saca con `timezone.localtime` en Python, sin `TruncMonth` ni `__month` (regla 8.6).
+- **Salida de ejemplo (formato, no datos):**
+
+  ```
+  Duplicados históricos (solo lectura; no se borra nada)
+  Pedidos revisados: N
+  Grupos de duplicados: G · pedidos en grupos: P · sobrantes: S
+    de 2 pedidos: …   de 3 o más: …
+    diferencia máxima ≤ 5 s: …   ≤ 60 s: …
+    sin ítems (firma vacía): …
+    con el mismo resumen: …   con el mismo valor de venta: …
+  Por mes de Chile: AAAA-MM: n grupos …
+  Es un piso: los duplicados que ya se borraron no aparecen.
+  ```
+
+- **Costo y CPU:** se cronometra en la réplica (≥ 10 corridas) y en producción con `time`; la consola cuenta contra los 100 s de CPU diarios [documento: `AGENTS.md`, sección 4]. **No hay cifra: no la invento.**
+- **No borra:** la orden no importa `delete`, no abre transacción de escritura y una prueba cuenta las filas de todas las tablas antes y después.
+- **Qué se hace con lo encontrado:** **nada en esta iteración** (D2). El desarrollador lleva los números al cliente y el cliente confirma caso por caso; borrar un pedido con pagos exige la confirmación reforzada de la 04-10 y es otro trabajo.
+
+## La descarga en detalle (bloque C)
+
+Pruebas de borde obligatorias (ver C6 a C9): `../`, `..%2F`, `%2e%2e`, ruta absoluta, nombre con `%00`, con salto de línea final, con dígitos de otro alfabeto, en mayúsculas, con doble extensión (`.sql.parcial`, `.sql.gz`), con fecha imposible (`31-02`), sin hora, con espacios, muy largo, `.gitkeep`, `tmp`, un directorio con nombre de respaldo y un enlace simbólico con nombre válido (omitida en Windows, como en la 06-03).
+
+**Riesgos propios de entregar volcados** (RDA-002: traen nombres, teléfonos y montos de clientes reales):
+
+1. **Quien tenga una sesión de superusuario puede bajar todos los volcados**, no solo uno nuevo. Hoy ya puede generar y bajar uno (`generar_respaldo_bd`), así que el riesgo **nuevo** es el acceso a los **antiguos**, que pueden contener datos que después se borraron. [inferido]
+2. **No quedará rastro de quién descargó.** D3 pide «GET que no escribe» y RDA-008 cierra el inventario de eventos; un evento nuevo exige migración Clase 1 y estimar de nuevo el crecimiento. La línea `INFO` es **complementaria**: los logs de PythonAnywhere no son prueba fiable (RDA-026, actualización). Quien pregunte «¿quién bajó este volcado?» no tendrá respuesta. **Se anota como aviso, no se corrige aquí.**
+3. **El archivo cae en `Descargas`.** El protocolo de `respaldo.md` (sección 2) dice dónde guardarlo y que no se deje ahí; la documentación de la descarga repite esa regla.
+4. **No sé cuántos superusuarios hay** [no consta]. El día 0 el desarrollador confirma el conteo (un número, sin nombres).
+5. **Un solo worker:** una descarga lenta (conexión lenta) lo retiene mientras dura. El volcado es de ≈ 1,6 MB [documento: respaldo.md] y la plataforma probablemente lo almacena antes de entregarlo [inferido, no verificado]. El día 0 se mide el tiempo de una descarga.
+6. **Cabeceras:** `Cache-Control: no-store` evita copias en cachés intermedias. No verifiqué las cabeceras que hoy emite producción (`SECURE_CONTENT_TYPE_NOSNIFF`, HSTS): el registro dice que **no constaban** HSTS ni `X-Frame-Options` el 2026-11-27 [documento].
+
+## Pruebas esperadas (regla 15: se escriben antes y fallan con el código actual)
+
+Ninguna ejecuta `mysqldump`. Los archivos de prueba son nombres con contenido corto en una carpeta temporal; la hora se congela con `ayudas.congelar_hora` o se pasa `hoy`; las filas salen de las factorías de `pedidos/tests/factorias.py`. Línea base: **751 pruebas, `OK`** (1 omitida) [consola: evidencia-06-03, A]; se confirma al empezar. Marco **[falla hoy]** donde la prueba falla con el código actual, y **[nueva]** donde el módulo no existe todavía.
+
+**Bloque B, `test_duplicados.py` [nueva todas: el módulo y la orden no existen]:**
+
+1. B1. Mismo cliente, mismos ítems, 10 s de diferencia: 1 grupo, 2 pedidos, 1 sobrante.
+2. B2. **Borde de 60 s:** exactamente 60,000 s entra; 60,000001 s no.
+3. B3. No cuentan: otro cliente, otro producto, otra cantidad (`2` y `2,00` son iguales; `2` y `3` no). Sí cuentan: ítems en otro orden y otro precio unitario.
+4. B4. **Cadena:** tres pedidos a 40 s y 40 s son un grupo de 3 (2 sobrantes); a 40 s y 70 s, un grupo de 2 y un pedido suelto.
+5. B5. **Sin ítems:** dos pedidos sin ítems del mismo cliente a 20 s entran en el conteo pero también en «sin ítems (firma vacía)».
+6. B6. Desgloses: mismo resumen, mismo valor, ≤ 5 s y ≤ 60 s, grupos de 2 y de 3 o más.
+7. B7. **Mes de Chile:** un grupo con su primer pedido el 2026-12-01 02:30 UTC (= 30-11 23:30 de Chile) cuenta en **noviembre**.
+8. B8. El orden usa `fecha_solicitud`, no el `id` (ids crecientes con fechas desordenadas).
+9. B9. **Solo lectura:** el conteo de filas de `Pedido`, `ItemPedido`, `Pago`, `Cliente`, `RegistroEvento` y `HistorialBD` es igual antes y después; no se llama a `registrar_evento`; `makemigrations --check --dry-run` sin cambios.
+10. B10. **Consultas constantes:** el número de consultas es el mismo con 10 y con 200 pedidos (regla 8.12).
+11. B11. Salida: puntos de miles, sin `print`; **no contiene** nombres de clientes, resúmenes ni montos; sin `--ids` no imprime números de pedido; con `--ids` imprime números y fechas, sin nombres.
+12. B12. Sin pedidos y con un solo pedido: ceros, sin error.
+
+**Bloque A, `test_pantalla_bd.py`:**
+
+13. A1. **[falla hoy]** `respaldo_01-12-2026_…` con fecha de modificación **posterior** a `respaldo_04-12-2026_…`: la pantalla y la tarjeta del panel muestran el del 04-12.
+14. A2. **[falla hoy]** `emergencia_…` más nuevo, un `.sql` vacío y `medicion_…sql` no cuentan; sin respaldos reconocidos dice «Sin respaldos reconocidos» y no «Copia de seguridad exitosa».
+15. A3. **Alerta:** hoy = fecha + 16 días no alerta; + 17 sí. Cambio de mes y de año. A las 22:00 de Chile del día 31 (01:00 UTC del 1) usa el día de Chile.
+16. A4. Línea del corte vigente: con y sin respaldo igual o posterior al corte, igual que `hay_respaldo_desde`.
+17. A5. **Última mantención:** una fila creada a las 23:30 de Chile (02:30 UTC del día siguiente) se muestra con el día de Chile; sin filas, «todavía no hay registros».
+18. A6. **Días sin fila:** ventana de 30 días sin contar hoy; no cuenta días anteriores a la primera fila; el borde de medianoche.
+19. A7. **Filas por tabla** salen de la última fila: crear pedidos después de esa fila no cambia lo que se muestra, y se muestra el día de la fila (cero `COUNT` en vivo).
+20. A8. **[falla hoy]** Crecimiento mensual: el último registro de cada mes de Chile (un registro del 31-10 a las 23:30 de Chile cuenta en octubre); el KPI compara contra el mes anterior; sin mes anterior o con base 0, «sin datos» (hoy, 0 % y 100 %). Fija además el desfase de E2 (29 atrás).
+21. A9. **[falla hoy]** Ya no existen «Crecimiento (30 días)», «Últimos 6 registros», «Database Monitoring Dashboard» ni «Servidor Online»; la unidad es MiB.
+22. A10. Gráfico: hasta 12 meses; con un solo mes no divide por cero; trae `role="img"`, `<title>` y la tabla con los mismos valores.
+23. A11. **El disco no se recalcula:** se reemplaza `disco.medir_disco` y la vista la llama una vez con `incluir_base=False`; muestra porcentaje, nivel, base fija y segundos. `nivel=None`: «Medición incompleta» y sin nivel; `base_fija=None`: «sin base fija».
+24. A12. El aviso «solo vale en producción» siempre está; con `DEBUG` verdadero, el reforzado.
+25. A13. Los tres niveles se ven con **texto e ícono**, no solo color.
+26. A14. **Una medición incompleta no rompe la página** (200).
+27. A15. **Cero escrituras con GET:** `HistorialBD`, `RegistroEvento` y la carpeta quedan iguales; la vista **no** llama a la mantención (la prueba de la 06-02 sigue en verde).
+28. A16. **[falla hoy]** Consultas propias de `estadisticas_bd`: 5 antes, **1 después** (se registran las dos cifras).
+29. A17. El panel: la tarjeta usa el último respaldo por nombre y el número de consultas del panel no cambia.
+30. A18. Acceso: un usuario común es redirigido al acceso y no recibe nada (ampliar `test_acceso.py`).
+
+**Bloque C, `test_respaldos_descarga.py`:**
+
+31. C1. **[falla hoy]** La lista ordena por la fecha del nombre aunque la de modificación esté invertida; muestra la fecha del nombre; ya no dice «últimos 5 archivos».
+32. C2. **Origen:** evento con usuario nulo → «Mantención diaria»; con usuario → «Manual»; sin evento → «Sin registro de origen»; un evento con otro nombre no contamina. **Fija el límite (b):** usuario eliminado se lee «Mantención diaria». **Una sola consulta de eventos** para toda la lista.
+33. C3. **«Rotación» coincide con `clasificar_respaldos`:** reproduce la secuencia del 01 al 04-12 de la 06-03.
+34. C4. **Descarga correcta:** el superusuario recibe 200 con `Content-Disposition: attachment; filename="…sql"`, **el mismo contenido** (bytes), `Cache-Control` con `no-store`, respuesta en streaming; HEAD funciona; **cero escrituras** (carpeta con los mismos nombres, tamaños y fechas; sin evento nuevo; sin fila nueva).
+35. C5. **Acceso:** anónimo → 302 al acceso; usuario común → 302 y no recibe el archivo; POST → 405 para el superusuario.
+36. C6. **[falla hoy en el patrón]** Los nombres inválidos de la lista de arriba dan **404**, sin abrir nada fuera de `backups/`. Incluye `…sql\n` y dígitos de otro alfabeto, que el patrón actual aceptaría.
+37. C7. Un nombre válido que no existe da el **mismo** 404 que uno inválido.
+38. C8. Un directorio con nombre de respaldo y un enlace simbólico con nombre válido dan 404.
+39. C9. Un archivo que desaparece entre el listado y la apertura da 404, no 500.
+40. C10. Una línea `INFO` con el nombre, el método, la ruta y el usuario; sin datos de negocio.
+41. C11. **P11:** según lo que se decida, `emergencia_…` se descarga (con las mismas guardas) o da 404; la prueba fija la decisión.
+42. C12. La plantilla: el enlace de descarga es un `<a href>` de lectura; generar un respaldo **sigue siendo un formulario POST con CSRF** (la prueba de `test_mutaciones_post.py` sigue verde).
+43. C13. **Consultas** de `respaldar_bd`: 4 antes, 5 después (se registran).
+
+## Pasos
+
+1. **[Agente]** Confirmar la línea base (751 `OK`). Escribir las pruebas B1 a B12 (fallan: el módulo no existe).
+2. **[Agente]** Implementar `pedidos/duplicados.py` y la orden. Verificar.
+3. **[Desarrollador]** Correr la orden en la **réplica** (≥ 10 corridas con su tiempo) y pegar solo conteos (ensayo previo a producción; la fecha de carga de la réplica es «No informado» [documento: 05-00]).
+4. **[Agente]** Escribir las pruebas A1 a A18 (fallan: A1, A2, A8, A9 y A16 al menos). Implementar el bloque A. Revisar con Playwright MCP a 360 y 1280 px, en claro y oscuro (`AGENTS.md`, sección 5), y **calcular y anotar el contraste** de las combinaciones nuevas (WCAG 2.2 AA).
+5. **[Agente]** Escribir las pruebas C1 a C13 (fallan: C1 y C6 al menos). Endurecer `_NOMBRE_DE_RESPALDO` con su prueba primero. Implementar el bloque C.
+6. **[Agente]** Verificación local: `python manage.py test pedidos`, `check`, `makemigrations --check --dry-run` (sin cambios), búsqueda de los textos viejos («últimos 5», «Copia de seguridad exitosa», «30 días», «Servidor Online»), consultas antes y después.
+7. **[Agente]** Documentación operativa, evidencia del despliegue con comandos exactos, bitácora y registro. Dejar la iteración en `En revisión` con el resumen, los tres mensajes de commit y la etiqueta propuesta.
+
+## Despliegue y día 0 (RDA-021; lo hace el desarrollador)
+
+Los logs de PythonAnywhere no son una prueba fiable (RDA-026, actualización). **Todo se comprueba con la pantalla, la consola, los archivos y la base.**
+
+| Paso | Qué |
+| :--- | :-- |
+| 1 | Respaldo previo de rutina, descargado y verificado (`respaldo.md`, secciones 2 y 3). Si quieres conservar el más antiguo del cajón 1, bájalo antes (cada respaldo nuevo empuja el cajón 1) |
+| 2 | Etiqueta anotada (propuesta `v6.4-modulo-bd`) y despliegue. `migrate --plan` sin operaciones. **Sin `collectstatic`** (no se tocan estáticos) [inferido] |
+| 3 | **Disco:** abrir «Estadísticas» **cinco veces** y anotar, por apertura, el tiempo de la petición (pestaña Red) y los «segundos» que muestra la pantalla; compararlo con el umbral (`PENDIENTE_DESARROLLADOR`). Correr `python manage.py medir_disco` y comparar porcentaje, nivel y bytes con la pantalla: **tienen que coincidir** |
+| 4 | **Recalibrar la base fija** (regla de la 06-03): anota el uso del panel de PythonAnywhere (con fecha y hora) y compáralo con la base fija más el total medido. Si difieren en **más de 2 MiB**, hay base nueva. La 06-03 dejó anotado que la base fija efectiva había subido 1,4 MiB en horas |
+| 5 | **Último respaldo:** la pantalla debe coincidir con la fecha del nombre del más reciente de `ls -l backups/` (la del nombre, no la de modificación). Anota los días de antigüedad que muestra |
+| 6 | **Última mantención:** la fecha y la hora deben coincidir con la fila más reciente de `HistorialBD` (conteo y última fila, con el mismo procedimiento de la 06-02). Anota los «días sin fila» |
+| 7 | **Origen:** generar un respaldo con `python manage.py mantencion_diaria --forzar-respaldo` y otro con el botón de la pantalla: aparecen como «Mantención diaria» y «Manual». Los de la 06-03 (forzado con usuario `None`, botón con usuario 1) ya lo deberían mostrar [consola: evidencia-06-03, D] |
+| 8 | **Descarga:** bajar desde la pantalla el respaldo más antiguo del cajón 2; calcular su SHA-256 en el servidor y en el PC: **tienen que ser iguales**; verificarlo con `scripts/verificar_respaldo.py`. Comprobar que `ls -l backups/` y el conteo de `RegistroEvento` **no cambiaron** con la descarga. Probar un nombre inválido en la barra de direcciones: 404. Anota el **tiempo de la descarga** |
+| 9 | **Superusuarios:** anotar cuántas cuentas lo son (un número, sin nombres) |
+| 10 | **Duplicados:** correr `contar_duplicados` en producción (**solo lectura**) con `time`; anotar conteos y el tiempo y la CPU. Los números de pedido (`--ids`) se quedan en la consola |
+| 11 | **Primera mantención automática de un día 1 o 15** (la siguiente, 2026-12-15 [inferido por calendario]): si ya está desplegada la 06-04, **la pantalla la muestra sin logs** (hora de la fila de `HistorialBD`, respaldo con origen «Mantención diaria»). Es el pendiente no bloqueante de la 06-03 y de la 06-02 |
+| — | El agente prepara los comandos en la evidencia; **no ejecuta nada en producción** |
+
+**Evidencia:** conteos, tamaños, tiempos y nombres de respaldo (que son fechas). Sin IP, sin nombres, teléfonos ni montos de clientes (`AGENTS.md`, regla 7.4).
+
+## Plan de retroceso
+
+- **Total:** caso 1 de `docs/operacion/retroceso.md` (volver a `v6.3-gestion-disco`). No hay migración. Se pierde la descarga, la nueva pantalla y la orden de duplicados; no se pierde ningún dato ni ningún respaldo (nada de esto escribe).
+- **Por bloque (D1):** un `git revert` del commit del bloque y un despliegue nuevo con otra etiqueta. Un retroceso parcial **no** es instantáneo: es otro despliegue.
+- **Cuándo se retrocede:** un 5xx en `estadisticas_bd`, `respaldar_bd` o el panel; **cualquier 200 con un nombre que no esté en la lista de `backups/`** (se retrocede de inmediato el bloque C); una medición que no se recupera con la escalera de «El costo del disco en la petición».
+- **Cuidado:** retroceder no deshace una descarga ya hecha: el volcado ya está en el PC del desarrollador y se rige por el protocolo de `respaldo.md`.
+
+## Criterios de aceptación
+
+- [ ] Las pruebas B1 a B12, A1 a A18 y C1 a C13 en verde; **A1, A2, A8, A9, A16, C1 y C6 fallaron antes de la corrección** (regla 15); suite completa en verde, con el número antes y después en la bitácora.
+- [ ] «Último respaldo» sale de **una sola función** por la fecha del nombre, en la pantalla, la tarjeta del panel y la lista; `emergencia_`, los vacíos y los nombres no reconocidos no cuentan; ya no dice «Copia de seguridad exitosa».
+- [ ] La alerta de 16 días está probada en sus bordes (16 no alerta, 17 sí; cambio de mes y de año; día de Chile) y la línea del corte vigente coincide con `hay_respaldo_desde`.
+- [ ] La «última mantención» y los días sin fila salen de `HistorialBD`, no de los logs, con la fecha de Chile.
+- [ ] El disco usa `disco.medir_disco` (no recalcula), muestra nivel con texto e ícono, el aviso de «solo vale en producción» y no declara nivel con la medición incompleta.
+- [ ] **Costo del disco en la petición medido el día 0** (cinco aperturas) y comparado con el umbral que fije el desarrollador; si lo pasa, se aplica la escalera.
+- [ ] Crecimiento mensual y gráfico mes a mes en MiB, con tabla equivalente, sin librerías nuevas ni recursos de CDN nuevos (regla 8.17).
+- [ ] La consulta de duplicados cuenta con la definición de P13, es de solo lectura (probado), hace un número constante de consultas y **no imprime datos de clientes**. Ensayada en la réplica y corrida en producción, con la evidencia **solo en conteos**.
+- [ ] La lista de respaldos muestra fecha del nombre, tamaño, origen y rotación; el pie ya no dice «últimos 5 archivos».
+- [ ] La descarga cumple D3: solo superusuario, nombre validado, sin rutas, GET sin escrituras; los bordes de la sección «La descarga en detalle» dan 404; el SHA-256 del archivo descargado coincide con el del servidor.
+- [ ] **P11 decidido** y la prueba C11 la fija.
+- [ ] `_NOMBRE_DE_RESPALDO` endurecido con su prueba primero y las pruebas de la 06-03 siguen en verde.
+- [ ] Consultas antes y después registradas en la bitácora: `estadisticas_bd` 5 → 1, `respaldar_bd` 4 → 5, `dashboard` sin cambio.
+- [ ] Sin migración: `makemigrations --check --dry-run` sin cambios; `check` sin errores; `migrate --plan` sin operaciones el día 0.
+- [ ] Pantallas revisadas a 360 y 1280 px, en claro y oscuro, con el contraste calculado y anotado.
+- [ ] Documentación: `respaldo.md`, `mantencion-diaria.md` y `despliegue.md`. Bitácora, evidencia, historial y estado en el registro.
+- **No bloquea el cierre:** la primera mantención automática de un día 1 o 15; la recalibración de la base fija si la diferencia no pasa de 2 MiB.
+
+## Riesgos
+
+| # | Riesgo | Mitigación |
+| :- | :----- | :--------- |
+| R1 | **Entregar volcados con datos personales** (RDA-002) a cualquier sesión de superusuario | Solo superusuario; guarda doble; protocolo de dónde guardar el archivo; contar los superusuarios el día 0 |
+| R2 | **Una descarga que entregue un archivo que no es un respaldo** (recorrido de rutas) | Patrón ASCII estricto **y** pertenencia a `listar_respaldos` con la ruta armada desde el listado; más de una docena de casos de borde; un 200 fuera de la lista es motivo de retroceso inmediato |
+| R3 | **Sin rastro de quién descargó** (D3, RDA-008) | Línea `INFO` complementaria; **aviso**: un evento nuevo es otra decisión (migración Clase 1) |
+| R4 | **El worker queda retenido** durante la medición y la descarga | Tope de 2,0 s; volcado chico; se mide el día 0; escalera del disco |
+| R5 | **La pantalla da una falsa sensación de seguridad**: «último respaldo hace 3 días» no dice que el archivo sirva | Se retira «exitosa»; el texto remite a `verificar_respaldo.py`; el pie dice que la app no valida el contenido |
+| R6 | **«Días sin fila» se lea como falla** | El texto lo explica (nadie abrió el panel); sin color de alerta |
+| R7 | **La purga no tiene señal en pantalla**: si falla, nadie lo ve | Aviso y propuesta en la bitácora; no se hace aquí |
+| R8 | **El conteo de duplicados es un piso** y se lea como la cifra completa | La salida lo dice; la evidencia lo repite |
+| R9 | **La alerta de 16 días enciende la mañana del día 1** en meses de 31 días | La línea del corte vigente; documentado |
+| R10 | **Tres bloques en un despliegue** (excepción a la RDA-007): un fallo en uno obliga a retroceder todo | Commits por bloque; B y A de solo lectura; C con más pruebas; retroceso por bloque como un despliegue nuevo |
+| R11 | **La base fija envejece**: este despliegue cambia código | Recalibrar el día 0 (paso 4); la 06-03 ya anotó +1,4 MiB |
+| R12 | **Tocar `_NOMBRE_DE_RESPALDO`** (código ya desplegado de la 06-03) | Prueba primero; las pruebas de la 06-03 son la red; cambio mínimo (`re.ASCII`, `fullmatch`) |
+| R13 | **`fecha_solicitud` no es un campo «de creación»** (admin) | Se dice en la salida y en el aviso; el admin de pedidos tuvo 0 peticiones |
+
+## Fuera de alcance
+
+- **Borrar duplicados** (D2): confirmación del cliente, caso por caso; es otro trabajo.
+- **Un indicador de carga** para el doble envío: 08-07 (AUD-04-001 sigue abierto por eso).
+- **Restauración dentro de la petición:** Épica 14 (D6 de la 06-03).
+- **Copia de respaldos y de `media/` fuera del servidor:** Épica 14 (AUD-01-014, AUD-02-023, AUD-02-024).
+- **Aviso por correo** si la mantención no corrió o el respaldo es viejo: Épica 11.
+- **Una señal de que la purga corrió**, **el historial del uso del disco** (exigiría tabla o evento, RDA-008) y **otras tablas en «filas por tabla»** (pagos, ítems, eventos): propuestas en el registro, sin hacer.
+- **Un evento de «respaldo descargado»:** exige migración Clase 1 (RDA-008).
+- **Migrar el gráfico a una librería:** Épica 08, si la adopta.
+- **Modo estricto de `sql_mode`:** 06-05.
+- **Editar `AGENTS.md`, `plan-de-trabajo.md`, `DESIGN.md`** o cualquier documento protegido: solo se proponen textos.
+
+## Por qué va en este orden
+
+La 06-04 lee lo que dejaron las tres anteriores: la fila diaria de `HistorialBD` (06-01 y 06-02), la rotación y la medición del disco (06-03) y los eventos de respaldo (06-02). Va antes de la 06-05 por D4. Dentro de la iteración, B va primero por independiente, A después por ser lo que se ve, y C al final por ser lo delicado.
+
+## Qué se aprende
+
+- **Una pantalla que dice «exitosa» sin comprobar nada es una promesa vacía.** Muestra lo que la aplicación sabe (un archivo con esta fecha y este tamaño) y deja la verificación a quien puede hacerla (`verificar_respaldo.py`).
+- **Si tienes que entregar un archivo, no uses el texto del usuario para armar la ruta.** Valida con un patrón estricto y, además, **busca el nombre en el listado real**: aunque el patrón tuviera un hueco, solo sale lo que ya estaba. *Ejemplo, no es código del proyecto:*
+
+  ```python
+  existentes = {nombre for nombre, _ in listar_respaldos(carpeta)}
+  if not PATRON.fullmatch(recibido) or recibido not in existentes:
+      raise Http404
+  ruta = os.path.join(carpeta, recibido)   # el nombre ya está en el listado
+  ```
+
+- **`\d` y `$` no son lo que parecen:** en textos, `\d` acepta dígitos de otros alfabetos y `$` acepta un salto de línea al final. Para validar un nombre usa `fullmatch` y `re.ASCII`.
+- **Un conteo de «lo que hay» no cuenta lo que ya se borró.** Dilo en la salida: la cifra es un piso.
+- **Agrupar por mes se hace con rangos o en Python, no con funciones de la base:** con la zona horaria activa, la base convierte columna por columna (regla 8.6).
+- **Medir antes de justificar:** «0,05 a 0,36 s» es una medición en consola; dentro de una petición no se midió. Hasta que se mida, no se afirma.
+
+## Contradicciones y avisos
+
+Detalle, con los textos propuestos, en [bitacora-06-04-redaccion](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-04-redaccion.md).
+
+1. **La 06-03 dejó un texto falso:** «últimos 5 archivos» en `respaldar_bd.html:131`. Se corrige aquí (E4).
+2. **D3 y AUD-02-024:** el patrón literal deja fuera `emergencia_`, que es la copia que el hallazgo pedía poder bajar. **Pide decisión (P11).**
+3. **Regla 8.10:** la medición del disco dentro de una petición es una lectura acotada con tope, pero la regla no dice «lecturas acotadas»; texto propuesto para `AGENTS.md`.
+4. **RDA-007:** D1 es una excepción; propuesta de RDA-028.
+5. **El estado de la 04-01 en producción no lo pude ver:** solo el registro y el código.
+6. **Descarga sin rastro** (D3 frente a la utilidad de saber quién bajó qué).
+7. **`AGENTS.md`, sección 4, sigue diciendo que el disco se comparte con MySQL** (V1 resuelta el 2026-12-05); la propuesta de texto de la 06-03 no consta aplicada.
+8. **El crecimiento mensual del disco** que pide la definición de la épica no se puede mostrar sin historial (aviso 15 de la 06-03).
