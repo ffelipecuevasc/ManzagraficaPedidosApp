@@ -113,7 +113,7 @@ La RDA-007 manda «un despliegue, un propósito». **D1** (dicha por el desarrol
 
 La excepción quedó escrita en la **RDA-028** (Aceptada el 2026-12-05, D6). Por D7 la ejecución se hace en tres tandas (B, A, C), un commit por bloque, y un solo despliegue con una sola etiqueta.
 
-## Decisiones (D1 a D4, dichas por el desarrollador el 2026-12-05)
+## Decisiones (D1 a D7 dichas por el desarrollador el 2026-12-05; D8 a D10, el 2026-12-06)
 
 No hay opciones tachadas: las dijo en el chat y yo no tengo las alternativas que descartó.
 
@@ -126,6 +126,9 @@ No hay opciones tachadas: las dijo en el chat y yo no tengo las alternativas que
 | **D5** | **P11 = ampliar.** La descarga **también sirve `emergencia_dd-mm-aaaa_HH-MM-SS.sql`**: patrón ASCII estricto `(respaldo\|emergencia)_…` con `fullmatch`, fecha y hora reales y **las mismas dos guardas**. La segunda guarda (el nombre debe estar en el listado real) **incluye** los `emergencia_`. **La rotación no cambia:** `emergencia_` sigue fuera de los cajones y se conserva solo el último (D3 de la 06-03). Cambia la lectura literal de D3 (D3 decía solo `respaldo_…`) | Nada |
 | **D6** | **La RDA-028 se escribe como Aceptada (2026-12-05):** excepción a la RDA-007 (una iteración, tres bloques, un despliegue), con retroceso por bloque; con el texto propuesto en la bitácora, ajustado a D5 y al texto de la regla 8.10 propuesto | Que el desarrollador aplique el texto de la regla 8.10 en `AGENTS.md` (no lo edito yo) |
 | **D7** | **La ejecución va en tres tandas (prompts), en el orden B, A, C; un commit por bloque; un solo despliegue y una sola etiqueta.** El umbral de tiempo de la medición dentro de la petición queda **abierto hasta el día 0** (propuesta 1,0 s, tras cinco aperturas con la pestaña Red) | El valor del umbral (`PENDIENTE_DESARROLLADOR`) |
+| **D8** (2026-12-06) | **`pruebas.md` 11.9 queda confirmada** como práctica oficial de revisión de las pantallas de `/base_datos/`: superusuario temporal solo en `manzagrafica_e2e`, `BASE_DIR` temporal, entrada con `next=` y nunca el panel | Nada (11.5 y 11.8 llevan una nota que remite a 11.9) |
+| **D9** (2026-12-06) | **Se agrega una frase a la regla 8.5 de `AGENTS.md`** sobre las vistas que solo entregan un archivo ya existente. Dicha, **no aplicada** | Que el desarrollador la aplique (texto en [bitacora-06-04-cierre](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-04-cierre.md)) |
+| **D10** (2026-12-06) | **Paso 7 del día 0:** se **reutiliza el respaldo previo del paso 1** como origen «Manual»; no se genera uno extra con el botón, para no provocar otra rotación | Depende de que ese respaldo haya salido del botón web (la evidencia dice qué hacer si no) |
 
 ## Puntos de diseño (propuesta del agente)
 
@@ -357,7 +360,7 @@ Los logs de PythonAnywhere no son una prueba fiable (RDA-026, actualización). *
 - [x] Consultas antes y después registradas en la bitácora: `estadisticas_bd` 5 → 1, `respaldar_bd` 4 → 5, `dashboard` sin cambio [A16, A17, C13].
 - [ ] Sin migración: `makemigrations --check --dry-run` sin cambios y `check` sin errores [medido en cada tanda]; **falta `migrate --plan` sin operaciones el día 0 (paso 2).**
 - [x] Pantallas revisadas a 360 y 1280 px, en claro y oscuro, con el contraste calculado y anotado (nominal, no renderizado; el más justo, 4,55:1) [Playwright en las tandas 2 y 3] y con los datos de la réplica: «sin observaciones» [dicho por el desarrollador]. A 360 px, con el menú lateral oculto solo en el navegador (defecto preexistente).
-- [x] Documentación: `respaldo.md`, `mantencion-diaria.md` y `despliegue.md` (fila de `v6.4-modulo-bd` preparada, sin resultado); bitácoras de las tandas y [de cierre](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-04-cierre.md); [evidencia](evidencia-06-mantencion-respaldos/evidencia-06-04.md) **pedida, sin respuestas**; historial y estado en el registro.
+- [x] Documentación: `respaldo.md`, `mantencion-diaria.md` y `despliegue.md` (fila de `v6.4-modulo-bd` preparada, sin resultado) y `pruebas.md` (11.9, **confirmada por D8 el 2026-12-06**; D8 a D10 registradas); bitácoras de las tandas y [de cierre](../../99_bitacora/epica-06-mantencion-respaldos/bitacora-06-04-cierre.md); [evidencia](evidencia-06-mantencion-respaldos/evidencia-06-04.md) **pedida, sin respuestas**; historial y estado en el registro.
 - **No bloquea el cierre:** la primera mantención automática de un día 1 o 15; la recalibración de la base fija si la diferencia no pasa de 2 MiB.
 
 ## Riesgos

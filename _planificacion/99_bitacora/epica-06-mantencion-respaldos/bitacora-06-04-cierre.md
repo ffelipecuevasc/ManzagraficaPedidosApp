@@ -56,15 +56,30 @@ La 06-04 deja listo para desplegar un módulo de base de datos que **dice la ver
 9. **La fila de `despliegue.md` queda a medias a propósito** (fecha, commit y resultado «por completar»): el registro es de despliegues hechos y esta fila se completa el día 0. No hice constar nada como ocurrido.
 10. **Rastro de formatos:** el archivo de registro usa saltos de línea CRLF y mis ediciones agregaron algunas líneas con LF [inferido por `git`, que avisó del reemplazo en las tandas]; no cambia el contenido. Si tu editor lo marca, es solo eso.
 
+## Decisiones D8 a D10 (dichas por el desarrollador el 2026-12-06, después de entregar este cierre)
+
+Registradas en un segundo paso, solo `.md`, sin tocar código, pruebas, `AGENTS.md` ni el plan. Esta sección **no reescribe** lo de arriba: lo que dicen los avisos 2 y 4 queda superado así.
+
+| # | Decisión [dicho] | Qué se cambió [medido: archivos editados] |
+| :- | :--------------- | :----------------------------------------- |
+| **D8** | `pruebas.md` 11.9 **confirmada** como práctica oficial de revisión de las pantallas de `/base_datos/` (superusuario temporal solo en `manzagrafica_e2e`, `BASE_DIR` temporal, entrada con `next=`, nunca el panel). Supera el aviso 2 | `pruebas.md`: 11.9 dice «confirmada por el desarrollador el 2026-12-06 (D8)»; 11.5 y 11.8 llevan una nota breve que remite a 11.9; el resto no se reescribió |
+| **D9** | Se agrega una frase a la regla 8.5 de `AGENTS.md` (vistas que solo entregan un archivo ya existente). **Dicha, no aplicada: la aplica el desarrollador** | Solo se registró (iteración, registro, definición de la épica y esta bitácora) |
+| **D10** | Paso 7 del día 0: se **reutiliza el respaldo previo del paso 1** como origen «Manual»; no se genera uno extra con el botón, para no provocar otra rotación. Supera el aviso 4 | `evidencia-06-04.md`, paso 7: quitada la opción de generar uno; dice que **depende de que el respaldo del paso 1 haya salido del botón web** y qué hacer si salió por otra vía |
+
+- **Qué pasa si el respaldo del paso 1 no salió del botón** (evidencia, paso 7) [inferido de P9]: con `--forzar-respaldo` o la mantención se lee «Mantención diaria»; con `mysqldump` a mano o subido por **Files** (sin evento), «Sin registro de origen». D10 impide generar otro: se anota y no se repite; como alternativa sin generar nada, el respaldo del botón del día 0 de la 06-03 (usuario 1), si sigue en `backups/`.
+- **El respaldo forzado del paso 7 se mantuvo** (es para «Mantención diaria»). Es una lectura mía de D10; si tu intención era que el paso 7 no genere **ningún** respaldo, se quita el forzado y «Mantención diaria» se comprueba con el paso 11 (2026-12-15) y con los de la 06-03.
+
 ## Cambios sugeridos en documentos protegidos (los aplica el desarrollador)
 
 Verifiqué por lectura que **ya están aplicados** los textos que la redacción y la 06-03 proponían: la regla 8.10 (con la «lectura de solo lectura con tope de tiempo»), la sección 4 de `AGENTS.md` («512 MiB de disco para los archivos de la cuenta…», con la base y los registros fuera de la cuota) y los dos comandos de la sección 5; y en el plan, el 6.3 (sin «reducir» ni «evento al cruzar un umbral») y el 6.3 bis (con «incluido el de emergencia»). **Lo que queda:**
 
 **`AGENTS.md`**
 
+*Estado al 2026-12-06 (D8 a D10): los tres cambios están **confirmados por el desarrollador y siguen sin aplicar** (los aplica él): (1) quitar «(se agrega en la 06-04)»; (2) la frase de la 8.5 (**D9**); (3) la línea que remite a `pruebas.md` 11.9 (la condición «solo si confirmas la variante» quedó cumplida por **D8**).*
+
 1. **Sección 5, «Comandos».** Texto actual: `# Pedidos duplicados históricos, de solo lectura (se agrega en la 06-04); --ids lista los números`. **Propuesta:** `# Pedidos duplicados históricos, de solo lectura; --ids lista los números`. **Por qué:** la orden ya existe (`bd278b4`); el paréntesis dice algo que dejó de ser cierto. **Si no se hace:** un agente leerá que la orden «se agregará» y podría buscarla en una iteración futura.
-2. **Sección 8, regla 8.5 (opcional).** **Agregar al final:** «Una vista que solo **entrega un archivo ya existente** (la descarga de un respaldo o del respaldo de emergencia) lee y no escribe: responde GET y HEAD, es solo para superusuario, valida el nombre con un patrón estricto y contra el listado real, y responde el mismo 404 a cualquier fallo.» **Por qué:** la regla dice que las acciones que «ejecutan procesos» son POST y que no se agregan excepciones sin decisión; la descarga no ejecuta nada ni escribe, pero hoy solo la ampara la RDA-028. **Si no se hace:** cada revisión tendrá que argumentarlo contra la regla.
-3. **Sección 5, «Revisión de pantallas con Playwright MCP» (opcional, solo si confirmas la variante del aviso 2).** **Agregar una línea:** «Las pantallas de `/base_datos/` son solo de superusuario: ver `docs/operacion/pruebas.md`, 11.9.» **Por qué:** el usuario E2E es común y esas pantallas dan la redirección sin fin; hoy no está dicho en `AGENTS.md`. Si descartas la variante, no se agrega nada.
+2. **Sección 8, regla 8.5 (D9: confirmada).** **Agregar al final:** «Una vista que solo **entrega un archivo ya existente** (la descarga de un respaldo o del respaldo de emergencia) lee y no escribe: responde GET y HEAD, es solo para superusuario, valida el nombre con un patrón estricto y contra el listado real, y responde el mismo 404 a cualquier fallo.» **Por qué:** la regla dice que las acciones que «ejecutan procesos» son POST y que no se agregan excepciones sin decisión; la descarga no ejecuta nada ni escribe, pero hoy solo la ampara la RDA-028. **Si no se hace:** cada revisión tendrá que argumentarlo contra la regla.
+3. **Sección 5, «Revisión de pantallas con Playwright MCP» (confirmada: D8 confirmó la variante del aviso 2).** **Agregar una línea:** «Las pantallas de `/base_datos/` son solo de superusuario: ver `docs/operacion/pruebas.md`, 11.9.» **Por qué:** el usuario E2E es común y esas pantallas dan la redirección sin fin; hoy no está dicho en `AGENTS.md`. ~~Si descartas la variante, no se agrega nada.~~ (Superado: D8 la confirmó.)
 
 **`plan-de-trabajo.md`:** **nada que cambiar por la 06-04.** El 6.3 bis ya dice lo implementado. Después del día 0, si quieres, puedes agregar al 6.3 bis la cifra medida (por ejemplo, el umbral de tiempo fijado).
 

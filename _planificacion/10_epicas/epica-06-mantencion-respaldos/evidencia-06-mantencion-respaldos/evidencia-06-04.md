@@ -336,17 +336,18 @@ python manage.py shell -c "from pedidos.models import RegistroEvento as R; print
 ls -l backups/
 ```
 
-**[Navegador]** Para el segundo origen hace falta un respaldo hecho con el botón. **El del paso 1 ya lo es** (se hizo con el botón, antes del checkout) [inferido]: si quieres ahorrar un respaldo, no generes otro. Si prefieres uno nuevo, pulsa **una vez** «Generar Nuevo Respaldo BD». Abre «Respaldar BD» y lee la columna «Origen».
+**[Navegador]** **Decidido por el desarrollador el 2026-12-06 (D10):** para el origen «Manual» **se reutiliza el respaldo previo del paso 1; no se genera otro con el botón**, para no provocar otra rotación. Abre «Respaldar BD» y lee la columna «Origen» de esa fila y de la del forzado.
 
-- **Lo esperado:** el forzado, con `usuario_id` en `None` y «Origen: mantencion_diaria», se lee **«Mantención diaria»**; el del botón, con `usuario_id` de un usuario, **«Manual»**. Los dos de la 06-03 (forzado con usuario `None`, botón con usuario 1) deberían leerse igual mientras sigan en `backups/` [documento: evidencia-06-03, D]. **Límites conocidos** (se dicen en la iteración, P9): «Mantención diaria» incluye también la orden manual y `--forzar-respaldo`; un respaldo de un usuario borrado se leería «Mantención diaria»; un evento purgado o perdido da «Sin registro de origen».
+- **Esto depende de que el respaldo del paso 1 haya salido del botón web** (el evento `respaldo_generado` lleva entonces el `usuario_id` de quien pulsó). **Si salió por otra vía**, no se puede ver «Manual» sin generar otro, y D10 lo prohíbe: anótalo y **no lo repitas**. Qué dice la pantalla en cada caso [inferido de P9]: con `--forzar-respaldo` o la mantención (sin usuario), «Mantención diaria»; con `mysqldump` a mano desde una consola o subido por **Files** (sin evento), «Sin registro de origen». Como alternativa sin generar nada, mira si el respaldo del botón del día 0 de la 06-03 (usuario 1) sigue en `backups/`: debería leerse «Manual» (si ya lo borró la rotación, no hay con qué).
+- **Lo esperado:** el forzado, con `usuario_id` en `None` y «Origen: mantencion_diaria», se lee **«Mantención diaria»**; el del paso 1 (botón), con `usuario_id` de un usuario, **«Manual»**. Los dos de la 06-03 (forzado con usuario `None`, botón con usuario 1) deberían leerse igual mientras sigan en `backups/` [documento: evidencia-06-03, D]. **Límites conocidos** (se dicen en la iteración, P9): «Mantención diaria» incluye también la orden manual y `--forzar-respaldo`; un respaldo de un usuario borrado se leería «Mantención diaria»; un evento purgado o perdido da «Sin registro de origen».
 - Verifica con `scripts/verificar_respaldo.py` el respaldo nuevo si lo bajas (protocolo).
 - **Respuesta:**
 
 | Dato | Valor |
 | :--- | :---- |
 | Nombre del respaldo forzado y su evento (`usuario_id`, origen en el resumen) | |
-| Nombre del respaldo del botón y su `usuario_id` | |
-| Origen que muestra la pantalla para cada uno | |
+| Respaldo del paso 1 (reutilizado, D10): ¿salió del botón? Su `usuario_id` | |
+| Origen que muestra la pantalla para el forzado y para el del paso 1 | |
 | Los de la 06-03: ¿siguen y qué origen muestran? | |
 | Rotación: ¿se borró algo? (nombres) | |
 
