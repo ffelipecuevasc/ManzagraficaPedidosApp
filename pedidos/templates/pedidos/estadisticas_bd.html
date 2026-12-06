@@ -1,150 +1,225 @@
 {% extends 'pedidos/base.html' %}
-{% load humanize %}
+{% load l10n %}
 
-{% block title %}Monitoreo de Base de Datos - Manza Gráfica{% endblock %}
+{% block title %}Estadísticas de la base de datos - Manza Gráfica{% endblock %}
 
 {% block content %}
+    {# 06-04, bloque A. Todo es de solo lectura: lo calcula pedidos/base_datos.py. Sin estilos en línea: los anchos y las alturas van en atributos SVG. #}
+    {# Contrastes calculados (WCAG 2.2) en _planificacion/99_bitacora/epica-06-mantencion-respaldos/bitacora-06-04-tanda-2-bloque-a.md. #}
     <div class="max-w-6xl mx-auto animate-fade-in-up">
 
-        <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
-            <div>
-                <h1 class="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    Database Monitoring Dashboard
-                </h1>
-                <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">
-                    Métricas técnicas y estado del servidor de datos MySQL.
-                </p>
-            </div>
-
-            <div class="flex items-center space-x-4 bg-white dark:bg-card-dark p-2 rounded-lg border border-slate-200 dark:border-border-dark shadow-sm">
-                <div class="flex flex-col items-end mr-2">
-                <span class="text-[10px] font-bold uppercase tracking-widest text-green-500 flex items-center gap-1">
-                    <span class="relative flex h-2 w-2">
-                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                      <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-                    </span>
-                    Servidor Online
-                </span>
-                    <span class="text-xs text-slate-500 dark:text-slate-400">MySQL 8.0</span>
-                </div>
-                <div class="w-10 h-10 rounded-full bg-slate-100 dark:bg-neutral-800 flex items-center justify-center border border-slate-200 dark:border-neutral-700">
-                    <span class="material-icons-round text-slate-600 dark:text-slate-400">dns</span>
-                </div>
-            </div>
+        <header class="mb-8">
+            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Estadísticas de la base de datos</h1>
+            <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">
+                Cuánto disco queda, cuál es el último respaldo, si la mantención diaria está corriendo y cuánto crece la base.
+            </p>
         </header>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
 
-            <div class="bg-white dark:bg-card-dark p-6 rounded-xl border border-slate-200 dark:border-border-dark shadow-sm hover:shadow-md transition-shadow">
-                <div class="flex justify-between items-start mb-4">
-                    <span class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">Tamaño Actual de BD</span>
-                    <span class="material-icons-round text-slate-400">database</span>
-                </div>
-                <div class="text-3xl font-bold text-slate-900 dark:text-white">
-                    {{ tamano_actual_mb }} <span class="text-lg text-slate-500">MB</span>
-                </div>
-                <div class="text-[10px] text-slate-500 mt-2 uppercase tracking-tighter">Espacio total ocupado (Data +
-                    Índices)
-                </div>
-            </div>
-
-            <div class="bg-white dark:bg-card-dark p-6 rounded-xl border border-slate-200 dark:border-border-dark border-l-4 border-l-primary shadow-sm hover:shadow-md transition-shadow">
-                <div class="flex justify-between items-start mb-4">
-                    <span class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">Crecimiento (30 días)</span>
-                    <span class="material-icons-round text-primary">trending_up</span>
-                </div>
-                <div class="text-3xl font-bold text-primary">
-                    {% if crecimiento_pct > 0 %}+{% endif %}{{ crecimiento_pct }}%
-                </div>
-                <div class="text-[10px] text-slate-500 mt-2 uppercase tracking-tighter">Tendencia de almacenamiento
-                </div>
-            </div>
-
-            <div class="bg-white dark:bg-card-dark p-6 rounded-xl border border-slate-200 dark:border-border-dark shadow-sm hover:shadow-md transition-shadow">
-                <div class="flex justify-between items-start mb-4">
-                    <span class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">Último Respaldo</span>
-                    <span class="material-icons-round text-slate-400">backup</span>
-                </div>
-                <div class="text-2xl font-bold text-slate-900 dark:text-white truncate">
-                    {% if ultimo_respaldo_fecha %}
-                        {{ ultimo_respaldo_fecha|date:"d M, H:i" }}
-                    {% else %}
-                        --/--
+            {# ---------------------------------------------------------------- DISCO #}
+            <section id="disco" aria-labelledby="titulo-disco"
+                     class="md:col-span-2 bg-white dark:bg-card-dark p-6 rounded-xl border border-slate-200 dark:border-border-dark shadow-sm">
+                <div class="flex flex-wrap justify-between items-start gap-3 mb-4">
+                    <h2 id="titulo-disco" class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">Uso del disco</h2>
+                    {% if disco.nivel %}
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold {{ disco.insignia }}">
+                            <span class="material-icons-round text-base" aria-hidden="true">{{ disco.icono }}</span>{{ disco.nivel_texto }}
+                        </span>
                     {% endif %}
                 </div>
-                <div class="text-[10px] {% if ultimo_respaldo_fecha %}text-green-500{% else %}text-red-500{% endif %} mt-2 flex items-center font-bold uppercase tracking-tighter">
-                <span class="material-icons-round text-[10px] mr-1">
-                    {% if ultimo_respaldo_fecha %}check_circle{% else %}error{% endif %}
-                </span>
-                    {{ ultimo_respaldo_status }}
-                </div>
-            </div>
+
+                {% if disco.porcentaje_texto %}
+                    <p class="text-3xl font-bold text-slate-900 dark:text-white">{{ disco.porcentaje_texto }}</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">{% if not disco.completa %}Al menos {% endif %}{{ disco.usado_texto }} de {{ disco.cuota_texto }}</p>
+                {% else %}
+                    <p class="text-lg font-bold text-slate-900 dark:text-white">Sin estimación del porcentaje</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Medido: {{ disco.medido_texto }} ({{ disco.medido_porcentaje_texto }} de {{ disco.cuota_texto }})</p>
+                {% endif %}
+
+                {% localize off %}
+                <svg viewBox="0 0 100 6" preserveAspectRatio="none" role="img" aria-labelledby="titulo-barra-disco"
+                     class="w-full h-4 mt-4 text-slate-500 dark:text-slate-400">
+                    <title id="titulo-barra-disco">{{ disco.etiqueta }}</title>
+                    <rect x="0.25" y="0.25" width="99.5" height="5.5" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"
+                          class="fill-slate-200 dark:fill-neutral-800"></rect>
+                    {% if disco.ancho %}
+                        <rect x="0.25" y="0.25" width="{{ disco.ancho }}" height="5.5" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"
+                              class="{{ disco.relleno }} text-slate-700 dark:text-transparent"></rect>
+                    {% endif %}
+                    <line x1="{{ disco.umbral_amarillo }}" x2="{{ disco.umbral_amarillo }}" y1="0" y2="6" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"></line>
+                    <line x1="{{ disco.umbral_rojo }}" x2="{{ disco.umbral_rojo }}" y1="0" y2="6" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"></line>
+                </svg>
+                {% endlocalize %}
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Las marcas verticales son los umbrales: amarillo desde {{ disco.umbral_amarillo }} % y rojo desde {{ disco.umbral_rojo }} %.</p>
+
+                {% if not disco.completa %}
+                    <p class="flex items-start gap-2 mt-4 text-sm text-slate-900 dark:text-slate-100">
+                        <span class="material-icons-round text-base" aria-hidden="true">info</span>
+                        <span>Medición incompleta: se cortó por el tope de tiempo o no se pudo leer una carpeta. Las cifras son un piso y no se declara nivel.</span>
+                    </p>
+                {% endif %}
+                {% if disco.sin_base_fija %}
+                    <p class="flex items-start gap-2 mt-4 text-sm text-slate-900 dark:text-slate-100">
+                        <span class="material-icons-round text-base" aria-hidden="true">info</span>
+                        <span>Sin base fija: no se calcula el nivel.</span>
+                    </p>
+                {% endif %}
+
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 mt-4 text-sm">
+                    <div class="flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">Respaldos</dt><dd class="font-mono text-slate-900 dark:text-white">{{ disco.respaldos_texto }}</dd></div>
+                    <div class="flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">Imágenes</dt><dd class="font-mono text-slate-900 dark:text-white">{{ disco.imagenes_texto }}</dd></div>
+                    <div class="flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">De ellas, referencias</dt><dd class="font-mono text-slate-900 dark:text-white">{{ disco.referencias_texto }}</dd></div>
+                    <div class="flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">Total medido</dt><dd class="font-mono text-slate-900 dark:text-white">{{ disco.medido_texto }}</dd></div>
+                    {% if not disco.sin_base_fija %}
+                        <div class="flex justify-between gap-4"><dt class="text-slate-500 dark:text-slate-400">Base fija (código, entorno y caché)</dt><dd class="font-mono text-slate-900 dark:text-white">{{ disco.base_fija_texto }}</dd></div>
+                    {% endif %}
+                </dl>
+
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-4">Medido en {{ disco.segundos_texto }}.</p>
+                <p class="flex items-start gap-2 mt-2 text-xs text-slate-500 dark:text-slate-400">
+                    <span class="material-icons-round text-sm" aria-hidden="true">info</span>
+                    <span>La base fija es la de producción: fuera de producción el porcentaje y el nivel no describen ningún disco real.</span>
+                </p>
+                {% if disco.en_desarrollo %}
+                    <p class="flex items-start gap-2 mt-2 text-sm font-bold text-slate-900 dark:text-white">
+                        <span class="material-icons-round text-base" aria-hidden="true">science</span>
+                        <span>Estás en un entorno de desarrollo (DEBUG activo): este porcentaje no describe ningún disco real.</span>
+                    </p>
+                {% endif %}
+            </section>
+
+            {# ---------------------------------------------------------------- ÚLTIMO RESPALDO #}
+            <section id="respaldo" aria-labelledby="titulo-respaldo"
+                     class="bg-white dark:bg-card-dark p-6 rounded-xl border border-slate-200 dark:border-border-dark shadow-sm">
+                <h2 id="titulo-respaldo" class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider mb-4">Último respaldo</h2>
+                {% if respaldo.hay %}
+                    <p class="text-2xl font-bold text-slate-900 dark:text-white">{{ respaldo.fecha_texto }}</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">{{ respaldo.antiguedad_texto }}</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Último respaldo reconocido, por la fecha de su nombre.</p>
+                {% else %}
+                    <p class="text-2xl font-bold text-slate-900 dark:text-white">Sin respaldos reconocidos</p>
+                {% endif %}
+
+                {% if respaldo.alerta %}
+                    <p role="status" class="inline-flex items-start gap-2 mt-4 px-3 py-2 rounded-lg text-sm font-bold bg-red-50 text-red-900 dark:bg-red-900/30 dark:text-red-300">
+                        <span class="material-icons-round text-base" aria-hidden="true">error</span>
+                        <span>{% if respaldo.hay %}Pasaron más de {{ respaldo.dias_de_alerta }} días sin respaldo.{% else %}No hay ningún respaldo reconocido en el servidor.{% endif %}</span>
+                    </p>
+                {% endif %}
+
+                <p class="text-sm text-slate-900 dark:text-slate-100 mt-4">Corte vigente: {{ respaldo.corte_texto }} · {% if respaldo.corte_con_respaldo %}con respaldo{% else %}sin respaldo (se pone al día en la próxima visita al panel){% endif %}</p>
+                <p class="mt-4">
+                    <a href="{% url 'respaldar_bd' %}"
+                       class="text-sm font-bold underline text-slate-900 dark:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:focus-visible:outline-primary">Ver los respaldos del servidor</a>
+                </p>
+            </section>
+
+            {# ---------------------------------------------------------------- ÚLTIMA MANTENCIÓN #}
+            <section id="mantencion" aria-labelledby="titulo-mantencion"
+                     class="bg-white dark:bg-card-dark p-6 rounded-xl border border-slate-200 dark:border-border-dark shadow-sm">
+                <h2 id="titulo-mantencion" class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider mb-4">Última mantención</h2>
+                {% if mantencion.hay %}
+                    <p class="text-2xl font-bold text-slate-900 dark:text-white">{{ mantencion.fecha_texto }}</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">{{ mantencion.antiguedad_texto }}</p>
+                    <p class="text-sm text-slate-900 dark:text-slate-100 mt-4">Días sin fila en los últimos 30 días (sin contar hoy): <strong>{{ mantencion.sin_fila }}</strong> de {{ mantencion.considerados }}.</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Un día sin fila significa que nadie abrió el panel ese día; no es un fallo.</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">La fila se crea al empezar la mantención: prueba que empezó, no que la purga y el respaldo terminaron bien.</p>
+                {% else %}
+                    <p class="text-lg font-bold text-slate-900 dark:text-white">Todavía no hay registros de mantención.</p>
+                {% endif %}
+            </section>
+
+            {# ---------------------------------------------------------------- TAMAÑO DE LA BASE #}
+            <section id="tamano" aria-labelledby="titulo-tamano"
+                     class="bg-white dark:bg-card-dark p-6 rounded-xl border border-slate-200 dark:border-border-dark shadow-sm">
+                <h2 id="titulo-tamano" class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider mb-4">Tamaño de la base</h2>
+                {% if tamano.hay %}
+                    <p class="text-3xl font-bold text-slate-900 dark:text-white">{{ tamano.tamano_texto }}</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Datos más índices, según la última mantención.</p>
+                    <h3 class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider mt-4">Crecimiento del mes</h3>
+                    {% if tamano.crecimiento %}
+                        <p class="text-xl font-bold text-slate-900 dark:text-white mt-1">{{ tamano.crecimiento.diferencia_texto }} ({{ tamano.crecimiento.porcentaje_texto }})</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Frente al último registro del mes anterior.</p>
+                    {% else %}
+                        <p class="text-lg font-bold text-slate-900 dark:text-white mt-1">Sin datos para comparar</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Falta el mes anterior o su tamaño es 0.</p>
+                    {% endif %}
+                {% else %}
+                    <p class="text-lg font-bold text-slate-900 dark:text-white">Todavía no hay registros.</p>
+                {% endif %}
+            </section>
+
+            {# ---------------------------------------------------------------- FILAS POR TABLA #}
+            <section id="tablas" aria-labelledby="titulo-tablas"
+                     class="bg-white dark:bg-card-dark p-6 rounded-xl border border-slate-200 dark:border-border-dark shadow-sm">
+                <h2 id="titulo-tablas" class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider mb-4">Filas por tabla</h2>
+                {% if tablas.hay %}
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <caption class="text-left text-xs text-slate-500 dark:text-slate-400 mb-2">Cifras del {{ tablas.fecha_texto }} (la última mantención): no se cuentan en vivo.</caption>
+                            <thead class="text-slate-500 dark:text-slate-400 text-xs uppercase">
+                                <tr><th scope="col" class="py-2 pr-4">Tabla</th><th scope="col" class="py-2 pr-4 text-right">Filas</th><th scope="col" class="py-2 text-right">Cambio en el mes</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 dark:divide-neutral-800 text-slate-900 dark:text-slate-100">
+                                {% for fila in tablas.filas %}
+                                    <tr><th scope="row" class="py-2 pr-4 font-medium">{{ fila.titulo }}</th><td class="py-2 pr-4 text-right font-mono">{{ fila.valor_texto }}</td><td class="py-2 text-right font-mono">{{ fila.cambio_texto }}</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-lg font-bold text-slate-900 dark:text-white">Todavía no hay registros.</p>
+                {% endif %}
+            </section>
         </div>
 
-        <div class="bg-white dark:bg-card-dark p-8 rounded-xl border border-slate-200 dark:border-border-dark shadow-sm">
-            <div class="flex justify-between items-center mb-10">
-                <div>
-                    <h2 class="text-lg font-bold text-slate-900 dark:text-white">Tendencia de Crecimiento</h2>
-                    <p class="text-xs text-slate-500">Visualización histórica del volumen de datos (Últimos 6
-                        registros)</p>
-                </div>
-                <div class="flex space-x-2">
-                <span class="flex items-center text-[10px] font-bold text-slate-400 uppercase">
-                    <span class="w-3 h-1 bg-primary mr-2 rounded-full"></span> Megabytes (MB)
-                </span>
-                </div>
-            </div>
-
-            <div class="relative h-[400px] w-full chart-grid rounded-lg border border-slate-100 dark:border-border-dark/50 overflow-hidden">
-
-                <svg class="absolute inset-0 w-full h-full p-4" preserveAspectRatio="none" viewBox="0 0 1000 400">
-                    <line stroke="#262626" stroke-width="0.5" stroke-opacity="0.1" x1="0" x2="1000" y1="320"
-                          y2="320"></line>
-                    <line stroke="#262626" stroke-width="0.5" stroke-opacity="0.1" x1="0" x2="1000" y1="240"
-                          y2="240"></line>
-                    <line stroke="#262626" stroke-width="0.5" stroke-opacity="0.1" x1="0" x2="1000" y1="160"
-                          y2="160"></line>
-                    <line stroke="#262626" stroke-width="0.5" stroke-opacity="0.1" x1="0" x2="1000" y1="80"
-                          y2="80"></line>
-
-                    <defs>
-                        <linearGradient id="gradientArea" x1="0%" y1="0%" x2="0%" y2="100%">
-                            <stop offset="0%" style="stop-color:#FBBF24; stop-opacity:0.2"/>
-                            <stop offset="100%" style="stop-color:#FBBF24; stop-opacity:0"/>
-                        </linearGradient>
-                    </defs>
-
-                    <path d="{{ area_svg }}" fill="url(#gradientArea)" stroke="none"></path>
-
-                    <path class="line-curve"
-                          d="{{ puntos_svg }}"
-                          fill="none"
-                          stroke="#FBBF24"
-                          stroke-linecap="round"
-                          stroke-width="3">
-                    </path>
-
-                    {% for punto in lista_puntos %}
-                        <g class="chart-point" style="animation-delay: {{ forloop.counter|add:"0.5" }}s">
-                            <circle cx="{{ punto.x }}" cy="{{ punto.y }}" fill="#171717" r="6" stroke="#FBBF24"
-                                    stroke-width="2"></circle>
-
-                        </g>
+        {# ---------------------------------------------------------------- GRÁFICO MENSUAL #}
+        <section id="grafico" aria-labelledby="titulo-grafico"
+                 class="bg-white dark:bg-card-dark p-6 rounded-xl border border-slate-200 dark:border-border-dark shadow-sm mb-6">
+            <h2 id="titulo-grafico" class="text-lg font-bold text-slate-900 dark:text-white">Tamaño de la base por mes (MiB)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">El último registro de cada mes de Chile, hasta 12 meses. El mes en curso es parcial.</p>
+            {% if grafico.hay %}
+                {% localize off %}
+                <svg viewBox="0 0 {{ grafico.ancho }} {{ grafico.alto }}" role="img" aria-labelledby="titulo-svg-meses"
+                     class="w-full max-w-xl mx-auto text-slate-500 dark:text-slate-400">
+                    <title id="titulo-svg-meses">{{ grafico.resumen }}</title>
+                    {% for g in grafico.grilla %}
+                        <line x1="{{ grafico.x_izq }}" x2="{{ grafico.x_der }}" y1="{{ g.y }}" y2="{{ g.y }}" stroke="currentColor" stroke-opacity="0.4" stroke-width="0.5"></line>
+                        <text x="{{ g.x_texto }}" y="{{ g.y_texto }}" text-anchor="end" font-size="9" fill="currentColor">{{ g.texto }}</text>
+                    {% endfor %}
+                    {% for b in grafico.barras %}
+                        <rect data-mes="{{ b.clave }}" x="{{ b.x }}" y="{{ b.y }}" width="{{ b.ancho }}" height="{{ b.alto }}"
+                              stroke="currentColor" stroke-width="1"{% if b.parcial %} stroke-dasharray="3 2" fill-opacity="0.65"{% endif %}
+                              class="fill-yellow-600 dark:fill-primary text-yellow-900 {% if b.parcial %}dark:text-slate-100{% else %}dark:text-transparent{% endif %}"><title>{{ b.descripcion }}</title></rect>
+                        <text x="{{ b.centro }}" y="{{ grafico.y_texto_mes }}" text-anchor="middle" font-size="10" fill="currentColor">{{ b.mes }}</text>
+                        {% if b.anio %}<text x="{{ b.centro }}" y="{{ grafico.y_texto_anio }}" text-anchor="middle" font-size="9" fill="currentColor">{{ b.anio }}</text>{% endif %}
                     {% endfor %}
                 </svg>
-
-                <div class="absolute bottom-4 left-4 right-4 flex justify-between text-[10px] font-bold text-slate-500 uppercase tracking-widest px-4">
-                    {% for punto in lista_puntos %}
-                        <span>{{ punto.label }}</span>
-                    {% endfor %}
+                {% endlocalize %}
+                <div class="overflow-x-auto mt-4">
+                    <table class="w-full text-left text-sm">
+                        <caption class="sr-only">Los mismos valores del gráfico, mes a mes</caption>
+                        <thead class="text-slate-500 dark:text-slate-400 text-xs uppercase">
+                            <tr><th scope="col" class="py-2 pr-4">Mes</th><th scope="col" class="py-2 pr-4 text-right">Tamaño (MiB)</th><th scope="col" class="py-2 text-right">Cambio (MiB)</th></tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 dark:divide-neutral-800 text-slate-900 dark:text-slate-100">
+                            {% for mes in grafico.meses %}
+                                <tr data-mes-fila="{{ mes.clave }}"><th scope="row" class="py-2 pr-4 font-medium">{{ mes.etiqueta }}{% if mes.parcial %} (parcial){% endif %}</th><td class="py-2 pr-4 text-right font-mono">{{ mes.tamano_texto }}</td><td class="py-2 text-right font-mono">{{ mes.cambio_texto }}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
                 </div>
+            {% else %}
+                <p class="text-lg font-bold text-slate-900 dark:text-white">Todavía no hay registros.</p>
+            {% endif %}
+        </section>
 
-                <div class="absolute left-4 top-4 bottom-12 flex flex-col justify-between text-[10px] font-bold text-slate-500/50 h-full py-4">
-                    <span>{{ max_y_label }} MB</span>
-                    <span>{{ mitad_y_label }} MB</span>
-                    <span>0 MB</span>
-                </div>
-            </div>
-        </div>
+        {# ---------------------------------------------------------------- PIE #}
+        <section id="pie" aria-label="Qué mide esta pantalla y qué no" class="text-xs text-slate-500 dark:text-slate-400 space-y-1">
+            <p>El uso del disco es estimado: suma lo que miden los respaldos y las imágenes más una base fija (código, entorno y caché). La base de datos MySQL no cuenta contra la cuota.</p>
+            <p>El nivel solo vale en producción. Las cifras de tamaño y de filas son las de la última mantención del día indicado.</p>
+            <p>El último respaldo se toma de la fecha de su nombre. Esta pantalla no comprueba que el archivo sirva: eso lo hace el procedimiento de verificación de respaldos.</p>
+        </section>
     </div>
 {% endblock %}

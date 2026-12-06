@@ -15,7 +15,7 @@ from .models import Pedido, Cliente, Cotizacion, Producto, ItemPedido, ItemCotiz
 from .forms import PedidoForm, PedidoEdicionForm, ClienteForm, CotizacionForm, ProductoForm, PagoForm, ConversionCotizacionForm, ReabrirPedidoForm
 from .eventos import registrar_evento
 from .consultas import con_saldos
-from . import envio_unico
+from . import base_datos, envio_unico
 from .mantencion import mantencion_si_corresponde
 from .utils import (generar_respaldo_mysql, restaurar_bd_mysql,
                     volcado_valido, TOPE_VOLCADO_BYTES, PREFIJO_EMERGENCIA, limites_del_mes)
@@ -92,18 +92,10 @@ def dashboard(request):
     # ==========================================
     # 1. TARJETA 1 (VERDE): ÚLTIMO RESPALDO BD (Lectura de archivos, no BD)
     # ==========================================
-    backup_dir = os.path.join(settings.BASE_DIR, 'backups')
-    ultimo_respaldo_fecha = None
-
-    if os.path.exists(backup_dir):
-        archivos = [
-            os.path.join(backup_dir, f)
-            for f in os.listdir(backup_dir)
-            if f.endswith('.sql')
-        ]
-        if archivos:
-            mas_reciente = max(archivos, key=os.path.getmtime)
-            ultimo_respaldo_fecha = datetime.fromtimestamp(os.path.getmtime(mas_reciente))
+    # 06-04 (P2): la misma función que la pantalla de estadísticas. Por la fecha del nombre, no la de
+    # modificación; sin `emergencia_` ni vacíos. Sin consultas a la base.
+    ultimo = base_datos.ultimo_respaldo(hoy=hoy)
+    ultimo_respaldo_fecha = ultimo.momento if ultimo else None
 
     # =========================================================================
     # OPTIMIZACIÓN: 1 SOLA CONSULTA PARA TODAS LAS TARJETAS Y EL GRÁFICO
@@ -1436,143 +1428,12 @@ def restaurar_bd(request):
 @user_passes_test(es_superusuario)
 def estadisticas_bd(request):
     """
-    Vista de Análisis de Base de Datos.
-    Calcula KPIs de crecimiento y genera las coordenadas para el gráfico SVG.
+    Estadísticas de la base de datos (06-04, bloque A): disco, último respaldo, última mantención,
+    filas por tabla y crecimiento mensual. Solo lectura (regla 5): no escribe y no llama a la
+    mantención diaria, que dispara el panel (06-02, RDA-026). Toda `HistorialBD` sale de una sola
+    consulta; el disco, de una sola medición (`pedidos/base_datos.py`).
     """
-    # Solo lectura (regla 5): las métricas de hoy las registra la mantención diaria, que dispara el
-    # panel (06-02, RDA-026); esta vista dejó de escribir.
-
-    # ==========================================
-    # 1. KPI: ÚLTIMO RESPALDO (Lectura de Disco)
-    # ==========================================
-    backup_dir = os.path.join(settings.BASE_DIR, 'backups')
-    ultimo_respaldo_fecha = None
-    ultimo_respaldo_status = "No hay respaldos"
-
-    if os.path.exists(backup_dir):
-        # Buscamos el archivo .sql más reciente
-        archivos = [
-            os.path.join(backup_dir, f)
-            for f in os.listdir(backup_dir)
-            if f.endswith('.sql')
-        ]
-        if archivos:
-            mas_reciente = max(archivos, key=os.path.getmtime)
-            timestamp = os.path.getmtime(mas_reciente)
-            ultimo_respaldo_fecha = datetime.fromtimestamp(timestamp)
-            ultimo_respaldo_status = "Copia de seguridad exitosa"
-
-    # ==========================================
-    # 2. KPI: CRECIMIENTO Y TAMAÑO ACTUAL
-    # ==========================================
-    # Obtenemos el historial completo ordenado cronológicamente
-    historial = HistorialBD.objects.all().order_by('fecha_registro')
-
-    if historial.exists():
-        ultimo_registro = historial.last()
-        tamano_actual_mb = ultimo_registro.tamano_mb
-
-        # Crecimiento vs mes anterior (aprox 30 registros atrás)
-        count = historial.count()
-        if count > 30:
-            registro_anterior = historial[count - 30]
-            peso_anterior = registro_anterior.tamano_mb
-            if peso_anterior > 0:
-                crecimiento_pct = ((tamano_actual_mb - peso_anterior) / peso_anterior) * 100
-            else:
-                crecimiento_pct = 100
-        else:
-            # Si hay menos de un mes, comparamos con el primero que tengamos
-            primer_registro = historial.first()
-            peso_inicial = primer_registro.tamano_mb
-            if peso_inicial > 0 and peso_inicial != tamano_actual_mb:
-                crecimiento_pct = ((tamano_actual_mb - peso_inicial) / peso_inicial) * 100
-            else:
-                crecimiento_pct = 0
-    else:
-        # Valores por defecto si es el primer día de uso
-        tamano_actual_mb = 0
-        crecimiento_pct = 0
-
-    # ==========================================
-    # 3. LÓGICA DEL GRÁFICO SVG (GEOMETRÍA)
-    # ==========================================
-    # Tomamos los últimos 6 registros para el gráfico (o los que haya)
-    datos_grafico = historial.order_by('-fecha_registro')[:6][::-1]
-
-    puntos_svg = ""  # Para la línea <path d="...">
-    area_svg = ""  # Para el relleno degradado
-    lista_puntos = []  # Para los círculos interactivos
-    max_y = 100  # Valor máximo del eje Y (por defecto)
-
-    if datos_grafico:
-        # 1. Determinar Escala Vertical (Eje Y)
-        valores = [float(d.tamano_mb) for d in datos_grafico]
-        max_val = max(valores)
-        # Le damos un 20% de aire arriba para que el punto más alto no toque el techo
-        max_y = max_val * 1.2 if max_val > 0 else 10
-
-        # 2. Configuración del Canvas SVG (según code.html)
-        # viewBox="0 0 1000 400"
-        canvas_height = 400
-        canvas_width = 1000
-        # Margenes internos para que no se corte el gráfico
-        padding_top = 50
-        padding_bottom = 50
-        util_height = canvas_height - padding_top - padding_bottom
-
-        # 3. Calcular coordenadas X, Y para cada punto
-        coords = []
-        cantidad_puntos = len(datos_grafico)
-        step_x = canvas_width / (cantidad_puntos - 1) if cantidad_puntos > 1 else canvas_width / 2
-
-        for i, dato in enumerate(datos_grafico):
-            # EJE X: Distribuido uniformemente
-            if cantidad_puntos == 1:
-                cx = 500  # Si es uno solo, al centro
-            else:
-                cx = i * step_x
-
-            # EJE Y: Regla de tres inversa (0 está arriba en SVG)
-            # Valor 0 MB -> Y = 350 (Abajo)
-            # Valor Max MB -> Y = 50 (Arriba)
-            valor = float(dato.tamano_mb)
-            cy = (canvas_height - padding_bottom) - ((valor / max_y) * util_height)
-
-            coords.append(f"{cx},{cy}")
-
-            # Guardamos datos para los círculos/tooltips en el HTML
-            lista_puntos.append({
-                'x': cx,
-                'y': cy,
-                'label': dato.fecha_registro.strftime("%d %b"),  # Ej: "06 Feb"
-                'valor': valor
-            })
-
-        # 4. Construir el Path SVG (Comando 'd')
-        # M = Mover a, L = Línea a
-        puntos_svg = "M " + " L ".join(coords)
-
-        # 5. Construir el Área de Relleno (Cerrar el shape hacia abajo)
-        # Bajamos verticalmente al fondo (V 400), volvemos al inicio (H 0) y cerramos (Z)
-        area_svg = f"{puntos_svg} V {canvas_height} H 0 Z"
-
-    context = {
-        # KPIs
-        'tamano_actual_mb': tamano_actual_mb,
-        'crecimiento_pct': round(crecimiento_pct, 1),
-        'ultimo_respaldo_fecha': ultimo_respaldo_fecha,
-        'ultimo_respaldo_status': ultimo_respaldo_status,
-
-        # Gráfico SVG
-        'puntos_svg': puntos_svg,  # Línea amarilla
-        'area_svg': area_svg,  # Relleno degradado
-        'lista_puntos': lista_puntos,  # Círculos
-        'max_y_label': round(max_y, 1),  # Etiqueta superior del eje Y
-        'mitad_y_label': round(max_y / 2, 1)  # Etiqueta media
-    }
-
-    return render(request, 'pedidos/estadisticas_bd.html', context)
+    return render(request, 'pedidos/estadisticas_bd.html', base_datos.contexto_estadisticas())
 
 # ==========================================
 # GESTIÓN DE PAGOS

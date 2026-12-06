@@ -223,6 +223,20 @@ class BaseDeDatosPermisosTests(CarpetaTemporalMixin, TestCase):
         self.generar.assert_called_once_with()
         self.restaurar.assert_not_called()  # El GET de restaurar solo muestra el formulario.
 
+    def test_a18_usuario_comun_y_anonimo_no_llegan_a_la_medicion_del_disco(self):
+        # 06-04, bloque A: la pantalla de estadísticas mide el disco; solo un superusuario la ve.
+        ruta = reverse('estadisticas_bd')
+        for descripcion, preparar in (('común', lambda: self.client.force_login(crear_usuario())),
+                                      ('anónimo', lambda: None)):
+            with self.subTest(usuario=descripcion):
+                self.client.logout()
+                preparar()
+                with mock.patch('pedidos.disco.medir_disco') as medir:
+                    respuesta = self.client.get(ruta)
+                self.assertRedirects(respuesta, f'{LOGIN}?next={ruta}', fetch_redirect_response=False)
+                medir.assert_not_called()
+                self.assertNotIn('id="disco"', respuesta.content.decode())
+
 
 # ---------------------------------------------------------------------------
 # Tarea 4 · Puntos JSON
