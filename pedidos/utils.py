@@ -230,14 +230,19 @@ DIAS_DE_PROTECCION = 90       # Cajón 2: los cortes de los últimos 90 días (e
 
 # `<prefijo>_dd-mm-aaaa_HH-MM-SS.sql`, el nombre que da `generar_respaldo_mysql`. Solo estos nombres
 # rotan: el de emergencia (04-04, D5) tiene su propia regla y todo lo demás ni se cuenta ni se borra.
-_NOMBRE_DE_RESPALDO = re.compile(
-    rf'^{PREFIJO_RESPALDO}_(\d{{2}})-(\d{{2}})-(\d{{4}})_(\d{{2}})-(\d{{2}})-(\d{{2}})\.sql$'
-)
+#
+# 06-04, bloque C (R12): `re.ASCII` (sin él, `\d` acepta dígitos de otros alfabetos) y `fullmatch`
+# (con `$`, un salto de línea final también coincidía). Lo usa `momento_del_respaldo`.
+_FECHA_Y_HORA = r'(\d{2})-(\d{2})-(\d{4})_(\d{2})-(\d{2})-(\d{2})\.sql'
+_NOMBRE_DE_RESPALDO = re.compile(rf'{PREFIJO_RESPALDO}_{_FECHA_Y_HORA}', re.ASCII)
+
+# Lo que la descarga acepta (06-04, D5): `respaldo_…` o `emergencia_…`, con el mismo cuidado. Es un patrón
+# aparte: la rotación NO pasa a reconocer `emergencia_` (D3 de la 06-03).
+_NOMBRE_DESCARGABLE = re.compile(rf'(?:{PREFIJO_RESPALDO}_|{PREFIJO_EMERGENCIA}){_FECHA_Y_HORA}', re.ASCII)
 
 
-def momento_del_respaldo(nombre):
-    """Fecha y hora (de Chile, sin zona) que lleva el nombre de un respaldo; `None` si no es uno."""
-    coincidencia = _NOMBRE_DE_RESPALDO.match(nombre)
+def _momento_del_nombre(patron, nombre):
+    coincidencia = patron.fullmatch(nombre)
     if coincidencia is None:
         return None
     dia, mes, anio, hora, minuto, segundo = (int(valor) for valor in coincidencia.groups())
@@ -245,6 +250,17 @@ def momento_del_respaldo(nombre):
         return datetime(anio, mes, dia, hora, minuto, segundo)
     except ValueError:
         return None  # Una fecha u hora imposible: no es un respaldo nuestro.
+
+
+def momento_del_respaldo(nombre):
+    """Fecha y hora (de Chile, sin zona) que lleva el nombre de un respaldo; `None` si no es uno."""
+    return _momento_del_nombre(_NOMBRE_DE_RESPALDO, nombre)
+
+
+def momento_descargable(nombre):
+    """Fecha y hora del nombre de un archivo que la pantalla puede entregar (`respaldo_…` o `emergencia_…`);
+    `None` si el nombre no es de uno. Es la primera guarda de la descarga (06-04, P10 y D5)."""
+    return _momento_del_nombre(_NOMBRE_DESCARGABLE, nombre)
 
 
 def fecha_del_respaldo(nombre):

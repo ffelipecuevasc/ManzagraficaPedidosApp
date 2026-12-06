@@ -40,7 +40,8 @@ LOGIN = '/accounts/login/'
 RUTAS_PUBLICAS = {'robots_txt'}
 
 # Argumentos ficticios para construir cada ruta con `reverse`.
-ARGUMENTOS = {'pk': 1, 'pedido_id': 1, 'nuevo_estado': 'PENDIENTE'}
+ARGUMENTOS = {'pk': 1, 'pedido_id': 1, 'nuevo_estado': 'PENDIENTE',
+              'nombre': 'respaldo_01-12-2026_10-00-00.sql'}   # 06-04: la descarga de un respaldo
 
 PK_INEXISTENTE = 999_999
 
@@ -82,7 +83,7 @@ class InventarioRutasTests(TestCase):
     def test_el_inventario_sale_del_resolvedor(self):
         nombres = [nombre for nombre, _ in rutas_de_pedidos()]
 
-        self.assertEqual(len(nombres), 40)
+        self.assertEqual(len(nombres), 41)  # 06-04, bloque C: + descargar_respaldo_bd
         self.assertEqual(len(set(nombres)), len(nombres))
 
     def test_anonimo_es_redirigido_al_acceso_salvo_rutas_publicas(self):
@@ -236,6 +237,25 @@ class BaseDeDatosPermisosTests(CarpetaTemporalMixin, TestCase):
                 self.assertRedirects(respuesta, f'{LOGIN}?next={ruta}', fetch_redirect_response=False)
                 medir.assert_not_called()
                 self.assertNotIn('id="disco"', respuesta.content.decode())
+
+    def test_usuario_comun_y_anonimo_no_descargan_un_respaldo(self):
+        # 06-04, bloque C (D3, RDA-002): los volcados traen datos personales; solo un superusuario los baja.
+        carpeta = os.path.join(self.carpeta, 'backups')
+        os.makedirs(carpeta)
+        secreto = b'-- volcado ficticio, no debe salir\n'
+        for archivo in ('respaldo_01-12-2026_10-00-00.sql', 'emergencia_01-12-2026_10-00-00.sql'):
+            with open(os.path.join(carpeta, archivo), 'wb') as destino:
+                destino.write(secreto)
+            ruta = reverse('descargar_respaldo_bd', args=[archivo])
+            for descripcion in ('común', 'anónimo'):
+                with self.subTest(archivo=archivo, usuario=descripcion):
+                    self.client.logout()
+                    if descripcion == 'común':
+                        self.client.force_login(crear_usuario())
+                    respuesta = self.client.get(ruta)
+
+                    self.assertRedirects(respuesta, f'{LOGIN}?next={ruta}', fetch_redirect_response=False)
+                    self.assertNotIn(secreto, respuesta.content)
 
 
 # ---------------------------------------------------------------------------

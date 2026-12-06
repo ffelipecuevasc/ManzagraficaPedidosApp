@@ -46,6 +46,7 @@ urlpatterns = [
     # GESTIÓN DE BD
     path('base_datos/respaldar_bd/', views.respaldar_bd, name='respaldar_bd'),
     path('base_datos/respaldar_bd/accion/', views.generar_respaldo_bd, name='generar_respaldo_bd'),
+    path('base_datos/respaldar_bd/descargar/<str:nombre>/', views.descargar_respaldo_bd, name='descargar_respaldo_bd'),
     path('base_datos/restaurar_bd/', views.restaurar_bd, name='restaurar_bd'),
     path('base_datos/estadisticas_bd/', views.estadisticas_bd, name='estadisticas_bd'),
 
