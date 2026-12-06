@@ -3,6 +3,8 @@
 Qué hace la aplicación sola cada día de Chile, cómo se dispara, cómo se ejecuta a mano y qué mirar si un paso falla. La decisión que lo sustenta es la RDA-026 (excepción a las reglas 5 y 8.10 de `AGENTS.md`); el diseño, la iteración 06-02 (`_planificacion/10_epicas/epica-06-mantencion-respaldos/`).
 
 > **Estado (2026-12-05):** **desplegado como `v6.2-mantencion-diaria`** (un solo `Starting uWSGI` el 2026-12-04 a las 15:24:54) y **comprobado**: la primera visita automática real (2026-12-05) dejó la fila de `HistorialBD` del día, **146 filas** (`evidencia-06-02.md`, sección 5). Tope del volcado **15 s** y umbral de la primera visita **5 s** (sección 6). **La prueba de que la mantención corrió es la fila de la base, no los logs** (sección 4).
+>
+> **Actualización (2026-12-06):** la 06-04 (`v6.4-modulo-bd`, propuesta; **hecha en local, pendiente de desplegar**) muestra esa fila **en la pantalla «Estadísticas BD»**, sin consola ni logs (sección 9). Mientras no esté desplegada, rige la consola de la sección 4. Desde `v6.3-gestion-disco` (2026-12-05) la rotación es en dos cajones.
 
 ## 1. Qué hace
 
@@ -18,7 +20,7 @@ Tres pasos, siempre en este orden y cada uno **independiente** (si uno falla, lo
 
 - Cuenta **cualquier** `respaldo_dd-mm-aaaa_HH-MM-SS.sql`, hecho a mano (botón de la pantalla de la base) o por la mantención. **No** cuentan el de emergencia (`emergencia_…`, el previo a restaurar) ni los de medición.
 - La marca es el **archivo**, no el evento. `registrar_evento` absorbe sus errores y un evento perdido no repite el respaldo.
-- ~~La rotación (5 respaldos por cantidad) no toca la marca… cada respaldo automático empuja fuera uno de los 5, también uno manual reciente (R3, hasta que la 06-03 rediseñe la rotación por antigüedad)~~ **Desde la 06-03 (RDA-027)** la rotación es en **dos cajones**: los 5 más recientes y, por cada corte (día 1 y 15) de los últimos 90 días, el primer respaldo con fecha igual o posterior. No toca la marca: el respaldo más reciente está siempre en el cajón 1. **R3 queda resuelto para los cortes:** el primer respaldo de cada corte ya no se pierde por los respaldos que vengan después. Los clics repetidos siguen empujando el cajón 1. Hasta que `v6.3` esté desplegada, sigue valiendo la rotación vieja: descarga y verifica en tu equipo los respaldos que quieras conservar (`respaldo.md`).
+- ~~La rotación (5 respaldos por cantidad) no toca la marca… cada respaldo automático empuja fuera uno de los 5, también uno manual reciente (R3, hasta que la 06-03 rediseñe la rotación por antigüedad)~~ **Desde la 06-03 (RDA-027)** la rotación es en **dos cajones**: los 5 más recientes y, por cada corte (día 1 y 15) de los últimos 90 días, el primer respaldo con fecha igual o posterior. No toca la marca: el respaldo más reciente está siempre en el cajón 1. **R3 queda resuelto para los cortes:** el primer respaldo de cada corte ya no se pierde por los respaldos que vengan después. Los clics repetidos siguen empujando el cajón 1. ~~Hasta que `v6.3` esté desplegada, sigue valiendo la rotación vieja.~~ `v6.3-gestion-disco` está desplegada (2026-12-05): descarga y verifica en tu equipo los respaldos que quieras conservar (`respaldo.md`).
 - **Esta orden no mide el disco.** Eso lo hace `python manage.py medir_disco` (solo lectura; sección 8). La mantención solo rota al generar un respaldo.
 
 ## 2. Cómo se dispara
@@ -104,7 +106,7 @@ Los logs de PythonAnywhere **no son una prueba fiable**: el 2026-12-05 no mostra
 
 Para buscar las visitas al panel: `grep "mantencion_diaria" server.log` (solo encuentra la **primera visita** de cada día, nunca la orden manual, y **puede no encontrar nada aunque la mantención haya corrido**). El **tiempo de la primera visita** es el que importa para el usuario (el worker está ocupado); la CPU no cuenta contra los 100 segundos diarios, que son de consolas y tareas, no de la web app. La CPU de la orden manual en consola **sí** los consume y por eso se mide con los procesos hijos.
 
-El único dato durable es la fila de `HistorialBD` (un día sin fila = nadie abrió el panel ese día) y el evento `respaldo_generado` sin usuario (pantalla de registros, filtro por tipo). El hueco entre respaldos se verá en la pantalla de la 06-04; el aviso por correo es de la Épica 11.
+El único dato durable es la fila de `HistorialBD` (un día sin fila = nadie abrió el panel ese día) y el evento `respaldo_generado` sin usuario (pantalla de registros, filtro por tipo). ~~El hueco entre respaldos se verá en la pantalla de la 06-04~~ **Desde `v6.4` (pendiente de desplegar) el hueco entre respaldos y los días sin fila se ven en «Estadísticas BD»** (sección 9); el aviso por correo es de la Épica 11.
 
 ## 5. Si un paso falla
 
@@ -116,7 +118,7 @@ Cada fallo deja una línea `nivel=ERROR registrador=pedidos.mantencion … mensa
 | `purga` | La traza; el borrado es atómico: no quedó nada a medias | Reintenta con la orden manual; si borró de más, `retroceso.md`, caso 3 |
 | `respaldo` | La traza (`mysqldump` sin PATH, credenciales, disco lleno) y `backups/` (no debe quedar un `.sql` parcial). Un volcado cortado por el tope no deja traza: deja el `WARNING` de la sección 4 | El corte sigue pendiente: se reintenta en la primera visita del día siguiente. Para no esperar, `python manage.py mantencion_diaria --forzar-respaldo` (también con tope de 15 s). **Si el tope corta varios días seguidos**, el volcado creció o la red hacia la base se volvió lenta: mide de nuevo (sección 6) y sube el tope en `pedidos/mantencion.py` |
 
-- Si un paso falla **todos los días**, solo se nota en `server.log` (cuando el log lo muestra: ver «Los logs son complementarios») hasta que existan la pantalla de la 06-04 y el aviso de la 11-01. Revisa el registro de errores después de cada despliegue.
+- Si un paso falla **todos los días**, solo se nota en `server.log` (cuando el log lo muestra: ver «Los logs son complementarios») hasta que existan la pantalla de la 06-04 (hecha en local, pendiente de desplegar; muestra la fila del día, no que cada paso terminara bien) y el aviso de la 11-01. Revisa el registro de errores después de cada despliegue.
 - Si el panel tarda de más el primer acceso del día, mira `tiempo` en la línea `fin`.
 - Si el respaldo corre pero no aparece el evento, el archivo igual marca el corte (no se repetirá).
 
@@ -175,7 +177,7 @@ El panel dispara la mantención y, **cualquier día** sin respaldo posterior al 
 python manage.py medir_disco
 ```
 
-**Solo lee** nombres y tamaños: no abre ningún archivo, no escribe en el disco ni en la base, no deja eventos ni líneas de registro, y **no borra nada** (aunque muestre qué borraría la rotación). **No corre en la mantención diaria**: la corres tú cuando quieras ver cómo está el disco; la pantalla de la base (06-04) la mostrará.
+**Solo lee** nombres y tamaños: no abre ningún archivo, no escribe en el disco ni en la base, no deja eventos ni líneas de registro, y **no borra nada** (aunque muestre qué borraría la rotación). **No corre en la mantención diaria**: la corres tú cuando quieras ver cómo está el disco; ~~la pantalla de la base (06-04) la mostrará~~ desde `v6.4` la pantalla «Estadísticas BD» muestra la misma medición (sección 9).
 
 Qué muestra:
 
@@ -206,4 +208,20 @@ Todo en producción con `v6.2`, consola del desarrollador, a las 20:24 UTC:
 - **Recalibrar la base fija en cada despliegue.** Compara el uso del panel con *base fija + total medido* (en MiB). Si difieren en **más de 2 MiB**, calcula una base nueva (panel en bytes − total medido en la línea «Exacto») y cámbiala en `pedidos/disco.py`. La base fija cambia cuando cambian el código, las dependencias o la caché (`~/.cache` pesaba 32 MiB).
 - **Bytes aparentes frente a bloques.** `du` y el panel cuentan bloques; la orden suma bytes aparentes. Subestima unos 2 KiB por cada archivo chico de `media/` [inferido de bloques de 4 KiB; no medido]. La base fija absorbe la diferencia de hoy, no la de los archivos nuevos: con muchas imágenes nuevas, recalibra antes.
 - **El nivel es solo referencial fuera de producción.** La base fija es la de producción: en la réplica o en tu máquina el porcentaje y el nivel no describen ningún disco real. Las cifras de `backups/` y `media/` locales sí son las de esa carpeta.
-- **Pendiente:** el tiempo de `medir_disco` en producción no se cronometró (solo `find` y `du`); queda para el día 0 del despliegue.
+- ~~**Pendiente:** el tiempo de `medir_disco` en producción no se cronometró (solo `find` y `du`); queda para el día 0 del despliegue.~~ **Medido el día 0 de la 06-03 (2026-12-05):** 11 corridas en producción, de 0,047 a 0,363 s, todas completas [consola del desarrollador, `evidencia-06-03.md`, C]. **El tiempo de la petición completa de la pantalla** (que mide el disco al abrirla) **aún no se midió**: es el paso 3 del día 0 de la 06-04.
+
+## 9. Leer la mantención en la pantalla «Estadísticas BD» (iteración 06-04, pendiente de desplegar)
+
+La pantalla `/base_datos/estadisticas_bd/` (solo superusuario) muestra, **sin logs ni consola**, lo que la mantención deja. **Solo lee:** no escribe en la base ni en el disco, y **no ejecuta la mantención** (la ejecuta el panel, no esta pantalla). Qué mirar y cómo leerlo:
+
+| Sección | Qué dice | Cómo se lee |
+| :------ | :------- | :---------- |
+| **Última mantención** | La fecha y hora (de Chile) de la **fila más reciente de `HistorialBD`**, cuántos días atrás, y «Días sin fila en los últimos 30 días (sin contar hoy)» | La fila es la prueba de que la mantención **empezó** (el paso `metricas` es el primero): **no prueba** que la purga y el respaldo terminaran bien. **Un día sin fila significa que nadie abrió el panel ese día; no es un fallo** y no lleva color de alerta (D5 = A de la 06-02). Los días anteriores a la primera fila no cuentan. |
+| **Último respaldo** | La fecha y hora **del nombre** del `respaldo_…` reconocido, no vacío, más reciente, con su antigüedad, y la línea «Corte vigente: dd-mm-aaaa · con respaldo / sin respaldo» | No cuentan `emergencia_…`, los vacíos ni los nombres ajenos. **Alerta si pasaron más de 16 días.** Entre el 15 y el día 1 siguiente hay 17 días en los meses de 31 días: **la mañana del día 1, antes de la primera visita al panel, la alerta puede salir encendida sin que nada haya fallado**; la línea del corte lo aclara («sin respaldo (se pone al día en la próxima visita al panel)»). La pantalla **no valida el contenido** del volcado: usa `scripts/verificar_respaldo.py`. |
+| **Uso del disco** | La medición de `medir_disco` (una vez, sin recalcular nada): porcentaje de los 512 MiB, nivel con texto e ícono, desglose, «Medido en X s» | **El nivel solo vale en producción** (la base fija es la de producción; fuera de ella, la pantalla lo avisa). Con la medición incompleta no declara nivel (sección 8). |
+| **Tamaño de la base, filas por tabla y gráfico mensual** | El tamaño de la última fila de `HistorialBD`, las cuatro tablas de esa fila (pedidos, clientes, cotizaciones y productos) y el último registro de cada mes de Chile, en **MiB** | **No se cuentan en vivo:** son las cifras de la última mantención. El crecimiento mensual es el de la **base**; el disco no tiene historial (D2 de la 06-03). |
+
+- **Cómo comprobar que la mantención corrió un día 1 o 15** (la primera visita automática del 2026-12-15 [inferido por calendario]): abre el panel una vez, y después «Estadísticas BD» y «Respaldar BD». Debes ver la hora de la visita en «Última mantención», «Corte vigente: … con respaldo» y un respaldo nuevo con origen **«Mantención diaria»**. Sin consola y sin logs.
+- **Origen «Mantención diaria»** incluye también la orden manual `mantencion_diaria` y `--forzar-respaldo`: el evento `respaldo_generado` no los distingue. Un respaldo de un usuario que se borró después también se lee «Mantención diaria» (el usuario del evento queda nulo). Un evento purgado (365 días) o perdido da «Sin registro de origen».
+- **La purga no tiene señal en pantalla:** si falla, solo se vería en `server.log` (propuesta en el registro, sin iteración).
+- **Tiempo de la petición.** La medición del disco ocurre dentro de la petición de la pantalla (excepción de la RDA-028 a la regla 8.10). **El umbral de tiempo lo fija el desarrollador el día 0** tras cinco aperturas (`PENDIENTE_DESARROLLADOR`); si lo pasa, rige la escalera de la iteración 06-04.

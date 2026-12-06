@@ -8,7 +8,7 @@ Cómo generar, descargar, verificar y guardar un respaldo de la base de producci
 
 ## 1. Antes de empezar: cómo rota el servidor
 
-> **Estado (2026-12-05):** la rotación en dos cajones está implementada en local (fase 1 de la 06-03) y **todavía no está desplegada**. Hasta que se despliegue `v6.3-gestion-disco`, el servidor sigue conservando **solo los 5 más recientes** por fecha de modificación (`mantener=5`): cada volcado nuevo borra el más antiguo, incluso uno manual reciente.
+> **Estado (2026-12-06):** la rotación en dos cajones está **desplegada** desde `v6.3-gestion-disco` (2026-12-05, 18:57:14; RDA-027). ~~Todavía no está desplegada: el servidor conserva solo los 5 más recientes por fecha de modificación.~~ **La descarga de respaldos desde la pantalla y la lista con origen y rotación (06-04) están hechas en local y pendientes de desplegar** como `v6.4-modulo-bd` (propuesta): hasta entonces, para bajar un respaldo que ya existe hay que usar la pestaña **Files** (sección 2, opción B) o generar uno nuevo. Lo que sigue describe lo que habrá desde `v6.4`.
 
 La aplicación guarda los volcados en `backups/` del servidor y los rota **en dos cajones** (`limpiar_backups_antiguos`, iteración 06-03, RDA-027), después de generar cada volcado:
 
@@ -18,11 +18,11 @@ La aplicación guarda los volcados en `backups/` del servidor y los rota **en do
 
 **Solo rotan los archivos llamados `respaldo_DD-MM-AAAA_HH-MM-SS.sql`.** Cualquier otro archivo de `backups/` (un volcado hecho a mano con otro nombre, `medicion_…`, notas, la carpeta `tmp/`) **no se cuenta ni se borra**: si ya no lo necesitas, bórralo tú. El respaldo de emergencia sigue aparte (ver más abajo).
 
-Para ver cómo repartiría la rotación lo que hay hoy en el servidor, **sin borrar nada**, corre `python manage.py medir_disco` (sección «Reparto de backups/»).
+Para ver cómo repartiría la rotación lo que hay hoy en el servidor, **sin borrar nada**, corre `python manage.py medir_disco` (sección «Reparto de backups/») o, desde `v6.4`, mira la columna «Rotación» de «Respaldar BD» (usa la misma función).
 
 - **Cada clic en «Generar Nuevo Respaldo BD» crea un volcado.** Los clics repetidos siguen empujando el cajón 1 (los 5 más recientes), pero ya no se llevan el primer respaldo de cada corte (cajón 2). Haz un solo clic y espera la descarga.
-- **Ese botón es un enlace GET** (`/base_datos/respaldar_bd/accion/`). Cada vez que esa dirección se abre se crea un volcado: al recargar la página, al reabrir la pestaña o al volver a pulsar el enlace en el historial del navegador. No abras esa dirección varias veces. Se corrige en la iteración 04-01 (AUD-02-006).
-- **Cada restauración crea además un volcado de emergencia** antes de restaurar, que también cuenta como uno de los 5. **Desde `v4.6-restauracion` (04-04, implementada, pendiente de ensayo y despliegue):** se llama `emergencia_DD-MM-AAAA_HH-MM-SS.sql`, **no cuenta** entre los cajones ni lo borra la rotación, y se conserva **solo el último** (cada restauración nueva borra el anterior). «Respaldar BD» lo marca con la etiqueta «Emergencia». Si no sale completo (estructura de la 04-04, D2), la restauración se cancela y la base no se toca.
+- ~~**Ese botón es un enlace GET** (`/base_datos/respaldar_bd/accion/`). Cada vez que esa dirección se abre se crea un volcado: al recargar la página, al reabrir la pestaña o al volver a pulsar el enlace en el historial del navegador. No abras esa dirección varias veces. Se corrige en la iteración 04-01 (AUD-02-006).~~ **Desde `v4.1-mutaciones-post` (04-01, 2026-11-18) el botón es un formulario POST** con CSRF: abrir la dirección con el navegador no genera nada. Cada clic en el botón sigue creando un volcado: haz un solo clic y espera la descarga.
+- **Cada restauración crea además un volcado de emergencia** antes de restaurar, ~~que también cuenta como uno de los 5~~. **Desde `v4.6-restauracion` (04-04, desplegada el 2026-11-19):** se llama `emergencia_DD-MM-AAAA_HH-MM-SS.sql`, **no cuenta** entre los cajones ni lo borra la rotación, y se conserva **solo el último** (cada restauración nueva borra el anterior). «Respaldar BD» lo marca con la etiqueta «Emergencia». Si no sale completo (estructura de la 04-04, D2), la restauración se cancela y la base no se toca. **Desde `v6.4` (06-04, D5) también se puede descargar desde la pantalla** (sección 2, «Descargar un respaldo que ya existe»).
 - **Desde `v4.6-restauracion`, «Restaurar» solo acepta** un `.sql` (sin importar mayúsculas) de hasta 20 MB, con la estructura de un volcado de esta aplicación (cabecera `-- MySQL dump`, línea de cierre, tablas `pedidos_pedido` y `django_migrations`, sin `CREATE DATABASE`, `DROP DATABASE`, `USE`, `GRANT` ni `CREATE USER`), y exige escribir `RESTAURAR`. Un volcado hecho a mano con `--databases` o `--skip-comments` se rechaza: usa las opciones de la opción B.
 - Con 5 volcados de unos 1,4 MB (6,19 MB medidos el 2026-10-20), el disco no era el límite: la cuota es de 512 MB y se usaba el 35 %. Con la rotación en dos cajones el servidor guarda unos 11 o 12 volcados de unos 1,6 MB (el de producción del 2026-12-03 pesaba 1.635.979 bytes). Cuánto ocupa el disco se mide con `python manage.py medir_disco` (06-03); la orden mide un piso de lo que cuenta PythonAnywhere, no el total.
 
@@ -35,6 +35,20 @@ Para ver cómo repartiría la rotación lo que hay hoy en el servidor, **sin bor
 1. Inicia sesión con un usuario superusuario y abre «Respaldar BD» (`/base_datos/respaldar_bd/`).
 2. Pulsa **una sola vez** «Generar Nuevo Respaldo BD». El navegador descarga el `.sql` recién creado.
 3. Si la descarga no empieza o aparece «Error crítico», no repitas el clic de inmediato: revisa en la misma pantalla si el volcado quedó listado. Si quedó, descárgalo desde el panel de archivos (opción B, paso 2).
+
+**Descargar un respaldo que ya existe (desde `v6.4-modulo-bd`, 06-04; antes, usa la opción B):**
+
+1. Inicia sesión con un usuario **superusuario** y abre «Respaldar BD» (`/base_datos/respaldar_bd/`).
+2. La lista muestra cada `.sql` del servidor, del más reciente al más antiguo **por la fecha de su nombre** (no por la de modificación), con su tamaño, su **origen** («Mantención diaria», «Manual», «Previo a una restauración» o «Sin registro de origen») y su lugar en la rotación («Cajón 1», «Protegido por el corte del …», «Se borraría en la próxima rotación», «Fuera de la rotación»).
+3. Pulsa **«Descargar»** en la fila del archivo. **No genera otro respaldo**, así que **no empuja la rotación**: es la forma de bajar uno que está por salir («Se borraría en la próxima rotación») sin crear uno nuevo.
+4. Se pueden descargar los `respaldo_DD-MM-AAAA_HH-MM-SS.sql` y los `emergencia_DD-MM-AAAA_HH-MM-SS.sql` (el previo a una restauración, que se conserva solo el último: bájalo antes de que otra restauración lo reemplace). Cualquier otro archivo de `backups/` (por ejemplo `medicion_…`) figura como «No se descarga». Un nombre que no esté en la lista da un 404.
+5. **Guarda el archivo directamente en la carpeta de respaldos** (sección 4); no lo dejes en `Descargas`. **Verifícalo igual que cualquier respaldo** (sección 3): la pantalla **no valida el contenido** del volcado.
+
+- **Quién puede:** solo un superusuario. **Cualquier sesión de superusuario puede bajar todos los volcados, incluidos los antiguos**, que pueden traer datos que después se borraron (RDA-002); cierra la sesión en un equipo que no sea tuyo.
+- **No queda rastro de quién descargó** (RDA-008 cierra el inventario de eventos; la descarga es de lectura y no escribe). Solo deja una línea `INFO` en `server.log`, que es complementaria y no una prueba (RDA-026).
+- **Un solo worker:** una descarga lenta lo retiene mientras dura. El volcado es de ≈ 1,6 MB.
+- **Comprobar que una descarga es íntegra:** el SHA-256 del archivo en el PC debe ser igual al del servidor (`sha256sum backups/<nombre>` en la consola de PythonAnywhere; `(Get-FileHash "<ruta>" -Algorithm SHA256).Hash.ToLower()` en el PC) y `verificar_respaldo.py` debe dar código `0`. El procedimiento del día 0 está en la evidencia de la 06-04.
+- **AUD-02-024 sigue abierto:** el respaldo de emergencia, como los demás, vive en el mismo disco que la base; la copia fuera del servidor es de la Épica 14.
 
 **Opción B, desde PythonAnywhere (si la aplicación no responde):**
 
@@ -93,7 +107,7 @@ Motivo: hasta el 2026-10-20, los volcados del servidor se hicieron sin calendari
 
 | Dónde | Cuántos | Estado |
 | :---- | :------ | :----- |
-| Servidor (`backups/`) | ~~5, los que conserva hoy la aplicación~~ **Desde la 06-03 (RDA-027):** dos cajones, los 5 más recientes y el primer respaldo de cada corte (día 1 y 15) de los últimos 90 días (unos 11 o 12 en total) | ~~Decidido por el desarrollador el 2026-10-20~~ Decidido por el desarrollador el 2026-12-05 (`v6.3-gestion-disco`, propuesta; fases 1 y 2 en local, sin desplegar) |
+| Servidor (`backups/`) | ~~5, los que conserva hoy la aplicación~~ **Desde la 06-03 (RDA-027):** dos cajones, los 5 más recientes y el primer respaldo de cada corte (día 1 y 15) de los últimos 90 días (unos 11 o 12 en total) | ~~Decidido por el desarrollador el 2026-10-20~~ Decidido por el desarrollador el 2026-12-05 y **desplegado** como `v6.3-gestion-disco` (2026-12-05, 18:57:14) |
 | Carpeta de respaldos definida por el desarrollador | Los 4 volcados semanales más recientes y el previo a cada despliegue, hasta que se cierre la fase siguiente | Confirmado por el desarrollador el 2026-10-21 |
 
 Con la retención local vigente, un volcado previo a un despliegue de la fase N se puede borrar cuando la fase N+1 queda terminada.
