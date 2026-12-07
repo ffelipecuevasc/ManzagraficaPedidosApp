@@ -4,7 +4,7 @@ Qué hace la aplicación sola cada día de Chile, cómo se dispara, cómo se eje
 
 > **Estado (2026-12-05):** **desplegado como `v6.2-mantencion-diaria`** (un solo `Starting uWSGI` el 2026-12-04 a las 15:24:54) y **comprobado**: la primera visita automática real (2026-12-05) dejó la fila de `HistorialBD` del día, **146 filas** (`evidencia-06-02.md`, sección 5). Tope del volcado **15 s** y umbral de la primera visita **5 s** (sección 6). **La prueba de que la mantención corrió es la fila de la base, no los logs** (sección 4).
 >
-> **Actualización (2026-12-06):** la 06-04 (`v6.4-modulo-bd`, propuesta; **hecha en local, pendiente de desplegar**) muestra esa fila **en la pantalla «Estadísticas BD»**, sin consola ni logs (sección 9). Mientras no esté desplegada, rige la consola de la sección 4. Desde `v6.3-gestion-disco` (2026-12-05) la rotación es en dos cajones.
+> **Actualización (2026-12-06):** la 06-04 (`v6.4-modulo-bd`, ~~propuesta; **hecha en local, pendiente de desplegar**~~ **desplegada el 2026-12-06**) muestra esa fila **en la pantalla «Estadísticas BD»**, sin consola ni logs (sección 9). ~~Mientras no esté desplegada, rige la consola de la sección 4.~~ La consola de la sección 4 sigue sirviendo para contrastar lo que muestra la pantalla. **Aún no se vio una mantención automática de un día 1 o 15 con la pantalla** (queda para el 2026-12-15). Desde `v6.3-gestion-disco` (2026-12-05) la rotación es en dos cajones.
 
 ## 1. Qué hace
 
@@ -106,7 +106,7 @@ Los logs de PythonAnywhere **no son una prueba fiable**: el 2026-12-05 no mostra
 
 Para buscar las visitas al panel: `grep "mantencion_diaria" server.log` (solo encuentra la **primera visita** de cada día, nunca la orden manual, y **puede no encontrar nada aunque la mantención haya corrido**). El **tiempo de la primera visita** es el que importa para el usuario (el worker está ocupado); la CPU no cuenta contra los 100 segundos diarios, que son de consolas y tareas, no de la web app. La CPU de la orden manual en consola **sí** los consume y por eso se mide con los procesos hijos.
 
-El único dato durable es la fila de `HistorialBD` (un día sin fila = nadie abrió el panel ese día) y el evento `respaldo_generado` sin usuario (pantalla de registros, filtro por tipo). ~~El hueco entre respaldos se verá en la pantalla de la 06-04~~ **Desde `v6.4` (pendiente de desplegar) el hueco entre respaldos y los días sin fila se ven en «Estadísticas BD»** (sección 9); el aviso por correo es de la Épica 11.
+El único dato durable es la fila de `HistorialBD` (un día sin fila = nadie abrió el panel ese día) y el evento `respaldo_generado` sin usuario (pantalla de registros, filtro por tipo). ~~El hueco entre respaldos se verá en la pantalla de la 06-04~~ **Desde `v6.4` (desplegada el 2026-12-06) el hueco entre respaldos y los días sin fila se ven en «Estadísticas BD»** (sección 9); el aviso por correo es de la Épica 11.
 
 ## 5. Si un paso falla
 
@@ -118,7 +118,7 @@ Cada fallo deja una línea `nivel=ERROR registrador=pedidos.mantencion … mensa
 | `purga` | La traza; el borrado es atómico: no quedó nada a medias | Reintenta con la orden manual; si borró de más, `retroceso.md`, caso 3 |
 | `respaldo` | La traza (`mysqldump` sin PATH, credenciales, disco lleno) y `backups/` (no debe quedar un `.sql` parcial). Un volcado cortado por el tope no deja traza: deja el `WARNING` de la sección 4 | El corte sigue pendiente: se reintenta en la primera visita del día siguiente. Para no esperar, `python manage.py mantencion_diaria --forzar-respaldo` (también con tope de 15 s). **Si el tope corta varios días seguidos**, el volcado creció o la red hacia la base se volvió lenta: mide de nuevo (sección 6) y sube el tope en `pedidos/mantencion.py` |
 
-- Si un paso falla **todos los días**, solo se nota en `server.log` (cuando el log lo muestra: ver «Los logs son complementarios») hasta que existan la pantalla de la 06-04 (hecha en local, pendiente de desplegar; muestra la fila del día, no que cada paso terminara bien) y el aviso de la 11-01. Revisa el registro de errores después de cada despliegue.
+- Si un paso falla **todos los días**, solo se nota en `server.log` (cuando el log lo muestra: ver «Los logs son complementarios») hasta que existan la pantalla de la 06-04 (desplegada el 2026-12-06; muestra la fila del día, no que cada paso terminara bien) y el aviso de la 11-01. Revisa el registro de errores después de cada despliegue.
 - Si el panel tarda de más el primer acceso del día, mira `tiempo` en la línea `fin`.
 - Si el respaldo corre pero no aparece el evento, el archivo igual marca el corte (no se repetirá).
 
@@ -210,7 +210,7 @@ Todo en producción con `v6.2`, consola del desarrollador, a las 20:24 UTC:
 - **El nivel es solo referencial fuera de producción.** La base fija es la de producción: en la réplica o en tu máquina el porcentaje y el nivel no describen ningún disco real. Las cifras de `backups/` y `media/` locales sí son las de esa carpeta.
 - ~~**Pendiente:** el tiempo de `medir_disco` en producción no se cronometró (solo `find` y `du`); queda para el día 0 del despliegue.~~ **Medido el día 0 de la 06-03 (2026-12-05):** 11 corridas en producción, de 0,047 a 0,363 s, todas completas [consola del desarrollador, `evidencia-06-03.md`, C]. **El tiempo de la petición completa de la pantalla** (que mide el disco al abrirla) **aún no se midió**: es el paso 3 del día 0 de la 06-04.
 
-## 9. Leer la mantención en la pantalla «Estadísticas BD» (iteración 06-04, pendiente de desplegar)
+## 9. Leer la mantención en la pantalla «Estadísticas BD» (iteración 06-04, desplegada el 2026-12-06)
 
 La pantalla `/base_datos/estadisticas_bd/` (solo superusuario) muestra, **sin logs ni consola**, lo que la mantención deja. **Solo lee:** no escribe en la base ni en el disco, y **no ejecuta la mantención** (la ejecuta el panel, no esta pantalla). Qué mirar y cómo leerlo:
 
@@ -224,4 +224,4 @@ La pantalla `/base_datos/estadisticas_bd/` (solo superusuario) muestra, **sin lo
 - **Cómo comprobar que la mantención corrió un día 1 o 15** (la primera visita automática del 2026-12-15 [inferido por calendario]): abre el panel una vez, y después «Estadísticas BD» y «Respaldar BD». Debes ver la hora de la visita en «Última mantención», «Corte vigente: … con respaldo» y un respaldo nuevo con origen **«Mantención diaria»**. Sin consola y sin logs.
 - **Origen «Mantención diaria»** incluye también la orden manual `mantencion_diaria` y `--forzar-respaldo`: el evento `respaldo_generado` no los distingue. Un respaldo de un usuario que se borró después también se lee «Mantención diaria» (el usuario del evento queda nulo). Un evento purgado (365 días) o perdido da «Sin registro de origen».
 - **La purga no tiene señal en pantalla:** si falla, solo se vería en `server.log` (propuesta en el registro, sin iteración).
-- **Tiempo de la petición.** La medición del disco ocurre dentro de la petición de la pantalla (excepción de la RDA-028 a la regla 8.10). **El umbral de tiempo lo fija el desarrollador el día 0** tras cinco aperturas (`PENDIENTE_DESARROLLADOR`); si lo pasa, rige la escalera de la iteración 06-04.
+- **Tiempo de la petición.** La medición del disco ocurre dentro de la petición de la pantalla (excepción de la RDA-028 a la regla 8.10). ~~**El umbral de tiempo lo fija el desarrollador el día 0** tras cinco aperturas (`PENDIENTE_DESARROLLADOR`)~~ **El umbral quedó fijado en 1,0 s el 2026-12-06** [dicho por el desarrollador] tras cinco aperturas (287 a 686 ms la petición completa; «Medido en» de 0,004 a 0,013 s); si la medición lo pasa, rige la escalera de la iteración 06-04.

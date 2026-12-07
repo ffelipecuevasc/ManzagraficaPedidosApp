@@ -3,7 +3,8 @@
 - **Fecha del pedido:** 2026-12-06
 - **Pedido por:** Claude Code (Sonnet 5.5), al cerrar el trabajo local de la iteración (tandas 1 a 3; commits `bd278b4`, `a4cbfa3` y `0a33eea`)
 - **Criterios que dependen de esta evidencia:** el **umbral de tiempo** de la medición del disco dentro de la petición (D7, `PENDIENTE_DESARROLLADOR`); el costo del disco en la petición; la coincidencia de «último respaldo», «última mantención» y «origen» con el servidor; **el SHA-256 de la descarga** (D3 y D5); la corrida de `contar_duplicados` en producción; `migrate --plan` sin operaciones; el conteo de superusuarios (R1); y, sin bloquear el cierre, la primera mantención automática de un día 1 o 15 y la recalibración de la base fija. Etiqueta propuesta **`v6.4-modulo-bd`** (la crea el desarrollador); retroceso **`v6.3-gestion-disco`**.
-- **Estado (2026-12-06):** **pedida, sin respuestas.** Ningún paso de este archivo se ha ejecutado en producción.
+- **Estado (2026-12-06, noche):** **respondida por el desarrollador, con huecos.** Respondidos los pasos 1 a 4 y 7 a 10 y el chequeo final, con lo que el desarrollador informó; los pasos 5 y 6 y varios datos sueltos **no se informaron** y se marcan «No informado». El paso 11 queda **pendiente para el 2026-12-15** y no bloquea el cierre. ~~**pedida, sin respuestas.** Ningún paso de este archivo se ha ejecutado en producción.~~
+- **Origen de las respuestas:** todo lo de producción es **[dicho]** por el desarrollador (un resumen en el chat, no las salidas completas de la consola); el agente no ejecutó nada en producción. **[medido por el agente]** es solo lo que el agente comprobó en local con comandos de solo lectura de `git` (etiqueta, objeto y diferencias). **[derivado]** es una cuenta del agente sobre esos datos. **«No informado»** quiere decir que el dato no venía en el resumen, **no** que el paso no se haya hecho.
 
 > Este archivo existe solo porque el agente no puede obtener estos datos por su cuenta. Responde solo lo que se pide. **Sin IP ni datos de clientes:** solo tamaños, conteos, tiempos y nombres de respaldo (que son fechas). Los **números de pedido** de `contar_duplicados --ids` se quedan en tu consola: no los pegues aquí.
 
@@ -25,7 +26,7 @@
 | Consultas propias | `estadisticas_bd` 5 → **1**; `respaldar_bd` 4 → **5**; `dashboard` sin cambio (3) | [medido por el agente, pruebas A16, C13 y A17] |
 | `contar_duplicados` en la **réplica** | **1.080** pedidos revisados; **1** grupo de 2 pedidos, diferencia máxima de hasta 5 s, mismo resumen y mismo valor, mes 2026-10; consulta de **0,106 s**; 10 corridas completas de **0,845 a 1,022 s** (mediana ≈ 0,91 s) | [consola del desarrollador, 2026-12-06]. **No consta** si ese grupo es el que originó AUD-04-001 (la fecha de carga de la réplica es «No informado») |
 | Revisión visual (Playwright, 360 y 1280 px, claro y oscuro) y con datos de la réplica | Sin observaciones; contraste nominal calculado (el más justo: cabecera de la lista en claro, 4,55:1) | [medido por el agente] y [dicho por el desarrollador] |
-| Umbral de tiempo de la medición | **Abierto.** Propuesta del agente: 1,0 s para la medición (la mitad del tope de 2,0 s y casi tres veces la peor corrida de consola, 0,363 s) | D7, [documento: iteración] |
+| Umbral de tiempo de la medición | ~~**Abierto.**~~ **Fijado el 2026-12-06 en 1,0 s** por el desarrollador [dicho], tras las cinco aperturas del paso 3. Era la propuesta del agente (la mitad del tope de 2,0 s y casi tres veces la peor corrida de consola, 0,363 s) | D7, [documento: iteración] |
 
 ## Cómo usar este archivo
 
@@ -109,12 +110,12 @@ ls -l backups/
 
 | Dato | Valor |
 | :--- | :---- |
-| Etiqueta y commit en producción antes del despliegue | |
-| Cajón 1 / solo cajón 2 / se borrarían (de `medir_disco`) | |
-| Archivo que quisiste resguardar (nombre) y si lo bajaste | |
-| Nombre del respaldo previo (hora de Chile) | |
-| Veredicto, código, tablas, `CUMPLE D2` | |
-| Tamaño (bytes) y SHA-256 (12 primeros) | |
+| Etiqueta y commit en producción antes del despliegue | `v6.3-gestion-disco` (`25bfdee`) [dicho; coincide con el retroceso de `despliegue.md`] |
+| Cajón 1 / solo cajón 2 / se borrarían (de `medir_disco`) | No informado. Solo consta que `backups/` **quedó con 6 respaldos** [dicho] (en qué paso, no consta) |
+| Archivo que quisiste resguardar (nombre) y si lo bajaste | No informado |
+| Nombre del respaldo previo (hora de Chile) | `respaldo_06-12-2026_21-02-20.sql` [dicho] |
+| Veredicto, código, tablas, `CUMPLE D2` | `VÁLIDO` [dicho]. Código, tablas y `CUMPLE D2`: no informados |
+| Tamaño (bytes) y SHA-256 (12 primeros) | 1.636.192 bytes; SHA-256 `1f517c36…` [dicho] |
 
 ### Paso 2 · Etiqueta anotada y despliegue (como `v6.3`: fetch + checkout, nunca pull)
 
@@ -136,8 +137,8 @@ git diff --stat 0a33eea..HEAD -- . ":(exclude)_planificacion" ":(exclude)docs"
 ```
 
 - `git status --short` vacío y `main` igual a `origin/main` (haz el commit de este cierre documental y `git push origin main` antes).
-- Suite: **875 `OK` (skipped=2)**. `makemigrations`: `No changes detected`. `check --deploy`: lo esperado en local es solo `W005` y `W021`; si responde `ImproperlyConfigured` por la clave secreta local, usa la variante de `despliegue.md`, sección 2 (`$env:SECRET_KEY` con una clave generada solo para ese comando).
-- El último `diff` debe salir **vacío**: entre el último commit de código (`0a33eea`) y `HEAD` solo hay documentos.
+- Suite: **875 `OK` (skipped=2)**. `makemigrations`: `No changes detected`. `check --deploy` **en local:** ~~lo esperado es solo `W005` y `W021`~~ **(corregido el 2026-12-06, dicho por el desarrollador)** en el PC salen `W004`, `W008`, `W009`, `W012` y `W016`; la causa no se informó (el agente no lee `.env`) y esas advertencias **no cuentan como resultado del despliegue**: **el `check --deploy` que cuenta es el del servidor** (más abajo), que da solo `W005` y `W021`. Si responde `ImproperlyConfigured` por la clave secreta local, usa la variante de `despliegue.md`, sección 2 (`$env:SECRET_KEY` con una clave generada solo para ese comando).
+- ~~El último `diff` debe salir **vacío**: entre el último commit de código (`0a33eea`) y `HEAD` solo hay documentos.~~ **(Corregido el 2026-12-06)** Sale con **un solo archivo, `AGENTS.md`** (4 inserciones, 2 eliminaciones): el desarrollador lo actualizó en el commit de la etiqueta (`21de5e8`) con los textos que la 06-04 dejó propuestos. Es un documento, no código de la aplicación [medido por el agente: `git diff --stat 0a33eea v6.4-modulo-bd -- . ":(exclude)_planificacion" ":(exclude)docs"`].
 
 **[PC · PowerShell 7]** Etiqueta (sobre `HEAD`, el commit de este cierre):
 
@@ -197,13 +198,13 @@ for f in "$S" "$S".*; do [ -f "$f" ] && zcat -f "$f"; done \
 
 | Dato | Valor |
 | :--- | :---- |
-| Suite en el PC, `makemigrations`, `check --deploy` (PC) | |
-| Etiqueta y commit (`git rev-parse --short`) | |
-| Los tres `diff --stat` | (vacíos / no) |
-| `migrate --plan`; advertencias de `check --deploy` | |
-| `nivel=ERROR` antes | |
-| Reinicio efectivo (`Starting uWSGI`, hora de Chile) y número de líneas | |
-| Pantallas de verificación | |
+| Suite en el PC, `makemigrations`, `check --deploy` (PC) | Suite y `makemigrations`: no informados. `check --deploy` en el PC: `W004`, `W008`, `W009`, `W012` y `W016` (no cuenta; ver arriba) [dicho] |
+| Etiqueta y commit (`git rev-parse --short`) | `v6.4-modulo-bd`, commit **`21de5e8`**, objeto de la etiqueta **`c5fcd08`** [dicho]. [Medido por el agente en local: la etiqueta es anotada, su objeto es `c5fcd08` y apunta a `21de5e8`; `v6.3-gestion-disco` apunta a `25bfdee`] |
+| Los tres `diff --stat` | **Vacíos** (sin cambios en `requirements.txt`, estáticos ni migraciones) [dicho]. [Medido por el agente en local: `git diff --stat v6.3-gestion-disco v6.4-modulo-bd` sobre los tres, salida vacía] |
+| `migrate --plan`; advertencias de `check --deploy` | `migrate --plan`: la salida literal no se informó (las migraciones no cambian: diff vacío). `check --deploy` **del servidor**: solo `W005` y `W021` [dicho] |
+| `nivel=ERROR` antes | **5** (`OSError: write error`, del 30-11 al 03-12) [dicho] |
+| Reinicio efectivo (`Starting uWSGI`, hora de Chile) y número de líneas | **Reload hacia las 21:49** [dicho; hora aproximada]. **No hay línea `Starting uWSGI` que lo confirme:** el desarrollador informa que el log no registra el Reload. El número de Reloads no se informó |
+| Pantallas de verificación | **Probado con la pantalla nueva** («Estadísticas BD» y «Respaldar BD», que solo existen en `v6.4`) [dicho]. Panel, listado y detalle de pedido: no informados por separado |
 
 ### Paso 3 · Disco: cinco aperturas de «Estadísticas» y comparación con `medir_disco`
 
@@ -224,17 +225,17 @@ python manage.py medir_disco
 
 | Apertura | Tiempo de la petición (Red) | «Medido en» (pantalla) | ¿Completa? | % y nivel | Total medido (MiB) |
 | :------- | :-------------------------- | :--------------------- | :--------- | :-------- | :----------------- |
-| 1 (primera) | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | | | | | |
+| 1 (primera) | **656 ms** | dentro de 0,004 a 0,013 s (rango de las cinco; por apertura no informado) | No informado | 40,6 % [dicho; las cinco no se informaron por separado] | No informado (207,6 MiB estimados) |
+| 2 | **686 ms** (la más lenta) | ídem | No informado | ídem | ídem |
+| 3 | **665 ms** | ídem | No informado | ídem | ídem |
+| 4 | **344 ms** | ídem | No informado | ídem | ídem |
+| 5 | **287 ms** | ídem | No informado | ídem | ídem |
 
 | Dato | Valor |
 | :--- | :---- |
-| `medir_disco`: porcentaje, nivel, «Total medido» (MiB y bytes de «Exacto»), «Tiempo de la medición» | |
-| ¿Coinciden pantalla y orden? | |
-| **Umbral fijado por el desarrollador** (s) y si alguna apertura lo pasó | |
+| `medir_disco`: porcentaje, nivel, «Total medido» (MiB y bytes de «Exacto»), «Tiempo de la medición» | **40,6 % estimado (207,6 MiB)** [dicho]. Nivel, bytes de «Exacto» y tiempo de la orden: no informados (el nivel sería «normal» porque 40,6 % está bajo el 70 % [inferido]) |
+| ¿Coinciden pantalla y orden? | **No se informó la comparación por separado**: el resumen trae una sola cifra (40,6 %, 207,6 MiB) |
+| **Umbral fijado por el desarrollador** (s) y si alguna apertura lo pasó | **1,0 s** [dicho]. **Ninguna apertura lo pasa** [derivado]: la «Medido en» más alta fue 0,013 s y la petición completa más lenta, 686 ms. La primera apertura (656 ms) no fue la más lenta |
 
 ### Paso 4 · Recalibrar la base fija
 
@@ -263,10 +264,10 @@ $baseFija = 205172438
 
 | Dato | Valor |
 | :--- | :---- |
-| Panel (valor, límite, fecha y hora) | |
-| `du -sk ~` (KiB) | |
-| «Exacto» de `medir_disco` (bytes) | |
-| Diferencia calculada (MiB) y si pasa de 2 | |
+| Panel (valor, límite, fecha y hora) | **210,3 MB** (rotulado «MB», cuenta MiB), **41 %** [dicho]. Límite (512) y fecha y hora: no informados |
+| `du -sk ~` (KiB) | **215.328 KiB** [dicho] (= 210,3 MiB [derivado]: coincide con el panel, como el 2026-12-05) |
+| «Exacto» de `medir_disco` (bytes) | No informado |
+| Diferencia calculada (MiB) y si pasa de 2 | **+2,66 MiB, pasa de 2** [dicho] → **base fija nueva: 207.939.351 B**, calculada con `du` [dicho]. [Derivado: 207.939.351 − 205.172.438 = 2.766.913 B = 2,64 MiB; la diferencia con 2,66 cabe en el redondeo del panel, ± 0,05 MiB.] **No se cambia el día 0:** se anota para el próximo cambio de `pedidos/disco.py` (pendiente b) |
 
 ### Paso 5 · Último respaldo: la pantalla coincide con los nombres de `backups/`
 
@@ -292,10 +293,10 @@ python manage.py medir_disco
 
 | Dato | Valor |
 | :--- | :---- |
-| Respaldo más reciente por nombre (`ls`) | |
-| Fecha y hora, antigüedad y alerta en la pantalla; «Corte vigente» | |
-| ¿Hay vacíos o `emergencia_`? (cuántos) | |
-| ¿Coincide la lista de «Respaldar BD» con `medir_disco`? (cuáles difieren) | |
+| Respaldo más reciente por nombre (`ls`) | **No informado** (el paso 5 no vino en el resumen). Solo consta que `backups/` quedó con 6 respaldos [dicho] |
+| Fecha y hora, antigüedad y alerta en la pantalla; «Corte vigente» | No informado |
+| ¿Hay vacíos o `emergencia_`? (cuántos) | No informado |
+| ¿Coincide la lista de «Respaldar BD» con `medir_disco`? (cuáles difieren) | No informado |
 
 ### Paso 6 · Última mantención: la pantalla coincide con la base
 
@@ -319,11 +320,11 @@ python manage.py shell -c "from django.utils import timezone; from pedidos.model
 
 | Dato | Valor |
 | :--- | :---- |
-| `limpiar_historial_bd`: filas, días de Chile, sobrantes | |
-| Hora de las tres últimas filas (Chile) | |
-| Pantalla: fecha y hora, antigüedad | |
-| Días sin fila: pantalla y cuenta propia | |
-| ¿Coinciden? | |
+| `limpiar_historial_bd`: filas, días de Chile, sobrantes | **No informado** (el paso 6 no vino en el resumen) |
+| Hora de las tres últimas filas (Chile) | No informado |
+| Pantalla: fecha y hora, antigüedad | No informado |
+| Días sin fila: pantalla y cuenta propia | No informado |
+| ¿Coinciden? | No informado |
 
 ### Paso 7 · Origen: «Mantención diaria» y «Manual»
 
@@ -345,11 +346,11 @@ ls -l backups/
 
 | Dato | Valor |
 | :--- | :---- |
-| Nombre del respaldo forzado y su evento (`usuario_id`, origen en el resumen) | |
-| Respaldo del paso 1 (reutilizado, D10): ¿salió del botón? Su `usuario_id` | |
-| Origen que muestra la pantalla para el forzado y para el del paso 1 | |
-| Los de la 06-03: ¿siguen y qué origen muestran? | |
-| Rotación: ¿se borró algo? (nombres) | |
+| Nombre del respaldo forzado y su evento (`usuario_id`, origen en el resumen) | No informado (si se corrió el forzado, no se informó) |
+| Respaldo del paso 1 (reutilizado, D10): ¿salió del botón? Su `usuario_id` | No informado de forma explícita |
+| Origen que muestra la pantalla para el forzado y para el del paso 1 | **«El Origen en pantalla coincide con los eventos `respaldo_generado`»** [dicho]. Los valores concretos («Manual», «Mantención diaria», «Sin registro de origen») no se informaron |
+| Los de la 06-03: ¿siguen y qué origen muestran? | No informado |
+| Rotación: ¿se borró algo? (nombres) | No informado |
 
 ### Paso 8 · Descarga: SHA-256, nombres inválidos, cero escrituras y tiempo
 
@@ -411,14 +412,14 @@ Si existe, bájalo desde «Respaldar BD» (fila con la etiqueta «Emergencia») 
 
 | Dato | Valor |
 | :--- | :---- |
-| Archivo descargado (nombre) y bytes | |
-| SHA-256 en el servidor y en el PC (12 primeros) y si coinciden | |
-| `verificar_respaldo.py`: veredicto y código | |
-| Huella de `ls -l` y conteo de eventos, antes y después (¿iguales?) | |
-| Tiempo de la descarga (Red) | |
-| Los tres nombres inválidos: ¿404 los tres? | |
-| Sin sesión: ¿redirige al acceso? | |
-| `emergencia_…`: ¿existe? SHA-256 en servidor y PC | |
+| Archivo descargado (nombre) y bytes | `respaldo_03-12-2026_20-44-38.sql`, **1.635.979 bytes** [dicho] |
+| SHA-256 en el servidor y en el PC (12 primeros) y si coinciden | **`1e7eefda…`, igual en el servidor y en el PC** [dicho]. **Contraste con un documento:** el nombre, el tamaño y el comienzo del SHA-256 coinciden con los que `despliegue.md` (fila de `v6.1`) registra para ese archivo el 2026-12-03 (`1e7eefdaf058…5677`, 1.635.979 bytes) [derivado]: el archivo no cambió en tres días |
+| `verificar_respaldo.py`: veredicto y código | `VÁLIDO` [dicho]. Código: no informado |
+| Huella de `ls -l` y conteo de eventos, antes y después (¿iguales?) | **No informado.** Que la descarga no escribe está probado en local (C4), no medido en producción |
+| Tiempo de la descarga (Red) | **NO MEDIDO** [dicho] (pendiente g) |
+| Los tres nombres inválidos: ¿404 los tres? | **Sí, 404 los tres** [dicho] |
+| Sin sesión: ¿redirige al acceso? | **Sí, redirige al acceso** [dicho] |
+| `emergencia_…`: ¿existe? SHA-256 en servidor y PC | No informado |
 
 ### Paso 9 · Superusuarios
 
@@ -433,7 +434,7 @@ python manage.py shell -c "from django.contrib.auth import get_user_model as g; 
 
 | Dato | Valor |
 | :--- | :---- |
-| Superusuarios / usuarios activos | |
+| Superusuarios / usuarios activos | **1** superusuario [dicho]. Usuarios activos: no informado |
 
 ### Paso 10 · Duplicados históricos en producción (solo lectura)
 
@@ -454,14 +455,16 @@ time python manage.py contar_duplicados > /dev/null
 
 | Dato | Valor |
 | :--- | :---- |
-| Pedidos revisados | |
-| Grupos · pedidos en grupos · sobrantes | |
-| De 2 · de 3 o más | |
-| Hasta 5 s · más de 5 y hasta 60 s | |
-| Sin ítems · mismo resumen · mismo valor | |
-| Por mes de Chile | |
-| «Tiempo de la consulta» (de la primera corrida) | |
-| `real`, `user`, `sys` de las tres corridas | |
+| Pedidos revisados | **1.090** [dicho] |
+| Grupos · pedidos en grupos · sobrantes | **1** grupo · 2 pedidos · 1 sobrante [derivado de «1 grupo de 2»] |
+| De 2 · de 3 o más | 1 · 0 [dicho] |
+| Hasta 5 s · más de 5 y hasta 60 s | 1 · 0 (diferencia **≤ 5 s**) [dicho] |
+| Sin ítems · mismo resumen · mismo valor | No informado |
+| Por mes de Chile | No informado |
+| «Tiempo de la consulta» (de la primera corrida) | **0,082 s** [dicho] |
+| `real`, `user`, `sys` de las tres corridas | No informado |
+
+**Después del conteo (dicho por el desarrollador).** Con la autorización del cliente, el desarrollador **borró un pedido del grupo**, fuera de la aplicación y de esta iteración (la orden solo cuenta, D2). Quedan **1.089** pedidos y **un conteo nuevo da 0 grupos**. **El conteo es un piso:** lo que el cliente borró antes no aparece, y este grupo ya no se puede volver a ver. **No se anotan números de pedido** (se quedan en la consola del desarrollador).
 
 ### Chequeo final (al terminar todo el uso del navegador del día 0)
 
@@ -482,9 +485,9 @@ ls -l backups/
 
 | Dato | Valor |
 | :--- | :---- |
-| `nivel=ERROR` después (y tipos y horas de los nuevos, si hay) | |
-| `limpiar_historial_bd`: filas, días, sobrantes | |
-| CPU del día (s de 100) | |
+| `nivel=ERROR` después (y tipos y horas de los nuevos, si hay) | **5**, igual que antes: los mismos `OSError: write error` del 30-11 al 03-12; ninguno nuevo [dicho]. Es un dato complementario: los logs no son prueba fiable (RDA-026) |
+| `limpiar_historial_bd`: filas, días, sobrantes | No informado |
+| CPU del día (s de 100) | **13,64 s** de 100 [dicho] (el 2026-12-05 fueron 13,19 s [documento: `despliegue.md`, fila de `v6.3`]) |
 
 ### Paso 11 · Primera mantención automática de un día 1 o 15 (2026-12-15; no bloquea el cierre)
 
@@ -511,6 +514,7 @@ grep "mantencion_diaria" /var/log/manzagrafica.pythonanywhere.com.server.log | c
 
 - **Lo esperado:** un respaldo `respaldo_15-12-2026_…sql` nuevo; una fila nueva de `HistorialBD` con la hora de la visita; en la pantalla, «Última mantención» con esa hora, «Corte vigente: 15-12-2026 · con respaldo» y el respaldo nuevo con origen **«Mantención diaria»**; el evento más reciente con `usuario_id` en `None`. La última orden (los logs) **es complementaria y puede no mostrar nada**: no concluyas nada de su ausencia.
 - **Riesgo conocido:** el 2026-12-05 el volcado tardó 5,14 s y la primera visita con respaldo **podría pasar el umbral de 5 s** (`WARNING`, no es un error) [documento: evidencia-06-03, E]; el tope del volcado es de 15 s.
+- **Estado (2026-12-06): pendiente para el 2026-12-15. No bloquea el cierre.** Se llena ese día; nada de abajo se ha respondido.
 - **Respuesta:**
 
 | Dato | Valor |
@@ -525,22 +529,24 @@ grep "mantencion_diaria" /var/log/manzagrafica.pythonanywhere.com.server.log | c
 
 ## Qué criterios cierra cada paso
 
-| Paso | Criterio de la iteración |
-| :--- | :----------------------- |
-| 2 | `migrate --plan` sin operaciones; sin migración; un solo reinicio |
-| 3 | Costo del disco en la petición medido el día 0 contra el umbral que fija el desarrollador; la pantalla y `medir_disco` coinciden |
-| 4 | Recalibración de la base fija (no bloquea el cierre si la diferencia no pasa de 2 MiB) |
-| 5, 6, 7 | «Último respaldo», «última mantención» y «origen» coinciden con el servidor |
-| 8 | **SHA-256 de la descarga igual en servidor y PC**; los nombres inválidos dan 404; la descarga no escribe |
-| 9 | Riesgo 4: número de superusuarios |
-| 10 | Duplicados corridos en producción, solo en conteos |
-| 11 | Primera mantención automática (no bloquea el cierre) |
+| Paso | Criterio de la iteración | Resultado (2026-12-06) |
+| :--- | :----------------------- | :--------------------- |
+| 2 | `migrate --plan` sin operaciones; sin migración; un solo reinicio | **Sin migración** (diff vacío, dicho y medido en local). `migrate --plan` literal y número de Reloads: no informados; el reinicio no se pudo confirmar por el log |
+| 3 | Costo del disco en la petición medido el día 0 contra el umbral que fija el desarrollador; la pantalla y `medir_disco` coinciden | **Cumplido el costo:** cinco aperturas de 287 a 686 ms, «Medido en» ≤ 0,013 s, umbral 1,0 s. **La coincidencia pantalla–orden no se informó por separado** |
+| 4 | Recalibración de la base fija (no bloquea el cierre si la diferencia no pasa de 2 MiB) | **Pasa de 2 MiB (+2,66):** base nueva 207.939.351 B, **sin aplicar** (próximo cambio de `disco.py`) |
+| 5, 6, 7 | «Último respaldo», «última mantención» y «origen» coinciden con el servidor | **Origen: coincide con los eventos** [dicho]. **Pasos 5 y 6: no informados** |
+| 8 | **SHA-256 de la descarga igual en servidor y PC**; los nombres inválidos dan 404; la descarga no escribe | **SHA-256 igual; tres 404; sin sesión redirige.** «No escribe»: probado en local, no informado en producción. Tiempo de descarga **no medido** |
+| 9 | Riesgo 4: número de superusuarios | **1** |
+| 10 | Duplicados corridos en producción, solo en conteos | **Hecho:** 1.090 pedidos, 1 grupo de 2, 0,082 s. Tiempo de CPU (`real`, `user`, `sys`) no informado |
+| 11 | Primera mantención automática (no bloquea el cierre) | **Pendiente 2026-12-15** |
 
 ## Lo que no se pudo verificar
 
-- **Todo lo anterior en producción:** el agente no ejecuta nada en PythonAnywhere, no abre `backups/` y no lee `.env` (`AGENTS.md`, sección 6).
-- **El tiempo de la petición de «Estadísticas»** con `media/` real y un solo worker: nunca se midió (paso 3).
-- **El SHA-256 y el tiempo de una descarga real** (paso 8) y las **cabeceras de seguridad que emite hoy producción** (HSTS, `X-Frame-Options`; el registro dice que no constaban el 2026-11-27). La descarga lleva `Cache-Control: no-store` y `application/octet-stream` [probado en local].
+- **Todo lo de producción es [dicho]:** el agente no ejecuta nada en PythonAnywhere, no abre `backups/` y no lee `.env` (`AGENTS.md`, sección 6); lo único que comprobó él es lo de `git` en local (etiqueta, objeto y diferencias).
+- ~~**El tiempo de la petición de «Estadísticas»** con `media/` real y un solo worker: nunca se midió (paso 3).~~ **Medido el 2026-12-06** [dicho]: 287 a 686 ms en cinco aperturas.
+- ~~**El SHA-256 y el tiempo de una descarga real** (paso 8)~~ **El SHA-256 se comparó** [dicho]. **El tiempo de la descarga sigue sin medirse.** Siguen sin verse las **cabeceras de seguridad que emite hoy producción** (HSTS, `X-Frame-Options`; el registro dice que no constaban el 2026-11-27). La descarga lleva `Cache-Control: no-store` y `application/octet-stream` [probado en local].
+- **No informados el 2026-12-06 (no significa que no se hicieran):** los pasos 5 y 6 completos (último respaldo, última mantención y días sin fila, con `limpiar_historial_bd`); el reparto de la rotación del paso 1 y si el respaldo previo salió del botón web (de eso depende leer «Manual», D10); si se corrió el respaldo forzado del paso 7 y qué origen mostró cada fila; la coincidencia entre la pantalla y `medir_disco` en el paso 3; la huella de `ls -l` y el conteo de eventos antes y después de la descarga; si existe un `emergencia_`; `real`, `user` y `sys` de `contar_duplicados`; la suite y `makemigrations` en el PC; la salida literal de `migrate --plan`; y el conteo de `limpiar_historial_bd` del chequeo final.
+- **El reinicio no se confirmó por el log:** el log no registra el Reload (pendiente e); se probó con la pantalla nueva.
 - **La prueba del enlace simbólico con nombre válido (C8)** está **omitida en Windows** (crear enlaces exige privilegios); se ejecuta donde el sistema lo permite. En producción (Linux) **no se ha corrido**. Mitigación: `listar_respaldos` descarta los enlaces simbólicos, así que la segunda guarda los rechaza [código].
-- **Si el grupo de duplicados de la réplica es el pedido 916/917** del 2026-10-27 (la fecha de carga de la réplica es «No informado»).
+- **Si el grupo de duplicados de la réplica o el de producción es el caso documentado del 2026-10-27 (AUD-04-001).** El desarrollador informa dos casos de doble envío, del **13-10 y del 27-10** [dicho; el año no se dijo, y el caso documentado es del 2026-10-27]; la relación entre esos dos y el grupo que encontró el conteo no consta (la fecha de carga de la réplica es «No informado»; el mes del grupo de producción no se informó).
 - **El contraste renderizado** de las pantallas (solo el nominal, calculado).

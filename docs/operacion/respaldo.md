@@ -8,7 +8,7 @@ Cómo generar, descargar, verificar y guardar un respaldo de la base de producci
 
 ## 1. Antes de empezar: cómo rota el servidor
 
-> **Estado (2026-12-06):** la rotación en dos cajones está **desplegada** desde `v6.3-gestion-disco` (2026-12-05, 18:57:14; RDA-027). ~~Todavía no está desplegada: el servidor conserva solo los 5 más recientes por fecha de modificación.~~ **La descarga de respaldos desde la pantalla y la lista con origen y rotación (06-04) están hechas en local y pendientes de desplegar** como `v6.4-modulo-bd` (propuesta): hasta entonces, para bajar un respaldo que ya existe hay que usar la pestaña **Files** (sección 2, opción B) o generar uno nuevo. Lo que sigue describe lo que habrá desde `v6.4`.
+> **Estado (2026-12-06):** la rotación en dos cajones está **desplegada** desde `v6.3-gestion-disco` (2026-12-05, 18:57:14; RDA-027). ~~Todavía no está desplegada: el servidor conserva solo los 5 más recientes por fecha de modificación.~~ **La descarga de respaldos desde la pantalla y la lista con origen y rotación (06-04) están desplegadas** desde `v6.4-modulo-bd` (2026-12-06): ~~hasta entonces, para bajar un respaldo que ya existe hay que usar la pestaña **Files** (sección 2, opción B) o generar uno nuevo~~ la pestaña **Files** (sección 2, opción B) sigue sirviendo si la aplicación no responde. El día 0 se descargó así un respaldo real y su SHA-256 coincidió en el servidor y en el PC [dicho por el desarrollador]; **el tiempo de una descarga no se midió**.
 
 La aplicación guarda los volcados en `backups/` del servidor y los rota **en dos cajones** (`limpiar_backups_antiguos`, iteración 06-03, RDA-027), después de generar cada volcado:
 
@@ -45,7 +45,7 @@ Para ver cómo repartiría la rotación lo que hay hoy en el servidor, **sin bor
 5. **Guarda el archivo directamente en la carpeta de respaldos** (sección 4); no lo dejes en `Descargas`. **Verifícalo igual que cualquier respaldo** (sección 3): la pantalla **no valida el contenido** del volcado.
 
 - **Quién puede:** solo un superusuario. **Cualquier sesión de superusuario puede bajar todos los volcados, incluidos los antiguos**, que pueden traer datos que después se borraron (RDA-002); cierra la sesión en un equipo que no sea tuyo.
-- **No queda rastro de quién descargó** (RDA-008 cierra el inventario de eventos; la descarga es de lectura y no escribe). Solo deja una línea `INFO` en `server.log`, que es complementaria y no una prueba (RDA-026).
+- **No queda rastro de quién descargó** (RDA-008 cierra el inventario de eventos; la descarga es de lectura y no escribe). Solo deja una línea `INFO` en `server.log`, que es complementaria y no una prueba (RDA-026): el día 0 de `v6.4` el desarrollador informó que **el log no la registra** [dicho]; no cuentes con ella.
 - **Un solo worker:** una descarga lenta lo retiene mientras dura. El volcado es de ≈ 1,6 MB.
 - **Comprobar que una descarga es íntegra:** el SHA-256 del archivo en el PC debe ser igual al del servidor (`sha256sum backups/<nombre>` en la consola de PythonAnywhere; `(Get-FileHash "<ruta>" -Algorithm SHA256).Hash.ToLower()` en el PC) y `verificar_respaldo.py` debe dar código `0`. El procedimiento del día 0 está en la evidencia de la 06-04.
 - **AUD-02-024 sigue abierto:** el respaldo de emergencia, como los demás, vive en el mismo disco que la base; la copia fuera del servidor es de la Épica 14.
