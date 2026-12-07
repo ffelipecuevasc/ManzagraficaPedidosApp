@@ -187,7 +187,7 @@ class SalidaSinEmojisTests(TestCase):
         self.client.raise_request_exception = False
         self.client.force_login(crear_usuario())
         try:
-            with override_settings(DEBUG=False),                     m.patch('pedidos.views.Paginator', side_effect=RuntimeError('falla forzada')),                     m.patch('sys.stderr', new_callable=io.StringIO):
+            with override_settings(DEBUG=False),                     m.patch('pedidos.views.pagos.Paginator', side_effect=RuntimeError('falla forzada')),                     m.patch('sys.stderr', new_callable=io.StringIO):
                 respuesta = self.client.get('/pagos/lista/')
         finally:
             manejador.setStream(anterior)

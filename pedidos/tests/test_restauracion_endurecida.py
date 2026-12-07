@@ -169,8 +169,8 @@ class RestaurarVistaBase(TestCase):
         ajuste.enable()
         self.addCleanup(ajuste.disable)
         for objetivo, nombre, opciones in (
-                (views,'generar_respaldo_mysql', {'side_effect': ayudas.respaldo_de_emergencia(self.carpeta)}),
-                (views, 'restaurar_bd_mysql', {})):
+                (views.respaldos, 'generar_respaldo_mysql', {'side_effect': ayudas.respaldo_de_emergencia(self.carpeta)}),
+                (views.respaldos, 'restaurar_bd_mysql', {})):
             parche = mock.patch.object(objetivo, nombre, **opciones)
             simulado = parche.start()
             self.addCleanup(parche.stop)
@@ -210,10 +210,10 @@ class ValidacionDelVolcadoTests(RestaurarVistaBase):
         self.assertIn('Error: El archivo debe tener extensión .sql', self.mensajes(respuesta))
 
     def test_sobre_20_mb_se_rechaza_sin_guardarse(self):
-        with mock.patch.object(views, 'TOPE_VOLCADO_BYTES', len(VOLCADO_VALIDO) - 1):
+        with mock.patch.object(views.respaldos, 'TOPE_VOLCADO_BYTES', len(VOLCADO_VALIDO) - 1):
             respuesta = self.enviar(ayudas.datos_restaurar())
         self.assertNoSeTocoNada()
-        self.assertEqual(self.mensajes(respuesta), [views.TEXTO_VOLCADO_INVALIDO])
+        self.assertEqual(self.mensajes(respuesta), [views.respaldos.TEXTO_VOLCADO_INVALIDO])
 
     def test_estructura_invalida_se_rechaza(self):
         for nombre, contenido in (
@@ -225,11 +225,11 @@ class ValidacionDelVolcadoTests(RestaurarVistaBase):
                 respuesta = self.enviar(ayudas.datos_restaurar(ayudas.volcado_subido('v.sql', contenido)))
                 self.assertNoSeTocoNada()
                 # Sin seguir la redirección, los mensajes de los subcasos anteriores se acumulan.
-                self.assertEqual(self.mensajes(respuesta)[-1], views.TEXTO_VOLCADO_INVALIDO)
+                self.assertEqual(self.mensajes(respuesta)[-1], views.respaldos.TEXTO_VOLCADO_INVALIDO)
 
     def test_el_mensaje_no_trae_detalles_tecnicos(self):
-        self.assertNotIn('mysql', views.TEXTO_VOLCADO_INVALIDO.lower())
-        self.assertNotIn('backups', views.TEXTO_VOLCADO_INVALIDO)
+        self.assertNotIn('mysql', views.respaldos.TEXTO_VOLCADO_INVALIDO.lower())
+        self.assertNotIn('backups', views.respaldos.TEXTO_VOLCADO_INVALIDO)
 
 
 class ConfirmacionTests(RestaurarVistaBase):
@@ -245,7 +245,7 @@ class ConfirmacionTests(RestaurarVistaBase):
                     datos['confirmacion'] = valor
                 respuesta = self.enviar(datos)
                 self.assertNoSeTocoNada()
-                self.assertEqual(self.mensajes(respuesta)[-1], views.TEXTO_CONFIRMACION)
+                self.assertEqual(self.mensajes(respuesta)[-1], views.respaldos.TEXTO_CONFIRMACION)
 
     def test_con_espacios_pasa(self):
         self.enviar(ayudas.datos_restaurar(confirmacion='  RESTAURAR '))

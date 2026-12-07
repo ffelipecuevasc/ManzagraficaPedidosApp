@@ -137,8 +137,8 @@ class RespaldosBase(TestCase):
         solicitud = RequestFactory().get('/descarga/')
         solicitud.user = self.superusuario
         listado = [(archivo, 10)] if listado is None else listado
-        with mock.patch.object(views, 'listar_respaldos', return_value=listado), \
-                mock.patch.object(views, 'open', create=True,
+        with mock.patch.object(views.respaldos, 'listar_respaldos', return_value=listado), \
+                mock.patch.object(views.respaldos, 'open', create=True,
                                   side_effect=AssertionError('la vista abrió un archivo')) as abrir:
             with self.assertRaises(Http404):
                 views.descargar_respaldo_bd(solicitud, archivo)
@@ -416,7 +416,7 @@ class DescargaTests(RespaldosBase):
         otros = [self.crear(nombre(date(2026, 11, dia)))[0] for dia in (1, 2)]
         antes, filas = instantanea(self.backups), conteos()
 
-        with mock.patch.object(views, 'registrar_evento') as evento:
+        with mock.patch.object(views.respaldos, 'registrar_evento') as evento:
             respuesta = self.client.get(self.ruta(archivo))
             entregado = self.cuerpo(respuesta)
 
@@ -478,7 +478,7 @@ class DescargaTests(RespaldosBase):
         otro = nombre(date(2026, 12, 2), '10-20-30')
         self.crear(otro)
 
-        with mock.patch.object(views, 'open', create=True, wraps=open) as abrir:
+        with mock.patch.object(views.respaldos, 'open', create=True, wraps=open) as abrir:
             respuesta = self.client.get(self.ruta(archivo))
             self.cuerpo(respuesta)
 
@@ -641,7 +641,7 @@ class DescargaNombresInvalidosTests(RespaldosBase):
         for prefijo in ('respaldo', 'emergencia'):
             fantasma = nombre(date(2026, 12, 1), '10-00-00', prefijo=prefijo)   # el listado lo cree, el disco no
             with self.subTest(nombre=fantasma):
-                with mock.patch.object(views, 'listar_respaldos', return_value=[(fantasma, 10)]):
+                with mock.patch.object(views.respaldos, 'listar_respaldos', return_value=[(fantasma, 10)]):
                     respuesta = self.client.get(self.ruta(fantasma))
                 self.assertEqual(respuesta.status_code, 404)
                 self.assertEqual(self.igual(respuesta), self.igual(self.referencia_404()))
@@ -651,7 +651,7 @@ class DescargaNombresInvalidosTests(RespaldosBase):
             archivo = nombre(date(2026, 12, 1), '10-00-00', prefijo=prefijo)
             self.crear(archivo)
             with self.subTest(nombre=archivo):
-                with mock.patch.object(views, 'open', create=True, side_effect=FileNotFoundError):
+                with mock.patch.object(views.respaldos, 'open', create=True, side_effect=FileNotFoundError):
                     respuesta = self.client.get(self.ruta(archivo))
                 self.assertEqual(respuesta.status_code, 404)
                 self.assertEqual(self.igual(respuesta), self.igual(self.referencia_404()))

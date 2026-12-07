@@ -1,6 +1,6 @@
 # Iteración 07-01 · Modularización de las vistas
 
-- **Estado:** Pendiente
+- **Estado:** ~~Pendiente~~ **En revisión** (2026-12-07: ejecutada en local, 15 pasos; sin commit ni despliegue; [bitácora de ejecución](../../99_bitacora/epica-07-arquitectura-codigo/bitacora-07-01.md))
 - **Épica:** 07 · Arquitectura del código ([definición](definicion-epica-07.md))
 - **Fase del plan:** 6, subfase 6.4 (antes 06-04; RDA-014)
 - **Hallazgos que cierra:** ninguno. Es una refactorización pura (RDA-015).
@@ -163,7 +163,7 @@ La línea `aplicacion_lista` mide desde que Python importa `pedidos` hasta `Pedi
 
 ### D1. Qué exporta `views/__init__.py`
 
-**Decisión:** exporta **solo** las vistas (las 39 que usan las URL: 50 funciones menos 9 auxiliares y menos `error_404` y `error_500` [verificado con E1 y E2]) y `error_404` y `error_500`. `pedidos/urls.py`, `PedidosApp/urls.py` y los `handler404`/`handler500` no se tocan. Los parches se reapuntan al módulo donde se usa cada nombre.
+**Decisión:** exporta **solo** las vistas (~~las 39 que usan las URL: 50 funciones menos 9 auxiliares y menos `error_404` y `error_500` [verificado con E1 y E2]~~ **corrección 2026-12-07, antes de ejecutar: son 40 vistas que usa `pedidos/urls.py` más `error_404` y `error_500`, 42 nombres; las auxiliares son 8, no 9. Las guardias no fijan la cifra: comparan contra las rutas reales**) y `error_404` y `error_500`. `pedidos/urls.py`, `PedidosApp/urls.py` y los `handler404`/`handler500` no se tocan. Los parches se reapuntan al módulo donde se usa cada nombre.
 
 **Por qué:** si `__init__.py` reexportara también `registrar_evento`, `Paginator` o `generar_respaldo_mysql`, un parche viejo sobre `pedidos.views.registrar_evento` **no fallaría**: reemplazaría una copia del nombre que ninguna vista usa y la prueba seguiría corriendo con la función real. Con D1, ese parche falla de inmediato con `AttributeError`, que es lo que queremos: una **red de seguridad** que avisa en vez de callar.
 
@@ -223,7 +223,7 @@ Suite completa al cierre del bloque.
 ### Bloque C · Dominios con parches pesados
 
 10. **`respaldos.py`.** Es el que más parches recibe (tabla de abajo). Antes de correr las pruebas, comprobar que **ningún** parche de `generar_respaldo_mysql` ni de `restaurar_bd_mysql` quedó apuntando a `views` a secas: si quedara uno, la prueba ejecutaría `mysqldump` o una restauración real contra la base de pruebas.
-11. **`pagos.py`.** Reapuntar `Paginator` (4) y `registrar_evento` de `test_eventos.py:66`.
+11. **`pagos.py`.** Reapuntar `Paginator` (~~4~~ **3: `test_errores.py:54` y `:88` y `test_registro.py:190`, todos sobre `/pagos/lista/`; corrección 2026-12-07**) y `registrar_evento` de `test_eventos.py:66`.
 12. **`cotizaciones.py`** y luego **`pedidos.py`.** Lo que queda en `__init__.py` se mueve a `pedidos.py`. `test_fronteras_transaccionales.py:52` necesita un ajuste: su ayuda `falla_al_final()` parcha un solo `registrar_evento` y hoy la usan vistas de pedidos (línea 128), pagos (253, 266, 278) y cotizaciones (493). Pasa a recibir el módulo: `falla_al_final(modulo)`. Medir `wc -l pedidos/views/*.py` y confirmar el tope de D3.
 
 Suite completa al cierre del bloque.
@@ -308,7 +308,7 @@ En la consola de PythonAnywhere, desde `/home/<usuario>/<carpeta del proyecto>` 
 
 ## Criterios de aceptación
 
-- [ ] `pedidos/views.py` no existe; `pedidos/views/` tiene los módulos del alcance y su historia está en Git (`git log --follow pedidos/views/__init__.py`).
+- [ ] `pedidos/views.py` no existe; `pedidos/views/` tiene los módulos del alcance y su historia está en Git ~~(`git log --follow pedidos/views/__init__.py`)~~ **(corrección 2026-12-07: la historia sigue en `git log -- pedidos/views.py`; como `__init__.py` queda chico, Git no verá un renombre en un solo commit. La bitácora anota el blob previo con `git rev-parse HEAD:pedidos/views.py`)**.
 - [ ] Ningún módulo de `pedidos/views/` supera el tope de D3 (450, confirmado en el paso 12).
 - [ ] `pedidos/urls.py` y `PedidosApp/urls.py` sin cambios.
 - [ ] `views/__init__.py` exporta solo vistas y `error_404`/`error_500` (D1), con prueba guardia.
@@ -347,3 +347,4 @@ En la consola de PythonAnywhere, desde `/home/<usuario>/<carpeta del proyecto>` 
 4. **`es_superusuario` en `comun.py`.** Solo lo usa `respaldos.py` [verificado]. Va a `comun.py` por indicación del desarrollador [dicho]; dejarlo en `respaldos.py` también cumpliría las reglas. No cambia el comportamiento.
 5. **Documentos protegidos.** `AGENTS.md` no nombra `views.py` [verificado], así que no hace falta proponer un cambio. Si el desarrollador quiere listar los módulos nuevos en `README.md` (sección de arquitectura), es una edición suya.
 6. **Fecha del 2026-12-15.** No consta en este documento por qué el despliegue espera hasta esa fecha [dicho].
+7. **Ejecución (2026-12-07).** Tope confirmado: `pedidos.py` quedó en 422 líneas. D2 se aplica solo a los módulos que registran: los seis que no usan `logger` no lo definen. `test_pantalla_bd.py:504` se parcha en `views.respaldos` con `create=True` (la prueba abre `estadisticas_bd`, no el panel), por decisión del desarrollador. El comentario de `respaldar_bd.html:6` (alcance, punto 5) **no se tocó**: la instrucción de la corrida prohíbe tocar plantillas. Detalle y mutaciones en la bitácora de ejecución.

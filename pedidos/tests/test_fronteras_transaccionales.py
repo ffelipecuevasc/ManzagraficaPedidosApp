@@ -44,12 +44,14 @@ class FronteraBase(TestCase):
     def eventos(self):
         return RegistroEvento.objects.count()
 
-    def falla_al_final(self):
+    def falla_al_final(self, modulo):
         """Simula un fallo cualquiera después de las escrituras, justo antes de terminar la vista.
 
-        `registrar_evento` es lo último que ejecutan estas vistas dentro del bloque.
+        `registrar_evento` es lo último que ejecutan estas vistas dentro del bloque. Desde la 07-01 se
+        parcha en el módulo de la vista que se prueba (`views.pedidos`, `views.pagos` o
+        `views.cotizaciones`): `mock` reemplaza el nombre donde se busca, no donde se definió.
         """
-        return mock.patch.object(views, 'registrar_evento', side_effect=RuntimeError('falla de prueba'))
+        return mock.patch.object(modulo, 'registrar_evento', side_effect=RuntimeError('falla de prueba'))
 
 
 # ---------------------------------------------------------------------------
@@ -125,7 +127,7 @@ class EditarPedidoItemFallidoTests(CasosDeItemFallido, FronteraBase):
     def test_un_fallo_al_final_revierte_los_items_nuevos(self):
         items_json = ayudas.items_json((self.producto, '3', 4_000))
 
-        with self.falla_al_final(), self.assertLogs('django.request', 'ERROR'):
+        with self.falla_al_final(views.pedidos), self.assertLogs('django.request', 'ERROR'):
             respuesta = self.ejecutar('post', self.ruta, self.datos(items_json))
 
         self.assertEqual(respuesta.status_code, 500)
@@ -250,7 +252,7 @@ class PagosAtomicosTests(FronteraBase):
         self.pedido = crear_pedido(valor_venta=10_000)
 
     def test_ingresar_pago_con_fallo_no_deja_pago_ni_estado(self):
-        with self.falla_al_final(), self.assertLogs('django.request', 'ERROR'):
+        with self.falla_al_final(views.pagos), self.assertLogs('django.request', 'ERROR'):
             respuesta = self.ejecutar('post', '/pagos/ingresar/', {
                 'pedido': self.pedido.pk, 'monto': 10_000, 'metodo': 'EFECTIVO', 'nota': ''})
 
@@ -263,7 +265,7 @@ class PagosAtomicosTests(FronteraBase):
         self.pedido.estado_pago = 'PAGADO'
         self.pedido.save()
 
-        with self.falla_al_final(), self.assertLogs('django.request', 'ERROR'):
+        with self.falla_al_final(views.pagos), self.assertLogs('django.request', 'ERROR'):
             respuesta = self.ejecutar('post', f'/pagos/editar/{pago.pk}/', {
                 'pedido': self.pedido.pk, 'monto': 3_000, 'metodo': 'EFECTIVO', 'nota': ''})
 
@@ -275,7 +277,7 @@ class PagosAtomicosTests(FronteraBase):
     def test_eliminar_pago_con_fallo_conserva_el_pago(self):
         pago = crear_pago(self.pedido, monto=4_000)
 
-        with self.falla_al_final(), self.assertLogs('django.request', 'ERROR'):
+        with self.falla_al_final(views.pagos), self.assertLogs('django.request', 'ERROR'):
             respuesta = self.ejecutar('post', f'/pagos/eliminar/{pago.pk}/')
 
         self.assertEqual(respuesta.status_code, 500)
@@ -490,7 +492,7 @@ class ConversionAtomicaTests(ConversionBase):
         self.nada_creado()
 
     def test_un_fallo_al_final_deja_la_cotizacion_sin_aceptar(self):
-        with self.falla_al_final(), self.assertLogs('django.request', 'ERROR'):
+        with self.falla_al_final(views.cotizaciones), self.assertLogs('django.request', 'ERROR'):
             respuesta = self.ejecutar('post', self.ruta, self.datos(valor_abonado='5000'))
 
         self.assertEqual(respuesta.status_code, 500)

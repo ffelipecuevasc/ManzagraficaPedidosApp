@@ -152,8 +152,8 @@ class AnonimoNoEscribeTests(CarpetaTemporalMixin, TestCase):
     def test_post_anonimo_no_cambia_la_base(self):
         antes = conteos()
 
-        with mock.patch.object(views, 'generar_respaldo_mysql') as generar, \
-                mock.patch.object(views, 'restaurar_bd_mysql') as restaurar:
+        with mock.patch.object(views.respaldos, 'generar_respaldo_mysql') as generar, \
+                mock.patch.object(views.respaldos, 'restaurar_bd_mysql') as restaurar:
             for ruta, datos in self.solicitudes():
                 with self.subTest(ruta=ruta):
                     respuesta = self.client.post(ruta, datos)
@@ -184,7 +184,7 @@ class BaseDeDatosPermisosTests(CarpetaTemporalMixin, TestCase):
         self.restaurar = self.parchar('restaurar_bd_mysql')
 
     def parchar(self, nombre, **opciones):
-        parche = mock.patch.object(views, nombre, **opciones)
+        parche = mock.patch.object(views.respaldos, nombre, **opciones)
         simulado = parche.start()
         self.addCleanup(parche.stop)
         return simulado

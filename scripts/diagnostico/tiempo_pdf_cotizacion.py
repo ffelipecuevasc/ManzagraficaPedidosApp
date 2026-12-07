@@ -1,7 +1,7 @@
 """Tiempo del PDF de cotización por partes (iteración 05-07, AUD-05-033).
 
 MIDE, NO CORRIGE. Separa en qué parte se van los milisegundos de la descarga del PDF de
-cotización (`exportar_cotizacion_pdf`, `pedidos/views.py`), sin cambiar la vista:
+cotización (`exportar_cotizacion_pdf`, `pedidos/views/cotizaciones.py` desde la 07-01), sin cambiar la vista:
 
     1. Vista completa: `GET /cotizaciones/<id>/pdf/` con el cliente de pruebas de Django.
     2. Por partes, repitiendo los pasos de la vista en el mismo orden:

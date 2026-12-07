@@ -242,7 +242,7 @@ class TokenNoSeGastaSiNoSeGuardaTests(EnvioBase):
         self.assertTrue(token)
         datos = self.datos_pedido(token_envio=token)
 
-        with mock.patch.object(views, 'registrar_evento', side_effect=RuntimeError('falla de prueba')), \
+        with mock.patch.object(views.pedidos, 'registrar_evento', side_effect=RuntimeError('falla de prueba')), \
                 self.assertLogs('django.request', 'ERROR'):
             roto = self.client.post('/pedidos/nuevo/', datos)
         self.assertEqual(roto.status_code, 500)

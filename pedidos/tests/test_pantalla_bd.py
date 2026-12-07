@@ -501,7 +501,9 @@ class SoloLecturaYConsultasTests(PantallaBase):
         self.cargar()
         antes = self.foto()
         filas = (HistorialBD.objects.count(), RegistroEvento.objects.count(), Pedido.objects.count())
-        with mock.patch('pedidos.views.mantencion_si_corresponde') as mantencion, \
+        # 07-01 (decisión del desarrollador tras la mutación M4): se parcha en el módulo de la vista que
+        # abre la prueba (respaldar_bd), con create=True porque hoy ese módulo no importa la mantención.
+        with mock.patch('pedidos.views.respaldos.mantencion_si_corresponde', create=True) as mantencion, \
                 mock.patch('pedidos.mantencion.ejecutar_mantencion') as ejecutar, \
                 mock.patch('pedidos.eventos.registrar_evento') as evento, \
                 CaptureQueriesContext(connection) as consultas:

@@ -14,9 +14,30 @@ from django.test import TestCase
 
 class CargaDiferidaWeasyprintTests(TestCase):
     def test_vistas_no_importan_weasyprint_al_cargar(self):
+        # 07-01: `pedidos.views` es un paquete. `importlib.reload` volvería a ejecutar solo su
+        # `__init__.py` y dejaría los submódulos en caché, así que se quitan todos y se importan de
+        # nuevo. Al terminar se restauran los originales: las URL y los parches de las demás pruebas
+        # usan esos objetos, no los de esta importación.
+        import pedidos
         import pedidos.views
+        originales = {n: m for n, m in sys.modules.items() if n == 'pedidos.views' or n.startswith('pedidos.views.')}
+        paquete_original = pedidos.views
+        self.assertGreater(len(originales), 1, 'se esperaba el paquete con sus submódulos')
+
+        def restaurar():
+            for nombre in [n for n in sys.modules if n == 'pedidos.views' or n.startswith('pedidos.views.')]:
+                del sys.modules[nombre]
+            sys.modules.update(originales)
+            pedidos.views = paquete_original
+
+        self.addCleanup(restaurar)
+        for nombre in originales:
+            del sys.modules[nombre]
         sys.modules.pop('weasyprint', None)
-        importlib.reload(pedidos.views)
+
+        importlib.import_module('pedidos.views')
+
+        self.assertIn('pedidos.views.cotizaciones', sys.modules)  # se cargó de verdad, no desde caché
         self.assertNotIn('weasyprint', sys.modules)
 
 

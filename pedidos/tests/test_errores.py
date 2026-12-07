@@ -29,13 +29,16 @@ class ErroresSinMiddlewareTests(TestCase):
         # 03-01, opción C (RDA-019): el decorador no abría transacción y duplicaba a Django.
         with self.assertRaises(ImportError):
             import pedidos.decorators  # noqa: F401
-        codigo_vistas = (settings.BASE_DIR / 'pedidos' / 'views.py').read_text(encoding='utf-8')
+        # 07-01: las vistas son un paquete; se lee cada módulo de pedidos/views/.
+        codigo_vistas = '\n'.join(ruta.read_text(encoding='utf-8')
+                                  for ruta in sorted((settings.BASE_DIR / 'pedidos' / 'views').glob('*.py')))
+        self.assertIn('def crear_pedido', codigo_vistas)  # la lectura encontró las vistas
         self.assertNotIn('transaccion_segura', codigo_vistas)
 
     def test_error_en_vista_que_usaba_el_decorador_deja_una_sola_linea_con_traza(self):
         # Antes de la 03-01 quedaban dos: la del decorador y el resumen de django.request.
         cliente = crear_cliente()
-        with mock.patch('pedidos.views.ClienteForm', side_effect=RuntimeError('fallo unico')):
+        with mock.patch('pedidos.views.clientes.ClienteForm', side_effect=RuntimeError('fallo unico')):
             with self.assertLogs(level='ERROR') as capturado:
                 respuesta = self.client.get(f'/clientes/editar/{cliente.pk}/')
         self.assertEqual(respuesta.status_code, 500)
@@ -51,7 +54,7 @@ class ErroresSinMiddlewareTests(TestCase):
         self.assertTemplateUsed(respuesta, 'pedidos/errors/404.html')
 
     def test_excepcion_en_vista_sin_decorador_responde_500_con_traza(self):
-        with mock.patch('pedidos.views.Paginator', side_effect=RuntimeError('fallo forzado sin decorador')):
+        with mock.patch('pedidos.views.pagos.Paginator', side_effect=RuntimeError('fallo forzado sin decorador')):
             with self.assertLogs('django.request', 'ERROR') as capturado:
                 respuesta = self.client.get('/pagos/lista/')
         self.assertEqual(respuesta.status_code, 500)
@@ -67,7 +70,7 @@ class ErroresSinMiddlewareTests(TestCase):
     def test_excepcion_en_vista_que_tenia_el_decorador_registra_vista_y_traza(self):
         # Desde la 03-01 (RDA-019) la línea la deja django.request; la vista aparece en la traza.
         cliente = crear_cliente()
-        with mock.patch('pedidos.views.ClienteForm', side_effect=RuntimeError('fallo forzado en la vista')):
+        with mock.patch('pedidos.views.clientes.ClienteForm', side_effect=RuntimeError('fallo forzado en la vista')):
             with self.assertLogs('django.request', 'ERROR') as capturado:
                 respuesta = self.client.get(f'/clientes/editar/{cliente.pk}/')
         self.assertEqual(respuesta.status_code, 500)
@@ -85,7 +88,7 @@ class ErroresSinMiddlewareTests(TestCase):
     # pruebas de este archivo (fallo forzado en la vista).
 
     def test_pagina_500_sin_detalles_tecnicos(self):
-        with mock.patch('pedidos.views.Paginator', side_effect=RuntimeError('detalle-secreto-de-la-excepcion')):
+        with mock.patch('pedidos.views.pagos.Paginator', side_effect=RuntimeError('detalle-secreto-de-la-excepcion')):
             with self.assertLogs('django.request', 'ERROR'):
                 respuesta = self.client.get('/pagos/lista/')
         html = respuesta.content.decode()

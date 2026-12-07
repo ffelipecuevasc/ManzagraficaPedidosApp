@@ -31,7 +31,7 @@ class MensajesDeErrorSeVenTests(MensajesBase):
     """Decisiones 1 y 2 (A): un bloque común en base.html pinta los de error."""
 
     def test_el_error_del_respaldo_se_ve_en_la_pantalla_de_respaldos(self):
-        with mock.patch.object(views, 'generar_respaldo_mysql', side_effect=RuntimeError(TEXTO_TECNICO)), \
+        with mock.patch.object(views.respaldos, 'generar_respaldo_mysql', side_effect=RuntimeError(TEXTO_TECNICO)), \
                 self.assertLogs('pedidos.views', 'ERROR'):
             respuesta = self.client.post('/base_datos/respaldar_bd/accion/', follow=True)  # solo POST (04-01)
 
@@ -51,8 +51,8 @@ class MensajesDeErrorSeVenTests(MensajesBase):
     def test_el_error_de_la_restauracion_fallida_se_ve_sin_detalles_tecnicos(self):
         with tempfile.TemporaryDirectory() as carpeta, \
                 self.settings(BASE_DIR=carpeta), \
-                mock.patch.object(views, 'generar_respaldo_mysql', side_effect=ayudas.respaldo_de_emergencia(carpeta)), \
-                mock.patch.object(views, 'restaurar_bd_mysql', side_effect=RuntimeError(TEXTO_TECNICO)), \
+                mock.patch.object(views.respaldos, 'generar_respaldo_mysql', side_effect=ayudas.respaldo_de_emergencia(carpeta)), \
+                mock.patch.object(views.respaldos, 'restaurar_bd_mysql', side_effect=RuntimeError(TEXTO_TECNICO)), \
                 self.assertLogs('pedidos.views', 'ERROR'):
             respuesta = self.client.post('/base_datos/restaurar_bd/', ayudas.datos_restaurar(), follow=True)
 
@@ -64,8 +64,8 @@ class MensajesDeErrorSeVenTests(MensajesBase):
     def test_la_restauracion_exitosa_dibuja_su_tarjeta_una_sola_vez(self):
         with tempfile.TemporaryDirectory() as carpeta, \
                 self.settings(BASE_DIR=carpeta), \
-                mock.patch.object(views, 'generar_respaldo_mysql', side_effect=ayudas.respaldo_de_emergencia(carpeta)), \
-                mock.patch.object(views, 'restaurar_bd_mysql'):
+                mock.patch.object(views.respaldos, 'generar_respaldo_mysql', side_effect=ayudas.respaldo_de_emergencia(carpeta)), \
+                mock.patch.object(views.respaldos, 'restaurar_bd_mysql'):
             respuesta = self.client.post('/base_datos/restaurar_bd/', ayudas.datos_restaurar(), follow=True)
 
         self.assertContains(respuesta, BASE_EXITO, count=1)

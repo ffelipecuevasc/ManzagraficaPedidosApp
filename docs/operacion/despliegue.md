@@ -1031,6 +1031,33 @@ La 06-01 corrige AUD-02-003 (el día y el mes de «hoy» se calculaban en UTC), 
 - La limpieza borró de más: **caso 3** (restaurar el respaldo del paso 1), decisión del desarrollador con los conteos a la vista; `HistorialBD` es una tabla técnica y quizá no convenga restaurar toda la base si el negocio siguió operando.
 - Al retroceder vuelve el defecto de las fechas en UTC, pero las filas ya limpiadas no se recuperan sin el respaldo.
 
+### 3.20 Despliegue de la 07-01 (`v7.1-vistas-modulos`): vistas en un paquete por dominio
+
+La 07-01 convierte `pedidos/views.py` en el paquete `pedidos/views/` (un módulo por dominio más `comun.py`), **sin cambiar el comportamiento**: mismas rutas, mismos nombres, mismas respuestas y la misma línea de registro (`registrador=pedidos.views`). No cambia modelos, plantillas, estáticos ni dependencias. **Sin migraciones, sin `pip`, sin `collectstatic` y sin respaldo previo obligatorio** (el de los días 1 y 15 sigue su curso). Se despliega **después del 2026-12-15** (D4 de la iteración). Detalle en [iteración 07-01](../../_planificacion/10_epicas/epica-07-arquitectura-codigo/iteracion-07-01-modularizacion-de-las-vistas.md). Retroceso: `v6.4-modulo-bd`.
+
+**Estado (2026-12-07): ejecutada en local, sin desplegar.**
+
+#### A. Antes (en tu PC)
+
+1. `python manage.py test pedidos` en verde; `makemigrations --check --dry-run` → `No changes detected`.
+2. `git log --oneline v6.4-modulo-bd..main`: revisa todo lo que viaja con la etiqueta (D4: si un arreglo de la Épica 14 entró a `main`, viaja junto).
+
+#### B. Orden del despliegue
+
+1. Checkout de la etiqueta como en 3.2. El diff de `requirements.txt`, migraciones y estáticos contra `v6.4-modulo-bd` debe salir **vacío**.
+2. En la consola, desde `/home/<usuario>/<carpeta del proyecto>` con el entorno activo: `git describe --tags` → `v7.1-vistas-modulos` y `git status --short` **vacío**.
+3. Que Python ve el paquete: `python -c "import django, os; os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'PedidosApp.settings'); django.setup(); import pedidos.views as v; print(v.__file__)"` debe terminar en `pedidos/views/__init__.py`.
+4. `python -X importtime manage.py check 2>&1 | grep -E 'pedidos\.views'`: la línea `pedidos.views` (acumulado, segunda columna, en microsegundos) bajo 50.000. Referencia local: 19,9 ms. Cuenta para los 100 s diarios de CPU de la consola.
+5. **Un solo Reload** y una sola línea `Starting uWSGI` (3.6).
+6. **Día 0:** con el comando de `arranque-en-frio.md`, sección 5, un `Starting uWSGI` con una `aplicacion_lista` y su `ready_in`. `aplicacion_lista` **no** mide la carga de las vistas, así que no debería moverse frente a la referencia (0,33 s del 2026-12-01). Abre el panel, un pedido, una cotización, pagos, estadísticas y la pantalla de la base de datos. En `server.log`, las líneas de la aplicación siguen diciendo `registrador=pedidos.views`, nunca `pedidos.views.<módulo>`. Cuenta los `nivel=ERROR` antes y después del uso.
+7. Cierra el día 0 antes de la fecha de «Run until» de la web app (2027-01-01 o 2027-01-03, sin verificar: toma la más temprana) o renueva antes.
+
+#### C. Retroceso
+
+- `retroceso.md`, **caso 1** (sin migraciones, sin estáticos): `git checkout v6.4-modulo-bd` y un Reload. Se retrocede ante un 5xx en cualquier pantalla o una línea `registrador=` distinta de `pedidos.views`.
+- Después del checkout, `git status --short` debe quedar vacío. Si queda una carpeta `pedidos/views/` con solo `__pycache__/`, no rompe nada (Python prefiere `views.py` a una carpeta sin `__init__.py`), pero puedes borrarla para no confundirte [inferido].
+- Si un arreglo urgente viajó junto (D4), el retroceso también lo quita: vuelve a aplicarlo después.
+
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
 El paso a paso exacto, con las salidas que hay que anotar, está en `../../_planificacion/10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-05.md`, parte B. Resume lo propio de este despliegue (punto 8 de la lista):

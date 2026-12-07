@@ -143,7 +143,7 @@ class EventosBaseDeDatosTests(EventosNegocioBase):
             ruta = os.path.join(carpeta, 'respaldo_prueba.sql')
             with open(ruta, 'w', encoding='utf-8') as archivo:
                 archivo.write('-- volcado ficticio\n')
-            with mock.patch.object(views, 'generar_respaldo_mysql', return_value=ruta):
+            with mock.patch.object(views.respaldos, 'generar_respaldo_mysql', return_value=ruta):
                 respuesta = self.ejecutar('post', '/base_datos/respaldar_bd/accion/')
             self.assertEqual(respuesta.status_code, 200)
         evento = self.assertUnEvento('respaldo_generado', 'respaldo', None)
@@ -153,8 +153,8 @@ class EventosBaseDeDatosTests(EventosNegocioBase):
         # Sin ejecutar mysql: se simulan el respaldo previo y la restauración.
         with tempfile.TemporaryDirectory() as carpeta, \
                 self.settings(BASE_DIR=carpeta), \
-                mock.patch.object(views, 'generar_respaldo_mysql') as respaldo, \
-                mock.patch.object(views, 'restaurar_bd_mysql') as restaurar:
+                mock.patch.object(views.respaldos, 'generar_respaldo_mysql') as respaldo, \
+                mock.patch.object(views.respaldos, 'restaurar_bd_mysql') as restaurar:
             respaldo.side_effect = ayudas.respaldo_de_emergencia(carpeta)  # 04-04: respaldo previo válido
             self.ejecutar('post', '/base_datos/restaurar_bd/', ayudas.datos_restaurar())
         respaldo.assert_called_once()
@@ -164,8 +164,8 @@ class EventosBaseDeDatosTests(EventosNegocioBase):
     def test_restauracion_fallida_no_deja_evento(self):
         with tempfile.TemporaryDirectory() as carpeta, \
                 self.settings(BASE_DIR=carpeta), \
-                mock.patch.object(views, 'generar_respaldo_mysql', side_effect=ayudas.respaldo_de_emergencia(carpeta)), \
-                mock.patch.object(views, 'restaurar_bd_mysql', side_effect=RuntimeError('mysql falló')):
+                mock.patch.object(views.respaldos, 'generar_respaldo_mysql', side_effect=ayudas.respaldo_de_emergencia(carpeta)), \
+                mock.patch.object(views.respaldos, 'restaurar_bd_mysql', side_effect=RuntimeError('mysql falló')):
             self.ejecutar('post', '/base_datos/restaurar_bd/', ayudas.datos_restaurar())
         self.assertFalse(RegistroEvento.objects.exists())
 

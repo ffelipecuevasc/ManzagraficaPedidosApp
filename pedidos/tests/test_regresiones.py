@@ -226,7 +226,7 @@ class EscrituraPorGetTests(RegresionBase):
         with open(ruta, 'w', encoding='utf-8') as archivo:
             archivo.write('-- respaldo de prueba\n')
 
-        with mock.patch.object(views, 'generar_respaldo_mysql', return_value=ruta) as generar:
+        with mock.patch.object(views.respaldos, 'generar_respaldo_mysql', return_value=ruta) as generar:
             respuesta = self.ejecutar('get', '/base_datos/respaldar_bd/accion/')
         ayudas.cerrar_respuesta(respuesta)  # Cierra el archivo sin romper la transacción.
 

@@ -84,7 +84,7 @@ class GenerarRespaldoPostTests(TestCase):
             archivo.write('-- respaldo de prueba\n')
 
     def test_post_descarga_el_respaldo(self):
-        with mock.patch.object(views, 'generar_respaldo_mysql', return_value=self.ruta) as generar:
+        with mock.patch.object(views.respaldos, 'generar_respaldo_mysql', return_value=self.ruta) as generar:
             respuesta = self.client.post('/base_datos/respaldar_bd/accion/')
         ayudas.cerrar_respuesta(respuesta)
 

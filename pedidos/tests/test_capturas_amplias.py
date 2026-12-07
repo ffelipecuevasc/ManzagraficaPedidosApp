@@ -44,7 +44,7 @@ class CapturasRespaldoTests(CapturasBase):
     """Opción C: se registra, el usuario ve un texto fijo y, en la restauración, el estado de la base."""
 
     def test_generar_respaldo_fallido_registra_y_muestra_texto_fijo(self):
-        with mock.patch.object(views, 'generar_respaldo_mysql', side_effect=RuntimeError(TEXTO_TECNICO)), \
+        with mock.patch.object(views.respaldos, 'generar_respaldo_mysql', side_effect=RuntimeError(TEXTO_TECNICO)), \
                 self.assertLogs('pedidos.views', 'ERROR') as registros:
             respuesta = self.client.post('/base_datos/respaldar_bd/accion/')  # solo POST (04-01)
         self.assertRedirects(respuesta, '/base_datos/respaldar_bd/', fetch_redirect_response=False)
@@ -55,8 +55,8 @@ class CapturasRespaldoTests(CapturasBase):
     def restaurar(self, carpeta, **parches):
         # Volcado válido y confirmación escrita (04-04, D2 y D3).
         with self.settings(BASE_DIR=carpeta), \
-                mock.patch.object(views, 'generar_respaldo_mysql', **parches.get('respaldo', {})), \
-                mock.patch.object(views, 'restaurar_bd_mysql', **parches.get('restaurar', {})), \
+                mock.patch.object(views.respaldos, 'generar_respaldo_mysql', **parches.get('respaldo', {})), \
+                mock.patch.object(views.respaldos, 'restaurar_bd_mysql', **parches.get('restaurar', {})), \
                 self.assertLogs('pedidos.views', 'ERROR') as registros:
             respuesta = self.client.post('/base_datos/restaurar_bd/', ayudas.datos_restaurar())
         self.assertRedirects(respuesta, '/base_datos/restaurar_bd/', fetch_redirect_response=False)
@@ -83,7 +83,7 @@ class CapturasRespaldoTests(CapturasBase):
 
     def test_restauracion_fallida_antes_del_respaldo_previo_no_nombra_archivo(self):
         with tempfile.TemporaryDirectory() as carpeta, \
-                mock.patch.object(views.FileSystemStorage, 'save', side_effect=OSError(TEXTO_TECNICO)):
+                mock.patch.object(views.respaldos.FileSystemStorage, 'save', side_effect=OSError(TEXTO_TECNICO)):
             respuesta, registros = self.restaurar(carpeta)
         self.assertErrorRegistrado(registros, 'restauración')
         self.assertEqual(self.mensajes(respuesta), [

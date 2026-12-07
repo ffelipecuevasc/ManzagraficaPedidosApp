@@ -3,8 +3,10 @@
 La configuración de producción depende de DATABASE_URL al importar `settings.py`, así que se
 prueba en un proceso hijo con una URL de ejemplo, sin credenciales reales ni conexión.
 """
+import importlib
 import json
 import os
+import pkgutil
 import subprocess
 import sys
 
@@ -45,8 +47,15 @@ def configuracion_de_base(**variables):
 
 class LecturaDeConfiguracionTests(SimpleTestCase):
     def test_las_vistas_leen_la_configuracion_de_django(self):
-        # AUD-01-009: nada de `from PedidosApp import settings`.
-        self.assertIs(views.settings, settings)
+        # AUD-01-009: nada de `from PedidosApp import settings`. Desde la 07-01 las vistas son un
+        # paquete: se revisa cada módulo que tenga `settings`.
+        modulos = [importlib.import_module(f'pedidos.views.{nombre}')
+                   for _, nombre, _ in pkgutil.iter_modules(views.__path__)]
+        con_settings = [m for m in modulos if hasattr(m, 'settings')]
+        self.assertTrue(con_settings, 'ningún módulo de vistas lee settings: la prueba no revisaría nada')
+        for modulo in con_settings:
+            with self.subTest(modulo=modulo.__name__):
+                self.assertIs(modulo.settings, settings)
 
     def test_dirs_de_plantillas_vacio_hasta_la_08_02(self):
         # AUD-02-016, D1: las plantillas viven en pedidos/templates (APP_DIRS).
