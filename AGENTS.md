@@ -133,7 +133,7 @@ En Claude Code, el hook `.claude/hooks/bloquear_comandos_fragiles.py` bloquea es
 
 - Crear una migración (`makemigrations`) o aplicarla en local (`migrate`), y editar cualquier archivo de `pedidos/migrations/`.
 - Crear o cambiar de rama. El flujo vigente es rama única `main`; una rama solo existe si el desarrollador la pide.
-- Editar archivos de configuración: `PedidosApp/settings.py`, `PedidosApp/urls.py`, `PedidosApp/wsgi.py`, `manage.py`, `requirements.txt`, `.gitignore`, `.env.example`, el archivo compose del contenedor y la configuración de Tailwind o de `pnpm`.
+- Editar archivos de configuración: `PedidosApp/settings.py`, `PedidosApp/urls.py`, `PedidosApp/wsgi.py`, `manage.py`, `requirements.txt`, `.gitignore`, `.env.example`, el archivo compose del contenedor y la configuración de Tailwind o de `pnpm`. PedidosApp/wsgi.py no se ejecuta en producción: PythonAnywhere usa su propio archivo WSGI, fuera del repositorio, documentado en docs/operacion/archivo-wsgi-servidor.md.
 - Instalar, actualizar o eliminar dependencias de Python o de Node. Cada dependencia nueva requiere justificar su peso, su impacto en el arranque en frío y en el disco, la alternativa sin dependencia y, si es estructural, una RDA.
 - Eliminar o mover archivos.
 - Ejecutar `mysql`, `mysqldump` o `python manage.py dbshell`, incluso en local.
