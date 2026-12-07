@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-12-07
 - **Agente:** Claude Code (Opus 5.5)
-- **Estado final:** **En revisión.** Pasos 0 a 7 hechos; reversión comprobada (el contenedor volvió a `NO_ENGINE_SUBSTITUTION` y `compose.yaml` no tiene cambios).
+- **Estado final:** **Terminada (2026-12-07, por instrucción expresa del desarrollador; sin despliegue ni etiqueta).** ~~En revisión.~~ Pasos 0 a 7 hechos; reversión comprobada (el contenedor volvió a `NO_ENGINE_SUBSTITUTION` y `compose.yaml` no tiene cambios).
 - **Origen de los datos:** **[verificado]** = salida de un comando o de Playwright que corrió el agente; **[dicho]** = salida de consola que pegó el desarrollador (el agente no ejecuta `docker` ni `mysql`); **[documento]** = leído en el repositorio.
 
 ## Resumen
@@ -129,7 +129,7 @@ Servidor `DATABASE_URL= DB_NAME=manzagrafica_e2e python manage.py runserver 127.
 - [x] Clase A propuestos en el registro: no hay ninguno.
 - [x] Registro, definición de la épica, nota de AUD-02-020 (sigue `Abierto`) y `pruebas.md:42` al día (paso 7f).
 - [ ] Producción no cambió: sin etiqueta ni despliegue (el desarrollador lo confirma al hacer el commit).
-- [ ] La Épica 06, lista para cerrar con sus salvedades (primera mantención automática del 2026-12-15, recalibrar la base fija): **lo decide el desarrollador**.
+- [x] La Épica 06, lista para cerrar con sus salvedades: **cerrada el 2026-12-07** por decisión del desarrollador ([bitácora de cierre](bitacora-06-cierre-epica.md)).
 
 ## Decisiones tomadas
 
