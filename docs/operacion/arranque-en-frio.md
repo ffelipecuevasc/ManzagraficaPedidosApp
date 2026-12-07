@@ -80,7 +80,7 @@ Primer arranque con la línea nueva, después del Reload del despliegue `v5.1-ar
 
 ## 3. Reparto medido en local (05-01) [local]
 
-Equipo del desarrollador (Windows, Python 3.13.0), 2026-12-01. Cada repetición es un proceso nuevo que importa `PedidosApp/wsgi.py` como lo hace uWSGI y después `PedidosApp.urls` como en la primera petición; 1 calentamiento que no cuenta y 10 repeticiones. **Son cifras de otro equipo:** sirven para el orden de magnitud y para comparar antes y después, no como cifra del servidor.
+Equipo del desarrollador (Windows, Python 3.13.0), 2026-12-01. Cada repetición es un proceso nuevo que importa `PedidosApp/wsgi.py` como lo hace uWSGI y después `PedidosApp.urls` como en la primera petición; 1 calentamiento que no cuenta y 10 repeticiones. **Son cifras de otro equipo:** sirven para el orden de magnitud y para comparar antes y después, no como cifra del servidor. **Aclaración (2026-12-06):** «archivo WSGI completo», en esta sección, es el **`PedidosApp/wsgi.py` del repositorio**, no el archivo WSGI del servidor, que es otro y no importa al primero (lo dijo el desarrollador, que lo vio en producción; ver [archivo-wsgi-servidor.md](archivo-wsgi-servidor.md)). El del servidor agrega un `sys.path.append` y una carga del `.env`: la diferencia es pequeña [inferido, no medido].
 
 | Tramo (local) | Antes: mediana / máximo | Después: mediana / máximo |
 | :------------ | :---------------------- | :------------------------ |

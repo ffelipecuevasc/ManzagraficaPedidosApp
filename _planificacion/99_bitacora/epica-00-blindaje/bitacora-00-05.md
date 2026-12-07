@@ -55,7 +55,7 @@
 
 - **Correlativo:** en la consulta, el ejemplo de la opción mostraba `v1.0-observabilidad`. Si prefieres que cada fase empiece en `.0`, se cambia una línea de `despliegue.md`, sección 1.
 - **Cambios hechos a mano en el servidor:** si `git status` en el servidor muestra archivos modificados, el despliegue se detiene (B4). Hoy no se sabe.
-- **`.env` del servidor:** si `DATABASE_URL` no está en el `.env` (puede venir del archivo WSGI), B6 se detiene antes de cambiar nada.
+- **`.env` del servidor:** si `DATABASE_URL` no está en el `.env` ~~(puede venir del archivo WSGI)~~, B6 se detiene antes de cambiar nada. **Nota 2026-12-06 (dicha por el desarrollador, que vio el archivo WSGI del servidor en producción; no verificada por el agente):** el archivo WSGI **no define `DATABASE_URL`** (ni `SECRET_KEY`): solo carga el `.env`; así que `DATABASE_URL` vendría del `.env` [inferido]. Ver [archivo-wsgi-servidor.md](../../../docs/operacion/archivo-wsgi-servidor.md).
 - **El `checkout` borra la captura de `media/pedidos/`:** previsto; B5 lo comprueba antes.
 - RDA-007 no cambia: remite el formato a `despliegue.md`.
 

@@ -173,7 +173,7 @@ python -c "from dotenv import dotenv_values as d; k = d('.env').get('SECRET_KEY'
 
 - Debe dar `largo` 50 o más, `distintos` 5 o más y `django-insecure False`. Si no, **no sigas**: genera una clave nueva con `python -c "from django.core.management.utils import get_random_secret_key as g; print(g())"`, reemplázala en el `.env` y vuelve a medir. Cambiar la clave cierra las sesiones abiertas.
 - El mismo comando sirve en tu equipo, en PowerShell, sobre tu `.env` local. En local solo se exige que la clave exista; la medición dice si podrías revisar `check --deploy` con la variable activa sin pasar otra clave.
-- Mide el `.env`, que es de donde la lee `settings.py`. Si el archivo WSGI del servidor definiera `SECRET_KEY` por su cuenta, ganaría esa: por eso, después del checkout y **antes** del Reload, corre `check --deploy` (paso 3.7): si sale `ImproperlyConfigured`, el worker sigue con el código anterior y vuelves a la etiqueta previa sin caída.
+- Mide el `.env`, que es de donde la lee `settings.py`. ~~Si el archivo WSGI del servidor definiera `SECRET_KEY` por su cuenta, ganaría esa: por eso, después del checkout y **antes** del Reload, corre `check --deploy` (paso 3.7)~~ **(Resuelto el 2026-12-06, dicho por el desarrollador, que vio el archivo en producción; el agente no lo verificó):** el archivo WSGI del servidor **no define `SECRET_KEY`** (ni `DATABASE_URL`: solo carga el `.env`; ver [archivo-wsgi-servidor.md](archivo-wsgi-servidor.md)), así que la clave que cuenta es la del `.env`. **El paso se mantiene igual:** después del checkout y **antes** del Reload, corre `check --deploy` (paso 3.7): si sale `ImproperlyConfigured`, el worker sigue con el código anterior y vuelves a la etiqueta previa sin caída.
 
 ### 3.2 Traer la versión etiquetada
 

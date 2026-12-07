@@ -79,6 +79,12 @@
 
 **Ninguno de la 06-04.** Los tres cambios de `AGENTS.md` (regla 8.5, línea de `contar_duplicados`, línea de la sección 5 hacia `pruebas.md` 11.9) ya están en el commit `21de5e8` [verificado por lectura]. Del plan de trabajo, la 06-04 no deja nada.
 
+## Archivo WSGI del servidor y auditoría (2026-12-06, tarea aparte)
+
+- **Auditoría:** ~~no escribí la nota en `auditoria-tecnica.md` (aviso 5)~~ **escrita el 2026-12-06:** AUD-03-003 «Resuelto en 06-04»; AUD-04-001 y AUD-02-024 siguen Abiertas; sin números de pedido. El pendiente del registro quedó cerrado.
+- **WSGI:** nuevo [archivo-wsgi-servidor.md](../../../docs/operacion/archivo-wsgi-servidor.md). **Dicho** por el desarrollador, visto en producción el 2026-12-06; **no verificado por el agente**. Verificado en el repositorio [código]: `settings.py` llama a `load_dotenv` en la línea 25 y declara `WSGI_APPLICATION` en la 156; `PedidosApp/wsgi.py` usa `setdefault` y no carga el `.env`.
+- **Propuesta para `AGENTS.md` (no aplicada: el permiso denegó la edición; la aplica el desarrollador).** Sección 6, «Requiere consulta previa», línea de los archivos de configuración. Texto actual: «… el archivo compose del contenedor y la configuración de Tailwind o de `pnpm`.» Texto propuesto: agregar al final «`PedidosApp/wsgi.py` no se ejecuta en producción: PythonAnywhere usa su propio archivo WSGI, fuera del repositorio, documentado en `docs/operacion/archivo-wsgi-servidor.md`.» Por qué: quien lea esa línea creería que editar `wsgi.py` cambia el arranque en producción; si no se hace, nada se rompe, pero el error de lectura persiste.
+
 ## Verificación
 
 - `git status`: solo archivos `.md` modificados o nuevos (ver el resumen de la entrega); ningún archivo de código, pruebas, `AGENTS.md`, `plan-de-trabajo.md`, `.claude/`, `.mcp.json` ni `.git/`.

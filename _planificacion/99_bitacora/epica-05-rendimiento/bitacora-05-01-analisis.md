@@ -15,7 +15,7 @@
 
 - `_planificacion/README.md` y `bitacora-05-00.md` (consolidada) completos: se usaron a través del cierre y la corrección, que prevalecen sobre ella. La plantilla de iteración se toma de las iteraciones previas de la épica.
 - RDA-025 solo por su título y por `AGENTS.md`: la 05-01 no usa Playwright (no toca pantallas).
-- **El archivo WSGI que usa PythonAnywhere** (vive en el servidor, `/var/www/…_wsgi.py`, según la práctica de la plataforma [inferido]): no consta si importa `PedidosApp/wsgi.py` o arma la aplicación por su cuenta. Esto decide dónde puede ir una medición de arranque (sección 3, palanca P2).
+- **El archivo WSGI que usa PythonAnywhere** (vive en el servidor, `/var/www/…_wsgi.py`, según la práctica de la plataforma [inferido]): ~~no consta si importa `PedidosApp/wsgi.py` o arma la aplicación por su cuenta.~~ **Nota 2026-12-06 (dicha por el desarrollador, que lo vio en producción; no verificada por el agente):** **no importa `PedidosApp/wsgi.py`**: arma la aplicación por su cuenta (agrega la ruta del proyecto a `sys.path`, carga el `.env` con `load_dotenv` y fuerza `DJANGO_SETTINGS_MODULE`). Ver [archivo-wsgi-servidor.md](../../../docs/operacion/archivo-wsgi-servidor.md). Esto decide dónde puede ir una medición de arranque (sección 3, palanca P2).
 - **Las 35 horas de arranque, las primeras respuestas bloque por bloque y el formato real de las líneas de `server.log`:** nunca se pegaron (evidencia-05-00, A2 y D1/D2).
 - ~~**Ninguna medición del tiempo de carga de Django en el servidor.** La cifra «≈ 2 s» es **[inferido]** desde la corrección de la 05-00 (`bitacora-05-00-correccion.md:66-67`); no hay comando ni salida que la respalde.~~ **Corregido el 2026-12-01:** la medición existía en `server.log` (`ready in N seconds` de uWSGI); mediana 1 s en 174 arranques [consola].
 
@@ -67,7 +67,7 @@ Inventario de importaciones **[código, hoy]**: a nivel de módulo, `pedidos/` s
 - **Que la diferencia (≈ 3,7 s de mediana) sea «despertar de la plataforma»:** inferido por resta. **2026-12-01:** en dos casos (06-nov y 30-nov) la petición llega ≈ 3 a 4 s antes de `Starting uWSGI` [inferido].
 - **El caso de 56,8 s:** sin explicar; queda fuera de la 05-01 salvo que P2 lo ilumine.
 - **AUD-05-035:** los arranques del 2026-10-27 sin clic; no bloquea.
-- **Si el WSGI de PythonAnywhere usa `PedidosApp/wsgi.py`:** `PENDIENTE_DESARROLLADOR` (decide dónde va P2).
+- **Si el WSGI de PythonAnywhere usa `PedidosApp/wsgi.py`:** ~~`PENDIENTE_DESARROLLADOR` (decide dónde va P2).~~ **Respondido el 2026-12-06 (dicho por el desarrollador):** no lo usa; ver la nota de la línea 18.
 - **Si hay `__pycache__` escribible en el servidor** (sin él, cada arranque recompila): no consta [inferido como posible causa menor].
 - **Si mantener despierta la app infringe las condiciones del plan gratuito:** no verificado; no se propone.
 - **Qué ve el usuario en los 6 primeros intentos fallidos** (499 = el navegador cortó): no consta si fue un clic impaciente o un límite del proxy.

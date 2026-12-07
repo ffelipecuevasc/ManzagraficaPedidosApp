@@ -203,7 +203,7 @@ SECRET_KEY=
 
 - No se ejecutó `mysqldump` ni `mysql` reales con el archivo de opciones: la posición de `--defaults-extra-file` y el escapado están probados solo contra la documentación de MySQL, hasta el ensayo.
 - `mkstemp` en Windows no aplica permisos POSIX; en PythonAnywhere (Linux) el archivo nace con `0600` (documentado por Python, no medido en el servidor).
-- No se vio el `.env` local ni el del servidor, ni el archivo WSGI del servidor (si definiera `SECRET_KEY`, ganaría al `.env`; por eso `check --deploy` antes del Reload).
+- No se vio el `.env` local ni el del servidor, ~~ni el archivo WSGI del servidor~~ (si definiera `SECRET_KEY`, ganaría al `.env`; por eso `check --deploy` antes del Reload). **Nota 2026-12-06 (dicha por el desarrollador, que vio el archivo WSGI del servidor en producción; no verificada por el agente):** **no define `SECRET_KEY`**; solo carga el `.env`. El `check --deploy` antes del Reload se mantiene. Ver [archivo-wsgi-servidor.md](../../../docs/operacion/archivo-wsgi-servidor.md).
 - Archivo huérfano si el worker muere entre crear y borrar: riesgo residual aceptado en la iteración.
 
 ## Cierre (2026-11-19): despliegue y verificación
