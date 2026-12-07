@@ -4,7 +4,7 @@
 - **Fase del plan:** 6, subfases 6.4 a 6.6 (`plan-de-trabajo.md`, «FASE 6»), separada el 2026-10-27 (anexo del plan, RDA-014)
 - **Objetivo:** que el código sea fácil de navegar, de probar y de cambiar: vistas delgadas por dominio que delegan en servicios (escritura) y selectores (lectura), aplicando los principios SOLID de forma práctica y sin capas que no aporten (RDA-015).
 - **Precondición:** Épicas 01, 02 y 03 completas. Se ejecuta después de la Épica 06 y **antes** de las épicas que agregan funciones (08 a 12), para que lo nuevo nazca en la estructura nueva y no dentro de `views.py`.
-- **Última revisión:** 2026-12-07 (cifras de tamaño medidas de nuevo en `main`, commit `df3fa5f`). Antes, 2026-10-27 (creada a partir de la antigua Épica 06).
+- **Última revisión:** 2026-12-07 (07-01 redactada: tope de 450 líneas, lista de dominios corregida y 37 parches). Antes, el mismo día (cifras de tamaño medidas de nuevo en `main`, commit `df3fa5f`). Antes, 2026-10-27 (creada a partir de la antigua Épica 06).
 
 ## Por qué esta épica (contexto para quien llega)
 
@@ -19,13 +19,15 @@
 | Funciones y clases de primer nivel | 50 | `grep -cE '^(def\|class\|async def) ' pedidos/views.py` |
 | Usos de `transaction.atomic` | 11 | `grep -c 'transaction.atomic' pedidos/views.py` |
 | `float(` | 7: 6 sobre cantidades (líneas 251, 352, 378, 923, 976, 996) y 1 sobre un total (línea 659) | `grep -n 'float(' pedidos/views.py` |
-| Parches de pruebas sobre `pedidos.views` | 35: 7 con `patch('pedidos.views.X')` y 28 con `mock.patch.object(views, …)` (27 sobre una función de `views` y 1 sobre `views.FileSystemStorage`) | búsqueda en `pedidos/tests/` de `patch\(['"]pedidos\.views\.` y de `patch\.object\(\s*views` |
+| Parches de pruebas sobre `pedidos.views` | **37 (corregido el 2026-12-07, ver abajo)**; ~~35~~: 7 con `patch('pedidos.views.X')` y 28 con `mock.patch.object(views, …)` (27 sobre una función de `views` y 1 sobre `views.FileSystemStorage`) | búsqueda en `pedidos/tests/` de `patch\(['"]pedidos\.views\.` y de `patch\.object\(\s*views` |
+
+**Corrección 2026-12-07 (redacción de la 07-01):** la búsqueda de arriba no veía dos parches escritos con `views` dentro de una tupla (`test_restauracion_endurecida.py:172-173`). Con ellos son **37**, como dijo el desarrollador; ~~35~~ queda solo como cifra de la búsqueda por forma literal (detalle en la iteración 07-01, E4).
 
 **Aviso:** la referencia previa del desarrollador decía 37 parches y 7 `float(` sobre cantidades; la medición da 35 y 6 (el séptimo convierte un total, no una cantidad). Se usa el total de 35, ambas formas sumadas, como línea base de la 07-01.
 
 ## Alcance
 
-1. **Modularización de las vistas (07-01):** `pedidos/views/` como paquete con un módulo por dominio (pedidos, clientes, cotizaciones, productos, pagos, base de datos, estadísticas, trabajo semanal y acceso). Es una **refactorización pura**: cero cambios de comportamiento, los mismos nombres de rutas y un despliegue dedicado, validado por la suite de pruebas. En Django la vista cumple el papel de «controlador»: recibe la petición, valida con un formulario, llama a un servicio o a un selector y elige la respuesta.
+1. **Modularización de las vistas (07-01):** `pedidos/views/` como paquete con un módulo por dominio ~~(pedidos, clientes, cotizaciones, productos, pagos, base de datos, estadísticas, trabajo semanal y acceso)~~ **(2026-12-07, D3 de la 07-01: pedidos, cotizaciones, clientes, productos, pagos, respaldos y base de datos, estadísticas, panel, trabajo semanal, y errores y `robots.txt`, más un módulo común; no hay vistas de acceso: el ingreso es `LoginView` en `PedidosApp/urls.py`)**. Es una **refactorización pura**: cero cambios de comportamiento, los mismos nombres de rutas y un despliegue dedicado, validado por la suite de pruebas. En Django la vista cumple el papel de «controlador»: recibe la petición, valida con un formulario, llama a un servicio o a un selector y elige la respuesta.
 2. **Capa de servicios y selectores (07-02):** la lógica de negocio sale de las vistas.
    - `services` por dominio: casos de uso que **escriben** (crear o editar pedido con sus ítems, convertir cotización, registrar pago). Reciben datos ya validados y devuelven resultados, sin depender del objeto `request`. **Las fronteras transaccionales que fijó la Épica 03 se trasladan aquí**, sin cambiarlas.
    - `selectors` por dominio: consultas de **lectura** reutilizables, con las anotaciones de la 05-02 (saldos, totales, filtros del panel).
@@ -57,7 +59,7 @@
 
 ## Criterio de término
 
-- `pedidos/views.py` ya no existe como archivo único; cada módulo de `pedidos/views/` tiene menos de 400 líneas.
+- `pedidos/views.py` ya no existe como archivo único; ~~cada módulo de `pedidos/views/` tiene menos de 400 líneas~~ **ningún módulo de `pedidos/views/` supera 450 líneas (`wc -l`), tope propuesto el 2026-12-07 (D3 de la 07-01) y confirmado con la medición real del módulo de pedidos en la ejecución; pedidos queda en un solo módulo**.
 - Ninguna vista contiene lógica de negocio: crear, editar, convertir y pagar pasan por servicios con pruebas directas (sin cliente HTTP).
 - `makemigrations --check --dry-run` no detecta cambios después de 07-03.
 - La suite completa en verde después de cada iteración, con el mismo número de regresiones declaradas.
@@ -65,3 +67,4 @@
 ## Notas
 
 - **2026-10-27 (reorganización, RDA-014):** creada con las subfases 6.4 a 6.6 de la antigua Épica 06 y ampliada a pedido del desarrollador (servicios y selectores por dominio, modelos por dominio, SOLID). La propuesta de usar el patrón repositorio y DTOs para los modelos se descartó en RDA-015.
+- **2026-12-07 (redacción de la 07-01):** las citas `views.py:NNN` en `_planificacion/` (bitácoras, iteraciones, auditorías y registro) se refieren al archivo único anterior a `v7.1-vistas-modulos` y no se reescriben. Para ubicarlas en el código nuevo, busca la función por su nombre en `pedidos/views/`.
