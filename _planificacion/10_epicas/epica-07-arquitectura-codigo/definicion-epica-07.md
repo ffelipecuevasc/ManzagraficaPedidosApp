@@ -4,11 +4,24 @@
 - **Fase del plan:** 6, subfases 6.4 a 6.6 (`plan-de-trabajo.md`, «FASE 6»), separada el 2026-10-27 (anexo del plan, RDA-014)
 - **Objetivo:** que el código sea fácil de navegar, de probar y de cambiar: vistas delgadas por dominio que delegan en servicios (escritura) y selectores (lectura), aplicando los principios SOLID de forma práctica y sin capas que no aporten (RDA-015).
 - **Precondición:** Épicas 01, 02 y 03 completas. Se ejecuta después de la Épica 06 y **antes** de las épicas que agregan funciones (08 a 12), para que lo nuevo nazca en la estructura nueva y no dentro de `views.py`.
-- **Última revisión:** 2026-10-27 (creada a partir de la antigua Épica 06).
+- **Última revisión:** 2026-12-07 (cifras de tamaño medidas de nuevo en `main`, commit `df3fa5f`). Antes, 2026-10-27 (creada a partir de la antigua Épica 06).
 
 ## Por qué esta épica (contexto para quien llega)
 
-`pedidos/views.py` tiene 1.624 líneas (medido el 2026-10-27 en `main`, commit `ac70401`): todas las vistas conviven con la lógica de negocio (interpretar el formulario dinámico de ítems, calcular totales, convertir cotizaciones, aplicar pagos). No es un defecto funcional, pero es fricción permanente: cada cambio obliga a recorrer un archivo enorme, y la lógica de negocio solo se puede probar a través de peticiones HTTP.
+`pedidos/views.py` tiene ~~1.624 líneas (medido el 2026-10-27 en `main`, commit `ac70401`)~~ **1.804 líneas (medido el 2026-12-07 en `main`, commit `df3fa5f`, con `wc -l pedidos/views.py`)**: todas las vistas conviven con la lógica de negocio (interpretar el formulario dinámico de ítems, calcular totales, convertir cotizaciones, aplicar pagos). No es un defecto funcional, pero es fricción permanente: cada cambio obliga a recorrer un archivo enorme, y la lógica de negocio solo se puede probar a través de peticiones HTTP.
+
+**Medición del 2026-12-07** (`main`, commit `df3fa5f`, sobre `pedidos/views.py` salvo que se indique):
+
+| Cifra | Valor | Comando |
+| :---- | ----: | :------ |
+| Líneas de `views.py` | 1.804 | `wc -l pedidos/views.py` |
+| Líneas de `models.py` | 364 | `wc -l pedidos/models.py` |
+| Funciones y clases de primer nivel | 50 | `grep -cE '^(def\|class\|async def) ' pedidos/views.py` |
+| Usos de `transaction.atomic` | 11 | `grep -c 'transaction.atomic' pedidos/views.py` |
+| `float(` | 7: 6 sobre cantidades (líneas 251, 352, 378, 923, 976, 996) y 1 sobre un total (línea 659) | `grep -n 'float(' pedidos/views.py` |
+| Parches de pruebas sobre `pedidos.views` | 35: 7 con `patch('pedidos.views.X')` y 28 con `mock.patch.object(views, …)` (27 sobre una función de `views` y 1 sobre `views.FileSystemStorage`) | búsqueda en `pedidos/tests/` de `patch\(['"]pedidos\.views\.` y de `patch\.object\(\s*views` |
+
+**Aviso:** la referencia previa del desarrollador decía 37 parches y 7 `float(` sobre cantidades; la medición da 35 y 6 (el séptimo convierte un total, no una cantidad). Se usa el total de 35, ambas formas sumadas, como línea base de la 07-01.
 
 ## Alcance
 
@@ -18,7 +31,7 @@
    - `selectors` por dominio: consultas de **lectura** reutilizables, con las anotaciones de la 05-02 (saldos, totales, filtros del panel).
    - Se empieza por la conversión de cotización a pedido, la operación más compleja. Incluye convertir cantidades con `Decimal` (AUD-02-015), ~~el porcentaje pagado con `float` (AUD-02-025, regresión R15 de la 02-04; asignado por el desarrollador el 2026-10-26 a la antigua 06-05, hoy 07-02)~~ **(2026-12-01: AUD-02-025 sale de la 07-02; lo corrige la 05-02 por excepción a RDA-007, D3 = C)** y, según la respuesta del cliente, la regla de neto o total en la conversión (AUD-02-014).
    - Las `dataclasses` se usan solo donde un servicio devuelve un resultado compuesto (por ejemplo, un resumen financiero), no como copia de los modelos.
-3. **Modelos por dominio (07-03):** `pedidos/models.py` (288 líneas) pasa a un paquete `pedidos/models/` con un módulo por dominio, reexportados desde `__init__.py`. Django lo admite **sin migraciones**: la iteración lo comprueba con `makemigrations --check --dry-run` sin cambios. Se hace en esta épica porque la estructura de servicios y selectores sigue la misma división por dominio.
+3. **Modelos por dominio (07-03):** `pedidos/models.py` (~~288~~ **364 líneas, medido el 2026-12-07 con `wc -l`**) pasa a un paquete `pedidos/models/` con un módulo por dominio, reexportados desde `__init__.py`. Django lo admite **sin migraciones**: la iteración lo comprueba con `makemigrations --check --dry-run` sin cambios. Se hace en esta épica porque la estructura de servicios y selectores sigue la misma división por dominio.
 4. **Deuda técnica menor (07-04):** paginación de clientes, sincronía de `estado_pago` mientras siga siendo doble fuente de verdad, nomenclatura de rutas, captura de rutas numéricas en la raíz, criterio de idioma del código, el admin de los modelos de negocio (AUD-02-012) y la regla de pedidos entregados y sin fecha en el panel y en el trabajo semanal (AUD-02-013, con la respuesta del cliente o la decisión del desarrollador).
 
 ## Iteraciones
