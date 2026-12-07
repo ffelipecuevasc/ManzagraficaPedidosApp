@@ -13,6 +13,7 @@ _planificacion/
 ├── README.md                          Esta guía, sus reglas y las plantillas
 ├── 00_producto/
 │   ├── producto.md                    Qué es el producto, para quién y qué no es
+│   ├── logica-de-negocio.md           Reglas de negocio: qué decidió el cliente y qué cumple el código
 │   ├── registro-pendientes.md         Fuente única de verdad del trabajo pendiente
 │   ├── decisiones.md                  Registro de Decisiones Arquitectónicas (RDA)
 │   ├── auditoria-tecnica.md           Auditorías acumulativas y sus hallazgos
@@ -37,11 +38,12 @@ _planificacion/
 Documentos vivos que describen el producto completo.
 
 1. **`producto.md`:** propósito, qué es, qué no es, público, idioma y tono, indicadores de éxito e hitos. Cambia poco; se consulta ante dudas de alcance.
-2. **`registro-pendientes.md`:** estado de épicas e iteraciones, datos pendientes del cliente, decisiones por tomar, propuestas fuera de alcance e historial. Es lo primero que se lee y lo último que se actualiza en cada iteración.
-3. **`decisiones.md`:** cada decisión técnica relevante como RDA numerada.
-4. **`auditoria-tecnica.md`:** auditorías acumulativas con sus hallazgos.
-5. **`plan-de-trabajo.md`:** el plan técnico por fases que da origen a las épicas. Explica *qué* hacer en cada fase y *por qué*; las iteraciones dicen *cómo* y *con qué criterio* se da por hecho. No se reescribe: si el trabajo revela algo que el plan no anticipó, se registra como RDA o hallazgo, y el plan se actualiza solo con una fila en el historial del registro que lo explique.
-6. **`linea-base-produccion.md`:** las cifras reales de producción (peso de la base, espacio en disco, volumen por tabla, respaldos, fecha de expiración). Toda optimización posterior se compara contra este archivo. Lleva fecha de medición en cada cifra y nunca datos personales.
+2. **`logica-de-negocio.md`:** las reglas de negocio de la aplicación, cada una con su código (`PED-03`), su **nivel** (de dónde sale: cliente, desarrollador, código o pendiente de confirmar), su **estado en el código** (implementada, pendiente con destino, sin decidir) y las referencias `archivo:línea`. Es la lista que un agente consulta **antes de cambiar un comportamiento de negocio**. Una regla confirmada solo cambia con una decisión nueva registrada en `registro-pendientes.md` o en una RDA, y el documento se actualiza en la misma iteración.
+3. **`registro-pendientes.md`:** estado de épicas e iteraciones, datos pendientes del cliente, decisiones por tomar, propuestas fuera de alcance e historial. Es lo primero que se lee y lo último que se actualiza en cada iteración.
+4. **`decisiones.md`:** cada decisión técnica relevante como RDA numerada.
+5. **`auditoria-tecnica.md`:** auditorías acumulativas con sus hallazgos.
+6. **`plan-de-trabajo.md`:** el plan técnico por fases que da origen a las épicas. Explica *qué* hacer en cada fase y *por qué*; las iteraciones dicen *cómo* y *con qué criterio* se da por hecho. No se reescribe: si el trabajo revela algo que el plan no anticipó, se registra como RDA o hallazgo, y el plan se actualiza solo con una fila en el historial del registro que lo explique.
+7. **`linea-base-produccion.md`:** las cifras reales de producción (peso de la base, espacio en disco, volumen por tabla, respaldos, fecha de expiración). Toda optimización posterior se compara contra este archivo. Lleva fecha de medición en cada cifra y nunca datos personales.
 
 ### 2.2 `10_epicas/`
 
@@ -97,6 +99,7 @@ Una subcarpeta por épica, con el mismo nombre que la carpeta de la épica en `1
 - El historial lleva **una fila por cambio y una sola línea**, con enlace a la bitácora que tiene el detalle. Las mediciones, decisiones y salvedades van en la bitácora, no en el historial.
 - Nada se borra. Si un cambio anterior queda sin efecto, se agrega una fila nueva que lo dice.
 - La tabla de estado enlaza todas las bitácoras de cada iteración.
+- Si una iteración cambia, cumple o descubre una regla de negocio, el cierre también actualiza `logica-de-negocio.md` (estado, referencia de línea y la fila del historial).
 
 ### 5.2 Decisiones (RDA)
 

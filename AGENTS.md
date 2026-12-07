@@ -30,11 +30,12 @@ El desarrollador decide y hace la edición. Mientras tanto, sigue el documento t
 1. `_planificacion/00_producto/registro-pendientes.md`: qué está pendiente y cuál es la iteración activa. Es la fuente única de verdad del trabajo.
 2. El archivo de la iteración activa en `_planificacion/10_epicas/<epica>/`.
 3. `_planificacion/00_producto/decisiones.md`: RDA vigentes. No contradigas una RDA aceptada.
-4. `DESIGN.md`: fuente de verdad del diseño. Léelo siempre que la tarea toque plantillas, estilos o JavaScript de interfaz.
-5. `README.md` (raíz): descripción del proyecto y de su arquitectura.
-6. `_planificacion/README.md`: estructura de la planificación, convenciones, reglas de mantenimiento y plantillas.
-7. El resto de `_planificacion/` según la tarea: `plan-de-trabajo.md` para el razonamiento de cada fase, `producto.md` ante dudas de alcance, `auditoria-tecnica.md` si la iteración cierra hallazgos, y las bitácoras anteriores de la misma épica.
-8. `docs/operacion/` cuando la tarea toque respaldos, réplica local, despliegue o retroceso.
+4. `_planificacion/00_producto/logica-de-negocio.md`: las reglas de negocio con su nivel y su estado en el código. Léelo siempre que la tarea toque dinero, precios, fechas, estados, permisos, clientes, cotizaciones o pagos, empezando por el índice «antes de tocar X, lee Y». Una regla en estado **Pendiente** ya tiene iteración: no la implementes por tu cuenta.
+5. `DESIGN.md`: fuente de verdad del diseño. Léelo siempre que la tarea toque plantillas, estilos o JavaScript de interfaz.
+6. `README.md` (raíz): descripción del proyecto y de su arquitectura.
+7. `_planificacion/README.md`: estructura de la planificación, convenciones, reglas de mantenimiento y plantillas.
+8. El resto de `_planificacion/` según la tarea: `plan-de-trabajo.md` para el razonamiento de cada fase, `producto.md` ante dudas de alcance, `auditoria-tecnica.md` si la iteración cierra hallazgos, y las bitácoras anteriores de la misma épica.
+9. `docs/operacion/` cuando la tarea toque respaldos, réplica local, despliegue o retroceso.
 
 Si algo de lo anterior está en conflicto, detente y pregunta.
 
@@ -143,7 +144,7 @@ En Claude Code, el hook `.claude/hooks/bloquear_comandos_fragiles.py` bloquea es
 ## 7. Reglas de contenido
 
 1. Todo el texto visible y toda la documentación están en **español de Chile**, trato de **tú**, lenguaje simple y directo, sin anglicismos innecesarios. Montos en pesos chilenos con punto como separador de miles (`$15.000`); teléfonos con formato `+56 9 XXXX XXXX`.
-2. **No inventes datos.** Las reglas de negocio (qué significa cada estado, qué incluye un precio, qué se copia al duplicar) las confirma el cliente. Las cifras de producción salen de una medición, nunca de una estimación presentada como dato.
+2. **No inventes datos.** Las reglas de negocio (qué significa cada estado, qué incluye un precio, qué se copia al duplicar) las confirma el cliente y están en `_planificacion/00_producto/logica-de-negocio.md`. Las cifras de producción salen de una medición, nunca de una estimación presentada como dato.
 3. Si falta un dato, usa un marcador explícito: `PENDIENTE_CLIENTE` para reglas o datos del negocio y `PENDIENTE_DESARROLLADOR` para decisiones técnicas o de diseño. Regístralo en `registro-pendientes.md`.
 4. **Datos personales fuera de la documentación.** Bitácoras, auditorías y evidencias registran conteos, tamaños y tiempos, nunca nombres, teléfonos, correos ni montos de clientes concretos.
 5. Nombres de archivo y carpeta en ASCII: minúsculas, guiones, sin tildes ni ñ.
@@ -181,7 +182,7 @@ La aplicación no expone una API pública. Tiene endpoints internos JSON que el 
 - **Autenticación:** la misma sesión de Django que el resto de la aplicación; toda ruta exige usuario autenticado.
 - **Método y CSRF:** solo POST; el token CSRF viaja en la cabecera `X-CSRFToken`.
 - **Respuesta:** `{"success": true, ...datos del objeto creado}` o `{"success": false, "errors": {...}}` con los errores del formulario de Django. Este contrato lo consume `index.js`: cambiarlo requiere cambiar ambos lados en la misma iteración.
-- **Validación:** siempre con un formulario de Django; nunca se confía en los datos que calcula el navegador (precios, subtotales, totales).
+- **Validación:** siempre con un formulario de Django; nunca se confía en los datos que calcula el navegador (precios, subtotales, totales). **Única excepción (RDA-030):** el servidor no verifica los precios ni el total que envía un superusuario; para un operador sí los verifica contra el catálogo.
 - **Sin versionado:** el cliente y el servidor se despliegan juntos.
 - **Errores del sistema:** se registran con el servicio de registro y no exponen detalles técnicos en la respuesta.
 
@@ -201,6 +202,7 @@ La aplicación no expone una API pública. Tiene endpoints internos JSON que el 
 - Una corrección necesita una migración de Clase 3.
 - `sqlmigrate` muestra SQL distinto del esperado para la clase declarada.
 - Falta una regla de negocio que decide el comportamiento (marcada `PENDIENTE_CLIENTE`).
+- La tarea cambia o contradice una regla de `logica-de-negocio.md` marcada «Confirmado» o con estado «Pendiente» que pertenece a otra iteración.
 - La tarea contradice una RDA, `DESIGN.md` o el plan de trabajo.
 - Hay que agregar una dependencia, cambiar configuración, crear una migración o crear una rama.
 - Conviene cambiar un documento protegido (sección 2).

@@ -1,6 +1,6 @@
 # Lógica de negocio · Manza Gráfica App
 
-> **v1 · 2026-12-07 · propuesta para incorporar a `_planificacion/00_producto/`.** Consolida el borrador v0 del 2026-11-20 con las decisiones del dueño (dichas por el desarrollador, 2026-12-07) y con una lectura del código en `main` = `1af6e66` (2026-12-07 12:25). Las referencias `archivo:línea` valen para ese commit: se vuelven a verificar al incorporarlo, porque cualquier cambio en `views.py`, `models.py` o `forms.py` mueve líneas. **Las pruebas no se ejecutaron** para este documento.
+> **v1 · 2026-12-07 · incorporado a `_planificacion/00_producto/`, con la RDA-029 y la RDA-030 aceptadas el 2026-12-07.** Consolida el borrador v0 del 2026-11-20 con las decisiones del dueño (dichas por el desarrollador, 2026-12-07) y con una lectura del código en `main` = `1af6e66` (2026-12-07 12:25). Las referencias `archivo:línea` valen para ese commit y se vuelven a verificar al cerrar cada iteración, porque cualquier cambio en `views.py`, `models.py` o `forms.py` mueve líneas. **Aviso: las referencias a `views.py:NNN` quedarán desactualizadas cuando se despliegue la 07-01**, que reparte las vistas en el paquete `pedidos/views/` (hoy ejecutada en local, `En revisión`, sin commit ni despliegue); al cerrarla hay que reapuntarlas al módulo que corresponda. **Las pruebas no se ejecutaron** para este documento.
 
 ## Para qué sirve este documento
 
@@ -45,7 +45,7 @@ Cada regla tiene un código (por ejemplo, `PED-03`), un **nivel**, un **estado e
 **GEN-02 · El IVA es el 19 % del neto, redondeado al peso.** Confirmado · desarrollador (`AGENTS.md` 8.13) · Implementada.
 - **Qué:** `Producto.save()` calcula `iva = int(round(valor_neto * 0.19))` y `valor_bruto = valor_neto + iva` (`models.py:156-159`).
 - **Detalle:** `round` de Python redondea las mitades al número par; la diferencia con el redondeo comercial es de a lo más $1 y se aceptó (decisión D1 de la 02-02). Pruebas: `test_dinero.IvaProductoTests`.
-- **No cambiar sin consultar:** la tasa y el método de redondeo. La política de neto, IVA y bruto entre producto, cotización y pedido es el tema de la **RDA-029** (borrador).
+- **No cambiar sin consultar:** la tasa y el método de redondeo. La política de neto, IVA y bruto entre producto, cotización y pedido es el tema de la **RDA-029** (Aceptada el 2026-12-07).
 
 **GEN-03 · «Hoy» es el día de Chile.** Confirmado · desarrollador (`AGENTS.md` 8.6) · **Implementada (06-01).**
 - **Qué:** la base guarda en UTC y la zona es `America/Santiago` (`settings.py:243`, `:247`). «Hoy» sale de `timezone.localdate()`: `views.py:93` (panel), `:575`, `:790`, `:938`, `:1759` y `models.py:242` (`esta_vencida`). Los límites de un día o de un mes los dan `utils.py:454-473`, sin `__date` ni `TruncMonth` (comentario en `views.py:620`).
@@ -319,7 +319,7 @@ Cada regla tiene un código (por ejemplo, `PED-03`), un **nivel**, un **estado e
 - **Pruebas:** `test_acceso`, `test_rutas_publicas`.
 - **No cambiar sin consultar:** una vista nueva sin `@login_required` queda pública; la prueba de inventario la detecta.
 
-**USR-02 · Dos roles: superusuario y operador, con permisos separados.** Confirmado · cliente (2026-12-07) y desarrollador (RDA-017, a enmendar con la RDA-030) · **Pendiente: Épica 09.**
+**USR-02 · Dos roles: superusuario y operador, con permisos separados.** Confirmado · cliente (2026-12-07) y desarrollador (RDA-017, enmendada por la RDA-030, Aceptada el 2026-12-07) · **Pendiente: Épica 09.**
 - **Qué decidió el dueño:** el operador **no es** «todo menos la base de datos». Matriz acordada:
 
 | Área | Superusuario | Operador |
@@ -334,6 +334,7 @@ Cada regla tiene un código (por ejemplo, `PED-03`), un **nivel**, un **estado e
 | Base de datos, usuarios, admin de Django | Todo | **Nada** |
 
 - **Cómo:** en la interfaz **y en el servidor** (no basta con ocultar un botón), **sin tocar los modelos**, con el control de acceso centralizado de la 09-01. Hoy ninguna de estas restricciones existe: productos (incluido `api_crear_producto_rapido`), clientes, pagos y pedidos son solo `@login_required` (`views.py:1169-1245`, `:751`, `:1657`, `:397`).
+- **Excepción a `AGENTS.md` (sección 9):** la regla «nunca se confía en los datos que calcula el navegador» tiene una única excepción, fijada en la RDA-030: el servidor **no** verifica los precios ni el total que envía un superusuario; al operador sí los verifica contra el catálogo.
 - **Dispositivos:** el equipo usa **computadores** (2026-12-07).
 - **Autoría:** los usuarios se borran físicamente; el autor en pedidos, pagos y eventos queda en nulo (RDA-017).
 - **Hasta la Épica 09:** hay un solo usuario, superusuario. Las reglas del operador no cambian nada en producción antes de eso.
@@ -405,18 +406,18 @@ Los números de iteración se fijan al redactar cada una (la Épica 14 llega has
 | :---- | :---------------------------- | :----- | :----------------- |
 | **14** | **Pagos:** sobrepago prohibido, mínimo $1, método obligatorio con texto guía, validación del método en el servidor y prueba «pagar no cambia el estado operativo» | PAG-02, PAG-05, PAG-07, PAG-08 | Contar en la réplica los pedidos con saldo negativo |
 | **14** | **Fecha de entrega:** obligatoria, vacía y desde mañana al crear y convertir; siempre obligatoria al editar (desde mañana solo si cambia) | PED-02, COT-05 | Contar los pedidos sin fecha |
-| **14** | **Cotizaciones y conversión:** ítems netos, PDF con neto, IVA y bruto, «vencida» calculada, no convertir vencida, pedido convertido nace bruto | COT-01, COT-02, COT-04, COT-05, COT-06, ITM-04 | **RDA-029 aceptada antes de redactar** |
+| **14** | **Cotizaciones y conversión:** ítems netos, PDF con neto, IVA y bruto, «vencida» calculada, no convertir vencida, pedido convertido nace bruto | COT-01, COT-02, COT-04, COT-05, COT-06, ITM-04 | RDA-029 **Aceptada el 2026-12-07**; antes de redactar se cierran sus puntos 8 y 9 (A-05, A-09) |
 | **14** | **Reabrir con el precio del catálogo y total recalculado** | PED-06 | RDA-029 (revierte D1 A de la 14-02) |
 | **14** | **Productos:** precio neto mayor que cero y limpieza de los de $0 | PRC-01 | Contar los productos en $0 en la réplica |
 | **08** | **Candado de precio y aviso del 15 %** | ITM-03 | RDA; la validación del servidor viene de la Épica 09 |
-| **09** | **Matriz de permisos del operador** y control de acceso centralizado (09-01); **validación de precio y total para el operador**; **evento de cambio de precio del producto** | USR-02, ITM-02, EVT-05, PED-05, CLI-02, PRC-03 | **RDA-030 aceptada**; migración Clase 1 del evento (`sqlmigrate`) |
+| **09** | **Matriz de permisos del operador** y control de acceso centralizado (09-01); **validación de precio y total para el operador**; **evento de cambio de precio del producto** | USR-02, ITM-02, EVT-05, PED-05, CLI-02, PRC-03 | RDA-030 **Aceptada el 2026-12-07** (su punto 7 sigue abierto, A-04); migración Clase 1 del evento (`sqlmigrate`) |
 | **10** | **Tablero:** zona «Por Agendar», **prioridad** (casilla, tablas por zona, tarjeta «Prioritarios atrasados») | PED-08, TAB-03, TAB-06 | Contar `prioridad` en la réplica; propuesta de `DESIGN.md` |
 | **10** | **Clientes:** teléfono válido para WhatsApp, avisos de repetidos por RUT o teléfono | CLI-01 | RDA-023 |
 | **07** | **Cantidad con tres decimales redondeada en silencio** | ITM-05 | AUD-02-015, 07-02 |
 | **Sin épica** | Mejorar el flujo de estados del pedido (Terminado / Entregado) | PED-07 | Propuesta fuera de alcance |
 | **Cancelada** | «Sacar `ENTREGADO` del tablero» | TAB-02 | — |
 
-**Orden sugerido dentro de la Épica 14** (sin fijar números): fecha de entrega y pagos primero (sin RDA, comportamiento ya decidido); productos; después cotizaciones y reabrir, que esperan la RDA-029.
+**Orden sugerido dentro de la Épica 14** (sin fijar números): fecha de entrega y pagos primero (sin RDA, comportamiento ya decidido); productos; después cotizaciones y reabrir, que dependen de la RDA-029 (aceptada; faltan sus puntos 8 y 9).
 
 ---
 
@@ -443,12 +444,12 @@ No son decisiones tomadas: son detalles que se resuelven al redactar la iteraci�
 | A-01 | Un ítem con **precio $0 o negativo**: el servidor hoy lo acepta (el producto no puede ser $0, pero el ítem se edita) | Épica 14 / 09, con ITM-02 |
 | A-02 | Editar un pedido de modo que su total quede **por debajo de lo ya pagado** (saldo negativo sin ser un pago) | Paquete de pagos |
 | A-03 | ¿El servidor debe exigir `TERMINADO` para reabrir, y qué prioridad nace en un pedido reabierto o convertido? | Iteraciones de PED-06 y PED-08 |
-| A-04 | ¿Puede un operador **eliminar una cotización** o **editar un pago**? (el segundo está inferido como sí) | RDA-030, Épica 09 |
-| A-05 | Cómo se calculan los **ítems del pedido convertido** (precio bruto del catálogo o neto × 1,19 por línea) y qué redondeo usa el IVA del PDF | RDA-029 |
+| A-04 | ¿Puede un operador **eliminar una cotización** o **editar un pago**? (el segundo está inferido como sí) | RDA-030, punto 7 (abierto), Épica 09 |
+| A-05 | Cómo se calculan los **ítems del pedido convertido** (precio bruto del catálogo o neto × 1,19 por línea) y qué redondeo usa el IVA del PDF | RDA-029, punto 8 (abierto; recomendada: neto × 1,19 redondeado por línea) |
 | A-06 | El servidor valida el **método de pago** contra las opciones válidas (hoy toma cualquier texto) | Paquete de pagos |
 | A-07 | **Primera ejecución automática** del respaldo, prevista el **2026-12-15** | Registro de pendientes |
 | A-08 | Conteos en la réplica, **solo lectura y aprobados el 2026-12-07**: productos en $0, pedidos con saldo negativo, pedidos sin fecha de entrega, valores de `prioridad` | Antes de cada iteración que los usa |
-| A-09 | Pedidos y cotizaciones **antiguos con precios brutos** cargados bajo «neto» (cotizaciones ya existentes): qué se hace con ellas | RDA-029 |
+| A-09 | Pedidos y cotizaciones **antiguos con precios brutos** cargados bajo «neto» (cotizaciones ya existentes): qué se hace con ellas | RDA-029, punto 9 (abierto) |
 
 ---
 
@@ -499,6 +500,7 @@ Respondidas por el dueño y dichas por el desarrollador. Las que cambian una res
 
 - **Código:** `main` = `1af6e66`, clon de solo lectura. Se leyeron `models.py`, `forms.py`, `views.py`, `validadores.py`, `eventos.py`, `mantencion.py`, `utils.py`, `admin.py`, `static/pedidos/js/index.js` y las plantillas citadas (en las partes citadas, no completas). No se ejecutó nada.
 - **Pruebas:** se verificó que existan los archivos, las clases y los métodos que se citan (`pedidos/tests/`); **no se ejecutaron** y no se comprobó qué fijan exactamente. Las pruebas que fijan el comportamiento viejo (precio histórico al reabrir, el servidor que acepta cualquier precio, el abono a un pedido de $0) deberán cambiar con su iteración.
+- **Referencias de línea:** valen para `1af6e66`. La 07-01 (modularización de las vistas) está ejecutada en local y aún sin desplegar: cuando llegue a `main`, las referencias a `views.py:NNN` apuntarán a otro archivo y otra línea.
 - **Producción:** nada. Los conteos de A-08 los hace el desarrollador en la réplica.
 - **Respuestas del dueño:** se toman como las dijo el desarrollador; el asistente nunca habló con el dueño.
 - **Documentos de planificación:** la lectura del clon puede ir atrasada respecto de la última sincronización del proyecto.

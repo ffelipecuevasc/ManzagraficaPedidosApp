@@ -3,7 +3,7 @@
 - **Cliente:** Manza Gráfica (diseño, publicidad e impresión)
 - **Desarrollador:** Francisco Felipe Cuevas Cerón · https://felipecuevas.dev
 - **Documento base:** `plan-de-trabajo.md` (Plan de Trabajo Técnico — ManzagraficaPedidosApp)
-- **Última revisión:** 2026-11-18 (RDA-022: la Épica 14 pasa a «Mantenimiento» y AWS sale del plan; antes, 2026-10-27, reorganización de épicas, RDA-014)
+- **Última revisión:** 2026-12-07 (reglas de negocio consolidadas en `logica-de-negocio.md`; neto, IVA y bruto, RDA-029; permisos del operador, RDA-030; antes, 2026-11-18, RDA-022: la Épica 14 pasa a «Mantenimiento» y AWS sale del plan)
 
 ---
 
@@ -31,6 +31,7 @@ Posibilidades futuras que **no forman parte del plan** ni de ninguna épica. Sol
 2. Un registro de clientes, catálogo de productos, cotizaciones, pedidos con ítems, pagos y producción semanal, ya en uso con datos reales.
 3. Un monolito Django publicado en el plan gratuito de PythonAnywhere, que debe funcionar dentro de sus límites (disco, un solo proceso, una tarea diaria, salida a internet solo hacia la lista blanca de la plataforma). El único servicio externo previsto es el correo saliente (Épica 11); AWS no forma parte del plan (sección 1, «Objetivos a largo plazo»).
 4. En este ciclo, un proyecto de **mejora continua**: blindaje, observabilidad, pruebas, integridad, seguridad, rendimiento, mantención y respaldos, arquitectura del código y frontend; luego usuarios y roles, mejoras del tablero «Trabajo Semanal», automatizaciones por correo y proyección de pedidos; y al final operación continua y mantenimiento de fallas, en ese orden de dependencias (Épicas 00 a 14).
+5. Las **reglas de negocio** que decide el cliente (cómo se calculan los precios, cuándo es obligatoria la fecha de entrega, qué puede hacer cada rol, qué estados se usan) están en [`logica-de-negocio.md`](logica-de-negocio.md), con su nivel de certeza y si el código ya las cumple. Si algo de este documento discrepa con esa lista, prevalece `logica-de-negocio.md`.
 
 ## 3. Qué no es
 
@@ -51,10 +52,10 @@ Cualquier sección o función adicional se cotiza por separado.
 | Equipo de atención y ventas | Atiende clientes y les escribe por WhatsApp desde la aplicación | Crear cotizaciones y pedidos rápido, encontrar al cliente por nombre o teléfono, registrar el abono en el momento |
 | Equipo de producción | Planifica la semana según fechas de entrega | Ver qué está atrasado, qué vence esta semana y cambiar el estado del pedido sin errores |
 | Dueño o administración | Revisa el estado del negocio y la cobranza | Saldos pendientes confiables, deudas de trabajos terminados, evolución mensual |
-| Superusuario (dueño y desarrollador) | El cliente, dueño de Manza Gráfica, y el desarrollador, que mantiene el sistema | Todo lo anterior, más el módulo de base de datos (estadísticas, respaldo y restauración), la gestión de usuarios (Épica 09), las automatizaciones (Épica 11), respaldos verificables, diagnóstico de errores sin entrar al servidor y despliegues reversibles |
-| Operador (Épica 09) | Persona del equipo con cuenta propia | Todo el trabajo diario (clientes, productos, cotizaciones, pedidos, pagos, estadísticas de negocio y trabajo semanal), sin acceso al módulo de base de datos, a la gestión de usuarios ni al admin de Django |
+| Superusuario (dueño y desarrollador) | El cliente, dueño de Manza Gráfica, y el desarrollador, que mantiene el sistema | Todo lo anterior, más el módulo de base de datos (estadísticas, respaldo y restauración), la gestión de usuarios (Épica 09), las automatizaciones (Épica 11), respaldos verificables, diagnóstico de errores sin entrar al servidor y despliegues reversibles; además, editar los precios de los ítems, administrar el catálogo y eliminar pedidos, pagos y clientes sin historial |
+| Operador (Épica 09) | Persona del equipo con cuenta propia | Atender y producir: ver el panel (incluido el financiero) y el trabajo semanal; crear y editar clientes, pedidos, cotizaciones y pagos; cambiar el estado y reabrir pedidos. **No** edita precios de ítems, **no** crea ni edita productos (solo los ve), **no** elimina pedidos, pagos ni clientes, y no entra a la base de datos, a la gestión de usuarios ni al admin de Django. Matriz completa en `logica-de-negocio.md` (USR-02) y RDA-030 |
 
-Los roles son dos, superusuario y operador (RDA-017). El número de usuarios y los dispositivos que usan son `PENDIENTE_CLIENTE`.
+Los roles son dos, superusuario y operador (RDA-017, con los permisos de la RDA-030). Hoy hay un solo usuario, superusuario; el equipo trabaja con **computadores** (2026-12-07). El número de usuarios que tendrá es `PENDIENTE_CLIENTE`.
 
 Condiciones de uso a considerar en todo diseño:
 
@@ -76,7 +77,7 @@ Condiciones de uso a considerar en todo diseño:
 4. **Seguridad:** `python manage.py check --deploy` sin advertencias y ninguna ruta que modifique datos por GET.
 5. **Rendimiento:** reducción medida del tiempo hasta el primer contenido pintado, del peso transferido, del número de peticiones y del número de consultas por página en las tres vistas más usadas, contra la línea base (servidor en la Épica 05, navegador en la Épica 08).
 6. **Operación autónoma:** la tarea diaria se ejecuta sola y deja constancia de cada ejecución; la base se respalda sola los días 1 y 15 de cada mes; el uso de disco está vigilado con un umbral.
-7. **Roles:** un operador no puede abrir el módulo de base de datos, la gestión de usuarios ni el admin; lo comprueban las pruebas de control de acceso.
+7. **Roles:** un operador no puede abrir el módulo de base de datos, la gestión de usuarios ni el admin, no edita precios de ítems, no crea ni edita productos y no elimina pedidos, pagos ni clientes (RDA-030); lo comprueban las pruebas de control de acceso.
 8. **Respaldo fuera del servidor:** hay una copia de los respaldos fuera del disco del servidor y una de ellas se restaura con éxito en la réplica (Épica 14). Hoy la copia es la descarga manual de la 00-02; el destino de una copia automática sin AWS es `PENDIENTE_DESARROLLADOR`.
 
 ## 7. Hitos comprometidos

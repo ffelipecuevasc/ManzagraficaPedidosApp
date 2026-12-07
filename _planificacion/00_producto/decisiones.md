@@ -13,7 +13,7 @@ Las RDA-002 a RDA-010 registran las nueve decisiones D1 a D9 que el plan de trab
 | RDA-005 | Observabilidad local en tablas propias de MySQL con respaldo a salida estándar (D4) | Reemplazada en parte por RDA-013 |
 | RDA-006 | Pruebas automatizadas contra MySQL en Docker idéntico a producción (D5) | Aceptada |
 | RDA-007 | Rama única `main` con etiqueta anotada antes de cada despliegue (D6) | Aceptada |
-| RDA-008 | Registro de eventos limitado a errores y eventos de negocio críticos (D7) | Aceptada |
+| RDA-008 | Registro de eventos limitado a errores y eventos de negocio críticos (D7) | Aceptada; ampliada por RDA-030 (17 eventos) |
 | RDA-009 | Una sola orden de gestión de mantención diaria (D8) | Aceptada; reemplazada en parte por RDA-026 (dónde se registra la ejecución) |
 | RDA-010 | Tailwind CSS v3 compilado localmente con pnpm (D9) | Aceptada |
 | RDA-011 | Épicas numeradas igual que las fases del plan | Reemplazada por RDA-014 |
@@ -22,7 +22,7 @@ Las RDA-002 a RDA-010 registran las nueve decisiones D1 a D9 que el plan de trab
 | RDA-014 | Épicas numeradas según su orden de ejecución, de 00 a 14 | Aceptada; reemplazada en parte por RDA-022 (contenido de la Épica 14) |
 | RDA-015 | Vistas delgadas con servicios y selectores; sin patrón repositorio sobre el ORM | Aceptada |
 | RDA-016 | Interfaz renderizada en el servidor con plantillas de Django; sin migración a React | Aceptada |
-| RDA-017 | Dos roles sobre la tabla nativa de usuarios y borrado físico con doble confirmación | Aceptada |
+| RDA-017 | Dos roles sobre la tabla nativa de usuarios y borrado físico con doble confirmación | Aceptada; enmendada en parte por RDA-030 (permisos del operador) |
 | RDA-018 | Proyección de pedidos con la biblioteca estándar de Python; sin aprendizaje automático | Aceptada |
 | RDA-019 | Se retira `@transaccion_segura`; los errores de vista los maneja Django y la atomicidad se declara donde se escribe | Aceptada |
 | RDA-020 | Sanitización del HTML enriquecido con `nh3`, al guardar y al mostrar | Aceptada |
@@ -34,6 +34,8 @@ Las RDA-002 a RDA-010 registran las nueve decisiones D1 a D9 que el plan de trab
 | RDA-026 | La mantención diaria corre en la primera visita del día al panel: excepción a las reglas 5 y 8.10 de `AGENTS.md` | Aceptada; actualizada el 2026-12-05 (la prueba de que corrió es la fila de `HistorialBD` del día; los logs de PythonAnywhere no son prueba fiable) |
 | RDA-027 | Respaldos en el servidor: rotación en dos cajones y medición del disco de solo lectura | Aceptada |
 | RDA-028 | Módulo de base de datos (06-04): tres bloques en un despliegue, lectura del disco en la petición y descarga de respaldos por GET | Aceptada; excepción puntual a RDA-007 |
+| RDA-029 | Política de neto, IVA y bruto: el catálogo guarda el neto, la cotización es neta y el pedido nace bruto | Aceptada; revierte la D1 A de la 14-02 y la respuesta a del 2026-11-18; puntos 8 y 9 abiertos |
+| RDA-030 | Permisos del operador: matriz por área, validación en el servidor y evento de cambio de precio | Aceptada; enmienda RDA-017 y RDA-008; punto 7 abierto |
 
 ---
 
@@ -126,6 +128,8 @@ Las RDA-002 a RDA-010 registran las nueve decisiones D1 a D9 que el plan de trab
 **Decisión:** se registran errores y un inventario cerrado de eventos de negocio (pedidos, pagos, estados, conversiones, eliminaciones, accesos, respaldos y restauraciones). Nunca peticiones de lectura ordinarias ni el contenido completo de los objetos.
 **Alternativas consideradas:** registro de todas las peticiones (descartado por costo de latencia y disco).
 **Consecuencias:** el inventario de eventos se define en 01-04 y cambiarlo requiere estimar de nuevo el crecimiento.
+
+**Actualización 2026-12-07 (RDA-030):** el inventario pasa de 16 a 17 eventos con `producto_precio_modificado` (migración Clase 1, sin `ALTER`). El volumen esperado es mínimo: los precios del catálogo cambian pocas veces.
 
 ## RDA-009 · Una sola orden de gestión de mantención diaria (D8)
 
@@ -252,6 +256,8 @@ Las RDA-002 a RDA-010 registran las nueve decisiones D1 a D9 que el plan de trab
 **Decisión:** dos roles sobre `auth_user`: **superusuario** (`is_superuser=True`, `is_staff=True`) y **operador** (activo, `is_superuser=False`, `is_staff=False`), sin grupos ni permisos por modelo. Un usuario se elimina con **borrado físico** (no se desactiva), detrás de una página de confirmación con las consecuencias y una segunda confirmación que exige escribir el nombre de usuario. La vista impide borrarse a sí mismo y dejar el sistema sin superusuario. Se implementa en la Épica 09.
 **Alternativas consideradas:** `Group` de Django «Operador» (descartado por el desarrollador: con dos roles basta el indicador); desactivar en vez de borrar (descartado por el desarrollador).
 **Consecuencias:** al borrar un usuario, `Pedido.creado_por`, `Pago.registrado_por` y `RegistroEvento.usuario` quedan en nulo (`SET_NULL`) y la autoría solo sobrevive en el resumen de los eventos; si se quiere conservarla en todos, hace falta una columna de Clase 2 (pendiente en la 09-03). Un tercer rol obligaría a revisar esta RDA. La sanitización del HTML (04-07) es requisito previo, porque un operador no debe poder inyectar código que se ejecute en la sesión de un superusuario.
+
+**Actualización 2026-12-07 (RDA-030):** los permisos del operador los fija la RDA-030 (matriz por área; sin editar precios de ítems, sin administrar el catálogo y sin eliminar pedidos, pagos ni clientes). La frase «un rol que pueda hacer todo el trabajo diario» ya no rige. El resto de esta RDA (dos roles, borrado físico de usuarios con doble confirmación) sigue vigente.
 
 ## RDA-018 · Proyección de pedidos con la biblioteca estándar de Python; sin aprendizaje automático
 
@@ -550,3 +556,76 @@ La lista blanca es exactamente lo que ofrece la barra del editor: `p`, `br`, `b`
 - Se vigila: el tiempo de la petición de la pantalla (día 0); el número de superusuarios (por contar el día 0); que ningún 200 de la descarga entregue un nombre que no esté en `backups/` (motivo de retroceso inmediato del bloque C).
 
 **Qué no cambia:** la rotación en dos cajones y que `emergencia_` queda fuera de ellos y se conserva solo el último (RDA-027, D3 de la 06-03); el inventario cerrado de eventos (RDA-008); la mantención diaria y su excepción (RDA-026); la regla 8.5 salvo lo ya dicho (una vista que solo entrega un archivo existente lee y no escribe); no hay migración ni tipos de evento nuevos; AUD-02-024 **sigue abierto** (la copia fuera del servidor es de la Épica 14).
+
+## RDA-029 · Política de neto, IVA y bruto: el catálogo guarda el neto, la cotización es neta y el pedido nace bruto
+
+- **Fecha:** 2026-12-07
+- **Estado:** Aceptada (decisión del desarrollador, dicha por él en el chat el 2026-12-07, con las respuestas del dueño; **los puntos 8 y 9 siguen abiertos**: `PENDIENTE_DESARROLLADOR`)
+- **Relacionadas:** RDA-003 (**no cambia**: sin cambios de Clase 3), RDA-024 (la implementación va en la Épica 14), RDA-017 y RDA-030 (el candado de precio depende del rol), **reemplaza en parte** la respuesta a del 2026-11-18 («el valor de venta queda neto») y la decisión **D1 A de la 14-02** («al reabrir se copia el precio histórico»)
+- **Reglas de negocio:** `logica-de-negocio.md`: GEN-02, PED-03, PED-06, ITM-03, ITM-04, ITM-06, PAG-05, COT-02, COT-05, COT-06, PRC-01, PRC-02
+
+**Contexto:** hoy hay tres versiones de «neto» que no calzan (brecha B-01). El catálogo guarda el neto y calcula el bruto (`models.py:143-159`); la cotización se llama «neta» (`models.py:225`; `cotizacion_form.html:263`) pero sus ítems se cargan con el precio **bruto** (`cotizacion_form.html:145`), y el PDF dice que el total «ya incluye IVA» (`cotizacion_pdf.html:312`). Al convertir, el pedido toma `valor_venta = valor_total` sin IVA (`views.py:1056`). El dueño respondió el 2026-11-18 que la cotización es neta y que el pedido queda neto, pero con el sobrepago prohibido (respuesta 6) el último abono de un cliente que paga el total con IVA se rechazaría (brecha B-02). El 2026-12-07 el dueño aclaró que **el cliente final paga el total con IVA**.
+
+**Decisión:**
+
+1. **El catálogo guarda el neto.** El valor neto es obligatorio y mayor que cero; el IVA (19 %, redondeado al peso) y el bruto se calculan al guardar y no se editan. No cambia el modelo: la obligación va en el formulario (GEN-07).
+2. **El pedido trabaja en bruto.** Los ítems de un pedido se cargan con el **precio bruto** del catálogo y `valor_venta` es el total **con IVA**. Lo que el cliente paga es ese total; el saldo y el sobrepago (PAG-05) se calculan sobre él.
+3. **La cotización trabaja en neto.** Los ítems de una cotización se cargan con el **precio neto**. El PDF y la pantalla muestran **neto, IVA y total bruto**, como una factura chilena. `Cotizacion.valor_total` sigue siendo el neto.
+4. **Al convertir, el pedido nace bruto:** `valor_venta` = neto + IVA de la cotización. **El total del pedido puede diferir en $1 o $2 del bruto que muestra el PDF**, porque el pedido suma líneas redondeadas una por una (ITM-06) y el PDF calcula el IVA sobre el neto total. El dueño aceptó esa diferencia.
+5. **Redondeo por línea.** El subtotal de cada línea se redondea al peso y el total es la suma de las líneas redondeadas, en pantalla y, para el operador, en la validación del servidor (RDA-030). No hay valor de venta distinto de la suma (PED-03).
+6. **Reabrir un pedido usa el precio actual del catálogo** (bruto) y el servidor **recalcula el total** con esos precios. **Revierte la D1 A de la 14-02** (copiar el precio histórico). Los pagos siguen sin copiarse.
+7. **El aviso de descuento sobre el 15 %** (Épica 08) compara el precio del ítem con el precio del catálogo en la **misma base que muestra la pantalla** (bruto en pedidos, neto en cotizaciones). Como bruto y neto difieren por un factor constante, el porcentaje es el mismo salvo $1 de redondeo.
+8. **Punto abierto: cómo se arman los ítems del pedido convertido.** Al convertir, cada ítem de la cotización está en neto y el pedido necesita ítems en bruto cuya suma dé el `valor_venta`. Alternativas: (A) tomar el `valor_bruto` vigente del catálogo para cada producto (el pedido podría no calzar con lo cotizado si el precio del catálogo cambió); (B) calcular `neto del ítem × 1,19` redondeado por línea (calza con lo cotizado, con la diferencia de $1 o $2 de la decisión 4). Recomendada: **B**. `PENDIENTE_DESARROLLADOR`.
+9. **Punto abierto: cotizaciones antiguas.** Las cotizaciones ya guardadas se cargaron con precios brutos bajo un rótulo «neto»; su `valor_total` y sus ítems no son comparables con las nuevas. Hay que decidir si se muestran como están, con una nota, o si se contabilizan en la réplica antes de cambiar el rótulo. `PENDIENTE_DESARROLLADOR` (conteo en la réplica, solo lectura).
+
+**Alternativas consideradas:**
+
+- **El pedido queda neto, con el IVA aparte** (respuesta a del 2026-11-18): descartada el 2026-12-07 porque el cliente paga con IVA y el sobrepago prohibido rechazaría el último abono; además obliga a explicar dos totales en pantalla.
+- **La cotización y el pedido en bruto**: descartada por el dueño; la cotización debe verse como una factura chilena (neto, IVA, total).
+- **Guardar el IVA en cada ítem**: descartada; exigiría columnas nuevas y no aporta, el IVA se calcula.
+- **Mantener el precio histórico al reabrir** (D1 A de la 14-02): descartada por el dueño; el pedido reabierto debe salir con precios vigentes.
+- **Cambiar el IVA a redondeo comercial** (mitades hacia arriba): fuera de alcance; la diferencia es de $1 y ya se aceptó en la D1 de la 02-02.
+
+**Consecuencias:**
+
+- Se gana: un solo criterio entre cotización, PDF y pedido; el saldo coincide con lo que paga el cliente; el sobrepago se puede prohibir sin rechazar el último abono.
+- Se pierde: el total de un pedido convertido puede diferir en $1 o $2 del PDF; reabrir un pedido ya no reproduce el precio de entonces, y una prueba de la 14-02 (`test_duplicar_items.CopiaTests`) fija el comportamiento anterior y deberá cambiar.
+- A vigilar: las cotizaciones antiguas (decisión 9); que el servidor y `index.js` redondeen igual (`index.js:568`, `:633`); que la iteración de cotizaciones y la de reabrir no se redacten antes de resolver los puntos 8 y 9. **Sin migración.**
+- Esta RDA **no** cambia el candado de precio ni la validación del operador: esas van en la Épica 08 y en la RDA-030.
+
+## RDA-030 · Permisos del operador: matriz por área, validación en el servidor y evento de cambio de precio
+
+- **Fecha:** 2026-12-07
+- **Estado:** Aceptada (decisión del desarrollador, dicha por él en el chat el 2026-12-07, con las respuestas del dueño; **el punto 7 sigue abierto**)
+- **Relacionadas:** **enmienda la RDA-017** (el operador deja de hacer «todo el trabajo diario»), **enmienda la RDA-008** (el inventario cerrado pasa de 16 a 17 eventos), RDA-003 (excepción de Clase 1 autorizada el 2026-12-07), RDA-029 (precios y total), RDA-023 (clientes)
+- **Reglas de negocio:** `logica-de-negocio.md`: USR-02, ITM-02, ITM-03, PED-05, PRC-03, CLI-02, EVT-05
+- **Épica:** 09 (09-01, control de acceso centralizado)
+
+**Contexto:** la RDA-017 definió dos roles (superusuario y operador) y dijo que el operador podía hacer todo el trabajo diario, salvo la base de datos y los usuarios, y `producto.md` (sección 4) repite que el operador gestiona productos. El 2026-11-18 el dueño había respondido que «cualquier usuario edita precios». El 2026-12-07 cambió esas dos cosas: el precio de un ítem y el catálogo son solo del superusuario, y el operador no elimina nada. Hoy ninguna restricción existe: productos (incluida la creación rápida, `views.py:1218-1245`), clientes, pagos y pedidos son solo `@login_required`, y los precios de los ítems se guardan tal como llegan (`views.py:251-252`, `:352-353`, `:923-924`, `:976-977`). Hay un solo usuario, superusuario, así que mientras no exista la Épica 09 nada de esto cambia en producción.
+
+**Decisión:**
+
+1. **Matriz de permisos.** (Detalle en `logica-de-negocio.md`, USR-02.)
+   - **Operador:** ve el panel, las estadísticas y el **panel financiero**, y el trabajo semanal; crea y edita pedidos, cambia su estado y los reabre; **no elimina pedidos**; registra y edita pagos (*inferido, ver punto 7*) y **no los elimina**; lista, crea y edita clientes y **no los elimina**; **solo ve** los productos (no los crea, ni siquiera con la creación rápida, ni los edita ni los elimina); crea, edita y convierte cotizaciones; **no entra** a la base de datos, a la gestión de usuarios ni al admin de Django.
+   - **Superusuario:** todo lo anterior, más editar los precios de los ítems, crear, editar y eliminar productos, eliminar pedidos, pagos y clientes sin historial, y los módulos de base de datos, usuarios y admin.
+2. **Se aplica en la interfaz y en el servidor.** Ocultar un botón no basta: cada vista comprueba el rol. El control de acceso se centraliza en la 09-01 (un solo lugar que decide quién puede qué), no vista por vista. **Sin tocar los modelos** (BD-01).
+3. **El precio del ítem lo edita solo un superusuario.** La interfaz bloquea el campo con el candado de la Épica 08. Para un **operador**, el servidor **valida** al crear o editar un pedido o una cotización que cada `precio_unitario` sea el del catálogo (en la base que corresponde, RDA-029) y que el total sea la suma de las líneas redondeadas; si no, rechaza y vuelve a mostrar el formulario con lo escrito. Para un **superusuario** el servidor sigue sin verificar nada. Esto es una **excepción a la sección 9 de `AGENTS.md`** («nunca se confía en los datos que calcula el navegador»): el superusuario es el único que puede dar un precio distinto del catálogo, y por eso no se le verifica; el texto de `AGENTS.md` se matiza en consecuencia.
+4. **El cambio de precio de un producto queda registrado.** Un tipo de evento nuevo (propuesta de nombre: `producto_precio_modificado`) que se escribe cuando cambia el valor neto de un producto. Guarda quién (el usuario del evento) y el número del producto; **no guarda el precio** (regla 7.4 de `AGENTS.md`, EVT-02). El inventario de eventos pasa de 16 a **17**.
+5. **Excepción a «sin tocar modelos».** Agregar el tipo de evento cambia las `choices` de `RegistroEvento.tipo` (`models.py:326-343`): es una **migración de Clase 1** (sin `ALTER`). Es la **única excepción** autorizada el 2026-12-07. La iteración debe correr `sqlmigrate` y confirmar que no emite SQL de tabla (`AGENTS.md`, sección 11), y estimar de nuevo el crecimiento de la tabla (RDA-008); se espera un volumen mínimo.
+6. **Las vistas nuevas parten cerradas.** Toda vista nueva lleva `@login_required` y, si corresponde, la comprobación de rol; la prueba de inventario de rutas (`test_acceso.InventarioRutasTests`) debe cubrir la matriz.
+7. **Puntos abiertos:** (a) si el operador puede **eliminar una cotización** (hoy cualquiera puede, `views.py:1018-1024`); (b) si el operador puede **editar un pago** (la matriz lo da por permitido por inferencia); (c) qué hace el servidor ante un precio de ítem en $0 o negativo (A-01). `PENDIENTE_DESARROLLADOR` / `PENDIENTE_CLIENTE`, a resolver al redactar la iteración.
+
+**Alternativas consideradas:**
+
+- **Grupos y permisos por modelo de Django**: descartada otra vez (RDA-017: con dos roles basta el indicador `is_superuser`).
+- **Solo ocultar los botones**: descartada; un operador con una petición escrita a mano saltaría la restricción.
+- **Validar el precio de todos los usuarios**: descartada; el superusuario es el único que puede dar un precio distinto del catálogo y por eso no se le verifica.
+- **Un campo `creado_por` en el producto, o una tabla de historial de precios**: descartada ahora por ser Clase 2 o más y por la regla de no tocar modelos; el evento basta para saber quién y cuándo.
+- **Registrar el precio anterior y el nuevo en el evento**: descartada por la regla de solo identificadores (EVT-02).
+
+**Consecuencias:**
+
+- Se gana: el dueño controla los precios y el catálogo; el operador no puede borrar historial por error; un cambio de precio de catálogo deja rastro.
+- Se pierde: el operador no puede crear un producto al vuelo desde el formulario del pedido (la creación rápida pasa a ser solo del superusuario); la validación del precio exige que el servidor y `index.js` redondeen igual.
+- A vigilar: la sección 9 de `AGENTS.md` quedó matizada con esta excepción (el desarrollador la edita); la prueba `test_pedidos.CrearPedidoTests.test_el_precio_lo_envia_el_navegador` fija que el servidor acepta cualquier precio y debe seguir cubriendo al superusuario; `producto.md` (sección 4) y la RDA-017 hay que actualizarlos con una línea que remita a esta RDA; cualquier evento nuevo fuera del inventario necesita su propia RDA.
+- La RDA-017 y la RDA-008 recibieron su actualización con fecha 2026-12-07 (remiten a esta RDA).
