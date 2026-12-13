@@ -36,6 +36,7 @@ Las RDA-002 a RDA-010 registran las nueve decisiones D1 a D9 que el plan de trab
 | RDA-028 | Módulo de base de datos (06-04): tres bloques en un despliegue, lectura del disco en la petición y descarga de respaldos por GET | Aceptada; excepción puntual a RDA-007 |
 | RDA-029 | Política de neto, IVA y bruto: el catálogo guarda el neto, la cotización es neta y el pedido nace bruto | Aceptada; revierte la D1 A de la 14-02 y la respuesta a del 2026-11-18; puntos 8 y 9 abiertos |
 | RDA-030 | Permisos del operador: matriz por área, validación en el servidor y evento de cambio de precio | Aceptada; enmienda RDA-017 y RDA-008; punto 7 abierto |
+| RDA-031 | Cotizador por medidas en el módulo de cotizaciones: descuento global en vez de escala de precios, columnas nulas y Épica 10 ampliada | Aceptada; segunda excepción a «sin tocar modelos» (solo Clase 2); amplía la Épica 10 (iteración 10-03) |
 
 ---
 
@@ -629,3 +630,39 @@ La lista blanca es exactamente lo que ofrece la barra del editor: `p`, `br`, `b`
 - Se pierde: el operador no puede crear un producto al vuelo desde el formulario del pedido (la creación rápida pasa a ser solo del superusuario); la validación del precio exige que el servidor y `index.js` redondeen igual.
 - A vigilar: la sección 9 de `AGENTS.md` quedó matizada con esta excepción (el desarrollador la edita); la prueba `test_pedidos.CrearPedidoTests.test_el_precio_lo_envia_el_navegador` fija que el servidor acepta cualquier precio y debe seguir cubriendo al superusuario; `producto.md` (sección 4) y la RDA-017 hay que actualizarlos con una línea que remita a esta RDA; cualquier evento nuevo fuera del inventario necesita su propia RDA.
 - La RDA-017 y la RDA-008 recibieron su actualización con fecha 2026-12-07 (remiten a esta RDA).
+
+## RDA-031 · Cotizador por medidas en el módulo de cotizaciones: descuento global en vez de escala de precios, columnas nulas y Épica 10 ampliada
+
+- **Fecha:** 2026-12-13
+- **Estado:** Aceptada (decisión del desarrollador, dicha por él en el chat el 2026-12-13, con las respuestas del dueño del mismo día). Al redactar la iteración **10-03** (2026-12-13) se resolvieron A-10 y la mayor parte de A-12; queda abierto si el dato reemplaza el aviso del 15 % en pedidos (Épica 08).
+- **Relacionadas:** RDA-003 (**no cambia**: solo Clase 2), RDA-029 (cotización neta y pedido bruto: **no cambia**), RDA-030 (el descuento es solo del superusuario), RDA-024 (por qué no va en la Épica 14), RDA-023 (antecedente: también amplió la Épica 10), RDA-015 (la lógica nueva nace en servicios si la 07-02 ya existe)
+- **Reglas de negocio:** `logica-de-negocio.md`: COT-08 a COT-12, BD-01, PED-03, ITM-03, PRC-01
+
+**Contexto:** el dueño usa un cotizador propio en HTML («Manza Gráfica · Cotizador») para responder en el mesón cuánto cuesta un trabajo, sin generar PDF. Calcula la superficie con ancho y alto en centímetros, aplica una **escala de precios por volumen** («tramos»: el precio por m² baja según el tamaño), un descuento en porcentaje y un «IVA adicional», y guarda todo solo en el navegador. El 2026-12-13 el dueño aceptó que el módulo de cotizaciones asuma ese rol y además genere el PDF. Tres cosas chocan con lo vigente: **BD-01** («las reglas nuevas no tocan los modelos», única excepción EVT-05); la escala exigía una **tabla nueva** no planificada; y crear una cotización exige un cliente con RUT válido (CLI-01), lo que frena la consulta en el mesón. Además, la tarea no cumple el criterio de mejora puntual de la RDA-024: cambia el flujo de creación de cotizaciones, toca `index.js` (compartido con los pedidos) y el modelo.
+
+**Decisión:**
+
+1. **El módulo de cotizaciones asume el cotizador.** Calcula superficie, precio y totales **sin cliente**; el cliente con RUT se pide solo para **guardar** (folio, COT-07) o **generar el PDF** (COT-08). No se crea un cliente genérico.
+2. **Sin escala de precios por volumen.** El precio por m² es el **neto del catálogo**, uno por producto. **No se agrega ninguna tabla.** La escala la reemplaza el descuento global (punto 3). Si el dueño quiere más porcentajes (25 %, 30 %), se conversa y se cambia la lista del formulario.
+3. **Descuento global** de 0, 5, 10, 15 o 20 % (máximo de hoy), **solo superusuario** (comprobado también en el servidor), sobre el **neto antes del IVA**. El PDF muestra subtotal neto → descuento → neto final → IVA → total. **Al convertir**, el descuento se **reparte en el precio unitario de cada ítem**, redondeado **hacia abajo** (el pedido nunca cobra más que lo cotizado), y el pedido sigue siendo la suma de sus ítems (PED-03, RDA-029). En los pedidos no hay descuento global.
+4. **Medidas.** Para productos por m², ancho y alto en cm y número de piezas; la superficie es la `cantidad` del ítem, **redondeada a dos decimales** y recalculada en el servidor. Las medidas **pasan al pedido** al convertir, y el formulario de pedido usa el mismo componente de medidas, sin descuento, para no perderlas al editar (D7 de la 10-03). El metro lineal no pide medidas.
+5. **Esquema: segunda excepción a «sin tocar modelos», solo Clase 2.** Columnas **nulas**, sin índice: `Cotizacion.descuento_pct`; `ancho_cm`, `alto_cm` y `unidades` en `ItemCotizacion` y en `ItemPedido`. Los porcentajes permitidos los valida el **formulario**, no la columna (sin `choices` en el modelo), para que ampliarlos no requiera migración. La iteración corre `sqlmigrate` y confirma que solo emite `ADD COLUMN … NULL` (`AGENTS.md`, sección 11), con respaldo previo y ensayo en la réplica. No hay otras excepciones.
+6. **«N % bajo el precio base».** Dato informativo, no alarma, en **fucsia**, un color que la aplicación no usa en ningún otro lugar; se registra en `DESIGN.md` (COT-11; D5 de la 10-03).
+7. **Precios del catálogo** (A-11 = A, sin RDA porque GEN-02 no cambia): se siguen ingresando netos; el formulario de producto propone el neto más alto cuyo precio con IVA no pasa el deseado. Va en la iteración «Productos» de la Épica 14 (destino propuesto). Al desplegar el cotizador no hay productos en $0.
+8. **Destino: la iteración 10-03 de la Épica 10, tema Cotizaciones** (ampliación, como la de la RDA-023), redactada el 2026-12-13. Sigue la precondición de la Épica 10 (Épicas 07 y 08 completas) y además espera las iteraciones «Cotizaciones y conversión» (RDA-029, puntos 8 y 9) y «Productos» de la Épica 14.
+
+**Alternativas consideradas:**
+
+- **Escala de precios por volumen en una tabla nueva** (la del HTML): descartada por el desarrollador el 2026-12-13; tabla no planificada, más pruebas y una validación del operador más compleja (ITM-02), cuando el descuento global cubre la necesidad.
+- **Escala calculada sumando las líneas del mismo material** (como el HTML): descartada por el dueño; cambiaba el precio de líneas ya agregadas.
+- **Cliente genérico «mostrador»**: descartada; choca con el RUT obligatorio y ensucia el historial.
+- **Ingresar el catálogo con IVA y calcular el neto** (A-11, opción B): descartada; cambiaba GEN-02 y la RDA-029.
+- **Épica 14 como mejora puntual**: descartada; no cumple la RDA-024 (cambia un flujo, el modelo y `index.js` compartido).
+- **Épica propia**: descartada; la Épica 10 ya recibe las mejoras del negocio que esperan a las Épicas 07 y 08 (RDA-023, RDA-024).
+
+**Consecuencias:**
+
+- Se gana: la cotización del mesón queda en el sistema, con folio, PDF y medidas que llegan a producción; sin tabla nueva.
+- Se pierde: el descuento por volumen automático del HTML; las cotizaciones antiguas no tienen medidas ni descuento.
+- A vigilar: que el servidor y `index.js` calculen y redondeen igual la superficie y el descuento; si el dato «% bajo el precio base» reemplaza el aviso del 15 % en pedidos (A-12, Épica 08); que la validación del operador (Épica 09) acepte el reparto del descuento hecho por un superusuario al convertir.
+- La definición de la Épica 10 recibe una nota con fecha 2026-12-13; su objetivo escrito (el tablero) queda ampliado por esta RDA y por la RDA-023.

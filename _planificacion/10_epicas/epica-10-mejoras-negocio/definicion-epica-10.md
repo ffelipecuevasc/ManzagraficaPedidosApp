@@ -41,7 +41,8 @@ Las mejoras las idea y elige **el desarrollador**, sin una entrevista previa con
 | :-------- | :----- |
 | 10-01 | Definición funcional de las mejoras del tablero |
 | 10-02 | Alerta al iniciar un pedido sin pago (redactada el 2026-12-03, decisión del desarrollador; [iteracion-10-02](iteracion-10-02-alerta-al-iniciar-sin-pago.md)). Pantalla: detalle del pedido, no el tablero. Encaje en la épica: `PENDIENTE_DESARROLLADOR` |
-| ~~10-02 en adelante~~ 10-03 en adelante (2026-12-03) | Una iteración por mejora elegida en 10-01, en el orden que fije el desarrollador |
+| 10-03 | **Tema Cotizaciones: cotizador por medidas** (RDA-031; redactada el 2026-12-13, decisiones D1 a D7 resueltas; [iteracion-10-03](iteracion-10-03-cotizador-por-medidas.md)): cálculo sin cliente, medidas en cm que pasan al pedido, descuento global de 5 a 20 % |
+| ~~10-02 en adelante~~ ~~10-03 en adelante (2026-12-03)~~ 10-04 en adelante (2026-12-13) | Una iteración por mejora elegida en 10-01, en el orden que fije el desarrollador |
 
 ## Decisiones de la épica
 
@@ -63,3 +64,4 @@ Las mejoras las idea y elige **el desarrollador**, sin una entrevista previa con
 
 - **2026-10-27:** creada a pedido del desarrollador. Las ideas A a I son propuestas del asistente; el desarrollador puede descartarlas o agregar otras en 10-01.
 - **2026-11-20 (decisión del desarrollador, RDA-023):** la épica se amplía con el **tema Clientes**, después de la 06-06 y de las Épicas 07 y 08: búsqueda en vivo; filtros con o sin historial y con saldo pendiente; orden por nombre o por más pedidos; exportar (AUD-05-021, AUD-05-022). Y una **iteración propia de teléfonos** (selector de país y número; una columna en formato internacional `+56912345678`; migración de ~824 teléfonos, los no interpretables a revisión manual), antes de «mejor coincidencia»: nombre provisional del tercer nivel de la búsqueda (después de «mínima» y «en vivo»), que depende de normalizar antes los teléfonos; su alcance se define al redactar esa iteración. Sin redactar.
+- **2026-12-13 (decisión del desarrollador, RDA-031):** la épica se amplía con el **tema Cotizaciones**: una iteración propia para que el módulo de cotizaciones asuma el cotizador por medidas del dueño (cálculo sin cliente; ancho y alto en cm que pasan al pedido; descuento global de 5 a 20 %, solo superusuario, en vez de la escala de precios por volumen del HTML; dato «% bajo el precio base»). Columnas nulas (Clase 2), sin tabla nueva. Sigue la precondición de la épica y espera las iteraciones «Cotizaciones y conversión» y «Productos» de la Épica 14. Reglas: `logica-de-negocio.md`, COT-08 a COT-12. Como la ampliación de la RDA-023, deja sin efecto para este tema la línea «Mejoras de otras pantallas» de «Fuera de alcance». **Redactada el mismo día como la 10-03**; las mejoras del tablero elegidas en la 10-01 pasan a numerarse desde la 10-04.

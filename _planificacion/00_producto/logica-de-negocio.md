@@ -2,6 +2,8 @@
 
 > **v1 · 2026-12-07 · incorporado a `_planificacion/00_producto/`, con la RDA-029 y la RDA-030 aceptadas el 2026-12-07.** Consolida el borrador v0 del 2026-11-20 con las decisiones del dueño (dichas por el desarrollador, 2026-12-07) y con una lectura del código en `main` = `1af6e66` (2026-12-07 12:25). Las referencias `archivo:línea` valen para ese commit y se vuelven a verificar al cerrar cada iteración, porque cualquier cambio en `views.py`, `models.py` o `forms.py` mueve líneas. **Aviso: las referencias a `views.py:NNN` quedarán desactualizadas cuando se despliegue la 07-01**, que reparte las vistas en el paquete `pedidos/views/` (hoy ejecutada en local, `En revisión`, sin commit ni despliegue); al cerrarla hay que reapuntarlas al módulo que corresponda. **Las pruebas no se ejecutaron** para este documento.
 
+> **v1.1 · 2026-12-13 · cotizador por medidas (RDA-031).** Respuestas del dueño sobre su HTML «Manza Gráfica · Cotizador» y decisiones del desarrollador del mismo día, dichas por él. Solo se **agregan** reglas (COT-08 a COT-12; iteración **10-03**, redactada el mismo día), notas en BD-01, PED-03, ITM-03 y PRC-01, filas en las secciones 12 y 15, los abiertos A-10 a A-12 y la sección 16 b; la frase de BD-01 en «Cómo se lee» suma la excepción de la RDA-031. **Nada de lo anterior se borra.** Las referencias `archivo:línea` no se volvieron a verificar: siguen valiendo para `1af6e66`.
+
 ## Para qué sirve este documento
 
 Aquí están las reglas de negocio de la aplicación y el porqué de cada una, en un solo lugar, para que **ningún agente de IA ni ninguna persona las cambie por no conocerlas**. También sirve de base para conversar con el dueño.
@@ -31,7 +33,7 @@ Cada regla tiene un código (por ejemplo, `PED-03`), un **nivel**, un **estado e
 | **Pendiente** | La regla está confirmada, pero el código todavía hace otra cosa. Se indica la épica de destino. |
 | **Sin decidir** | No hay regla confirmada; el código hace algo. |
 
-**Principio de esquema (BD-01).** Mientras no se diga otra cosa, las reglas nuevas **no tocan los modelos**: las obligaciones se aplican en el formulario y en la vista (servidor), nunca como restricción de columna. La única excepción autorizada el 2026-12-07 es el tipo de evento nuevo de EVT-05 (Clase 1, sin `ALTER`).
+**Principio de esquema (BD-01).** Mientras no se diga otra cosa, las reglas nuevas **no tocan los modelos**: las obligaciones se aplican en el formulario y en la vista (servidor), nunca como restricción de columna. La única excepción autorizada el 2026-12-07 es el tipo de evento nuevo de EVT-05 (Clase 1, sin `ALTER`). **(2026-12-13) Segunda excepción, RDA-031:** el cotizador por medidas agrega **columnas nulas** (Clase 2, sin tabla nueva): `Cotizacion.descuento_pct` y las medidas (`ancho_cm`, `alto_cm`, `unidades`) en `ItemCotizacion` e `ItemPedido`. No hay otras.
 
 ---
 
@@ -88,6 +90,7 @@ Cada regla tiene un código (por ejemplo, `PED-03`), un **nivel**, un **estado e
 - **Qué:** la pantalla suma los subtotales y los escribe en «Valor Total», de solo lectura (`index.js:624`; `pedido_form.html:367`). **El total nunca se edita a mano.** Un descuento se hace bajando el precio de un ítem, y eso solo lo puede hacer un superusuario (ITM-02).
 - **Qué hace el servidor hoy:** guarda el valor que llega y no lo compara con la suma (AUD-02-014). Regla acordada: **para el superusuario no se verifica** (decisión de que el servidor siga confiando); **para el operador el servidor sí valida** que cada precio sea el del catálogo y que el total sea la suma (ITM-02, Épica 09).
 - **Cambia respecto del borrador v0:** la respuesta 4 del 2026-11-18 («poder dejar el valor distinto de la suma») quedó **aclarada**: no es una función que se quiera. Al reabrir un pedido el total también se recalcula (PED-06).
+- **(2026-12-13, RDA-031) Descuento global de la cotización:** las **cotizaciones** tienen además un descuento global (COT-10). Al convertir, ese descuento **se reparte en el precio de cada ítem**, así que el pedido sigue siendo la suma de sus ítems y **esta regla no cambia**. En los pedidos, C-05 sigue igual: el descuento se hace con el precio del ítem.
 - **Pruebas actuales:** `test_dinero.SubtotalItemsTests.test_valor_venta_distinto_de_la_suma_de_items_se_acepta` fija el comportamiento viejo del servidor. **No la borres ni la cambies sin consultar:** cuando se implemente la validación del operador, esa prueba debe seguir cubriendo al superusuario.
 
 **PED-04 · Editar un pedido reemplaza todos sus ítems y no registra abonos.** Observado en el código + 14-06 · Implementada.
@@ -142,6 +145,7 @@ Cada regla tiene un código (por ejemplo, `PED-03`), un **nivel**, un **estado e
 - **Qué:** el precio del ítem viene **bloqueado** y una casilla lo habilita (solo para superusuarios, ITM-02). Si el precio queda **más de 15 % bajo el precio del catálogo**, la pantalla avisa.
 - **Base del 15 %:** el «precio original» es el del catálogo. Como el neto y el bruto difieren en un factor constante (1,19), el porcentaje de descuento es el mismo en ambas bases salvo $1 de redondeo; se compara en la misma base que muestra la pantalla (bruto en pedidos, neto en cotizaciones, ITM-04). *Inferido; confirmar al redactar la iteración.*
 - **El candado es solo de interfaz;** la garantía es la validación del servidor para el operador (ITM-02).
+- **(2026-12-13) En el cotizador** el aviso pasa a ser un **dato informativo** con color propio, comparado contra el **precio base** del catálogo (COT-11). Si eso reemplaza también el aviso de los pedidos está abierto (A-12).
 
 **ITM-04 · Precio que propone la pantalla: bruto en pedidos, neto en cotizaciones.** Confirmado · cliente (2026-12-07) · **Pendiente: Épica 14, con RDA-029.**
 - **Qué decidió el dueño:** en los **pedidos** los ítems se cargan con el precio **bruto** (con IVA incluido); en las **cotizaciones** se cargan con el precio **neto**, y el PDF muestra neto, IVA y bruto (COT-02).
@@ -244,6 +248,46 @@ Cada regla tiene un código (por ejemplo, `PED-03`), un **nivel**, un **estado e
 - **Qué:** `Cotizacion.folio` es único y no editable (`models.py:217`); lo asigna `save()` con el contador `SecuenciaFolio` dentro de la misma transacción del `INSERT` (`models.py:245-264`; `SecuenciaFolio` en `:167`). Las URL siguen usando la clave interna, no el folio. Se muestra en la lista, el detalle, el PDF y la nota del abono de conversión.
 - **Pruebas:** `test_rut_folio`.
 
+### Cotizador por medidas (2026-12-13, RDA-031)
+
+El dueño usaba un cotizador propio en HTML para responder en el mesón «¿cuánto me sale esto?», sin generar PDF. El 2026-12-13 aceptó que **el módulo de cotizaciones asuma ese rol** y, además, genere el PDF (dicho por el desarrollador). Las reglas COT-08 a COT-12 vienen de esa conversación y de la **RDA-031**. **Destino: la iteración 10-03 de la Épica 10, tema Cotizaciones** (RDA-031), redactada el 2026-12-13.
+
+**Lo que no se trae del HTML:** la **escala de precios por volumen** (en el HTML, «tramos»: el precio por m² bajaba según el tamaño de la pieza, por ejemplo $18.000 desde 1 m² y $15.000 desde 2 m²). El desarrollador la **descartó** el 2026-12-13: obligaba a una tabla nueva no planificada. **La reemplaza el descuento global** (COT-10). Tampoco se traen el catálogo editable en pantalla, el guardado en el navegador ni el campo «IVA adicional».
+
+**COT-08 · El cotizador calcula sin guardar; el cliente se pide solo al guardar o generar el PDF.** Confirmado · cliente (2026-12-13) · **Pendiente: 10-03 (RDA-031).**
+- **Qué:** se eligen productos, medidas y cantidades y la pantalla muestra superficie, precio y totales **sin elegir cliente**. Para **guardar** la cotización (que recibe su folio, COT-07) o **generar el PDF**, el cliente es obligatorio, con su RUT (CLI-01).
+- **Por qué:** en el mesón, pedir el RUT a quien solo pregunta un precio frena la atención.
+- **Pantalla (D6 de la 10-03, 2026-12-13):** primero los productos y los totales; al final, el cliente junto al botón «Guardar».
+- **No cambiar sin consultar:** no se crea un cliente genérico «mostrador» ni se relaja el RUT obligatorio.
+
+**COT-09 · Productos por m²: medidas en centímetros que pasan al pedido.** Confirmado · cliente (2026-12-13) y desarrollador (RDA-031) · **Pendiente: 10-03.**
+- **Qué:** para un producto `METRO_CUADRADO` se ingresan **ancho y alto en cm** y la **cantidad de piezas**. Superficie = ancho × alto × piezas / 10.000, y es la `cantidad` del ítem. El precio por m² es el **neto del catálogo** (un solo precio por producto; no hay escala).
+- **Medidas:** se guardan en el ítem de la cotización y **pasan al pedido al convertir**, en columnas nulas nuevas de `ItemCotizacion` e `ItemPedido` (RDA-031). Los ítems antiguos quedan sin medidas.
+- **Precio congelado (ITM-01):** el ítem guarda el precio con que se cotizó.
+- **Pedidos (D7 de la 10-03, 2026-12-13):** el formulario de pedido usa el mismo componente de medidas, sin descuento global. Así un pedido hecho directo también guarda medidas y editar un pedido (que reemplaza sus ítems, PED-04) no las pierde.
+- **Superficie (A-10, resuelto el 2026-12-13):** se redondea a **dos decimales** (33 × 47 cm = 0,1551 → 0,16 m²) y el servidor la recalcula desde las medidas, sin confiar en el navegador.
+- **Metro lineal (2026-12-13):** **no** pide medidas; sigue con la cantidad en metros. Solo los productos por m² piden ancho y alto.
+
+**COT-10 · Descuento global de la cotización: 5, 10, 15 o 20 %, solo superusuario, sobre el neto.** Confirmado · cliente (2026-12-13) y desarrollador (RDA-031) · **Pendiente: 10-03.**
+- **Qué:** un selector con 0, 5, 10, 15 o 20 % (**20 % es el máximo hoy**). Solo lo aplica un **superusuario**, y el servidor también lo comprueba (GEN-07). Se aplica sobre el **neto, antes del IVA**. El PDF muestra: **subtotal neto → descuento → neto final → IVA → total**.
+- **Al convertir:** el descuento **se reparte en el precio unitario de cada ítem**, redondeado **hacia abajo** (decisión del 2026-12-13: el pedido nunca cobra más que lo cotizado; puede quedar $1 o $2 bajo el PDF), y el pedido es la suma de sus ítems (PED-03).
+- **Esquema:** el porcentaje se guarda en `Cotizacion.descuento_pct`, columna nula (RDA-031). Los valores permitidos los valida el formulario, **no** la columna: si mañana el dueño quiere un 25 % o un 30 %, se conversa y se cambia la lista en el formulario, sin migración.
+- **Cambia respecto de C-05** solo en las cotizaciones: en los pedidos el descuento se sigue haciendo con el precio del ítem.
+
+**COT-11 · «N % bajo el precio base»: dato informativo con color propio.** Confirmado · cliente (2026-12-13) · **Pendiente: 10-03.**
+- **Qué:** en cada línea cuyo precio quedó bajo el **precio base del catálogo** (el neto guardado en la base), la pantalla muestra cuánto, por ejemplo «32 % bajo el precio base». **No es una alarma ni bloquea:** es un dato. Lleva un **color único**, distinto de todo el resto de la cotización, para que no pase inadvertido.
+- **Por qué contra el precio base:** el dueño quiere saber cuánto se aleja cada precio del precio real del producto.
+- **Color (D5 de la 10-03, 2026-12-13): fucsia**, que la aplicación no usa en ningún otro lugar: `fuchsia-800` sobre `fuchsia-50` en claro (7,67:1) y `fuchsia-300` sobre `fuchsia-900` al 30 % en oscuro (9,08:1). Se registra en `DESIGN.md` al implementar.
+- **Incluye el descuento global** (2026-12-13): compara el precio final de la línea, con descuento, contra el neto del catálogo. El porcentaje se **trunca**, como el porcentaje pagado (PAG-06).
+- **Abierto:** si este dato reemplaza el aviso del 15 % también en pedidos (A-12, Épica 08).
+
+**COT-12 · Precios del catálogo: se ingresan netos; si el precio con IVA no puede quedar redondo, se redondea hacia abajo.** Confirmado · cliente y desarrollador (2026-12-13; opción A) · **Pendiente: Épica 14, iteración «Productos» (propuesta).**
+- **Qué:** con el IVA calculado sobre el neto (GEN-02), hay precios con IVA que ningún neto entero alcanza: $16.500 sale $16.499 (neto 13.865) o $16.501 (neto 13.866). El dueño **acepta que no queden exactos** y prefiere, **siempre que se pueda, el de abajo**.
+- **Cómo (opción A, elegida por el desarrollador):** el catálogo **se sigue ingresando neto**. El formulario de producto ofrece escribir el **precio con IVA deseado** y propone el **neto más alto cuyo precio con IVA no se pasa** de lo deseado (16.500 → neto 13.865 → $16.499; si existe un neto exacto, lo usa: 18.000 → 15.126 → $18.000). **GEN-02 no cambia y no hace falta RDA.** Rige para **todo el catálogo**. Se calcula en el servidor (GEN-07); la pantalla solo ayuda.
+- **Por qué es aceptable:** una diferencia de $1 no altera el cálculo de las estadísticas de pagos, ingresos ni deudas; esos cálculos suman enteros (el dueño lo aceptó el 2026-12-13).
+- **Alcance:** rige para el **precio del catálogo**. **No** cambia por sí solo el redondeo por línea (ITM-06) ni el del IVA (GEN-02).
+- **Precios en $0:** el dueño ingresa todos los precios con esta ayuda, **después** del despliegue de la iteración «Productos» y **antes** del despliegue del cotizador; al desplegar el cotizador no hay productos en $0 (respuesta 4 del 2026-12-13).
+
 ---
 
 ## 5. Productos (catálogo)
@@ -253,6 +297,7 @@ Cada regla tiene un código (por ejemplo, `PED-03`), un **nivel**, un **estado e
 - **Verificado:** `valor_neto` es `IntegerField` **sin nulos** (`models.py:143`): **no existe un producto sin precio y no hace falta migración.** Lo que falta es que el formulario lo exija mayor que cero (hoy acepta $0 y negativos: `ProductoForm`, `forms.py:244-255`, sin `min_value`).
 - **Pendiente (Épica 14):** el formulario exige un valor neto **de al menos $1** (GEN-07) y se **limpian los productos que hoy están en $0**. Antes, contarlos en la réplica (solo lectura). Un producto en $0 que ya está en pedidos o cotizaciones no se puede borrar (PRC-03): se corrige su precio, no se elimina.
 - **Quién:** solo superusuarios crean y editan productos (USR-02).
+- **(2026-12-13) Precio con IVA deseado y redondeo hacia abajo:** ver COT-12. El catálogo **se sigue ingresando neto** (GEN-02 no cambia); el formulario ayuda a llegar a un precio con IVA redondo. Rige para **todo el catálogo** y va en la misma iteración «Productos» de la Épica 14 (propuesta). El dueño ingresa todos los precios con esa ayuda **antes del despliegue del cotizador** (COT-12).
 
 **PRC-02 · El «precio de lista» es el neto del catálogo.** Confirmado · cliente (2026-12-07) · Implementada en el modelo; la pantalla sigue con ITM-04.
 - **Qué:** el catálogo guarda el neto. En un pedido se ofrece el bruto (neto + IVA); en una cotización, el neto. El aviso del 15 % usa el catálogo como referencia (ITM-03).
@@ -408,11 +453,12 @@ Los números de iteración se fijan al redactar cada una (la Épica 14 llega has
 | **14** | **Fecha de entrega:** obligatoria, vacía y desde mañana al crear y convertir; siempre obligatoria al editar (desde mañana solo si cambia) | PED-02, COT-05 | Contar los pedidos sin fecha |
 | **14** | **Cotizaciones y conversión:** ítems netos, PDF con neto, IVA y bruto, «vencida» calculada, no convertir vencida, pedido convertido nace bruto | COT-01, COT-02, COT-04, COT-05, COT-06, ITM-04 | RDA-029 **Aceptada el 2026-12-07**; antes de redactar se cierran sus puntos 8 y 9 (A-05, A-09) |
 | **14** | **Reabrir con el precio del catálogo y total recalculado** | PED-06 | RDA-029 (revierte D1 A de la 14-02) |
-| **14** | **Productos:** precio neto mayor que cero y limpieza de los de $0 | PRC-01 | Contar los productos en $0 en la réplica |
+| **14** | **Productos:** precio neto mayor que cero, limpieza de los de $0 y **ayuda «precio con IVA deseado»** con redondeo hacia abajo (2026-12-13) | PRC-01, COT-12 | Contar los productos en $0 en la réplica |
 | **08** | **Candado de precio y aviso del 15 %** | ITM-03 | RDA; la validación del servidor viene de la Épica 09 |
 | **09** | **Matriz de permisos del operador** y control de acceso centralizado (09-01); **validación de precio y total para el operador**; **evento de cambio de precio del producto** | USR-02, ITM-02, EVT-05, PED-05, CLI-02, PRC-03 | RDA-030 **Aceptada el 2026-12-07** (su punto 7 sigue abierto, A-04); migración Clase 1 del evento (`sqlmigrate`) |
 | **10** | **Tablero:** zona «Por Agendar», **prioridad** (casilla, tablas por zona, tarjeta «Prioritarios atrasados») | PED-08, TAB-03, TAB-06 | Contar `prioridad` en la réplica; propuesta de `DESIGN.md` |
 | **10** | **Clientes:** teléfono válido para WhatsApp, avisos de repetidos por RUT o teléfono | CLI-01 | RDA-023 |
+| **10 (10-03)** | **Cotizaciones: cotizador por medidas** (2026-12-13, iteración redactada, decisiones resueltas): cálculo sin cliente, ancho y alto en cm que pasan al pedido, descuento global de 5 a 20 %, dato «% bajo el precio base» | COT-08 a COT-11 | **RDA-031**; precondición de la Épica 10 (Épicas 07 y 08); iteración «Cotizaciones y conversión» de la Épica 14 desplegada; iteración «Productos» de la Épica 14 desplegada y precios ingresados (COT-12); dueño con todos los precios ingresados |
 | **07** | **Cantidad con tres decimales redondeada en silencio** | ITM-05 | AUD-02-015, 07-02 |
 | **Sin épica** | Mejorar el flujo de estados del pedido (Terminado / Entregado) | PED-07 | Propuesta fuera de alcance |
 | **Cancelada** | «Sacar `ENTREGADO` del tablero» | TAB-02 | — |
@@ -450,6 +496,9 @@ No son decisiones tomadas: son detalles que se resuelven al redactar la iteraci�
 | A-07 | **Primera ejecución automática** del respaldo, prevista el **2026-12-15** | Registro de pendientes |
 | A-08 | Conteos en la réplica, **solo lectura y aprobados el 2026-12-07**: productos en $0, pedidos con saldo negativo, pedidos sin fecha de entrega, valores de `prioridad` | Antes de cada iteración que los usa |
 | A-09 | Pedidos y cotizaciones **antiguos con precios brutos** cargados bajo «neto» (cotizaciones ya existentes): qué se hace con ellas | RDA-029, punto 9 (abierto) |
+| A-10 | ~~**Redondeo de la superficie** del cotizador: `cantidad` guarda dos decimales y una superficie puede tener cuatro~~ **Resuelto el 2026-12-13 (dicho): se redondea a dos decimales**, sin columna extra (COT-09) | — |
+| A-11 | ~~Cómo se cumple COT-12~~ **Resuelto el 2026-12-13 (dicho): opción A** (neto ingresado, el formulario propone el neto desde el precio con IVA deseado), para **todo el catálogo**. Sin escala de precios (RDA-031) | — |
+| A-12 | El dato «% bajo el precio base» (COT-11): ~~¿incluye el descuento global?~~ **sí (2026-12-13)**. ¿Reemplaza también el aviso del 15 % en los pedidos (ITM-03)? **Sigue abierto.** El redondeo hacia abajo de COT-12 se extiende **solo al reparto del descuento** (2026-12-13); el subtotal por línea (ITM-06) y el IVA (GEN-02) no cambian | Épica 08 (aviso del 15 %) |
 
 ---
 
@@ -465,6 +514,7 @@ No son decisiones tomadas: son detalles que se resuelven al redactar la iteraci�
 | Estados del pedido | PED-07, TAB-02 | restringir transiciones, agregar pantallas para `ENTREGADO` o quitarlo del modelo |
 | Prioridad, tablero, panel | PED-08, TAB-01, TAB-03, TAB-06, GEN-03 | cambiar qué cuenta como crítico, urgente, deuda o riesgo; borrar la columna `prioridad` |
 | Cotizaciones y conversión | COT-01 a COT-07, ITM-04, RDA-029 | cambiar el texto del IVA del PDF, agregar estados o convertir una vencida |
+| Cotizador por medidas, descuento global | COT-08 a COT-12, ITM-01, ITM-06, PED-03, BD-01, RDA-031 | crear una escala de precios por volumen o una tabla nueva; crear un cliente «mostrador»; dejar que un operador aplique el descuento; fijar los porcentajes del descuento en la columna; cambiar el redondeo por línea o el del IVA |
 | Productos | PRC-01 a PRC-03, ITM-04, EVT-05 | quitar el `PROTECT`, ocultar o archivar productos |
 | Clientes | CLI-01, CLI-02 | volver a `CASCADE`, bloquear por duplicado o borrar con historial |
 | Fechas («hoy», entrega, emisión) | GEN-03, PED-02, PED-06, COT-03, COT-05 | volver obligatoria una columna (Clase 3) o usar `timezone.now().date()` |
@@ -496,6 +546,23 @@ Respondidas por el dueño y dichas por el desarrollador. Las que cambian una res
 
 ---
 
+## 16 b. Cotizador por medidas: respuestas y decisiones del 2026-12-13
+
+Respuestas del dueño y decisiones del desarrollador, dichas por él.
+
+| # | Respuesta o decisión | Reglas |
+| :- | :------------------- | :----- |
+| Q-01 | **Dueño:** el cotizador calcula sin cliente y lo pide al guardar o generar el PDF | COT-08 |
+| Q-02 | **Dueño:** descuento global de 5, 10, 15 o 20 % (máximo 20 %), solo superusuario, sobre el neto; al convertir se reparte en cada ítem | COT-10 |
+| Q-03 | **Dueño:** el dato de cuánto baja un precio se compara contra el **precio base**; es informativo, con un color único | COT-11 |
+| Q-04 | **Dueño:** las medidas **pasan al pedido** | COT-09 |
+| Q-05 | **Dueño:** no habrá productos en $0 al desplegar el cotizador | COT-12 |
+| Q-06 | **Dueño:** acepta precios con IVA no exactos; si hay que elegir, **hacia abajo** ($16.499 en vez de $16.501). Entendió que $1 no altera las estadísticas | COT-12 |
+| Q-07 | **Desarrollador:** **sin escala de precios por volumen** («tramos» del HTML): no se agrega tabla; la reemplaza el descuento global. Más porcentajes, si el dueño los pide, se conversan | COT-10, RDA-031 |
+| Q-08 | **Desarrollador:** A-11 = **A**: el catálogo se ingresa neto y el formulario propone el neto desde el precio con IVA deseado | COT-12 |
+| Q-09 | **Desarrollador:** superficie redondeada a dos decimales; precio con descuento al convertir, hacia abajo; el «% bajo el precio base» incluye el descuento; el metro lineal no pide medidas. Con eso se redacta la **10-03** | COT-09 a COT-11 |
+| Q-10 | **Desarrollador:** el dato «% bajo el precio base» va en **fucsia**; la pantalla de cotización muestra primero los productos y al final el cliente; el formulario de pedido usa el mismo componente de medidas, sin descuento (D5 a D7 de la 10-03) | COT-08, COT-09, COT-11 |
+
 ## 17. Qué se verificó y qué no
 
 - **Código:** `main` = `1af6e66`, clon de solo lectura. Se leyeron `models.py`, `forms.py`, `views.py`, `validadores.py`, `eventos.py`, `mantencion.py`, `utils.py`, `admin.py`, `static/pedidos/js/index.js` y las plantillas citadas (en las partes citadas, no completas). No se ejecutó nada.
@@ -504,3 +571,4 @@ Respondidas por el dueño y dichas por el desarrollador. Las que cambian una res
 - **Producción:** nada. Los conteos de A-08 los hace el desarrollador en la réplica.
 - **Respuestas del dueño:** se toman como las dijo el desarrollador; el asistente nunca habló con el dueño.
 - **Documentos de planificación:** la lectura del clon puede ir atrasada respecto de la última sincronización del proyecto.
+- **v1.1 (2026-12-13):** se editó sobre la copia que entregó el desarrollador ese día. El HTML del dueño se leyó completo; el código **no** se volvió a leer para esta versión.
