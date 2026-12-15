@@ -338,9 +338,9 @@ El dueño usaba un cotizador propio en HTML para responder en el mesón «¿cuá
 - **Por qué:** el dueño usa «Terminado» como entregado y `ENTREGADO` no se usa (PED-07). El tablero y el panel excluyen solo `TERMINADO`, que es lo correcto. **No se hace la iteración «sacar ENTREGADO del tablero».**
 - **Riesgo conocido:** si alguien pusiera `ENTREGADO` desde el admin, ese pedido aparecería como crítico si está atrasado (`views.py:112`, `:798`). Se acepta.
 
-**TAB-03 · Zona «Por Agendar» para los pedidos sin fecha de entrega.** Confirmado · cliente (respuesta 8, 2026-11-18) · **Pendiente: Épica 10.**
+**TAB-03 · Zona «Por Agendar» para los pedidos sin fecha de entrega.** Confirmado · cliente (respuesta 8, 2026-11-18) y desarrollador (nombre y color, 2026-12-07) · **Pendiente: Épica 10.**
 - **Qué:** los pedidos sin fecha van a una zona nueva, **antes de la crítica** y con otro color. Hoy cuentan en el total de activos pero en ninguna zona, y eso distorsiona el nivel de presión (AUD-02-013): `trabajo_semanal.html` solo tiene Zona Crítica, Urgente y Normal (`:75`, `:140`, `:210`).
-- **Nombre y color** («Por Agendar», violeta) son propuestas sin confirmar; falta una propuesta para `DESIGN.md`.
+- **Nombre y color:** ~~(«Por Agendar», violeta) son propuestas sin confirmar; falta una propuesta para `DESIGN.md`~~ **Aprobados por el desarrollador el 2026-12-07** (dicho; registrado el 2026-12-15): se llama **«Zona Por Agendar»** y su color es el **violeta**, que `DESIGN.md` (sección 2.2) reserva para esta zona.
 - **Relación con PED-02:** con la fecha obligatoria, los pedidos nuevos no caen aquí; la zona recoge los antiguos sin fecha hasta que alguien los edite.
 
 **TAB-04 · Deuda crítica: pedidos terminados con saldo.** Observado en el código · Implementada; aprobada tal cual el 2026-12-07.
