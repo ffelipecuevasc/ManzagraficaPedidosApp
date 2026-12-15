@@ -25,7 +25,7 @@
 | `python -m pip list` y `show` | Solo leen el entorno instalado. |
 | `git status`, `diff`, `log`, `show`, `blame` | Lectura del historial, necesaria para entender el código. |
 | Edición de `pedidos/`, `docs/`, `scripts/` y `_planificacion/` | Son las carpetas de trabajo de cada iteración. Las excepciones (`pedidos/migrations/` y `_planificacion/README.md`) las cubren `ask` y `deny`. |
-| Playwright: `browser_navigate`, `navigate_back`, `snapshot`, `take_screenshot`, `resize`, `click`, `hover`, `type`, `fill_form`, `select_option`, `press_key`, `wait_for`, `find`, `tabs`, `close`, `console_messages`, `network_requests`, `handle_dialog`, `emulate_media` | Leer e interactuar con las pantallas del servidor de pruebas es la revisión de pantallas de cada iteración (RDA-025). Adónde puede ir el navegador lo decide el hook `limitar_playwright_a_local.py` (sección 6), que corre antes que estas reglas. |
+| Playwright: `browser_navigate`, `navigate_back`, `snapshot`, `take_screenshot`, `resize`, `click`, `hover`, `type`, `fill_form`, `select_option`, `press_key`, `wait_for`, `find`, `tabs`, `close`, `console_messages`, `network_requests`, `network_request`, `handle_dialog`, `emulate_media`, `evaluate`, `drag` | Leer, medir e interactuar con las pantallas del servidor de pruebas es la revisión de cada iteración (RDA-025). Desde el 2026-12-15 incluye `evaluate`, `network_request` y `drag`: la base es inventada y la sesión solo sirve ahí. Adónde puede ir el navegador, qué código puede correr y **cuándo hay que preguntarte** lo deciden los hooks (sección 6), que corren antes que estas reglas. |
 
 ## 3. `ask` · Requiere consulta
 
@@ -42,7 +42,14 @@
 | `rm`, `mv` | Mover o borrar archivos requiere aprobación. |
 | Edición de `pedidos/migrations/` | Una migración aplicada nunca se edita; una nueva se revisa con `sqlmigrate`. |
 | Edición de `PedidosApp/`, `manage.py`, `requirements.txt`, `.gitignore`, `compose.yaml`, `package.json`, `pnpm-lock.yaml`, `tailwind.config.js` | Son archivos de configuración: un error en ellos rompe el arranque o el despliegue. `.env.example` también figura aquí, pero no cuenta: su edición está en `deny` (`Edit(**/.env.*)`), que gana. |
-| Playwright: `browser_evaluate`, `browser_network_request`, `browser_drag` | `evaluate` ejecuta JavaScript en la página y podría leer un valor que Playwright oculta como secreto; `network_request` muestra cabeceras completas, incluida la cookie de sesión; `drag` mueve elementos sin un objetivo claro. Cada uso se aprueba. |
+
+**Además, los hooks preguntan por su cuenta**, aunque la herramienta esté en `allow`:
+
+| Cuándo te pregunta | Por qué |
+| :----------------- | :------ |
+| Abrir el panel (`/`), o entrar con `next=/` | Corre la mantención diaria: puede ejecutar `mysqldump` y rotar los archivos de `backups/`. |
+| Abrir «Respaldar BD» (y descargar un respaldo) o «Restaurar BD» | Generan, rotan o descargan archivos de `backups/`, o reemplazan el contenido de la base. Autorizar la entrada autoriza también los botones de esa pantalla. |
+| `browser_evaluate` con código que cambia la página, o de más de 6.000 caracteres | Medir sobre una página alterada puede falsear la revisión. |
 
 ## 4. `deny` · Prohibido
 
@@ -78,13 +85,20 @@ Un hook es un programa que Claude Code ejecuta en un momento fijo del trabajo. L
 | :--- | :----------- | :------- | :------ |
 | `bloquear_comandos_fragiles.py` | Antes de cada comando de `Bash` | Bloquea los heredocs (`<<EOF`), `python -c` con código de varias líneas y los comandos de más de 4.000 bytes, y le indica a Claude que escriba un archivo `.py` y lo ejecute aparte, o que use `Edit` | En Windows, Claude Code pasa cada comando a Git Bash dentro de un `bash -c` que corta la línea cerca de los 8 KB y desarma comillas y barras invertidas. El síntoma es `unexpected EOF while looking for matching`, y cada intento fallido gasta tokens. Lo explica `AGENTS.md`, sección 5, «Scripts y comandos largos». |
 | `bloquear_lectura_env.py` | Antes de Read, Edit, Write, MultiEdit, NotebookEdit, Grep, Bash, PowerShell y cualquier herramienta MCP | Bloquea que se lea el contenido de `.env` o de una variante (salvo `.env.example`): rutas directas y enlaces simbólicos; comodines que lo alcanzan (`cat .e*`, `Get-Content *`); comandos que imprimen la configuración o el entorno (`diffsettings`, `docker compose config`, `docker inspect`, `printenv`, `env`, `env:` de PowerShell); código en línea y guiones que leen `os.environ`, `getenv` o `dotenv`; búsquedas recursivas que no excluyen `.env` (`grep -r` sin `--exclude='.env*'`, `rg --hidden`, `findstr /s`, `Select-String` sobre carpetas, `find -exec`); un Grep sobre la raíz sin `glob` ni `type`; y una herramienta MCP que reciba una ruta a `.env` | `.env` guarda la clave secreta y la contraseña de MySQL, y las reglas `Read` no ven la consola (sección 5). |
-| `limitar_playwright_a_local.py` | Antes de cada herramienta `mcp__playwright__*` y de cada comando de Bash o PowerShell | Solo deja pasar direcciones `http://127.0.0.1:8001`, `http://localhost:8001` o `http://[::1]:8001` (y `about:blank`); bloquea cualquier texto con `pythonanywhere`; bloquea un `runserver` en el puerto 8001 que no lleve `DB_NAME=manzagrafica_e2e` y `DATABASE_URL=` vacía, y el mismo comando desde PowerShell | Las listas de orígenes de Playwright no son una barrera de seguridad ni aplican a las redirecciones (lo dice su propia ayuda). Este hook es lo que garantiza que el navegador del agente nunca abre producción ni la réplica con datos reales (RDA-025). `DATABASE_URL=` vacía hace falta porque `settings.py` la prefiere a `DB_NAME` si `.env` la define, y `load_dotenv` no pisa una variable que ya existe; PowerShell no puede dejarla vacía (la borra). |
+| `limitar_playwright_a_local.py` | Antes de cada herramienta `mcp__playwright__*` y de cada comando de Bash o PowerShell | Solo deja pasar direcciones `http://127.0.0.1:8001`, `http://localhost:8001` o `http://[::1]:8001` (y `about:blank`); bloquea cualquier texto con `pythonanywhere`; bloquea un `runserver` en el puerto 8001 que no lleve `DB_NAME=manzagrafica_e2e` y `DATABASE_URL=` vacía, y el mismo comando desde PowerShell. Además: solo acepta las herramientas de su lista revisada (una nueva se bloquea), exige que `filename` apunte dentro de `.playwright-mcp/`, bloquea el acceso sin `next` y **pregunta** antes de las pantallas sensibles (sección 3) | Las listas de orígenes de Playwright no son una barrera de seguridad ni aplican a las redirecciones (lo dice su propia ayuda). Este hook es lo que garantiza que el navegador del agente nunca abre producción ni la réplica con datos reales (RDA-025). `DATABASE_URL=` vacía hace falta porque `settings.py` la prefiere a `DB_NAME` si `.env` la define, y `load_dotenv` no pisa una variable que ya existe; PowerShell no puede dejarla vacía (la borra). Playwright resuelve `filename` contra la raíz del repositorio: sin el límite, una captura podría sobrescribir un archivo del proyecto. |
+| `revisar_evaluate_playwright.py` | Antes de `browser_evaluate` | **Deja pasar** lo que lee (estilos, medidas, tiempos, textos). **Pregunta** si el código cambia la página o es muy largo. **Bloquea** red (`fetch`, `$.ajax`), navegación, clics simulados, código ofuscado, iframes, APIs del sistema y tocar el guardia de la página | Permite medir sin interrumpirte y deja para ti solo lo que puede falsear el resultado. Es una revisión léxica, no un sandbox: frena errores e instrucciones inyectadas comunes. |
 
 Notas:
 
-- Los tres hooks están escritos en Python y usan solo la biblioteca estándar: no dependen de Git Bash para leer la entrada ni de `jq`, que Git Bash no trae.
-- `bloquear_comandos_fragiles.py` **falla abierto**: si recibe una entrada que no puede leer, deja pasar el comando, porque es un hook de comodidad. `bloquear_lectura_env.py` y `limitar_playwright_a_local.py` **fallan cerrado**: ante un error propio, bloquean, porque son de seguridad.
-- Si `python` no está en el PATH, Claude Code trata el fallo del hook como un error que no bloquea: los tres hooks dependen de que `python` funcione en la consola donde abres Claude Code.
+- Los cuatro hooks están escritos en Python y usan solo la biblioteca estándar: no dependen de Git Bash para leer la entrada ni de `jq`, que Git Bash no trae.
+- `bloquear_comandos_fragiles.py` **falla abierto**: si recibe una entrada que no puede leer, deja pasar el comando, porque es un hook de comodidad. `bloquear_lectura_env.py`, `limitar_playwright_a_local.py` y `revisar_evaluate_playwright.py` **fallan cerrado**: ante un error propio, bloquean, porque son de seguridad.
+- Si `python` no está en el PATH, Claude Code trata el fallo del hook como un error que no bloquea. Por eso los hooks de las herramientas de Playwright terminan en `|| exit 2` en `settings.json`: sin Python, el navegador queda bloqueado. Los demás (Bash, Read, Edit) dependen de que `python` funcione en la consola donde abres Claude Code.
+- **Prueba automática** de los hooks de Playwright, desde la raíz del proyecto, después de cambiar uno o de actualizar `@playwright/mcp`. Debe decir que todos los casos son correctos:
+
+  ```bash
+  python .claude/hooks/pruebas/probar_hooks.py
+  ```
+
 - Para probarlos a mano desde la raíz del proyecto, en Git Bash (cada uno debe mostrar el mensaje y `2`):
 
   ```bash
@@ -105,7 +119,8 @@ Notas:
 | Archivo | Qué tiene |
 | :------ | :-------- |
 | `../.mcp.json` (raíz del proyecto) | El servidor `playwright`: `node node_modules/@playwright/mcp/cli.js` (versión exacta en `package.json`, nunca `npx`), con `--config .claude/mcp/playwright.config.json`, `--output-dir .playwright-mcp` (excluida en `.gitignore`), `--secrets ../playwright-e2e/credenciales.txt` y `--no-webmcp` (no acepta herramientas que registre la página). |
-| `mcp/playwright.config.json` | Microsoft Edge instalado (`channel: msedge`, sin descargar navegadores), sin ventana, perfil en memoria (`isolated`), ventana de 360 × 800, `es-CL` y hora de Santiago, service workers bloqueados, sin guardar la sesión. `allowedOrigins`: el puerto 8001 y los cinco CDN que aún cargan las plantillas (la Épica 08 los retira uno por uno). `blockedOrigins`: los dominios de PythonAnywhere. |
+| `mcp/playwright.config.json` | Microsoft Edge instalado (`channel: msedge`, sin descargar navegadores), sin ventana, perfil en memoria (`isolated`), ventana de 360 × 800, `es-CL` y hora de Santiago, service workers bloqueados, sin guardar la sesión. `initScript`: carga `inicio-pagina.js` en cada página. `allowedOrigins`: el puerto 8001 y los cinco CDN que aún cargan las plantillas (la Épica 08 los retira uno por uno). `blockedOrigins`: la réplica (puerto 8000), los dominios de PythonAnywhere, WhatsApp y LinkedIn. |
+| `mcp/inicio-pagina.js` | El **guardia de página**, que solo existe en el navegador del agente. Los enlaces a WhatsApp, correo y otros sitios no se abren: la dirección queda en la consola como `[MG-GUARDIA]`, que es lo que hay que comprobar. Un clic hacia el panel, «Respaldar BD» o «Restaurar BD» tampoco entra: obliga a usar `browser_navigate`, donde el hook te pregunta. Su lista de pantallas repite `RUTAS_SENSIBLES` de `limitar_playwright_a_local.py`: se cambian juntas. |
 | `settings.json` | `enabledMcpjsonServers: ["playwright"]`: solo ese servidor de `.mcp.json` queda aprobado; uno nuevo que alguien agregue al archivo no arranca sin tu aprobación. Más los permisos de las secciones 2 a 4. |
 
 - `file://` está bloqueado por Playwright de fábrica (no se usa `--allow-unrestricted-file-access`), y además `bloquear_lectura_env.py` frena cualquier ruta a `.env`.

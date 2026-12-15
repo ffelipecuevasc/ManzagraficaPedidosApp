@@ -14,7 +14,10 @@
       "serviceWorkers": "block",
       "locale": "es-CL",
       "timezoneId": "America/Santiago"
-    }
+    },
+    "initScript": [
+      "./inicio-pagina.js"
+    ]
   },
   "network": {
     "allowedOrigins": [
@@ -27,10 +30,16 @@
       "https://fonts.gstatic.com"
     ],
     "blockedOrigins": [
+      "http://127.0.0.1:8000",
+      "http://localhost:8000",
       "https://manzagrafica.pythonanywhere.com",
       "http://manzagrafica.pythonanywhere.com",
       "https://www.pythonanywhere.com",
-      "https://pythonanywhere.com"
+      "https://pythonanywhere.com",
+      "https://wa.me",
+      "https://api.whatsapp.com",
+      "https://web.whatsapp.com",
+      "https://www.linkedin.com"
     ]
   },
   "saveSession": false,
@@ -42,5 +51,6 @@
   "timeouts": {
     "action": 5000,
     "navigation": 30000
-  }
+  },
+  "webmcp": false
 }

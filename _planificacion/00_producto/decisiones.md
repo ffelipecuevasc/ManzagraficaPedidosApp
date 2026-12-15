@@ -438,6 +438,8 @@ La lista blanca es exactamente lo que ofrece la barra del editor: `p`, `br`, `b`
 - La protección es de Claude Code. Otro agente (Antigravity, Codex) no lee `.claude/` ni sus hooks: si usa un MCP de navegador, rigen solo las reglas escritas de `AGENTS.md`.
 - Límite conocido: las listas de orígenes no detienen una redirección, y la ocultación de secretos de Playwright es una comodidad. Por eso el usuario de pruebas no tiene permisos de superusuario y sus credenciales no sirven fuera de la base inventada.
 
+**Actualización 2026-12-15 (decisión del desarrollador, dicha por él):** el agente usa el navegador con la menor cantidad posible de consultas, como en su proyecto La Jardinera Florería. Cambia el punto 4: `browser_evaluate`, `browser_network_request` y `browser_drag` pasan a `allow`, y la consulta queda solo para lo sensible, decidida por los hooks: abrir el panel, «Respaldar BD» o «Restaurar BD», y código que cambie la página. Se suman `revisar_evaluate_playwright.py`, el guardia de página `inicio-pagina.js`, una lista cerrada de herramientas y el límite de `filename` a `.playwright-mcp/` (antes, una captura podía escribirse en cualquier carpeta del repositorio). Siguen prohibidas `browser_run_code_unsafe`, `browser_file_upload` y `browser_drop`. Los puntos 1 a 3, 5 y 6 no cambian.
+
 ## RDA-026 · La mantención diaria corre en la primera visita del día al panel: excepción a las reglas 5 y 8.10 de `AGENTS.md`
 
 - **Fecha:** 2026-12-03

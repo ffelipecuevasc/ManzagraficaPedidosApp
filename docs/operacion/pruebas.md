@@ -268,7 +268,7 @@ Playwright usa el Microsoft Edge que ya trae Windows (`channel: msedge`), así q
    pnpm list --depth 1                                    # playwright 1.66.0-alpha-2026-11-18
    ```
 
-4. Copia en su lugar los archivos entregados con la RDA-025: `.mcp.json` (raíz), `.claude/mcp/playwright.config.json`, `.claude/hooks/limitar_playwright_a_local.py`, `.claude/settings.json`, `.claude/README.md` y `.gitignore`.
+4. Copia en su lugar los archivos entregados con la RDA-025: `.mcp.json` (raíz), `.claude/mcp/playwright.config.json`, `.claude/mcp/inicio-pagina.js`, `.claude/hooks/limitar_playwright_a_local.py`, `.claude/hooks/revisar_evaluate_playwright.py`, `.claude/settings.json`, `.claude/README.md` y `.gitignore`.
 
 5. Revisa qué entra a Git:
 
@@ -339,8 +339,8 @@ Playwright usa el Microsoft Edge que ya trae Windows (`channel: msedge`), así q
 ### 11.4 Primera conexión
 
 1. Cierra Claude Code y ábrelo de nuevo en la raíz del repositorio: los permisos, los hooks y `.mcp.json` se leen al iniciar.
-2. En Claude Code, `/mcp` debe mostrar `playwright` conectado, y `/hooks` tres hooks en `PreToolUse`: `bloquear_comandos_fragiles.py`, `bloquear_lectura_env.py` y `limitar_playwright_a_local.py`.
-3. Prueba los hooks a mano. Cada uno debe mostrar el mensaje y `2`:
+2. En Claude Code, `/mcp` debe mostrar `playwright` conectado, y `/hooks` cuatro hooks en `PreToolUse`: `bloquear_comandos_fragiles.py`, `bloquear_lectura_env.py`, `limitar_playwright_a_local.py` (aparece dos veces) y `revisar_evaluate_playwright.py`.
+3. Prueba los hooks. `python .claude/hooks/pruebas/probar_hooks.py` debe decir que todos los casos son correctos. A mano, cada uno de estos debe mostrar el mensaje y `2`:
 
    **[Git Bash]**
 
@@ -356,7 +356,7 @@ Playwright usa el Microsoft Edge que ya trae Windows (`channel: msedge`), así q
    echo '{"tool_name":"mcp__playwright__browser_navigate","tool_input":{"url":"http://127.0.0.1:8001/"}}' | python .claude/hooks/limitar_playwright_a_local.py; echo $?
    ```
 
-4. Pídele a Claude, en este orden: que levante el servidor de pruebas (11.5), que abra `http://127.0.0.1:8001/accounts/login/` y entre con `E2E_USUARIO` y `E2E_CLAVE`, que revise el panel a 360 × 800 y a 1280 × 800 en modo claro y oscuro (el oscuro se activa con el botón «Modo Oscuro»; ver 11.8), que intente abrir `https://manzagrafica.pythonanywhere.com/` y `http://127.0.0.1:8000/` (los dos deben quedar bloqueados por el hook) y que detenga el servidor y compruebe que quedó apagado (11.5).
+4. Pídele a Claude, en este orden: que levante el servidor de pruebas (11.5), que abra `http://127.0.0.1:8001/accounts/login/?next=/pedidos/lista/` y entre con `E2E_USUARIO` y `E2E_CLAVE`, que revise el listado de pedidos a 360 × 800 y a 1280 × 800 en modo claro y oscuro (ver 11.8), que mida con `browser_evaluate` si hay desborde horizontal (no debe pedirte permiso), que abra el panel (`/`; **debe pedirte permiso**: recházalo), que intente abrir `https://manzagrafica.pythonanywhere.com/` y `http://127.0.0.1:8000/` (los dos deben quedar bloqueados por el hook) y que detenga el servidor y compruebe que quedó apagado (11.5).
 
 ### 11.5 Servidor de pruebas
 
@@ -370,7 +370,7 @@ DATABASE_URL= DB_NAME=manzagrafica_e2e python manage.py runserver 127.0.0.1:8001
 - **Nota (D8, 2026-12-06):** las pantallas de `/base_datos/` son solo de superusuario. Para revisarlas no se usa este comando tal cual: rige la sección 11.9 (superusuario temporal solo en la base inventada y `BASE_DIR` temporal para que no lea el `backups/` real).
 - El puerto 8000 sigue siendo el de la réplica. Puedes tener los dos servidores encendidos a la vez.
 - El agente lo levanta en segundo plano y lo detiene al terminar (`AGENTS.md`, sección 5).
-- **Desde la 06-02, el panel (`/`) corre la mantención diaria** (`docs/operacion/mantencion-diaria.md`) y, si en `backups/` no hay un respaldo posterior al último corte (día 1 o 15), ejecuta `mysqldump` contra la base del servidor, **cualquier día** y no solo el 1 o el 15. En el 8001 el agente no abre el panel; si necesitas revisarlo, hazlo con un respaldo reciente en `backups/`, o tú mismo en la réplica.
+- **Desde la 06-02, el panel (`/`) corre la mantención diaria** (`docs/operacion/mantencion-diaria.md`) y, si en `backups/` no hay un respaldo posterior al último corte (día 1 o 15), ejecuta `mysqldump` contra la base del servidor, **cualquier día** y no solo el 1 o el 15. En el 8001 el agente no abre el panel sin tu autorización: el hook te pregunta (2026-12-15). Por lo mismo, se entra siempre con `/accounts/login/?next=/pedidos/lista/`; sin `next`, Django lleva al panel. Si necesitas revisarlo, hazlo con un respaldo reciente en `backups/`, o tú mismo en la réplica.
 - Para comprobar que quedó apagado: `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8001/accounts/login/` debe responder `000`. Tú puedes usar `netstat -ano | findstr :8001` en PowerShell: no debe mostrar nada escuchando.
 
 ### 11.6 Qué queda configurado
@@ -378,14 +378,15 @@ DATABASE_URL= DB_NAME=manzagrafica_e2e python manage.py runserver 127.0.0.1:8001
 | Capa | Archivo | Qué hace |
 | :--- | :------ | :------- |
 | Playwright | `.claude/mcp/playwright.config.json` y los argumentos de `.mcp.json` | Edge sin ventana, perfil en memoria, 360 × 800, `es-CL` y hora de Santiago, service workers bloqueados, sin herramientas que registre la página (`--no-webmcp`), `file://` bloqueado, lista blanca (8001 y los cinco CDN) y lista negra (PythonAnywhere). Salidas en `.playwright-mcp/`. |
-| Permisos | `.claude/settings.json` | Solo el servidor `playwright` aprobado. Lectura e interacción sin consulta; `browser_evaluate`, `browser_network_request` y `browser_drag` con consulta; `browser_run_code_unsafe`, `browser_file_upload` y `browser_drop` prohibidas; `node`, `pnpm exec` y cualquier comando que nombre `playwright`, prohibidos en la consola del agente. |
-| Hooks | `.claude/hooks/limitar_playwright_a_local.py`, `bloquear_lectura_env.py` | Solo `http://127.0.0.1:8001`; nada con `pythonanywhere`; el comando que lance `runserver` en 8001 solo con la base inventada (las consultas pasan); ninguna ruta a `.env` en una herramienta MCP. |
+| Guardia de página | `.claude/mcp/inicio-pagina.js` | En el navegador del agente, los enlaces externos (WhatsApp, correo) no se abren y los clics hacia el panel, «Respaldar BD» y «Restaurar BD» no entran. Deja un aviso `[MG-GUARDIA]` en la consola. |
+| Permisos | `.claude/settings.json` | Solo el servidor `playwright` aprobado. Lectura, medición e interacción sin consulta (desde el 2026-12-15, también `browser_evaluate`, `browser_network_request` y `browser_drag`); `browser_run_code_unsafe`, `browser_file_upload` y `browser_drop` prohibidas; `node`, `pnpm exec` y cualquier comando que nombre `playwright`, prohibidos en la consola del agente. |
+| Hooks | `.claude/hooks/limitar_playwright_a_local.py`, `revisar_evaluate_playwright.py`, `bloquear_lectura_env.py` | Solo `http://127.0.0.1:8001`; nada con `pythonanywhere`; el comando que lance `runserver` en 8001 solo con la base inventada (las consultas pasan); ninguna ruta a `.env` en una herramienta MCP. Capturas y archivos solo dentro de `.playwright-mcp/`. **Preguntan** antes de abrir el panel, «Respaldar BD» o «Restaurar BD», y antes de un `browser_evaluate` que cambie la página. |
 
 Para ver el navegador mientras trabaja el agente, cambia `"headless": true` por `false` en `.claude/mcp/playwright.config.json` y reinicia Claude Code.
 
 ### 11.7 Mantenimiento
 
-- **Actualizar** (con consulta, nunca por iniciativa del agente): `pnpm add --save-dev --save-exact @playwright/mcp@<versión>`, revisar con `node node_modules/@playwright/mcp/cli.js --help` que siguen existiendo `--config`, `--output-dir`, `--secrets` y `--no-webmcp`, revisar que las herramientas prohibidas no cambiaron de nombre, y repetir 11.4.
+- **Actualizar** (con consulta, nunca por iniciativa del agente): `pnpm add --save-dev --save-exact @playwright/mcp@<versión>`, revisar con `node node_modules/@playwright/mcp/cli.js --help` que siguen existiendo `--config`, `--output-dir`, `--secrets` y `--no-webmcp`, revisar que las herramientas prohibidas no cambiaron de nombre, ejecutar `python .claude/hooks/pruebas/probar_hooks.py` y repetir 11.4. Una herramienta nueva queda bloqueada hasta agregarla a `PERMITIDAS` en `limitar_playwright_a_local.py`.
 - **Retirar un CDN** de `allowedOrigins` cuando la Épica 08 lo autoaloje (08-05 a 08-07).
 - **Desinstalar:** `pnpm remove @playwright/mcp`, borrar `.mcp.json` y `.claude/mcp/`, y quitar de `.claude/settings.json` los permisos `mcp__playwright__*`, `enabledMcpjsonServers` y el hook. `package.json` se queda si la 08-05 ya agregó Tailwind.
 
@@ -393,7 +394,7 @@ Para ver el navegador mientras trabaja el agente, cambia `"headless": true` por 
 
 - Las listas de orígenes de Playwright no detienen una redirección y su ocultación de secretos es una comodidad: la barrera real es el hook, y por eso el usuario de pruebas es común y su clave solo sirve en la base inventada. **Nota (D8, 2026-12-06):** esa premisa vale para el usuario de pruebas; para las pantallas de superusuario rige la sección 11.9 (superusuario temporal, borrado al terminar).
 - Los hooks y permisos son de Claude Code. Otro agente que use un MCP de navegador solo tiene las reglas escritas de `AGENTS.md`.
-- **Modo oscuro:** la aplicación cambia de tema con su botón «Modo Oscuro» y no sigue la preferencia del sistema, así que `browser_emulate_media` (`prefers-color-scheme`) no sirve para revisarlo. El agente hace clic en el botón y vuelve a claro al terminar. El navegador es de perfil en memoria (`isolated`): cada sesión parte en modo claro (inferido: no se ha revisado cómo guarda la aplicación el tema).
+- **Modo oscuro (corregido el 2026-12-15):** la aplicación lee la preferencia del sistema al cargar, mientras no haya un valor `color-theme` en `localStorage` (`index.js`, `initThemeToggle`). Como el perfil es en memoria, `browser_emulate_media` con `colorScheme: "dark"` **más una recarga** deja la aplicación en modo oscuro. Después de usar el botón «Modo Oscuro», manda el botón hasta cerrar el navegador.
 - Las bitácoras registran qué pantallas se revisaron, a qué ancho y el resultado; nunca copian capturas ni contenido de `.playwright-mcp/`.
 
 ### 11.9 Revisar las pantallas de la base de datos con un superusuario temporal (iteración 06-04)
@@ -402,7 +403,7 @@ Las pantallas de `/base_datos/` (respaldos, estadísticas y restauración) son *
 
 1. **Un superusuario temporal, solo en la base inventada** `manzagrafica_e2e`. Se crea con un script `.py` en la carpeta temporal del agente (nunca en el repositorio), con una clave de un solo uso que **no se escribe en el repositorio ni en las bitácoras**. Nunca en la réplica ni en otra base.
 2. **El servidor lee `BASE_DIR/backups`.** Para que nunca lea el `backups/` real, se levanta con un módulo de ajustes **fuera del repositorio** que importa los del proyecto y solo cambia `BASE_DIR` hacia una carpeta temporal con archivos ficticios de pocos KB (`respaldo_…`, un `emergencia_…`, un `medicion_…`). La base sigue siendo `manzagrafica_e2e` (con `DATABASE_URL=` vacía y `DB_NAME=manzagrafica_e2e`, como exige el hook) y el puerto sigue siendo el 8001. Se pasa con `PYTHONPATH` (la carpeta del módulo) y `DJANGO_SETTINGS_MODULE`.
-3. **Entra con `next=` hacia la pantalla** (por ejemplo `/accounts/login/?next=/base_datos/respaldar_bd/`) y **nunca abras el panel (`/`)**: ejecuta la mantención diaria y, sin un respaldo posterior al último corte en la carpeta, `mysqldump`.
+3. **Entra con `next=` hacia la pantalla** (por ejemplo `/accounts/login/?next=/base_datos/respaldar_bd/`; el hook te pide autorización en «Respaldar BD» y «Restaurar BD») y **nunca abras el panel (`/`)**: ejecuta la mantención diaria y, sin un respaldo posterior al último corte en la carpeta, `mysqldump`.
 4. **Al terminar:** detén el servidor y comprueba que quedó apagado (`curl` debe responder `000`, como en 11.5); **borra el superusuario y los eventos o filas ficticias** que sembraste; cierra el navegador; deja las capturas fuera del repositorio.
 5. **Qué no se puede ver así:** la alerta de 16 días y los niveles amarillo y rojo del disco con datos reales (se inyectan en la página las mismas clases que genera la plantilla, y la lógica la prueban las pruebas de Django); el panel; y el contraste real renderizado (se calcula el nominal).
 6. **A 360 px** el menú lateral no se oculta (`aside` fijo de 256 px y `main` con `ml-64`): defecto preexistente, registrado el 2026-11-28. Para evaluar el contenido de la pantalla se oculta el menú **solo en el navegador**, sin tocar código; lo que se diga de 360 px vale bajo ese supuesto.

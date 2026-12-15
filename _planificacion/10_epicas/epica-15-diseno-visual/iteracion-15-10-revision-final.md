@@ -25,7 +25,7 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 
 ## Tareas
 
-1. **Repetir la medición de la Auditoría 06** en las mismas pantallas y anotar antes y después. El método está en la bitácora de redacción de la épica. Ejecutar JavaScript en la página con `browser_evaluate` **requiere consulta**.
+1. **Repetir la medición de la Auditoría 06** en las mismas pantallas y anotar antes y después. El método está en la bitácora de redacción de la épica. El script se ejecuta con `browser_evaluate`, sin consulta mientras solo lea la página (RDA-025, actualización del 2026-12-15).
 2. **Recorrido de teclado** por todas las pantallas: orden lógico, foco visible y nada inalcanzable.
 3. **Lector de pantalla:** el desarrollador recorre el acceso, el panel, el trabajo semanal y un formulario con el Narrador de Windows.
 4. **Zoom de 200 %** a 1280 px y `prefers-reduced-motion`.

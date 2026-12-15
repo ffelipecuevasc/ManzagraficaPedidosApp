@@ -96,10 +96,13 @@ Usa siempre `pip` para Python y `pnpm` para Node. Nunca `npm`, `yarn` ni `npx`. 
 Si el servidor `playwright` aparece conectado (`/mcp` en Claude Code), úsalo para la revisión de pantallas de la sección 10, paso 5:
 
 1. Levanta el servidor de pruebas en segundo plano con el comando de arriba, tal cual. El puerto 8001 es solo de la base inventada `manzagrafica_e2e`.
-2. Navega solo a `http://127.0.0.1:8001/...`. Entra escribiendo `E2E_USUARIO` y `E2E_CLAVE` en el formulario de acceso: Playwright pone los valores.
-3. Revisa a 360 × 800 (el tamaño de partida) y a 1280 × 800, en modo claro y oscuro. El tema de la aplicación cambia con el botón «Modo Oscuro» de la interfaz, no con la preferencia del sistema: `browser_emulate_media` no lo altera. Para revisar el modo oscuro, haz clic en ese botón y, al terminar, vuelve a claro.
-4. Detén el servidor al terminar y comprueba que quedó apagado: `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8001/accounts/login/` debe responder `000` (sin conexión). Si responde 200, el servidor sigue encendido: avisa al desarrollador.
-5. En la bitácora registra qué pantallas revisaste, a qué ancho, en qué modo y el resultado. No copies capturas ni contenido de `.playwright-mcp/`.
+2. Navega solo a `http://127.0.0.1:8001/...`. Entra siempre por `http://127.0.0.1:8001/accounts/login/?next=/pedidos/lista/`, escribiendo `E2E_USUARIO` y `E2E_CLAVE` en el formulario: Playwright pone los valores. Sin `next`, el acceso termina en el panel, que corre la mantención diaria.
+3. Revisa a 360 × 800 (el tamaño de partida) y a 1280 × 800, en modo claro y oscuro. Para el oscuro, usa `browser_emulate_media` con `colorScheme: "dark"` y **vuelve a cargar la pantalla**: la aplicación lee la preferencia del sistema al cargar, mientras nadie haya usado el botón «Modo Oscuro» en esa sesión. El botón también sirve, y hay que probarlo si la iteración lo toca.
+4. Mide con `browser_evaluate` sin pedir permiso mientras solo **leas** la página (contraste, tamaños, desbordes, tiempos). Si el código la cambia, el hook le pregunta al desarrollador; si simula clics o hace peticiones, se bloquea: usa la herramienta que corresponde.
+5. El hook pregunta antes de abrir el panel (`/`), «Respaldar BD» y «Restaurar BD». No entres a ellas salvo que la iteración lo necesite. Un clic hacia esas pantallas o hacia un sitio externo no hace nada y deja un aviso `[MG-GUARDIA]` en la consola (`browser_console_messages`): no es un defecto de la aplicación.
+6. Guarda capturas y archivos solo dentro de `.playwright-mcp/` (`filename: ".playwright-mcp/listado-360.png"`). Cualquier otra ruta se bloquea.
+7. Detén el servidor al terminar y comprueba que quedó apagado: `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8001/accounts/login/` debe responder `000` (sin conexión). Si responde 200, el servidor sigue encendido: avisa al desarrollador.
+8. En la bitácora registra qué pantallas revisaste, a qué ancho, en qué modo y el resultado. No copies capturas ni contenido de `.playwright-mcp/`.
 
 Las pantallas de `/base_datos/` son solo para superusuario y el usuario de pruebas es común: para revisarlas sigue `docs/operacion/pruebas.md`, sección 11.9.
 

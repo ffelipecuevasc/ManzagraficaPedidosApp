@@ -40,7 +40,10 @@
       "mcp__playwright__browser_console_messages",
       "mcp__playwright__browser_network_requests",
       "mcp__playwright__browser_handle_dialog",
-      "mcp__playwright__browser_emulate_media"
+      "mcp__playwright__browser_emulate_media",
+      "mcp__playwright__browser_evaluate",
+      "mcp__playwright__browser_network_request",
+      "mcp__playwright__browser_drag"
     ],
     "ask": [
       "Bash(python manage.py makemigrations pedidos *)",
@@ -75,10 +78,7 @@
       "Edit(/compose.yaml)",
       "Edit(/package.json)",
       "Edit(/pnpm-lock.yaml)",
-      "Edit(/tailwind.config.js)",
-      "mcp__playwright__browser_evaluate",
-      "mcp__playwright__browser_network_request",
-      "mcp__playwright__browser_drag"
+      "Edit(/tailwind.config.js)"
     ],
     "deny": [
       "Bash(git commit *)",
@@ -182,7 +182,27 @@
         ]
       },
       {
-        "matcher": "mcp__playwright__.*|Bash|PowerShell",
+        "matcher": "mcp__playwright__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/limitar_playwright_a_local.py\" || exit 2",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__playwright__browser_evaluate",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/revisar_evaluate_playwright.py\" || exit 2",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
