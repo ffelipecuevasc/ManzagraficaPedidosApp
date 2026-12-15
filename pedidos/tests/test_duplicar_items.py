@@ -185,9 +185,12 @@ class AtomicidadTests(ReabrirBase):
 
     def test_vista_usa_un_solo_atomic(self):
         import inspect
+        # 07-02: el único `atomic` pasó al servicio; la vista delgada ya no tiene ninguno.
         from pedidos import views
-        fuente = inspect.getsource(views.duplicar_pedido)
+        from pedidos.services import pedidos as servicios_pedidos
+        fuente = inspect.getsource(servicios_pedidos.duplicar_pedido)
         self.assertEqual(fuente.count('transaction.atomic()'), 1)
+        self.assertEqual(inspect.getsource(views.duplicar_pedido).count('transaction.atomic()'), 0)
 
 
 class ValidadorTests(TestCase):

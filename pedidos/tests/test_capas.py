@@ -44,7 +44,16 @@ ESCRITURAS_DEL_ORM = {'save', 'create', 'delete', 'update', 'bulk_create', 'bulk
                       'get_or_create', 'update_or_create'}
 
 # Tabla E2: función de servicio -> (bloques `atomic`, ¿evento dentro del bloque?, `select_for_update`).
+# El segundo valor: True = el evento va dentro del bloque; False = la función no registra evento;
+# 'fuera' = registra un evento y no tiene bloque (`cambiar_estado_pedido`, como la vista de antes).
 FRONTERAS = {
+    ('pedidos', 'crear_pedido'): (1, True, 0),
+    ('pedidos', 'editar_pedido'): (1, True, 0),
+    ('pedidos', 'eliminar_pedido'): (1, True, 0),
+    ('pedidos', 'duplicar_pedido'): (1, True, 0),
+    ('pedidos', 'cambiar_estado_pedido'): (0, 'fuera', 0),
+    ('cotizaciones', 'crear_cotizacion'): (1, False, 0),
+    ('cotizaciones', 'editar_cotizacion'): (1, False, 0),
     ('cotizaciones', 'convertir_cotizacion'): (1, True, 1),
     ('pagos', 'registrar_pago'): (1, True, 0),
     ('pagos', 'modificar_pago'): (1, True, 0),
@@ -53,6 +62,13 @@ FRONTERAS = {
 
 # (módulo de la vista, vista) que ya delegan en un servicio: no abren transacciones ni registran eventos.
 VISTAS_MOVIDAS = [
+    ('pedidos.views.pedidos', 'crear_pedido'),
+    ('pedidos.views.pedidos', 'editar_pedido'),
+    ('pedidos.views.pedidos', 'eliminar_pedido'),
+    ('pedidos.views.pedidos', 'duplicar_pedido'),
+    ('pedidos.views.pedidos', 'cambiar_estado_pedido'),
+    ('pedidos.views.cotizaciones', 'crear_cotizacion'),
+    ('pedidos.views.cotizaciones', 'editar_cotizacion'),
     ('pedidos.views.cotizaciones', 'convertir_a_pedido'),
     ('pedidos.views.pagos', 'ingresar_pago'),
     ('pedidos.views.pagos', 'editar_pago'),
@@ -142,14 +158,22 @@ class SelectoresSoloLeenTests(SimpleTestCase):
                 self.assertEqual(escrituras, [])
 
 
+def hermanos_importados(archivo):
+    """Módulos hermanos que importa `archivo`: `from .pagos import x` y también `from . import pagos`."""
+    hermanos = set()
+    for nivel, modulo, nombres in importaciones(arbol(archivo)):
+        if nivel == 1:
+            hermanos.update([modulo.split('.')[0]] if modulo else nombres)
+    return hermanos
+
+
 class DependenciasTests(SimpleTestCase):
     def test_los_servicios_importan_solo_los_hermanos_permitidos(self):
         for archivo in archivos(SERVICIOS):
             with self.subTest(archivo=archivo.name):
                 permitidos = DEPENDENCIAS_DE_SERVICIOS.get(archivo.stem)
                 self.assertIsNotNone(permitidos, f'{archivo.name} no está en la tabla de dependencias (D7)')
-                hermanos = {m for nivel, m, _ in importaciones(arbol(archivo)) if nivel == 1}
-                self.assertLessEqual(hermanos & set(DEPENDENCIAS_DE_SERVICIOS), permitidos)
+                self.assertLessEqual(hermanos_importados(archivo) & set(DEPENDENCIAS_DE_SERVICIOS), permitidos)
 
     def test_los_servicios_solo_importan_selectores_permitidos(self):
         for archivo in archivos(SERVICIOS):
@@ -167,10 +191,9 @@ class DependenciasTests(SimpleTestCase):
             with self.subTest(archivo=archivo.name):
                 destinos = {modulo.split('.')[0] for nivel, modulo, _ in importaciones(arbol(archivo)) if nivel == 2}
                 self.assertEqual(destinos & {'services', 'views'}, set())
-                hermanos = {m for nivel, m, _ in importaciones(arbol(archivo)) if nivel == 1}
                 permitidos = DEPENDENCIAS_DE_SELECTORES.get(archivo.stem)
                 self.assertIsNotNone(permitidos, f'{archivo.name} no está en la tabla de dependencias (D7)')
-                self.assertLessEqual(hermanos & set(DEPENDENCIAS_DE_SELECTORES), permitidos)
+                self.assertLessEqual(hermanos_importados(archivo) & set(DEPENDENCIAS_DE_SELECTORES), permitidos)
 
     def test_los_servicios_no_importan_vistas(self):
         for archivo in archivos(SERVICIOS):
@@ -195,10 +218,15 @@ class FronterasTransaccionalesTests(SimpleTestCase):
                 atomics = [n for n in ast.walk(funcion) if es_atomic(n)]
                 self.assertEqual(len(atomics), bloques)
                 eventos = llamadas(funcion, 'registrar_evento')
-                if evento_dentro:
+                if evento_dentro is True:
                     self.assertEqual(len(eventos), 1)
                     self.assertTrue(any(eventos[0] in list(ast.walk(a)) for a in atomics),
                                     'el evento debe escribirse dentro del bloque (on_commit)')
+                elif evento_dentro == 'fuera':
+                    self.assertEqual(len(eventos), 1)
+                    self.assertFalse(any(eventos[0] in list(ast.walk(a)) for a in atomics))
+                else:
+                    self.assertEqual(eventos, [], 'esta operación nunca dejó evento (RDA-008)')
                 self.assertEqual(len(llamadas(funcion, 'select_for_update')), bloqueos)
                 self.assertEqual([n for n in ast.walk(funcion) if isinstance(n, ast.Try)], [],
                                  'la captura va fuera del bloque, en la vista (AGENTS.md, 8.3)')
@@ -227,6 +255,24 @@ class ItemsTests(SimpleTestCase):
                 self.assertNotIn('json.loads', fuente)
                 self.assertNotIn("item['producto_id']", fuente)
                 self.assertNotIn("float(item['cantidad'])", fuente)
+
+
+class VistasDeEscrituraTests(SimpleTestCase):
+    """Guardia 7 de la 07-02: las tres vistas de escritura no importan `transaction` ni `registrar_evento`."""
+
+    def test_los_modulos_de_pedidos_cotizaciones_y_pagos_no_abren_transacciones_ni_registran_eventos(self):
+        for nombre in ('pedidos', 'cotizaciones', 'pagos'):
+            archivo = RAIZ / 'views' / f'{nombre}.py'
+            arbol_ = arbol(archivo)
+            importados = set()
+            for _, modulo, nombres in importaciones(arbol_):
+                importados.update(nombres)
+                importados.add(modulo.split('.')[-1])
+            with self.subTest(modulo=nombre):
+                self.assertNotIn('transaction', importados)
+                self.assertNotIn('registrar_evento', importados)
+                self.assertEqual([n.lineno for n in ast.walk(arbol_) if es_atomic(n)], [])
+                self.assertEqual(llamadas(arbol_, 'registrar_evento'), [])
 
 
 class VistasMovidasTests(SimpleTestCase):

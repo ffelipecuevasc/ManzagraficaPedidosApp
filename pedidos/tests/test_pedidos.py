@@ -18,6 +18,7 @@ from django.utils import timezone
 
 from pedidos import views
 from pedidos.models import ItemPedido, Pago, Pedido, RegistroEvento
+from pedidos.services import pedidos as servicios_pedidos
 
 from . import ayudas
 from .factorias import (
@@ -233,6 +234,8 @@ class CrearPedidoItemFallidoTests(FlujoBase):
         self.assertNotIn('Con ítem fallido', linea)  # nunca el contenido del formulario
 
     def test_crear_pedido_no_tiene_captura_amplia(self):
+        # 07-02: la lógica vive en el servicio; la vista delgada pasaría en vacío, así que se mira también.
+        self.assertNotIn('except Exception', inspect.getsource(servicios_pedidos.crear_pedido))
         self.assertNotIn('except Exception', inspect.getsource(views.crear_pedido))
 
 

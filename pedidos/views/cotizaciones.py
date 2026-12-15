@@ -6,7 +6,6 @@ from datetime import timedelta
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db import transaction
 from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -17,7 +16,6 @@ from .. import envio_unico
 from ..forms import ClienteForm, ConversionCotizacionForm, CotizacionForm
 from ..models import Cotizacion, Producto
 from ..services import cotizaciones as servicios_cotizaciones
-from ..services import items as servicios_items
 from ..services.items import ERRORES_DE_ITEM
 from .comun import TEXTO_ITEM_FALLIDO, _avisar_formulario_vencido
 
@@ -83,18 +81,11 @@ def crear_cotizacion(request):
         if estado_envio == envio_unico.INVALIDO:
             _avisar_formulario_vencido(request)
         elif form.is_valid():
-            # La cotización y sus ítems son una sola unidad (03-03, RDA-019). Si un ítem falla, la
-            # excepción sale del bloque atomic y se revierte todo. Las causas conocidas las atiende el
-            # except (03-04); cualquier otra responde 500 con la traza en server.log.
+            # La cotización y sus ítems son una sola unidad, en el servicio (07-02, 03-03, RDA-019). Si un
+            # ítem falla, la excepción sale del bloque atomic y se revierte todo. Las causas conocidas las
+            # atiende el except (03-04); cualquier otra responde 500 con la traza en server.log.
             try:
-                with transaction.atomic():
-                    cotizacion = form.save()
-
-                    # --- Guardar Ítems (Espejo de crear_pedido) ---
-                    items_json = request.POST.get('items_json')
-                    if items_json:
-                        servicios_items.crear_items_de_cotizacion(cotizacion, items_json)
-                    # -----------------------------------------------
+                cotizacion = servicios_cotizaciones.crear_cotizacion(form, request.POST.get('items_json'))
 
                 # Redirigimos al detalle para revisar antes de "enviar"
                 envio_unico.consumir(request, token, cotizacion.pk)
@@ -130,16 +121,11 @@ def editar_cotizacion(request, pk):
     if request.method == 'POST':
         form = CotizacionForm(request.POST, instance=cotizacion)
         if form.is_valid():
-            # Borrar y recrear los ítems va junto con el guardado de la cotización (03-03, RDA-019):
-            # si algo falla, la excepción sale del bloque y quedan los ítems y el valor anteriores.
+            # Borrar y recrear los ítems va junto con el guardado de la cotización, en el servicio
+            # (07-02, 03-03, RDA-019): si algo falla, la excepción sale del bloque y quedan los ítems y el
+            # valor anteriores.
             try:
-                with transaction.atomic():
-                    cotizacion = form.save()
-
-                    items_json = request.POST.get('items_json')
-                    if items_json:
-                        cotizacion.items.all().delete()
-                        servicios_items.crear_items_de_cotizacion(cotizacion, items_json)
+                cotizacion = servicios_cotizaciones.editar_cotizacion(form, request.POST.get('items_json'))
                 return redirect('detalle_cotizacion', pk=pk)
             except ERRORES_DE_ITEM:
                 # Un ítem no se pudo guardar: el atomic ya revirtió todo y la base conserva los ítems y el

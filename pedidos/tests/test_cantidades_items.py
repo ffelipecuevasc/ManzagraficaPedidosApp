@@ -53,6 +53,9 @@ TABLA = [
     ('número -1', '-1', GUARDADO, '-1.00'),
     ('número 0', '0', GUARDADO, '0.00'),
     ('número 99999999.99', '99999999.99', GUARDADO, '99999999.99'),
+    # Depende del truncado silencioso (AUD-02-020): un valor fuera de rango se recorta al máximo de la
+    # columna porque el modo SQL (como el de producción) no es estricto; con `STRICT_TRANS_TABLES`
+    # daría error (`pruebas.md`, sección 4).
     ('número 100000000 (se recorta)', '100000000', GUARDADO, '99999999.99'),
     ('número 12345678.904', '12345678.904', GUARDADO, '12345678.90'),
     ('número NaN', 'NaN', ERROR_500, None),

@@ -10,13 +10,15 @@ de `test_fronteras_transaccionales.py` y `test_cotizaciones.py` siguen siendo el
 (RDA-029, puntos 8 y 9 abiertos; D4 de la 07-02). No se toca aquí.
 """
 import inspect
+import json
 from datetime import date
+from decimal import Decimal
 from unittest import mock
 
 from django.http import Http404
 from django.test import TestCase
 
-from pedidos.models import ItemPedido, Pago, Pedido, RegistroEvento
+from pedidos.models import Cotizacion, ItemCotizacion, ItemPedido, Pago, Pedido, RegistroEvento
 
 from .factorias import crear_cliente, crear_cotizacion, crear_producto, crear_usuario
 
@@ -171,3 +173,128 @@ class ConvertirCotizacionDirectoTests(TestCase):
     def test_no_recibe_la_peticion(self):
         parametros = inspect.signature(self.servicio.convertir_cotizacion).parameters
         self.assertNotIn('request', parametros)
+
+
+# ---------------------------------------------------------------------------
+# Crear y editar cotización (07-02, paso 12): sin evento, igual que las vistas de antes (E2)
+# ---------------------------------------------------------------------------
+def linea(producto, cantidad='1', precio=1_000, **cambios):
+    datos = {'producto_id': str(producto.pk), 'cantidad': cantidad, 'precio_unitario': precio}
+    datos.update(cambios)
+    return datos
+
+
+class CotizacionesDirectasBase(TestCase):
+    def setUp(self):
+        from pedidos.services import cotizaciones
+        self.servicio = cotizaciones
+        self.cliente = crear_cliente()
+        self.producto = crear_producto(valor_neto=10_000)
+
+    def datos(self, **campos):
+        datos = {'cliente': self.cliente.pk, 'resumen': 'Nueva', 'detalles': '<p>Detalle</p>',
+                 'valor_total': 13_000, 'validez': 15, 'fecha_emision': '2026-10-15'}
+        datos.update(campos)
+        return datos
+
+    def assertFrontera(self, funcion):
+        fuente = inspect.getsource(funcion)
+        self.assertEqual(fuente.count('transaction.atomic()'), 1)
+        self.assertNotIn('except', fuente)
+        self.assertNotIn('registrar_evento', fuente)
+        self.assertNotIn('request', inspect.signature(funcion).parameters)
+
+
+class CrearCotizacionDirectoTests(CotizacionesDirectasBase):
+    def crear(self, items=None, **campos):
+        from pedidos.forms import CotizacionForm
+        form = CotizacionForm(self.datos(**campos))
+        self.assertTrue(form.is_valid(), form.errors)
+        items_json = json.dumps(items) if items is not None else None
+        with self.captureOnCommitCallbacks(execute=True):
+            return self.servicio.crear_cotizacion(form, items_json)
+
+    def test_guarda_la_cotizacion_con_su_folio_y_la_devuelve(self):
+        cotizacion = self.crear()
+
+        self.assertEqual(Cotizacion.objects.get(), cotizacion)
+        self.assertEqual((cotizacion.cliente, cotizacion.resumen, cotizacion.valor_total, cotizacion.estado),
+                         (self.cliente, 'Nueva', 13_000, 'BORRADOR'))
+        self.assertIsNotNone(cotizacion.folio)
+
+    def test_crea_los_items_que_llegan(self):
+        cotizacion = self.crear(items=[linea(self.producto, '2.5', 4_000), linea(self.producto, '1', 3_000)])
+
+        self.assertEqual(sorted(cotizacion.items.values_list('cantidad', 'precio_unitario')),
+                         [(Decimal('1.00'), 3_000), (Decimal('2.50'), 4_000)])
+
+    def test_sin_items_no_crea_items(self):
+        self.assertEqual(self.crear(items=None).items.count(), 0)
+
+    def test_no_registra_evento(self):
+        # El inventario de eventos es cerrado (RDA-008): crear una cotización nunca dejó evento.
+        self.crear(items=[linea(self.producto)])
+
+        self.assertEqual(RegistroEvento.objects.count(), 0)
+
+    def test_un_item_que_falla_no_deja_cotizacion_ni_items(self):
+        with self.assertRaises(ValueError):
+            self.crear(items=[linea(self.producto), linea(self.producto, cantidad='abc')])
+
+        self.assertEqual((Cotizacion.objects.count(), ItemCotizacion.objects.count()), (0, 0))
+
+    def test_la_frontera_es_una_transaccion_sin_captura_ni_evento(self):
+        self.assertFrontera(self.servicio.crear_cotizacion)
+
+
+class EditarCotizacionDirectoTests(CotizacionesDirectasBase):
+    def setUp(self):
+        super().setUp()
+        self.viejo = crear_producto(valor_neto=4_000)
+        self.cotizacion = crear_cotizacion(cliente=self.cliente, valor_total=10_000, items=[
+            {'producto': self.viejo, 'cantidad': '2', 'precio_unitario': 5_000}])
+
+    def editar(self, items=None, **campos):
+        from pedidos.forms import CotizacionForm
+        form = CotizacionForm(self.datos(**campos), instance=self.cotizacion)
+        self.assertTrue(form.is_valid(), form.errors)
+        items_json = json.dumps(items) if items is not None else None
+        with self.captureOnCommitCallbacks(execute=True):
+            return self.servicio.editar_cotizacion(form, items_json)
+
+    def items_actuales(self):
+        return list(self.cotizacion.items.values_list('producto_id', 'cantidad', 'precio_unitario'))
+
+    def test_guarda_los_cambios_y_devuelve_la_cotizacion(self):
+        cotizacion = self.editar(resumen='Cambiada', valor_total=20_000)
+
+        self.cotizacion.refresh_from_db()
+        self.assertEqual((cotizacion.pk, self.cotizacion.resumen, self.cotizacion.valor_total),
+                         (self.cotizacion.pk, 'Cambiada', 20_000))
+
+    def test_sin_items_conserva_los_que_tenia(self):
+        self.editar(items=None)
+
+        self.assertEqual(self.items_actuales(), [(self.viejo.pk, Decimal('2.00'), 5_000)])
+
+    def test_con_items_reemplaza_a_todos(self):
+        self.editar(items=[linea(self.producto, '3', 4_000)])
+
+        self.assertEqual(self.items_actuales(), [(self.producto.pk, Decimal('3.00'), 4_000)])
+
+    def test_no_registra_evento(self):
+        self.editar(items=[linea(self.producto)])
+
+        self.assertEqual(RegistroEvento.objects.count(), 0)
+
+    def test_un_item_que_falla_deja_los_items_y_el_valor_anteriores(self):
+        with self.assertRaises(ValueError):
+            self.editar(items=[linea(self.producto), linea(self.producto, precio='abc')],
+                        resumen='Perdida', valor_total=99_000)
+
+        self.cotizacion.refresh_from_db()
+        self.assertEqual((self.cotizacion.resumen == 'Perdida', self.cotizacion.valor_total), (False, 10_000))
+        self.assertEqual(self.items_actuales(), [(self.viejo.pk, Decimal('2.00'), 5_000)])
+
+    def test_la_frontera_es_una_transaccion_sin_captura_ni_evento(self):
+        self.assertFrontera(self.servicio.editar_cotizacion)

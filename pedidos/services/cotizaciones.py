@@ -1,6 +1,7 @@
-"""Servicios de cotizaciones: la conversión en pedido (07-02, bloque B).
+"""Servicios de cotizaciones: crear, editar y convertir en pedido (07-02, bloques B y C).
 
-`convertir_cotizacion` es el cuerpo de la antigua vista `convertir_a_pedido`, sin cambios de fondo. Todo
+`crear_cotizacion` y `editar_cotizacion` son el guardado de la cotización con sus ítems, en un solo
+bloque y sin evento, como las vistas de antes. `convertir_cotizacion` es el cuerpo de la antigua vista `convertir_a_pedido`, sin cambios de fondo. Todo
 va en una sola transacción (03-03, AUD-02-005, RDA-019): el pedido, sus ítems, el pago, el estado
 financiero y el cierre de la cotización se confirman juntos o no queda nada. La cotización se bloquea
 mientras se convierte, y una ya aceptada no crea nada.
@@ -21,6 +22,7 @@ from django.utils import timezone
 from ..eventos import registrar_evento
 from ..forms import ConversionCotizacionForm
 from ..models import Cotizacion, ItemPedido, Pago, Pedido
+from . import items as servicios_items
 from .pagos import actualizar_estado_pago_pedido
 
 CONVERTIDA = 'convertida'
@@ -35,6 +37,41 @@ class ResultadoConversion:
     cotizacion: Cotizacion
     pedido: Pedido | None = None
     form: Any = None
+
+
+def crear_cotizacion(form, items_json):
+    """Guarda una cotización nueva con sus ítems. Devuelve la cotización.
+
+    `form` es un `CotizacionForm` ya validado; `items_json` es el texto del navegador, tal cual. No deja
+    evento (el inventario de eventos es cerrado, RDA-008). La cotización y sus ítems son una sola unidad
+    (03-03, RDA-019): si un ítem falla, la excepción sale del bloque y se revierte todo; la vista atiende
+    las causas conocidas (03-04) y cualquier otra responde 500 con la traza en server.log.
+    """
+    with transaction.atomic():
+        cotizacion = form.save()
+
+        # --- Guardar Ítems (Espejo de crear_pedido) ---
+        if items_json:
+            servicios_items.crear_items_de_cotizacion(cotizacion, items_json)
+        # -----------------------------------------------
+    return cotizacion
+
+
+def editar_cotizacion(form, items_json):
+    """Guarda los cambios de una cotización y reemplaza sus ítems si llegan. Devuelve la cotización.
+
+    `form` es un `CotizacionForm` ya validado, con la cotización como instancia. Borrar y recrear los
+    ítems va junto con el guardado (03-03, RDA-019): si algo falla, la excepción sale del bloque y
+    quedan los ítems y el valor anteriores. No deja evento. El rechazo de una cotización `ACEPTADA` lo
+    hace la vista, antes del formulario.
+    """
+    with transaction.atomic():
+        cotizacion = form.save()
+
+        if items_json:
+            cotizacion.items.all().delete()
+            servicios_items.crear_items_de_cotizacion(cotizacion, items_json)
+    return cotizacion
 
 
 def convertir_cotizacion(pk, usuario, datos, metodo_pago):

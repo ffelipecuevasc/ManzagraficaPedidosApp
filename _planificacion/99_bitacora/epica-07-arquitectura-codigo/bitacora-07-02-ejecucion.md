@@ -260,9 +260,120 @@ Código y pruebas:
 
 Documentos: esta bitácora, la iteración (estado y nota en E4) y el registro.
 
+## Pendiente tras C1
+
+(Superado por C2: ver abajo.) Pasos 11 y 12 y cierre del bloque C; luego bloques D, E y F.
+
+---
+
+# Pasada 2 · tramo C2: pedidos y cotizaciones (pasos 11 a 13) — bloque C completo
+
+- **Fecha:** 2026-12-15 (noche)
+- **Base:** `main`, commit `467bca4` (el tramo C1), árbol limpio [verificado con `git status --short`]. `git log --oneline 467bca4..HEAD -- pedidos/ PedidosApp/`: **vacío**, sin deriva.
+- **Estado al cerrar:** `En ejecución (pasada 2, tramo C2: bloque C completo)`. Sin commit, etiqueta ni despliegue. Solo `pedidos/` (código y pruebas): sin migraciones, plantillas, `index.js`, `forms.py` ni `requirements.txt`. Sin Playwright, docker ni `mysql`. No se tocó el paso 14, el bloque F, `float(`, `int(` ni AUD-02-014.
+
+## Paso 11 · Pedidos
+
+Orden: `crear_pedido`, `editar_pedido`, `eliminar_pedido`, `duplicar_pedido`, `cambiar_estado_pedido`. Pruebas directas **rojas primero**, servicio, verdes, vista delgada.
+
+**Salida roja** [verificado, `lb/rojo_servicios_pedidos.txt`]: `test_servicios_pedidos.py`, `Ran 41 tests`, `FAILED (errors=41)`, las 41 con `ImportError: cannot import name 'pedidos' from 'pedidos.services'`. **Verde** [`lb/verde_servicios_pedidos.txt`]: `Ran 41 tests`, `OK`.
+
+| Servicio | Firma | Dentro del bloque (en orden) | Evento |
+| :------- | :---- | :--------------------------- | :----- |
+| `crear_pedido` | `(form, usuario, items_json, metodo_pago)` → pedido | `form.save(commit=False)`, autor y `PENDIENTE`, `save()`, ítems si llegan, abono: `Pago.create` y estado de pago | `pedido_creado`, al final |
+| `editar_pedido` | `(form, usuario, items_json)` → pedido | `form.save()`, si llegan ítems: borrado y recreación, estado de pago | `pedido_modificado`, al final |
+| `eliminar_pedido` | `(pk, usuario, pagos_vistos, confirmacion)` → `ResultadoEliminacionPedido` | `get_object_or_404(pedido_con_pagos())`, comparaciones, `delete()` | `pedido_eliminado`, solo si borra |
+| `duplicar_pedido` | `(original, fecha_entrega, usuario)` → pedido nuevo | `Pedido.create`, `ItemPedido.bulk_create` | `pedido_duplicado`, al final |
+| `cambiar_estado_pedido` | `(pedido, nuevo_estado, usuario)` → `bool` | **sin `atomic`**, como hoy: `save()` | `pedido_estado_cambiado`, **fuera** de toda transacción y solo si cambia |
+
+- `selectors/pedidos.py::pedido_con_pagos()` (21 líneas) devuelve el queryset anotado con `cantidad_pagos` y `total_pagos`; lo usan **el servicio** (POST, dentro del bloque) **y la vista** (GET). El servicio importa de `selectors.pedidos`, que la tabla de D7 permite.
+- `ResultadoEliminacionPedido(estado, pedido)` con `ELIMINADO`, `CAMBIO` y `CONFIRMACION`; los valores `'cambio'` y `'confirmacion'` son los mismos que la plantilla ya leía en `error`.
+- **En la vista quedan:** `envio_unico` (estado, consumir, emitir), los mensajes, los redirects, `_abono_devuelto` (antes del bloque), `_avisar_si_se_pierde_la_imagen`, el formulario nuevo tras `ERRORES_DE_ITEM`, el armado de ítems para el JavaScript y la lectura de `metodo_pago` con su valor por defecto `'EFECTIVO'`. La captura `except ERRORES_DE_ITEM` sigue **fuera** del servicio.
+- `views/pedidos.py`: 422 → **307 líneas**; ya no importa `transaction`, `registrar_evento`, `Pago`, `ItemPedido`, `timezone`, `Sum`, `Value`, `Coalesce` ni `actualizar_estado_pago_pedido`.
+
+## Paso 12 · Cotizaciones
+
+`crear_cotizacion(form, items_json)` y `editar_cotizacion(form, items_json)` en `services/cotizaciones.py`, **sin evento** (E2), un `atomic` cada una. **Rojo** [`lb/rojo_servicios_cotizaciones_c2.txt`]: 12 pruebas nuevas en `test_servicios_cotizaciones.py`, `FAILED (errors=12)` (`AttributeError`: sin `crear_cotizacion` ni `editar_cotizacion`). **Verde** [`lb/verde_servicios_cotizaciones_c2.txt`]: el archivo completo, `Ran 27 tests`, `OK` (15 de la conversión + 12). El rechazo de una cotización `ACEPTADA` (`editar_cotizacion`) **sigue en la vista**, antes del formulario y fuera del bloque. `views/cotizaciones.py`: 254 → **240 líneas**; ya no importa `transaction`.
+
+## Reapuntados y guardias [verificado]
+
+| Sitio | Cambio |
+| :---- | :----- |
+| `test_envio_unico.py:245` | `mock.patch.object(views.pedidos, 'registrar_evento')` → `servicios_pedidos` (y se quita el import de `views`, que ya no se usaba) |
+| `test_fronteras_transaccionales.py:130` (`falla_al_final`) | `views.pedidos` → `servicios_pedidos` |
+| `test_fronteras_transaccionales.py:156, 195, 239` (lectura de texto) | ahora el **servicio** (`transaction.atomic()` presente, sin `except Exception`) **y la vista** (sin `transaction.atomic()`, sin `except Exception`) |
+| `test_pedidos.py:236` | el `assertNotIn('except Exception')` mira el servicio **y** la vista (sobre la vista sola habría pasado en vacío) |
+| `test_duplicar_items.py:189` | el servicio tiene **1** `transaction.atomic()` y la vista **0** |
+
+El encargo decía `falla_al_final` en `:195` y `:239`; en esos sitios hay **lecturas de texto**, no `falla_al_final`, y se trataron como tales (la tabla de la iteración y el código coinciden con esto).
+
+`test_capas.py` (ahora 16 pruebas): `FRONTERAS` suma los cinco servicios de pedidos y los dos de cotizaciones (`cambiar_estado_pedido`: **0 `atomic`**, evento `'fuera'`; `crear` y `editar_cotizacion`: 1 `atomic` y **ningún** evento); `VISTAS_MOVIDAS` suma las cinco vistas de pedidos y `crear_cotizacion` y `editar_cotizacion`; **guardia 7 completa** (`VistasDeEscrituraTests`): ninguno de `views/pedidos.py`, `views/cotizaciones.py` ni `views/pagos.py` importa `transaction` ni `registrar_evento`, ni contiene un `with transaction.atomic()` ni una llamada a `registrar_evento` (sobre `ast` del módulo entero).
+
+`test_cantidades_items.py`: la fila `número 100000000 (se recorta)` lleva el comentario `# Depende del truncado silencioso (AUD-02-020)`. **Para el desarrollador:** `pruebas.md`, sección 4, afirma que «hoy **ninguna prueba depende** del truncado» (medición de la 06-05); esta prueba, desde C1, **sí** depende de él en esa fila, así que la frase quedó desactualizada. No se editó `pruebas.md` (no estaba en el alcance); se anota aquí como propuesta.
+
+## Mutaciones [verificado]
+
+Sobre copias (`lb/copias/`); al deshacer, `diff` sin salida y `grep MUTACION` = 0 en los cuatro archivos.
+
+| # | Mutación temporal | Resultado |
+| :- | :---------------- | :-------- |
+| M1 | `crear_pedido`: `registrar_evento` fuera del `with` | Rojo: `test_un_fallo_al_final_no_deja_nada_a_medias` (directa) y la guardia de frontera `pedidos.crear_pedido` |
+| M3 | `try/except Exception` en `services/pedidos.py` | Rojo: `test_ningun_servicio_captura_excepciones_amplias` |
+| M4 | parámetro `request=None` en `cambiar_estado_pedido` | Rojo: `test_ningun_servicio_recibe_la_peticion` |
+| M5 | `.update(...)` dentro de `selectors/pedidos.py` | Rojo: `test_ningun_selector_escribe` |
+| M2 | `transaction.atomic()` reintroducido en la vista `cambiar_estado_pedido` | Rojo en 2: `VistasMovidasTests` y `VistasDeEscrituraTests` |
+| M8 | `from . import pedidos` en `services/cotizaciones.py` | **Verde la primera vez: la guardia tenía un hueco** (ver abajo); rojo tras corregirla |
+
+Primera corrida (M1, M3, M4, M5, M2 y M8 juntas): `Ran 26 tests`, `FAILED (failures=7)`; M8 no estaba entre los fallos.
+
+## Hallazgo: la guardia de dependencias no veía `from . import x`
+
+La guardia «los servicios importan solo los hermanos permitidos» (escrita en la pasada 1) miraba `ImportFrom.module`; para `from . import items as servicios_items` el `module` es vacío y el hermano está en los **nombres**, así que cualquier importación con esa forma, **la que usa el propio código**, pasaba sin revisión. La mutación M8 lo mostró. Se corrigió con `hermanos_importados()` (cuenta el módulo o, si falta, los nombres) y se aplicó también a los selectores; sin mutación: `Ran 16 tests`, `OK`; con M8: `FAILED (failures=1)` en `cotizaciones.py`. Ningún módulo actual viola la tabla (la suite completa pasa).
+
+## Paso 13 · Cierre del bloque C [verificado]
+
+| Comparación contra la línea base de la pasada 1 | Resultado |
+| :---------------------------------------------- | :-------- |
+| Suite completa | **994 pruebas** (940 + 41 pedidos + 12 cotizaciones + 1 guardia), **`OK`, 2 omitidas**, 1.417,7 s |
+| `check` / `makemigrations --check --dry-run` | sin problemas / `No changes detected` |
+| Rutas (patrón, nombre, función y módulo) | **idénticas** (`diff` sin salida) |
+| Consultas por operación, eventos y contexto de las 6 lecturas | **idénticos** (`diff` de `linea_base_antes.json` y `linea_base_c2.json` sin salida): las 16 operaciones, incluidas las de pedidos (12, 16, 14, 4, 8, 8 y 8 consultas) y las de cotizaciones |
+| Tabla de la cantidad (37 entradas × 4 puertas) | **idéntica** (`diff` de `cantidades_antes.json` y `cantidades_c2.json` sin salida), y `test_cantidades_items.py` en verde |
+| Tamaños (`wc -l`) | `services/pedidos.py` 187, `services/cotizaciones.py` 138, `services/items.py` 54, `services/pagos.py` 85, `selectors/pedidos.py` 21; `views/pedidos.py` 307, `views/cotizaciones.py` 240, `views/pagos.py` 142; ningún módulo sobre 450 |
+| Diff de cuerpos (`comparar_bloques.py`, sin sangría ni comentarios) | Solo nombres (`request.user` → `usuario`, `vistos` → `pagos_vistos`, `metodo_seleccionado` → `metodo_pago`, `con_pagos` → `pedido_con_pagos()`) y **dos cambios de forma de control**: `eliminar_pedido` (`if/elif/else` → salidas anticipadas) y `cambiar_estado_pedido` (condición invertida con salida anticipada); mismas escrituras, mismo orden |
+
+### `importtime`: señal de ruido, no de código [verificado, con una reserva]
+
+| Medición | `pedidos.views` (acumulado) |
+| :------- | :------------------------- |
+| Línea base de la pasada 1 (equipo en reposo) | 24,7 / 19,2 / 20,1 ms (mediana **20,1**) |
+| Cierre de C1 (en reposo) | 21,1 / 20,9 / 23,6 ms (mediana **21,1**) |
+| Cierre de C2, justo después de crear los módulos (equipo ocupado) | 25,8 / 26,2 / 34,1 ms; luego, con más corridas, 40 a 88 ms |
+| Cierre de C2, **tras la suite** (5 corridas) | 31,8 / 26,7 / 35,3 / 29,3 / 29,8 ms (mediana **29,8**) |
+
+El equipo estaba claramente más lento: en la misma corrida, módulos que **no cambié** se midieron 1,4 a 1,8 veces más lentos que en C1 (`pedidos.forms` 7,3 → 11,0 ms; `pedidos.views.panel` 10,3 → 13,2; `pedidos.views.clientes` 1,4 → 2,5; `pedidos.views.estadisticas` 0,8 → 1,4). La razón `pedidos.views` / `pedidos.forms` es la misma en C1 (21,1 / 7,3 = 2,9) y ahora (31,8 / 11,0 = 2,9). **Lo que sí aportan los módulos nuevos** (corrida en reposo de C1 y la última): `pedidos.services` acumulado ≈ 0,4 a 0,5 ms; `services.items` 0,4 a 0,5; `services.pagos` 0,35 a 0,4; `services.cotizaciones` 2,1 a 3,6 (incluye `pagos` e `items`); `services.pedidos` 1,4 a 2,7; `selectors.pedidos` 0,9 a 2,2 (incluye el paquete). Suma de los tres paquetes nuevos (con lo que cada uno arrastra de `forms` y `models`, que `pedidos.views` ya cargaba), del orden de **5 a 9 ms** según el estado del equipo [derivado de esas cifras, no medido como un total]. **Reserva:** no hice la comparación A/B sobre el mismo estado del equipo (necesitaría el código de la pasada anterior en otra carpeta, y esa copia no tendría el `.env`, que no se lee); la razón entre módulos es evidencia, no prueba. La medida que vale es la del servidor, antes y después, en la misma consola (D10).
+
+## Qué no coincidió con la iteración
+
+1. **Paso 12 sin «guardia 6» propia para `eliminar_pedido`:** quedó cubierta por la tabla `FRONTERAS` (un `atomic`, evento dentro) y la prueba `test_recuento_y_borrado_ocurren_dentro_del_mismo_atomic` de `test_eliminar_pedido.py`, que sigue en verde sin edición (el servicio agrega exactamente un `atomic`, como la vista de antes).
+2. **La guardia de dependencias tenía un hueco** (arriba). Es un defecto mío de la pasada 1; no afectó al comportamiento, solo a la vigilancia.
+3. **El encargo ubicaba `falla_al_final` en `:195` y `:239`;** son lecturas de texto. Se hicieron igual como lecturas de texto.
+4. **`servicios_items` ya no se usa en las vistas:** tras mover los dos bucles, `views/pedidos.py` y `views/cotizaciones.py` solo importan `ERRORES_DE_ITEM` de `services/items`.
+5. **`importtime` ruidoso** (arriba).
+6. **`pruebas.md`, sección 4, queda desactualizada** por el comentario de truncado (propuesta al desarrollador).
+7. **Mutaciones pendientes del paso 19:** M6 (`lista_pagos` con `registrar_evento`) sigue sin hacerse por lo dicho en C1; M7 (conversión) y M9 (pagos) ya se hicieron en la pasada 1 y en C1.
+
+## Archivos tocados (pasada 2, C2)
+
+Código y pruebas:
+- `pedidos/services/pedidos.py`, `pedidos/selectors/pedidos.py` (nuevos); `pedidos/services/cotizaciones.py`
+- `pedidos/views/pedidos.py`, `pedidos/views/cotizaciones.py`
+- `pedidos/tests/test_servicios_pedidos.py` (nuevo); `test_servicios_cotizaciones.py`, `test_capas.py`, `test_cantidades_items.py`, `test_envio_unico.py`, `test_pedidos.py`, `test_duplicar_items.py`, `test_fronteras_transaccionales.py`
+
+Documentos: esta bitácora, la iteración (estado) y el registro.
+
 ## Pendiente (pasadas siguientes)
 
-- Paso 11 (pedidos), paso 12 (cotizaciones), cierre del bloque C (13).
-- Bloque D (14 a 17): lecturas y lista de respaldos.
+- Bloque D (14 a 17): `con_saldos` a `selectors/pedidos.py` y eliminar `consultas.py`; selectores de lectura; lista de respaldos.
 - Bloque E (18 a 21) y bloque F (22 a 25).
-- Propuesta al registro: actualizar el docstring de `ConversionCotizacionForm` cuando se toque `forms.py`.
+- Propuestas al desarrollador (no hechas): actualizar el docstring de `ConversionCotizacionForm` (`forms.py`) y la frase de `pruebas.md`, sección 4, sobre el truncado.

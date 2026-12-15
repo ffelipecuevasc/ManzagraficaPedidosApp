@@ -9,8 +9,9 @@ from unittest import mock
 
 from django.test import TestCase, override_settings
 
-from pedidos import envio_unico, views
+from pedidos import envio_unico
 from pedidos.models import Cotizacion, ItemPedido, Pago, Pedido
+from pedidos.services import pedidos as servicios_pedidos
 
 from . import ayudas, factorias
 
@@ -242,7 +243,8 @@ class TokenNoSeGastaSiNoSeGuardaTests(EnvioBase):
         self.assertTrue(token)
         datos = self.datos_pedido(token_envio=token)
 
-        with mock.patch.object(views.pedidos, 'registrar_evento', side_effect=RuntimeError('falla de prueba')), \
+        # 07-02: el evento lo escribe el servicio de pedidos; la vista ya no importa `registrar_evento`.
+        with mock.patch.object(servicios_pedidos, 'registrar_evento', side_effect=RuntimeError('falla de prueba')), \
                 self.assertLogs('django.request', 'ERROR'):
             roto = self.client.post('/pedidos/nuevo/', datos)
         self.assertEqual(roto.status_code, 500)

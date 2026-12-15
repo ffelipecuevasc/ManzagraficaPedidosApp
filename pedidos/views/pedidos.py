@@ -6,21 +6,17 @@ from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db import transaction
-from django.db.models import Count, Q, Sum, Value
-from django.db.models.functions import Coalesce
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils import timezone
 from django.views.decorators.http import require_POST, require_http_methods
 
 from .. import envio_unico
 from ..consultas import con_saldos
-from ..eventos import registrar_evento
 from ..forms import ClienteForm, PedidoEdicionForm, PedidoForm, ReabrirPedidoForm
-from ..models import Cliente, ItemPedido, Pago, Pedido, Producto
-from ..services import items as servicios_items
+from ..models import Cliente, Pedido, Producto
+from ..selectors.pedidos import pedido_con_pagos
+from ..services import pedidos as servicios_pedidos
 from ..services.items import ERRORES_DE_ITEM
-from ..services.pagos import actualizar_estado_pago_pedido
 from .comun import TEXTO_ITEM_FALLIDO, _avisar_formulario_vencido
 
 # Nombre fijo (D2 de la 07-01): la línea de producción sigue diciendo registrador=pedidos.views.
@@ -76,55 +72,12 @@ def crear_pedido(request):
             _avisar_formulario_vencido(request)
         elif form.is_valid():
             try:
-                with transaction.atomic():
-                    # 1. Guardar el Pedido (Padre) - REGLA DE ORO: Legacy en 0
-                    pedido = form.save(commit=False)
-                    pedido.creado_por = request.user
-
-                    # Calculamos el estado de pago inicial (PENDIENTE por defecto)
-                    # Como el abono va a la tabla Pago, el pedido nace "debiendo el 100%" técnicamente
-                    # hasta que consultemos la tabla Pago, pero por ahora lo dejamos limpio.
-                    pedido.estado_pago = 'PENDIENTE'
-
-                    pedido.save()
-
-                    # 2. Procesar los Ítems (Hijos)
-                    # Si un ítem falla, la excepción sale del bloque atomic: se revierte todo (pedido, ítems
-                    # y pago) (03-02, RDA-019). Las causas conocidas las atiende el except de más abajo
-                    # (03-04); cualquier otra excepción responde 500 con la traza en server.log.
-                    items_json = request.POST.get('items_json')
-                    if items_json:
-                        servicios_items.crear_items_de_pedido(pedido, items_json)
-
-                    # 3. Lógica de Pago (CORREGIDA: Variable segura y flujo directo)
-                    # Extraemos el valor del formulario de manera segura
-                    abono_inicial = form.cleaned_data.get('abono_inicial')
-
-                    # Si el usuario ingresó un monto, creamos el registro en la tabla Pago
-                    if abono_inicial and abono_inicial > 0:
-                        # Capturar el metodo desde el HTML
-                        metodo_seleccionado = request.POST.get('metodo_pago', 'EFECTIVO')
-
-                        # Crear el registro de Pago (Aquí vive el dato real)
-                        Pago.objects.create(
-                            pedido=pedido,
-                            monto=abono_inicial,
-                            metodo=metodo_seleccionado,
-                            fecha=timezone.now(),
-                            registrado_por=request.user,
-                            nota='Abono inicial al crear pedido'
-                        )
-
-                        # El estado financiero sigue al pago, dentro de la misma transacción (03-03, R10).
-                        actualizar_estado_pago_pedido(pedido)
-
-                        # OJO: NO actualizamos pedido.valor_abonado.
-                        # Se mantiene en 0 como solicitaste.
-
-                    # Evento de auditoría (01-04): se escribe cuando la transacción se confirma.
-                    con_abono = ' con abono inicial' if abono_inicial and abono_inicial > 0 else ''
-                    registrar_evento('pedido_creado', request.user, 'pedido', pedido.pk,
-                                     f'Pedido #{pedido.pk} creado{con_abono}')
+                # El pedido, sus ítems, el abono, el estado financiero y el evento los escribe el servicio
+                # en una sola transacción (07-02). Si un ítem falla, la excepción sale del servicio con todo
+                # revertido y la atiende el except de más abajo (03-04); cualquier otra excepción responde
+                # 500 con la traza en server.log. El método del abono lo lee la vista, con su valor por defecto.
+                pedido = servicios_pedidos.crear_pedido(
+                    form, request.user, request.POST.get('items_json'), request.POST.get('metodo_pago', 'EFECTIVO'))
 
                 envio_unico.consumir(request, token, pedido.pk)
                 return redirect('detalle_pedido', pk=pedido.pk)
@@ -178,22 +131,11 @@ def editar_pedido(request, pk):
             messages.error(request, TEXTO_ABONO_AL_EDITAR)
         elif form.is_valid():
             # El pedido, el borrado y la recreación de ítems y el estado financiero son una sola
-            # unidad (03-03, RDA-019). Si algo falla, la excepción sale del bloque atomic: quedan los
-            # ítems y el valor anteriores y no se escribe el evento. Las causas conocidas de un ítem
-            # fallido las atiende el except (03-04); cualquier otra responde 500 con la traza.
+            # unidad, en el servicio (07-02, 03-03, RDA-019). Si algo falla, la excepción sale del bloque:
+            # quedan los ítems y el valor anteriores y no se escribe el evento. Las causas conocidas de un
+            # ítem fallido las atiende el except (03-04); cualquier otra responde 500 con la traza.
             try:
-                with transaction.atomic():
-                    pedido = form.save()
-
-                    items_json = request.POST.get('items_json')
-                    if items_json:
-                        pedido.items.all().delete()  # Borrón
-                        servicios_items.crear_items_de_pedido(pedido, items_json)
-
-                    # El valor de venta pudo cambiar (R11).
-                    actualizar_estado_pago_pedido(pedido)
-                    registrar_evento('pedido_modificado', request.user, 'pedido', pedido.pk,
-                                     f'Pedido #{pedido.pk} modificado')
+                pedido = servicios_pedidos.editar_pedido(form, request.user, request.POST.get('items_json'))
                 # Redirigir al detalle del pedido editado
                 return redirect('detalle_pedido', pk=pedido.pk)
             except ERRORES_DE_ITEM:
@@ -235,36 +177,18 @@ def editar_pedido(request, pk):
 @login_required
 def eliminar_pedido(request, pk):
     # 04-10: con pagos, se informa cuántos y cuánto suman y se exige escribir ELIMINAR.
-    # El agregado va en la misma consulta del pedido (sin consulta adicional).
-    con_pagos = Pedido.objects.annotate(
-        cantidad_pagos=Count('pagos'),
-        total_pagos=Coalesce(Sum('pagos__monto'), Value(0)),
-    )
+    # El agregado va en la misma consulta del pedido (sin consulta adicional): `pedido_con_pagos`, 07-02.
     error = None
     if request.method == 'POST':
-        vistos = request.POST.get('pagos_vistos')
-        confirmacion = request.POST.get('confirmacion', '').strip()
-        with transaction.atomic():
-            # Recuento, comprobación y borrado en el mismo atomic (regla 8.3).
-            pedido = get_object_or_404(con_pagos, pk=pk)
-            cantidad = pedido.cantidad_pagos
-            if (vistos is not None or cantidad > 0) and vistos != str(cantidad):
-                error = 'cambio'
-            elif cantidad > 0 and confirmacion != 'ELIMINAR':
-                error = 'confirmacion'
-            else:
-                pedido.delete()
-                if cantidad:
-                    detalle = f'con {cantidad} pago' + ('s' if cantidad != 1 else '')
-                else:
-                    detalle = 'sin pagos'
-                # Solo la cantidad, nunca el monto (models.py, RegistroEvento).
-                registrar_evento('pedido_eliminado', request.user, 'pedido', pk,
-                                 f'Pedido #{pk} eliminado, {detalle}')
-        if error is None:
+        # Recuento, comprobación y borrado, en el mismo atomic del servicio (regla 8.3).
+        resultado = servicios_pedidos.eliminar_pedido(
+            pk, request.user, request.POST.get('pagos_vistos'), request.POST.get('confirmacion', ''))
+        if resultado.estado == servicios_pedidos.ELIMINADO:
             return redirect('lista_pedidos')
+        error = resultado.estado  # 'cambio' o 'confirmacion': la pantalla se vuelve a pintar
+        pedido = resultado.pedido
     else:
-        pedido = get_object_or_404(con_pagos, pk=pk)
+        pedido = get_object_or_404(pedido_con_pagos(), pk=pk)
     return render(request, 'pedidos/pedido_confirm_delete.html', {'pedido': pedido, 'error': error})
 
 
@@ -280,16 +204,8 @@ def detalle_pedido(request, pk):
 def cambiar_estado_pedido(request, pk, nuevo_estado):
     pedido = get_object_or_404(Pedido, pk=pk)
 
-    # Validar que el nuevo estado sea una opción válida
-    opciones_validas = [opcion[0] for opcion in Pedido.ESTADO_CHOICES]
-
-    if nuevo_estado in opciones_validas:
-        estado_anterior = pedido.estado
-        pedido.estado = nuevo_estado
-        pedido.save()
-        if estado_anterior != nuevo_estado:
-            registrar_evento('pedido_estado_cambiado', request.user, 'pedido', pedido.pk,
-                             f'Pedido #{pedido.pk}: {estado_anterior} -> {nuevo_estado}')
+    # Un estado inexistente no cambia nada; la regla y el evento viven en el servicio (07-02).
+    servicios_pedidos.cambiar_estado_pedido(pedido, nuevo_estado, request.user)
 
     return redirect('detalle_pedido', pk=pk)
 
@@ -383,26 +299,9 @@ def duplicar_pedido(request, pk):
     form = ReabrirPedidoForm(request.POST if request.method == 'POST' else None)
 
     if request.method == 'POST' and form.is_valid():
-        # Pedido e ítems en una sola transacción (regla 8.3): si falla la copia, no queda nada.
-        # El evento usa on_commit, así que tampoco queda evento.
-        with transaction.atomic():
-            nuevo_pedido = Pedido.objects.create(
-                cliente=original.cliente,
-                resumen_pedido=original.resumen_pedido,
-                detalles_pedido=original.detalles_pedido,
-                valor_venta=original.valor_venta,
-                estado='PENDIENTE',
-                fecha_entrega=form.cleaned_data['fecha_entrega'],
-                imagen_referencia=original.imagen_referencia,  # misma ruta, sin copiar el archivo
-                creado_por=request.user,
-            )
-            ItemPedido.objects.bulk_create([
-                ItemPedido(pedido=nuevo_pedido, producto_id=item.producto_id,
-                           cantidad=item.cantidad, precio_unitario=item.precio_unitario)
-                for item in original.items.all()
-            ])
-            registrar_evento('pedido_duplicado', request.user, 'pedido', nuevo_pedido.pk,
-                             f'Pedido #{nuevo_pedido.pk} duplicado desde el pedido #{original.pk}')
+        # Pedido e ítems en una sola transacción, en el servicio (regla 8.3, 07-02): si falla la copia,
+        # no queda nada; el evento usa on_commit, así que tampoco queda evento.
+        nuevo_pedido = servicios_pedidos.duplicar_pedido(original, form.cleaned_data['fecha_entrega'], request.user)
         return redirect('detalle_pedido', pk=nuevo_pedido.pk)
 
     return render(request, 'pedidos/pedido_duplicar.html', {'pedido': original, 'form': form})

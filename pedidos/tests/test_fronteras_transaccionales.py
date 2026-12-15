@@ -22,6 +22,7 @@ from pedidos import views
 from pedidos.models import Cotizacion, ItemCotizacion, ItemPedido, Pago, Pedido, RegistroEvento
 from pedidos.services import cotizaciones as servicios_cotizaciones
 from pedidos.services import pagos as servicios_pagos
+from pedidos.services import pedidos as servicios_pedidos
 
 from . import ayudas
 from .factorias import (
@@ -129,7 +130,7 @@ class EditarPedidoItemFallidoTests(CasosDeItemFallido, FronteraBase):
     def test_un_fallo_al_final_revierte_los_items_nuevos(self):
         items_json = ayudas.items_json((self.producto, '3', 4_000))
 
-        with self.falla_al_final(views.pedidos), self.assertLogs('django.request', 'ERROR'):
+        with self.falla_al_final(servicios_pedidos), self.assertLogs('django.request', 'ERROR'):
             respuesta = self.ejecutar('post', self.ruta, self.datos(items_json))
 
         self.assertEqual(respuesta.status_code, 500)
@@ -155,9 +156,14 @@ class EditarPedidoItemFallidoTests(CasosDeItemFallido, FronteraBase):
         self.assertContains(respuesta, 'Editar Pedido')
 
     def test_la_vista_no_captura_amplio_y_abre_su_transaccion(self):
-        fuente = inspect.getsource(views.editar_pedido)
+        # 07-02: la transacción pasó al servicio; la vista delgada ya no la abre (y su `assertNotIn`
+        # solo pasaría en vacío): se comprueban las dos.
+        fuente = inspect.getsource(servicios_pedidos.editar_pedido)
         self.assertNotIn('except Exception', fuente)
         self.assertIn('transaction.atomic()', fuente)
+        fuente_vista = inspect.getsource(views.editar_pedido)
+        self.assertNotIn('except Exception', fuente_vista)
+        self.assertNotIn('transaction.atomic()', fuente_vista)
 
 
 @override_settings(DEBUG=False)
@@ -194,9 +200,12 @@ class CrearCotizacionItemFallidoTests(CasosDeItemFallido, FronteraBase):
         self.assertUnaLineaConTraza(capturado, '/cotizaciones/nueva/')
 
     def test_la_vista_no_captura_amplio_y_abre_su_transaccion(self):
-        fuente = inspect.getsource(views.crear_cotizacion)
+        fuente = inspect.getsource(servicios_cotizaciones.crear_cotizacion)
         self.assertNotIn('except Exception', fuente)
         self.assertIn('transaction.atomic()', fuente)
+        fuente_vista = inspect.getsource(views.crear_cotizacion)
+        self.assertNotIn('except Exception', fuente_vista)
+        self.assertNotIn('transaction.atomic()', fuente_vista)
 
 
 @override_settings(DEBUG=False)
@@ -238,9 +247,12 @@ class EditarCotizacionItemFallidoTests(CasosDeItemFallido, FronteraBase):
         self.assertUnaLineaConTraza(capturado, self.ruta)
 
     def test_la_vista_no_captura_amplio_y_abre_su_transaccion(self):
-        fuente = inspect.getsource(views.editar_cotizacion)
+        fuente = inspect.getsource(servicios_cotizaciones.editar_cotizacion)
         self.assertNotIn('except Exception', fuente)
         self.assertIn('transaction.atomic()', fuente)
+        fuente_vista = inspect.getsource(views.editar_cotizacion)
+        self.assertNotIn('except Exception', fuente_vista)
+        self.assertNotIn('transaction.atomic()', fuente_vista)
 
 
 # ---------------------------------------------------------------------------
