@@ -1,10 +1,10 @@
 # Épica 07 · Arquitectura del código
 
-- **Estado:** Pendiente
+- **Estado:** ~~Pendiente~~ **En curso (2026-12-15): 07-01 `Terminada`** (desplegada como `v7.1-vistas-modulos`, con una salvedad: `importtime` de `pedidos.views` en producción, 56,1 ms en una corrida, sobre los 50 ms de las medidas locales); 07-02, 07-03 y 07-04 `Pendientes`
 - **Fase del plan:** 6, subfases 6.4 a 6.6 (`plan-de-trabajo.md`, «FASE 6»), separada el 2026-10-27 (anexo del plan, RDA-014)
 - **Objetivo:** que el código sea fácil de navegar, de probar y de cambiar: vistas delgadas por dominio que delegan en servicios (escritura) y selectores (lectura), aplicando los principios SOLID de forma práctica y sin capas que no aporten (RDA-015).
 - **Precondición:** Épicas 01, 02 y 03 completas. Se ejecuta después de la Épica 06 y **antes** de las épicas que agregan funciones (08 a 12), para que lo nuevo nazca en la estructura nueva y no dentro de `views.py`.
-- **Última revisión:** 2026-12-07 (07-01 redactada: tope de 450 líneas, lista de dominios corregida y 37 parches). Antes, el mismo día (cifras de tamaño medidas de nuevo en `main`, commit `df3fa5f`). Antes, 2026-10-27 (creada a partir de la antigua Épica 06).
+- **Última revisión:** 2026-12-15 (07-01 `Terminada`, desplegada como `v7.1-vistas-modulos`, por instrucción expresa del desarrollador; [bitácora de despliegue](../../99_bitacora/epica-07-arquitectura-codigo/bitacora-07-01-despliegue.md)). Antes, 2026-12-07 (07-01 redactada: tope de 450 líneas, lista de dominios corregida y 37 parches). Antes, el mismo día (cifras de tamaño medidas de nuevo en `main`, commit `df3fa5f`). Antes, 2026-10-27 (creada a partir de la antigua Épica 06).
 
 ## Por qué esta épica (contexto para quien llega)
 
@@ -59,7 +59,7 @@
 
 ## Criterio de término
 
-- `pedidos/views.py` ya no existe como archivo único; ~~cada módulo de `pedidos/views/` tiene menos de 400 líneas~~ **ningún módulo de `pedidos/views/` supera 450 líneas (`wc -l`), tope propuesto el 2026-12-07 (D3 de la 07-01) y confirmado con la medición real del módulo de pedidos en la ejecución; pedidos queda en un solo módulo**.
+- `pedidos/views.py` ya no existe como archivo único; ~~cada módulo de `pedidos/views/` tiene menos de 400 líneas~~ **ningún módulo de `pedidos/views/` supera 450 líneas (`wc -l`), tope propuesto el 2026-12-07 (D3 de la 07-01) y confirmado con la medición real del módulo de pedidos en la ejecución; pedidos queda en un solo módulo**. **(2026-12-15) Cumplido por la 07-01:** `pedidos.py` quedó en 422 líneas y `pedidos/views.py` ya no existe; desplegado como `v7.1-vistas-modulos`.
 - Ninguna vista contiene lógica de negocio: crear, editar, convertir y pagar pasan por servicios con pruebas directas (sin cliente HTTP).
 - `makemigrations --check --dry-run` no detecta cambios después de 07-03.
 - La suite completa en verde después de cada iteración, con el mismo número de regresiones declaradas.
@@ -68,3 +68,4 @@
 
 - **2026-10-27 (reorganización, RDA-014):** creada con las subfases 6.4 a 6.6 de la antigua Épica 06 y ampliada a pedido del desarrollador (servicios y selectores por dominio, modelos por dominio, SOLID). La propuesta de usar el patrón repositorio y DTOs para los modelos se descartó en RDA-015.
 - **2026-12-07 (redacción de la 07-01):** las citas `views.py:NNN` en `_planificacion/` (bitácoras, iteraciones, auditorías y registro) se refieren al archivo único anterior a `v7.1-vistas-modulos` y no se reescriben. Para ubicarlas en el código nuevo, busca la función por su nombre en `pedidos/views/`.
+- **2026-12-15 (07-01 `Terminada`, día 0 en producción):** desplegada como `v7.1-vistas-modulos` (commit `4daabd0`, objeto `5d6d268`; retroceso `v6.4-modulo-bd`), sin migraciones, `pip` ni `collectstatic`; rutas, registrador (`pedidos.views`, 0 líneas con submódulo) y arranque (`aplicacion_lista` 0,56 s, `ready_in=2s`) sin cambios atribuibles. **Salvedad:** `importtime` de `pedidos.views` en el servidor dio 56,1 ms acumulados (una corrida; `panel` 36,6 ms); ningún módulo pasa de 50 ms, pero la suma del paquete sí, y el umbral de 50 ms venía de medidas locales (19,9 ms). Abierta en el registro, sección 3. La Épica 07 sigue en curso.

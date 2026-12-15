@@ -1,13 +1,13 @@
 # Iteración 07-01 · Modularización de las vistas
 
-- **Estado:** ~~Pendiente~~ **En revisión** (2026-12-07: ejecutada en local, 15 pasos; ~~sin commit ni despliegue~~ **(corregido el 2026-12-15)** con dos commits en `origin/main` [dicho; verificado con `git`, solo lectura]: `a1ae18c` (2026-12-07; mezcla código, pruebas y documentos, aunque su mensaje dice «solo documentos») y `960a7f8` (2026-12-15; corrigió tres comentarios); sin etiqueta ni despliegue; [bitácora de ejecución](../../99_bitacora/epica-07-arquitectura-codigo/bitacora-07-01.md))
+- **Estado:** ~~Pendiente~~ ~~En revisión~~ **Terminada (2026-12-15), por instrucción expresa del desarrollador** (excepción a `AGENTS.md`, sección 10, paso 8): desplegada como `v7.1-vistas-modulos` (commit `4daabd0`, objeto de la etiqueta `5d6d268`; partida y retroceso `v6.4-modulo-bd`, `21de5e8`), **con una salvedad:** `importtime` de `pedidos.views` en producción dio **56,1 ms** acumulados (una corrida), sobre los 50 ms que la iteración fijó con medidas locales; ningún módulo suelto pasa de 50 ms (`panel`, el mayor, 36,6 ms) y el umbral de la suma del paquete no se había medido en el servidor (ver «Resultado del día 0»). Historia: ejecutada en local el 2026-12-07 (15 pasos; ~~sin commit ni despliegue~~ **(corregido el 2026-12-15)** con dos commits en `origin/main` [dicho; verificado con `git`, solo lectura]: `a1ae18c` (2026-12-07; mezcla código, pruebas y documentos, aunque su mensaje dice «solo documentos») y `960a7f8` (2026-12-15; corrigió tres comentarios)); [bitácora de ejecución](../../99_bitacora/epica-07-arquitectura-codigo/bitacora-07-01.md); [bitácora de despliegue](../../99_bitacora/epica-07-arquitectura-codigo/bitacora-07-01-despliegue.md)
 - **Épica:** 07 · Arquitectura del código ([definición](definicion-epica-07.md))
 - **Fase del plan:** 6, subfase 6.4 (antes 06-04; RDA-014)
 - **Hallazgos que cierra:** ninguno. Es una refactorización pura (RDA-015).
 - **Clase de migración:** ninguna. No se crea, edita ni aplica una migración.
 - **Requiere respaldo previo al despliegue:** no (no cambia el esquema ni los datos). El respaldo de los días 1 y 15 sigue su curso normal.
 - **Etiqueta propuesta:** `v7.1-vistas-modulos`. Retroceso a `v6.4-modulo-bd`.
-- **Ejecución:** en local, apenas el desarrollador la apruebe. **Despliegue:** solo después del 2026-12-15 [dicho].
+- **Ejecución:** en local, apenas el desarrollador la apruebe. ~~**Despliegue:** solo después del 2026-12-15 [dicho].~~ **Despliegue:** hecho el 2026-12-15 a las 11:44 (hora de Chile), el mismo día y después de la mantención de las 10:12:55 [dicho; el texto «después del 2026-12-15» no precisaba si incluía ese día: [inferido] se leyó como «tras la mantención del día»].
 - **Redactada:** 2026-12-07 ([bitácora de redacción](../../99_bitacora/epica-07-arquitectura-codigo/bitacora-07-01-redaccion.md)).
 
 ## Objetivo
@@ -302,24 +302,49 @@ En la consola de PythonAnywhere, desde `/home/<usuario>/<carpeta del proyecto>` 
 3. `python -X importtime manage.py check 2>&1 | grep -E 'pedidos\.views'`: ningún módulo de `pedidos.views` pasa de 50 ms acumulados. Atención: cuenta para los 100 segundos diarios de CPU de las consolas.
 4. Después de la recarga, el arranque con el comando de `arranque-en-frio.md` (sección 5): un `Starting uWSGI`, una `aplicacion_lista` con cifra y su `ready_in`. Por E7, **no se espera** que `aplicacion_lista` cambie frente a la referencia (0,33 s en producción el 2026-12-01; 0,15 s en local); si sube de forma clara, avisa.
 5. Abrir el panel, un pedido y la pantalla de la base de datos. En `server.log`, cualquier línea de la aplicación de esas pantallas debe decir `registrador=pedidos.views` (D2). No debe aparecer `registrador=pedidos.views.` seguido de un submódulo.
-6. **Cierre antes de «Run until».** ~~La fecha vigente no está verificada: 2027-01-01 o 2027-01-03 (registro, `PENDIENTE_DESARROLLADOR` de la 06-01). Se toma la más temprana: el despliegue y su día 0 cierran antes del 2027-01-01, o se renueva antes.~~ **(2026-12-15, dicho por el desarrollador)** La web app se renovó ese día y «Run until» quedó en **2027-01-15** (antes marcaba el 7 ENE 2027; ni 2027-01-01 ni 2027-01-03 eran correctas). El despliegue y su día 0 cierran antes del 2027-01-15, o se renueva antes.
+6. **Cierre antes de «Run until».** ~~La fecha vigente no está verificada: 2027-01-01 o 2027-01-03 (registro, `PENDIENTE_DESARROLLADOR` de la 06-01). Se toma la más temprana: el despliegue y su día 0 cierran antes del 2027-01-01, o se renueva antes.~~ **(2026-12-15, dicho por el desarrollador)** La web app se renovó ese día y «Run until» quedó en **2027-01-15** (antes marcaba el 7 ENE 2027; ~~ni 2027-01-01 ni 2027-01-03 eran correctas~~ **corrección (2026-12-15) [inferido]:** el botón de renovar fija «1 month from today» (iteración 06-01, línea 65), así que 2027-01-01 y 2027-01-03 eran, con alta probabilidad, el resultado de las renovaciones del 2026-12-01 y del 2026-12-03, no valores equivocados; la del 2026-12-15 las reemplazó. De una renovación del 2026-12-07 no hay recuerdo [dicho]: no se afirma). El despliegue y su día 0 cierran antes del 2027-01-15, o se renueva antes.
 
 **Retroceso:** `retroceso.md`, caso 1, a `v6.4-modulo-bd` (D4).
 
+## Resultado del día 0 (2026-12-15)
+
+**Origen:** **[dicho]** por el desarrollador (un resumen en el chat, no las salidas completas); **[medido por el agente]** solo lo de `git` en local (solo lectura); **[verificado en documentos]** lo que está escrito en otro documento del repositorio; **[derivado]** cuentas del agente; **[inferido]** deducción del agente. «No informado» = no venía en el resumen, no que no se haya hecho. Sin IP, sin datos de clientes y sin números de pedido. Detalle en [bitacora-07-01-despliegue](../../99_bitacora/epica-07-arquitectura-codigo/bitacora-07-01-despliegue.md).
+
+| Paso | Resultado | Origen |
+| :--- | :-------- | :----- |
+| 1 · Etiqueta y diffs | `v7.1-vistas-modulos`, **etiqueta anotada**, objeto `5d6d268`, commit `4daabd0` (el `HEAD` local); partida y retroceso `v6.4-modulo-bd` (`21de5e8`). Los diffs de `requirements.txt`, `pedidos/static` y `pedidos/migrations` entre las dos etiquetas salen **vacíos**. La etiqueta trae 16 commits desde `v6.4-modulo-bd`, **ninguno de la Épica 14** (D4 no se materializó). Fuera de las vistas y de las pruebas solo cambian `AGENTS.md` y dos comentarios (plantilla `respaldar_bd.html` y el encabezado de `tiempo_pdf_cotizacion.py`) | [dicho]; etiqueta, diffs y lista [medido por el agente] |
+| 2 · Consola, antes del Reload | `migrate --plan` sin operaciones; `check --deploy` solo `W005` y `W021`; `pedidos.views` se carga desde `pedidos/views/__init__.py`. `git describe --tags` y `git status --short` del servidor: **no informados** | [dicho] |
+| 3 · `importtime` | Una corrida en el servidor: `pedidos.views` **56.065 µs acumulados (56,1 ms)**; `panel` 36.559 µs (el mayor); el resto suma ≈ 19 ms. Local: 14,7 ms antes y 19,9 ms después. **Ningún módulo pasa de 50 ms** (el criterio de este documento, paso 3 del día 0): cumple. **La línea del paquete pasa de 50.000 µs** (la lectura de `despliegue.md` 3.20, B.4, escrita el 2026-12-07): no cumple. El umbral de 50 ms viene de las medidas locales; no consta una medición de producción previa con que comparar [verificado en documentos] | [dicho]; local [verificado en documentos: bitácora-07-01] |
+| 4 · Reload y arranque | Checkout hacia las 11:39 (hora de Chile); **un solo** `Starting uWSGI` a las 11:44:14; `ready_in=2s`; `aplicacion_lista=0,56 s`. Arranques previos sin despliegue: 0,49 s (12-09), 0,60 s (12-13) y 0,69 s (12-14); la referencia de 0,33 s del 2026-12-01 era una sola muestra y quedó vieja (el despliegue de la 05-02 ya había dado 0,60 s). Por E7 no se esperaba que `aplicacion_lista` se moviera: **no hay efecto atribuible a la 07-01** [inferido] | [dicho]; 0,33 y 0,60 del 12-01 [verificado en documentos] |
+| 5 · Pantallas | Pantallas, un 404 y `robots.txt` sin errores. La lista de pantallas abiertas no vino en el resumen | [dicho] |
+| 6 · Registrador (D2) | **0** líneas con un submódulo en `registrador=` | [dicho] |
+| 7 · Errores | `nivel=ERROR`: **6 antes y 6 después**. El sexto es del 2026-12-14 13:32:23 (`OSError: write error`, el mismo tipo ya registrado, AUD-04-004), anterior al despliegue; los cinco anteriores son los que se contaron el 2026-12-06 | [dicho] |
+| 8 · CPU de la consola | **0,00 s «antes»** (no cuadra con las consolas previas) y **8,49 s «después»**. Sin explicar | [dicho] |
+| 9 · Rotación del 15-12 | El log dice `Respaldo antiguo eliminado: …backups/respaldo_04-1…`: línea cortada, **el archivo no se puede identificar**. Evidencia parcial de la salvedad de la 06-03 (qué dejó la rotación); **no la cierra** | [dicho] |
+| 10 · «Run until» | Hoy temprano marcaba 7 ENE 2027; renovada hoy, quedó **2027-01-15** | [dicho] |
+
+**Salvedad que deja:** `importtime` en producción (56,1 ms la suma del paquete, una corrida, sobre los 50 ms de las medidas locales). No bloquea: ningún módulo pasa de 50 ms, la carga ocurre en la primera petición (no en `aplicacion_lista`) y no hay medición de producción anterior. Queda en el registro, sección 3, para decidir si se fija un umbral de producción.
+
+**Aviso (`AGENTS.md`, sección 11):** esta iteración aumenta el tiempo de la primera petición tras un arranque (+≈ 5 ms medidos en local, 19,9 ms en total; 56,1 ms en una corrida en producción). Queda dicho aquí, en `arranque-en-frio.md` (2.5) y en la entrega.
+
+**Pendientes que deja** (en `registro-pendientes.md`, sección 3): salvedad del `importtime`; rotación del 15-12 sin identificar; contador de CPU de la consola; y la base fija (`BASE_FIJA_BYTES`), que sigue sin aplicarse porque esta iteración no toca `pedidos/disco.py`.
+
 ## Criterios de aceptación
 
-- [ ] `pedidos/views.py` no existe; `pedidos/views/` tiene los módulos del alcance y su historia está en Git ~~(`git log --follow pedidos/views/__init__.py`)~~ **(corrección 2026-12-07: la historia sigue en `git log -- pedidos/views.py`; como `__init__.py` queda chico, Git no verá un renombre en un solo commit. La bitácora anota el blob previo con `git rev-parse HEAD:pedidos/views.py`)**.
-- [ ] Ningún módulo de `pedidos/views/` supera el tope de D3 (450, confirmado en el paso 12).
-- [ ] `pedidos/urls.py` y `PedidosApp/urls.py` sin cambios.
-- [ ] `views/__init__.py` exporta solo vistas y `error_404`/`error_500` (D1), con prueba guardia.
-- [ ] Todos los registradores se llaman `pedidos.views` (D2), con prueba guardia.
-- [ ] `comun.py` no importa módulos hermanos; ningún módulo de dominio importa otro de dominio.
-- [ ] Los 37 parches y los accesos de E4 apuntan al módulo donde se usa cada nombre; las comprobaciones deliberadas del paso 14 constan en la bitácora.
-- [ ] Suite completa en verde: 875 más las guardias, 2 omitidas.
-- [ ] `check` y `makemigrations --check --dry-run` sin cambios; listado de rutas idéntico a la línea base.
-- [ ] `importtime` local: `pedidos.views` bajo 50 ms.
-- [ ] Documentos vivos actualizados (alcance, punto 5) y nota única sobre las citas `views.py:NNN` en la definición.
-- [ ] Bitácora de ejecución y registro al día; estado `En revisión`.
+Marcados el 2026-12-15 con su evidencia ([bitácora de ejecución](../../99_bitacora/epica-07-arquitectura-codigo/bitacora-07-01.md), salvo donde se indica).
+
+- [x] `pedidos/views.py` no existe; `pedidos/views/` tiene los módulos del alcance y su historia está en Git ~~(`git log --follow pedidos/views/__init__.py`)~~ **(corrección 2026-12-07: la historia sigue en `git log -- pedidos/views.py`; como `__init__.py` queda chico, Git no verá un renombre en un solo commit. La bitácora anota el blob previo con `git rev-parse HEAD:pedidos/views.py`)**.
+- [x] Ningún módulo de `pedidos/views/` supera el tope de D3 (450, confirmado en el paso 12: `pedidos.py` con 422).
+- [x] `pedidos/urls.py` y `PedidosApp/urls.py` sin cambios (no figuran entre los archivos que cambian entre `v6.4-modulo-bd` y `v7.1-vistas-modulos` [medido por el agente]).
+- [x] `views/__init__.py` exporta solo vistas y `error_404`/`error_500` (D1), con prueba guardia.
+- [x] Todos los registradores se llaman `pedidos.views` (D2), con prueba guardia; en producción, 0 líneas con un submódulo [dicho].
+- [x] `comun.py` no importa módulos hermanos; ningún módulo de dominio importa otro de dominio.
+- [x] Los 37 parches y los accesos de E4 apuntan al módulo donde se usa cada nombre; las comprobaciones deliberadas del paso 14 constan en la bitácora (M1 a M8).
+- [x] Suite completa en verde: 883 (875 más 8 guardias), 2 omitidas.
+- [x] `check` y `makemigrations --check --dry-run` sin cambios; listado de rutas idéntico a la línea base.
+- [x] `importtime` local: `pedidos.views` bajo 50 ms (19,9 ms). **Salvedad:** en producción la suma del paquete dio 56,1 ms (una corrida); ver «Resultado del día 0».
+- [x] Documentos vivos actualizados (alcance, punto 5) y nota única sobre las citas `views.py:NNN` en la definición. El comentario de `respaldar_bd.html` lo corrigió el commit `960a7f8`.
+- [x] Bitácora de ejecución y registro al día; ~~estado `En revisión`~~ estado `Terminada` (2026-12-15, por instrucción expresa del desarrollador).
 
 ## Riesgos
 
@@ -348,3 +373,4 @@ En la consola de PythonAnywhere, desde `/home/<usuario>/<carpeta del proyecto>` 
 5. **Documentos protegidos.** `AGENTS.md` no nombra `views.py` [verificado], así que no hace falta proponer un cambio. Si el desarrollador quiere listar los módulos nuevos en `README.md` (sección de arquitectura), es una edición suya.
 6. **Fecha del 2026-12-15.** No consta en este documento por qué el despliegue espera hasta esa fecha [dicho].
 7. **Ejecución (2026-12-07).** Tope confirmado: `pedidos.py` quedó en 422 líneas. D2 se aplica solo a los módulos que registran: los seis que no usan `logger` no lo definen. `test_pantalla_bd.py:504` se parcha en `views.respaldos` con `create=True` (la prueba abre `estadisticas_bd`, no el panel), por decisión del desarrollador. El comentario de `respaldar_bd.html:6` (alcance, punto 5) **no se tocó**: la instrucción de la corrida prohíbe tocar plantillas. Detalle y mutaciones en la bitácora de ejecución.
+8. **Día 0 (2026-12-15).** Dos formas de medir lo mismo quedaron escritas: este documento (paso 3 del día 0) habla de «ningún módulo» sobre 50 ms; `despliegue.md` 3.20, B.4, pedía la línea `pedidos.views` acumulada bajo 50.000 µs. En producción: ningún módulo lo pasa (`panel`, 36,6 ms) y la línea del paquete sí (56,1 ms, una corrida). Por instrucción del desarrollador, 3.20 B.4 se alineó con este documento (el texto anterior queda tachado) y la diferencia queda como salvedad de la iteración, no como fallo: el umbral de 50 ms salió de medidas locales y no se había medido nunca en el servidor. El paso 15 y los criterios de arriba hablan de la suma del paquete **en local** (19,9 ms), y esa sí cumple.

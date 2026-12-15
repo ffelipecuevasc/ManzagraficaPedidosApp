@@ -2,7 +2,7 @@
 
 Qué pasa cuando la aplicación se despierta, cuánto cuesta, qué parte depende del código y qué parte no, y cómo leerlo en el registro del servidor. Sirve para no volver a perseguir un límite que es de la plataforma.
 
-- **Creado en:** iteración 05-01 (2026-12-01). **Actualizado** el mismo día con el día 0 (secciones 2.4, 4 y 5).
+- **Creado en:** iteración 05-01 (2026-12-01). **Actualizado** el mismo día con el día 0 (secciones 2.4, 4 y 5). **Actualizado el 2026-12-15** con el día 0 de la 07-01 (secciones 2.5, 3 y 8).
 - **Lo usa:** el desarrollador. Los agentes no acceden a PythonAnywhere.
 - **Fuentes:** **[consola]** cifra que el desarrollador sacó de producción; **[local]** medida por el agente en su equipo; **[doc]** escrita en otro documento del repositorio; **[inferido]** conclusión no comprobada.
 
@@ -78,6 +78,21 @@ Primer arranque con la línea nueva, después del Reload del despliegue `v5.1-ar
 - **Las tres líneas llevan el mismo prefijo de hora** pese a `ready_in=2s`. Por eso el prefijo no sirve para medir tiempos *dentro* de un arranque [consola; la causa, que sea la hora de escritura del bloque, es inferida].
 - En la consola, `migrate --plan` y `check --deploy` escribieron 1,08 y 0,20 s: son del proceso de la consola, no del worker [consola].
 
+### 2.5 Día 0 de la 07-01 [consola, 2026-12-15]
+
+Primer arranque con las vistas en el paquete `pedidos/views/`, después del Reload del despliegue `v7.1-vistas-modulos` (checkout hacia las 11:39, hora de Chile):
+
+| Línea | Hora (prefijo) | Cifra |
+| :---- | :------------- | :---- |
+| `Starting uWSGI` | 11:44:14 (la única) | — |
+| `aplicacion_lista` | — | **0,56 s** |
+| `ready in` | — | **2 s** |
+
+- **Arranques previos sin despliegue** [consola]: 0,49 s (2026-12-09), 0,60 s (12-13) y 0,69 s (12-14). Con el 0,33 s del 12-01 y el 0,60 s del despliegue de la 05-02 (mismo día), `aplicacion_lista` ha caído entre **0,33 y 0,69 s** en seis arranques. **La referencia de 0,33 s era una sola muestra y quedó vieja:** no sirve como umbral.
+- **Lectura:** 0,56 s está dentro de ese rango y las vistas no se importan dentro de `aplicacion_lista` (sección 4), así que **el cambio no se nota en esta línea** [inferido].
+- **Lo que sí mueve la 07-01 es la primera petición.** `python -X importtime manage.py check` en el servidor, una corrida [consola]: `pedidos.views` **56.065 µs acumulados (56,1 ms)**, con `panel` en 36.559 µs (el mayor) y el resto en ≈ 19 ms. En local, 14,7 ms antes y 19,9 ms después (sección 3). **Ningún módulo pasa de 50 ms; la suma del paquete sí.** El umbral de 50 ms venía de medidas locales y no consta una medición de producción anterior con que comparar [verificado en documentos]. Es una sola corrida de una consola con CPU limitada: sirve como orden de magnitud, no como valor fijo.
+- **Aviso (`AGENTS.md`, sección 11):** un cambio que aumenta el tiempo de arranque en frío obliga a avisar al desarrollador. Se avisa en la bitácora de despliegue y en la entrega; queda como salvedad de la 07-01 en el registro de pendientes.
+
 ## 3. Reparto medido en local (05-01) [local]
 
 Equipo del desarrollador (Windows, Python 3.13.0), 2026-12-01. Cada repetición es un proceso nuevo que importa `PedidosApp/wsgi.py` como lo hace uWSGI y después `PedidosApp.urls` como en la primera petición; 1 calentamiento que no cuenta y 10 repeticiones. **Son cifras de otro equipo:** sirven para el orden de magnitud y para comparar antes y después, no como cifra del servidor. **Aclaración (2026-12-06):** «archivo WSGI completo», en esta sección, es el **`PedidosApp/wsgi.py` del repositorio**, no el archivo WSGI del servidor, que es otro y no importa al primero (lo dijo el desarrollador, que lo vio en producción; ver [archivo-wsgi-servidor.md](archivo-wsgi-servidor.md)). El del servidor agrega un `sys.path.append` y una carga del `.env`: la diferencia es pequeña [inferido, no medido].
@@ -95,7 +110,7 @@ Equipo del desarrollador (Windows, Python 3.13.0), 2026-12-01. Cada repetición 
 - **El resto del archivo WSGI (≈ 350 ms)** es importar las piezas de Django que usa `get_wsgi_application()` (manejador WSGI, URL, respuestas HTTP, señales). No es código de `pedidos`.
 - **Ni las URL ni las vistas se cargan al ejecutar el archivo WSGI**, y WeasyPrint no se carga ni siquiera después de importar las URL (10 de 10). La 00-06 sigue vigente.
 - **Ninguna importación de `pedidos/` ni de `settings.py` pesa más de 50 ms** (`python -X importtime manage.py check`, mediana de 3 corridas): las mayores propias son `pedidos.forms` y `pedidos.views`, ≤ 6 ms acumulados; la mayor de terceros, `dj_database_url`, de 7 a 13 ms según la corrida. No hay nada que diferir.
-- **Actualización 2026-12-07 (07-01, vistas en el paquete `pedidos/views/`):** `pedidos.views` acumula **14,7 ms** antes de partirlo (mediana de 3 corridas: 14,5 a 15,7) y **19,9 ms** después (mediana de 5: 19,0 a 20,1, más una corrida con ruido de 33,0 ms), en local con `python -X importtime manage.py check`. Los ≈ 5 ms de más son el costo de importar 12 archivos en vez de uno (cada módulo pesa 0,4 a 0,7 ms propios). Sigue lejos del umbral de 50 ms. El acumulado de antes ya no era ≤ 6 ms como en la medición de la 05-01: sube con lo que la vista importa por primera vez (mantención, utilidades, base de datos), según el orden de carga. Importar las vistas sigue ocurriendo en la primera petición, fuera de `aplicacion_lista`. La medición en el servidor es parte del día 0 de `v7.1-vistas-modulos`.
+- **Actualización 2026-12-07 (07-01, vistas en el paquete `pedidos/views/`):** `pedidos.views` acumula **14,7 ms** antes de partirlo (mediana de 3 corridas: 14,5 a 15,7) y **19,9 ms** después (mediana de 5: 19,0 a 20,1, más una corrida con ruido de 33,0 ms), en local con `python -X importtime manage.py check`. Los ≈ 5 ms de más son el costo de importar 12 archivos en vez de uno (cada módulo pesa 0,4 a 0,7 ms propios). Sigue lejos del umbral de 50 ms. El acumulado de antes ya no era ≤ 6 ms como en la medición de la 05-01: sube con lo que la vista importa por primera vez (mantención, utilidades, base de datos), según el orden de carga. Importar las vistas sigue ocurriendo en la primera petición, fuera de `aplicacion_lista`. La medición en el servidor es parte del día 0 de `v7.1-vistas-modulos`. **Actualización 2026-12-15 (producción):** la medición del servidor dio **56,1 ms** acumulados para `pedidos.views` en una corrida (`panel` 36,6 ms), contra 19,9 ms en local; ver 2.5.
 - **`aplicacion_lista` empieza ≈ 12 ms después de que empieza `django.setup()`** (cuando Django configura el registro) y termina antes del middleware: por eso mide 0,15 s de los 0,53 s del archivo WSGI.
 
 **Relación con `ready in` (regla para leer producción):** la línea de la aplicación nace cuando uWSGI ya empezó a ejecutar el archivo WSGI y termina antes que él, así que **siempre da un valor ≤ al tiempo real que mide uWSGI en `ready in N seconds`**. Su aporte no es una cifra nueva del total, sino **la resolución de décimas** (se escribe con dos decimales; uWSGI da segundos enteros) y que la cifra sale de la propia aplicación.
@@ -189,6 +204,6 @@ Criterios del plan de trabajo para reconsiderar el plan de pago (7.6) [doc]: el 
 
 ## 8. Cuándo volver a mirar
 
-- **Día 0 de cada despliegue:** ~~una fila con `aplicacion_lista` (evidencia de la 05-01, paso B6)~~ un `Starting uWSGI` seguido de **una** `aplicacion_lista` con cifra y su `ready_in`, con el comando de la sección 5 (referencia: 0,33 s y 2 s el 2026-12-01).
+- **Día 0 de cada despliegue:** ~~una fila con `aplicacion_lista` (evidencia de la 05-01, paso B6)~~ un `Starting uWSGI` seguido de **una** `aplicacion_lista` con cifra y su `ready_in`, con el comando de la sección 5 (referencia: ~~0,33 s y 2 s el 2026-12-01~~ **(2026-12-15)** `aplicacion_lista` entre 0,33 y 0,69 s y `ready_in` de 2 s; ver 2.5).
 - **A demanda o en la 05-06:** los arranques solos, con el comando de la sección 5 y `access.log`. No se espera a que ocurran (RDA-021).
 - **Si un arranque pasa de 5 s en `ready_in`**, busca en `server.log` qué pasó en ese minuto antes de tocar el código.
