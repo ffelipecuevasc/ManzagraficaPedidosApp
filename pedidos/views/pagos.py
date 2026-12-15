@@ -10,7 +10,8 @@ from ..consultas import con_saldos
 from ..eventos import registrar_evento
 from ..forms import PagoForm
 from ..models import Pago, Pedido
-from .comun import _avisar_formulario_vencido, actualizar_estado_pago_pedido
+from ..services.pagos import actualizar_estado_pago_pedido
+from .comun import _avisar_formulario_vencido
 
 
 # ==========================================

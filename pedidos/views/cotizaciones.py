@@ -14,11 +14,10 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 
 from .. import envio_unico
-from ..eventos import registrar_evento
 from ..forms import ClienteForm, ConversionCotizacionForm, CotizacionForm
-from ..models import Cotizacion, ItemCotizacion, ItemPedido, Pago, Pedido, Producto
-from .comun import (ERRORES_DE_ITEM, TEXTO_ITEM_FALLIDO, _avisar_formulario_vencido,
-                    actualizar_estado_pago_pedido)
+from ..models import Cotizacion, ItemCotizacion, Producto
+from ..services import cotizaciones as servicios_cotizaciones
+from .comun import ERRORES_DE_ITEM, TEXTO_ITEM_FALLIDO, _avisar_formulario_vencido
 
 # Nombre fijo (D2 de la 07-01): la línea de producción sigue diciendo registrador=pedidos.views.
 logger = logging.getLogger('pedidos.views')
@@ -210,74 +209,24 @@ def eliminar_cotizacion(request, pk):
 @login_required
 def convertir_a_pedido(request, pk):
     """
-    Toma una cotización y crea un Pedido.
-    Copia el cliente, datos, productos y GENERA EL PAGO INICIAL SI EXISTE.
+    Toma una cotización y crea un Pedido (07-02: la lógica vive en `services.cotizaciones`).
 
-    Todo va en una sola transacción (03-03, AUD-02-005, RDA-019): el pedido, sus ítems, el pago,
-    el estado financiero y el cierre de la cotización se confirman juntos o no queda nada. La
-    cotización se bloquea mientras se convierte, y una ya aceptada vuelve a su detalle sin crear
-    nada (la pantalla de detalle ya la muestra como ACEPTADA).
+    Todo va en una sola transacción, que abre el servicio (03-03, AUD-02-005, RDA-019). Una cotización
+    ya aceptada vuelve a su detalle sin crear nada (la pantalla de detalle ya la muestra como ACEPTADA).
     """
     cotizacion = get_object_or_404(Cotizacion, pk=pk)
 
     if request.method == 'POST':
-        with transaction.atomic():
-            cotizacion = get_object_or_404(Cotizacion.objects.select_for_update(), pk=pk)
-            if cotizacion.estado == 'ACEPTADA':
-                return redirect('detalle_cotizacion', pk=pk)
-
-            # 1. Validar los datos del formulario (fecha y abono)
-            form = ConversionCotizacionForm(request.POST, valor_total=cotizacion.valor_total)
-            if form.is_valid():
-                abono = form.cleaned_data['valor_abonado']
-
-                # 2. Crear el Pedido (Cabecera)
-                # IMPORTANTE: Inicializamos valor_abonado en 0. Si hay abono, lo sumará la lógica de Pago.
-                pedido = Pedido.objects.create(
-                    cliente=cotizacion.cliente,
-                    resumen_pedido=cotizacion.resumen,
-                    detalles_pedido=cotizacion.detalles,
-                    valor_venta=cotizacion.valor_total,
-                    fecha_entrega=form.cleaned_data['fecha_entrega'],
-                    estado='PENDIENTE',
-                    creado_por=request.user
-                )
-
-                # 3. Traspasar Productos
-                for item_cot in cotizacion.items.all():
-                    ItemPedido.objects.create(
-                        pedido=pedido,
-                        producto=item_cot.producto,
-                        cantidad=item_cot.cantidad,
-                        precio_unitario=item_cot.precio_unitario
-                    )
-
-                # 4. --- LÓGICA DE PAGO INICIAL ---
-                if abono > 0:
-                    metodo = request.POST.get('metodo_pago', 'TRANSFERENCIA')
-                    Pago.objects.create(
-                        pedido=pedido,
-                        monto=abono,
-                        metodo=metodo,
-                        fecha=timezone.now(),
-                        registrado_por=request.user,
-                        nota=f'Abono inicial por conversión de la cotización folio {cotizacion.folio}'
-                    )
-
-                    # Calcular estado financiero
-                    actualizar_estado_pago_pedido(pedido)
-                # ---------------------------------------------
-
-                # 5. Cerrar la Cotización
-                cotizacion.estado = 'ACEPTADA'
-                cotizacion.save()
-                registrar_evento('cotizacion_convertida', request.user, 'cotizacion', cotizacion.pk,
-                                 f'Cotización folio {cotizacion.folio} convertida en el pedido #{pedido.pk}')
-
-                # 6. Redirigir al nuevo pedido
-                messages.success(request, f"Cotización convertida exitosamente en el Pedido #{pedido.id}")
-                return redirect('detalle_pedido', pk=pedido.pk)
+        resultado = servicios_cotizaciones.convertir_cotizacion(
+            pk, request.user, request.POST, request.POST.get('metodo_pago', 'TRANSFERENCIA'))
+        if resultado.estado == servicios_cotizaciones.YA_ACEPTADA:
+            return redirect('detalle_cotizacion', pk=pk)
+        if resultado.estado == servicios_cotizaciones.CONVERTIDA:
+            messages.success(request, f"Cotización convertida exitosamente en el Pedido #{resultado.pedido.id}")
+            return redirect('detalle_pedido', pk=resultado.pedido.pk)
         # Datos inválidos: no se escribió nada; la página vuelve con los errores y lo escrito.
+        cotizacion = resultado.cotizacion
+        form = resultado.form
     else:
         if cotizacion.estado == 'ACEPTADA':
             return redirect('detalle_cotizacion', pk=pk)

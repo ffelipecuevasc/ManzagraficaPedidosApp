@@ -20,6 +20,7 @@ from django.test import TestCase, override_settings
 
 from pedidos import views
 from pedidos.models import Cotizacion, ItemCotizacion, ItemPedido, Pago, Pedido, RegistroEvento
+from pedidos.services import cotizaciones as servicios_cotizaciones
 
 from . import ayudas
 from .factorias import (
@@ -48,8 +49,8 @@ class FronteraBase(TestCase):
         """Simula un fallo cualquiera después de las escrituras, justo antes de terminar la vista.
 
         `registrar_evento` es lo último que ejecutan estas vistas dentro del bloque. Desde la 07-01 se
-        parcha en el módulo de la vista que se prueba (`views.pedidos`, `views.pagos` o
-        `views.cotizaciones`): `mock` reemplaza el nombre donde se busca, no donde se definió.
+        parcha en el módulo donde se usa el nombre (`views.pedidos`, `views.pagos` o, desde la 07-02 para
+        la conversión, `services.cotizaciones`): `mock` reemplaza el nombre donde se busca, no donde se definió.
         """
         return mock.patch.object(modulo, 'registrar_evento', side_effect=RuntimeError('falla de prueba'))
 
@@ -473,6 +474,8 @@ class ConversionFormularioTests(ConversionBase):
         self.assertEqual(Pedido.objects.get().valor_venta, 50_000)
 
     def test_el_abono_ya_no_se_convierte_en_cero_en_silencio(self):
+        # 07-02: la lógica vive en el servicio; la vista delgada ya no tiene nada que vigilar (pasaría en vacío).
+        self.assertNotIn('except ValueError', inspect.getsource(servicios_cotizaciones.convertir_cotizacion))
         self.assertNotIn('except ValueError', inspect.getsource(views.convertir_a_pedido))
 
 
@@ -492,14 +495,18 @@ class ConversionAtomicaTests(ConversionBase):
         self.nada_creado()
 
     def test_un_fallo_al_final_deja_la_cotizacion_sin_aceptar(self):
-        with self.falla_al_final(views.cotizaciones), self.assertLogs('django.request', 'ERROR'):
+        with self.falla_al_final(servicios_cotizaciones), self.assertLogs('django.request', 'ERROR'):
             respuesta = self.ejecutar('post', self.ruta, self.datos(valor_abonado='5000'))
 
         self.assertEqual(respuesta.status_code, 500)
         self.nada_creado()
 
-    def test_la_vista_abre_su_transaccion_y_bloquea_la_cotizacion(self):
-        fuente = inspect.getsource(views.convertir_a_pedido)
+    def test_el_servicio_abre_su_transaccion_y_bloquea_la_cotizacion(self):
+        # 07-02: la transacción y el bloqueo pasaron al servicio; la vista ya no los tiene.
+        fuente = inspect.getsource(servicios_cotizaciones.convertir_cotizacion)
         self.assertNotIn('except Exception', fuente)
         self.assertIn('transaction.atomic()', fuente)
         self.assertIn('select_for_update()', fuente)
+        fuente_vista = inspect.getsource(views.convertir_a_pedido)
+        self.assertNotIn('except Exception', fuente_vista)
+        self.assertNotIn('transaction.atomic()', fuente_vista)

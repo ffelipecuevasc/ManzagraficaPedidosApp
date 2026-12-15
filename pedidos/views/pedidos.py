@@ -18,8 +18,8 @@ from ..consultas import con_saldos
 from ..eventos import registrar_evento
 from ..forms import ClienteForm, PedidoEdicionForm, PedidoForm, ReabrirPedidoForm
 from ..models import Cliente, ItemPedido, Pago, Pedido, Producto
-from .comun import (ERRORES_DE_ITEM, TEXTO_ITEM_FALLIDO, _avisar_formulario_vencido,
-                    actualizar_estado_pago_pedido)
+from ..services.pagos import actualizar_estado_pago_pedido
+from .comun import ERRORES_DE_ITEM, TEXTO_ITEM_FALLIDO, _avisar_formulario_vencido
 
 # Nombre fijo (D2 de la 07-01): la línea de producción sigue diciendo registrador=pedidos.views.
 logger = logging.getLogger('pedidos.views')

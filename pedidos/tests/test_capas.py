@@ -1,0 +1,215 @@
+"""Guardias de la capa de servicios y selectores (07-02, RDA-015; D1 y D7).
+
+Fijan la forma nueva para que no se degrade, igual que `test_modulos_vistas.py` con las vistas:
+
+- `services/` y `selectors/` no reexportan nada desde `__init__.py` (un parche sobre un nombre mal
+  apuntado falla con `AttributeError` en vez de parchar una copia que nadie usa);
+- ningún módulo supera el tope de 450 líneas (D3 de la 07-01);
+- ningún servicio recibe la petición, ni importa `redirect`, `render`, `messages`, `HttpRequest` ni
+  `logging` (D7, reglas 1, 2 y 5); los selectores tampoco registran;
+- los selectores solo leen (D7, regla 7);
+- las dependencias van en un solo sentido (D7, regla 6);
+- las fronteras transaccionales vigentes (tabla E2 de la iteración) se conservan: el `atomic` y el
+  evento dentro, sin captura dentro del bloque y sin `except Exception` en los servicios;
+- las vistas ya movidas no abren transacciones ni registran eventos.
+
+Se amplía en cada paso de la 07-02 con el módulo que se mueve.
+"""
+import ast
+import importlib
+import inspect
+
+from django.conf import settings
+from django.test import SimpleTestCase
+
+TOPE_DE_LINEAS = 450
+RAIZ = settings.BASE_DIR / 'pedidos'
+SERVICIOS = RAIZ / 'services'
+SELECTORES = RAIZ / 'selectors'
+
+# D7, regla 6: de qué hermanos puede importar cada módulo (nombres relativos al paquete).
+DEPENDENCIAS_DE_SERVICIOS = {
+    'items': set(),
+    'pagos': set(),
+    'pedidos': {'items', 'pagos'},
+    'cotizaciones': {'items', 'pagos'},
+}
+SELECTORES_PERMITIDOS_A_SERVICIOS = {'pedidos'}
+DEPENDENCIAS_DE_SELECTORES = {
+    'pedidos': set(), 'panel': set(), 'trabajo_semanal': set(), 'respaldos': set(),
+    'estadisticas': {'pedidos'},
+}
+
+ESCRITURAS_DEL_ORM = {'save', 'create', 'delete', 'update', 'bulk_create', 'bulk_update',
+                      'get_or_create', 'update_or_create'}
+
+# Tabla E2: función de servicio -> (bloques `atomic`, ¿evento dentro del bloque?, `select_for_update`).
+FRONTERAS = {
+    ('cotizaciones', 'convertir_cotizacion'): (1, True, 1),
+}
+
+# (módulo de la vista, vista) que ya delegan en un servicio: no abren transacciones ni registran eventos.
+VISTAS_MOVIDAS = [
+    ('pedidos.views.cotizaciones', 'convertir_a_pedido'),
+]
+
+
+def arbol(archivo):
+    return ast.parse(archivo.read_text(encoding='utf-8'))
+
+
+def archivos(carpeta):
+    return sorted(a for a in carpeta.glob('*.py') if a.name != '__init__.py')
+
+
+def importaciones(arbol_):
+    """Módulos que importa el árbol: (nivel, módulo, nombres)."""
+    for nodo in ast.walk(arbol_):
+        if isinstance(nodo, ast.ImportFrom):
+            yield nodo.level, nodo.module or '', [a.name for a in nodo.names]
+        elif isinstance(nodo, ast.Import):
+            for a in nodo.names:
+                yield 0, a.name, []
+
+
+def es_atomic(nodo):
+    return isinstance(nodo, ast.With) and any('atomic' in ast.dump(i.context_expr) for i in nodo.items)
+
+
+def llamadas(nodo, nombre):
+    return [n for n in ast.walk(nodo) if isinstance(n, ast.Call)
+            and (getattr(n.func, 'id', '') == nombre or getattr(n.func, 'attr', '') == nombre)]
+
+
+class FormaDeLosPaquetesTests(SimpleTestCase):
+    def test_los_init_no_definen_ni_reexportan_nombres(self):
+        for carpeta in (SERVICIOS, SELECTORES):
+            with self.subTest(carpeta=carpeta.name):
+                cuerpo = arbol(carpeta / '__init__.py').body
+                solo_docstring = all(isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant) for n in cuerpo)
+                self.assertTrue(solo_docstring, 'el __init__.py solo puede llevar su docstring (D1)')
+
+    def test_ningun_modulo_supera_el_tope_de_lineas(self):
+        for carpeta in (SERVICIOS, SELECTORES):
+            for archivo in sorted(carpeta.glob('*.py')):
+                with self.subTest(archivo=f'{carpeta.name}/{archivo.name}'):
+                    lineas = len(archivo.read_text(encoding='utf-8').splitlines())
+                    self.assertLessEqual(lineas, TOPE_DE_LINEAS)
+
+
+class ServiciosSinProtocoloHttpTests(SimpleTestCase):
+    NOMBRES_PROHIBIDOS = {'redirect', 'render', 'messages', 'HttpRequest', 'logging'}
+
+    def test_ningun_servicio_recibe_la_peticion(self):
+        for archivo in archivos(SERVICIOS):
+            for nodo in arbol(archivo).body:
+                if isinstance(nodo, ast.FunctionDef):
+                    with self.subTest(funcion=f'{archivo.stem}.{nodo.name}'):
+                        parametros = {a.arg for a in nodo.args.args + nodo.args.kwonlyargs}
+                        self.assertNotIn('request', parametros)
+
+    def test_los_servicios_no_importan_protocolo_http_ni_registro(self):
+        for archivo in archivos(SERVICIOS):
+            nombres = set()
+            for _, modulo, importados in importaciones(arbol(archivo)):
+                nombres.update(importados)
+                nombres.add(modulo.split('.')[-1])
+            with self.subTest(archivo=archivo.name):
+                self.assertEqual(nombres & self.NOMBRES_PROHIBIDOS, set())
+
+    def test_los_selectores_no_registran(self):
+        for archivo in archivos(SELECTORES):
+            nombres = set()
+            for _, modulo, importados in importaciones(arbol(archivo)):
+                nombres.update(importados)
+                nombres.add(modulo.split('.')[-1])
+            with self.subTest(archivo=archivo.name):
+                self.assertNotIn('logging', nombres)
+
+
+class SelectoresSoloLeenTests(SimpleTestCase):
+    def test_ningun_selector_escribe(self):
+        for archivo in archivos(SELECTORES):
+            escrituras = [n.lineno for n in ast.walk(arbol(archivo)) if isinstance(n, ast.Call)
+                          and getattr(n.func, 'attr', '') in ESCRITURAS_DEL_ORM]
+            with self.subTest(archivo=archivo.name):
+                self.assertEqual(escrituras, [])
+
+
+class DependenciasTests(SimpleTestCase):
+    def test_los_servicios_importan_solo_los_hermanos_permitidos(self):
+        for archivo in archivos(SERVICIOS):
+            with self.subTest(archivo=archivo.name):
+                permitidos = DEPENDENCIAS_DE_SERVICIOS.get(archivo.stem)
+                self.assertIsNotNone(permitidos, f'{archivo.name} no está en la tabla de dependencias (D7)')
+                hermanos = {m for nivel, m, _ in importaciones(arbol(archivo)) if nivel == 1}
+                self.assertLessEqual(hermanos & set(DEPENDENCIAS_DE_SERVICIOS), permitidos)
+
+    def test_los_servicios_solo_importan_selectores_permitidos(self):
+        for archivo in archivos(SERVICIOS):
+            with self.subTest(archivo=archivo.name):
+                usados = set()
+                for nivel, modulo, importados in importaciones(arbol(archivo)):
+                    if nivel == 2 and modulo == 'selectors':
+                        usados.update(importados)
+                    elif nivel == 2 and modulo.startswith('selectors.'):
+                        usados.add(modulo.split('.', 1)[1])
+                self.assertLessEqual(usados, SELECTORES_PERMITIDOS_A_SERVICIOS)
+
+    def test_los_selectores_no_importan_servicios_ni_vistas(self):
+        for archivo in archivos(SELECTORES):
+            with self.subTest(archivo=archivo.name):
+                destinos = {modulo.split('.')[0] for nivel, modulo, _ in importaciones(arbol(archivo)) if nivel == 2}
+                self.assertEqual(destinos & {'services', 'views'}, set())
+                hermanos = {m for nivel, m, _ in importaciones(arbol(archivo)) if nivel == 1}
+                permitidos = DEPENDENCIAS_DE_SELECTORES.get(archivo.stem)
+                self.assertIsNotNone(permitidos, f'{archivo.name} no está en la tabla de dependencias (D7)')
+                self.assertLessEqual(hermanos & set(DEPENDENCIAS_DE_SELECTORES), permitidos)
+
+    def test_los_servicios_no_importan_vistas(self):
+        for archivo in archivos(SERVICIOS):
+            with self.subTest(archivo=archivo.name):
+                destinos = {modulo.split('.')[0] for nivel, modulo, _ in importaciones(arbol(archivo)) if nivel == 2}
+                self.assertNotIn('views', destinos)
+
+
+class FronterasTransaccionalesTests(SimpleTestCase):
+    """La tabla E2 de la 07-02: el bloque y el evento donde estaban."""
+
+    def funcion(self, modulo, nombre):
+        for nodo in arbol(SERVICIOS / f'{modulo}.py').body:
+            if isinstance(nodo, ast.FunctionDef) and nodo.name == nombre:
+                return nodo
+        self.fail(f'no existe services/{modulo}.py::{nombre}')
+
+    def test_cada_servicio_conserva_su_frontera(self):
+        for (modulo, nombre), (bloques, evento_dentro, bloqueos) in FRONTERAS.items():
+            with self.subTest(servicio=f'{modulo}.{nombre}'):
+                funcion = self.funcion(modulo, nombre)
+                atomics = [n for n in ast.walk(funcion) if es_atomic(n)]
+                self.assertEqual(len(atomics), bloques)
+                eventos = llamadas(funcion, 'registrar_evento')
+                if evento_dentro:
+                    self.assertEqual(len(eventos), 1)
+                    self.assertTrue(any(eventos[0] in list(ast.walk(a)) for a in atomics),
+                                    'el evento debe escribirse dentro del bloque (on_commit)')
+                self.assertEqual(len(llamadas(funcion, 'select_for_update')), bloqueos)
+                self.assertEqual([n for n in ast.walk(funcion) if isinstance(n, ast.Try)], [],
+                                 'la captura va fuera del bloque, en la vista (AGENTS.md, 8.3)')
+
+    def test_ningun_servicio_captura_excepciones_amplias(self):
+        for archivo in archivos(SERVICIOS):
+            amplias = [n.lineno for n in ast.walk(arbol(archivo)) if isinstance(n, ast.ExceptHandler)
+                       and (n.type is None or ast.unparse(n.type) in ('Exception', 'BaseException'))]
+            with self.subTest(archivo=archivo.name):
+                self.assertEqual(amplias, [])
+
+
+class VistasMovidasTests(SimpleTestCase):
+    def test_las_vistas_movidas_no_abren_transacciones_ni_registran_eventos(self):
+        for modulo, nombre in VISTAS_MOVIDAS:
+            with self.subTest(vista=f'{modulo}.{nombre}'):
+                fuente = inspect.getsource(getattr(importlib.import_module(modulo), nombre))
+                self.assertNotIn('transaction', fuente)
+                self.assertNotIn('registrar_evento', fuente)
+                self.assertNotIn('select_for_update', fuente)
