@@ -3,8 +3,8 @@
 - **Estado:** Pendiente
 - **Fase del plan:** no existe en el plan original; anexo del plan del 2026-10-27 (RDA-014)
 - **Objetivo:** que la aplicación avise por correo, sin que nadie tenga que buscar los datos a mano, de las situaciones que le importan al dueño: pedidos impagos, pedidos muy atrasados y otras que el desarrollador elija. Cada automatización se configura desde la propia aplicación, solo por superusuarios.
-- **Precondición:** 06-02 desplegada (la mantención diaria es el único lugar donde corren las automatizaciones; cómo se disparan la purga y el respaldo de la 06-02 sigue `PENDIENTE_DESARROLLADOR`), Épica 09 completa (los destinatarios son usuarios con correo y rol), Épicas 07 y 08 completas.
-- **Última revisión:** 2026-12-03 (disparo por la primera visita del día al panel, decisión del desarrollador). Creada el 2026-10-27 a pedido del desarrollador.
+- **Precondición:** 06-02 desplegada (la mantención diaria es el único lugar donde corren las automatizaciones; cómo se disparan la purga y el respaldo de la 06-02 sigue `PENDIENTE_DESARROLLADOR`), Épica 09 completa (los destinatarios son usuarios con correo y rol), Épicas 07, 08 y **15** completas (la 15, desde el 2026-12-15, RDA-032).
+- **Última revisión:** 2026-12-15 (precondición: Épica 15, RDA-032). Antes, 2026-12-03 (disparo por la primera visita del día al panel, decisión del desarrollador). Creada el 2026-10-27 a pedido del desarrollador.
 
 ## Restricciones que dan forma a la épica (verificadas el 2026-10-27; disparo actualizado el 2026-12-03)
 

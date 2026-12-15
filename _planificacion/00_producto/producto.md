@@ -3,7 +3,7 @@
 - **Cliente:** Manza Gráfica (diseño, publicidad e impresión)
 - **Desarrollador:** Francisco Felipe Cuevas Cerón · https://felipecuevas.dev
 - **Documento base:** `plan-de-trabajo.md` (Plan de Trabajo Técnico — ManzagraficaPedidosApp)
-- **Última revisión:** 2026-12-07 (reglas de negocio consolidadas en `logica-de-negocio.md`; neto, IVA y bruto, RDA-029; permisos del operador, RDA-030; antes, 2026-11-18, RDA-022: la Épica 14 pasa a «Mantenimiento» y AWS sale del plan)
+- **Última revisión:** 2026-12-15 (Épica 15 «Diseño visual» entre la 08 y la 09, RDA-032; antes, 2026-12-07: reglas de negocio consolidadas en `logica-de-negocio.md`; neto, IVA y bruto, RDA-029; permisos del operador, RDA-030; antes, 2026-11-18, RDA-022: la Épica 14 pasa a «Mantenimiento» y AWS sale del plan)
 
 ---
 
@@ -11,7 +11,7 @@
 
 Que el equipo de Manza Gráfica pueda cotizar, registrar, producir, entregar y cobrar sus trabajos en un solo sistema confiable, y que ese sistema nunca pierda ni corrompa en silencio el historial comercial que ya contiene.
 
-La primera parte de este ciclo (Épicas 00 a 08) no agrega funciones de negocio: convierte una aplicación que funciona en una aplicación en la que se puede confiar, que se puede diagnosticar cuando falla y que se puede cambiar sin miedo. Desde el 2026-10-27, por decisión del desarrollador, el ciclo continúa con funciones nuevas construidas sobre esa base (Épicas 09 a 12) y con el mantenimiento continuo de las fallas (Épica 14, RDA-022).
+La primera parte de este ciclo (Épicas 00 a 08) no agrega funciones de negocio: convierte una aplicación que funciona en una aplicación en la que se puede confiar, que se puede diagnosticar cuando falla y que se puede cambiar sin miedo. Desde el 2026-10-27, por decisión del desarrollador, el ciclo continúa con funciones nuevas construidas sobre esa base (Épicas 09 a 12) y con el mantenimiento continuo de las fallas (Épica 14, RDA-022). Entre ambas partes va la Épica 15, que mejora el diseño visual sin cambiar la estructura ni la paleta (RDA-032, 2026-12-15).
 
 ### Objetivos a largo plazo
 
@@ -30,7 +30,7 @@ Posibilidades futuras que **no forman parte del plan** ni de ninguna épica. Sol
 1. Una aplicación web interna, con acceso por usuario y contraseña, para el equipo de la empresa.
 2. Un registro de clientes, catálogo de productos, cotizaciones, pedidos con ítems, pagos y producción semanal, ya en uso con datos reales.
 3. Un monolito Django publicado en el plan gratuito de PythonAnywhere, que debe funcionar dentro de sus límites (disco, un solo proceso, una tarea diaria, salida a internet solo hacia la lista blanca de la plataforma). El único servicio externo previsto es el correo saliente (Épica 11); AWS no forma parte del plan (sección 1, «Objetivos a largo plazo»).
-4. En este ciclo, un proyecto de **mejora continua**: blindaje, observabilidad, pruebas, integridad, seguridad, rendimiento, mantención y respaldos, arquitectura del código y frontend; luego usuarios y roles, mejoras del tablero «Trabajo Semanal», automatizaciones por correo y proyección de pedidos; y al final operación continua y mantenimiento de fallas, en ese orden de dependencias (Épicas 00 a 14).
+4. En este ciclo, un proyecto de **mejora continua**: blindaje, observabilidad, pruebas, integridad, seguridad, rendimiento, mantención y respaldos, arquitectura del código, frontend y diseño visual; luego usuarios y roles, mejoras del tablero «Trabajo Semanal», automatizaciones por correo y proyección de pedidos; y al final operación continua y mantenimiento de fallas, en ese orden de dependencias (Épicas 00 a 15; la 15, de diseño visual, va después de la 08, RDA-032).
 5. Las **reglas de negocio** que decide el cliente (cómo se calculan los precios, cuándo es obligatoria la fecha de entrega, qué puede hacer cada rol, qué estados se usan) están en [`logica-de-negocio.md`](logica-de-negocio.md), con su nivel de certeza y si el código ya las cumple. Si algo de este documento discrepa con esa lista, prevalece `logica-de-negocio.md`.
 
 ## 3. Qué no es
@@ -39,7 +39,7 @@ Posibilidades futuras que **no forman parte del plan** ni de ninguna épica. Sol
 2. No es un sistema contable ni tributario: no emite boletas ni facturas electrónicas.
 3. No es un inventario de stock: el catálogo de productos fija precios, no existencias.
 4. No es una API para terceros: los endpoints JSON existen solo para la propia interfaz.
-5. No se agregan módulos ni funciones de negocio fuera de las Épicas 09 a 12, aprobadas por el desarrollador el 2026-10-27; las ideas que aparezcan se anotan como propuestas fuera de alcance.
+5. No se agregan módulos ni funciones de negocio fuera de las Épicas 09 a 12, aprobadas por el desarrollador el 2026-10-27, salvo la zona «Por Agendar» del tablero, que la RDA-032 trae a la Épica 15; las ideas que aparezcan se anotan como propuestas fuera de alcance.
 6. No se cambia de hosting ni de plan como parte de este trabajo; el plan define de antemano las señales que justificarían evaluarlo. AWS no forma parte del plan: sería, en el futuro y solo después de conversarlo con el cliente, un lugar donde guardar respaldos, no donde alojar la aplicación ni la base (sección 1).
 7. No es un sistema de aprendizaje automático: la proyección de pedidos usa estadística simple con la biblioteca estándar de Python (RDA-018).
 

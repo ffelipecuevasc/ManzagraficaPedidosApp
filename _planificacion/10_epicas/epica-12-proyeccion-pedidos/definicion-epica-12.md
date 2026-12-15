@@ -3,8 +3,8 @@
 - **Estado:** Pendiente
 - **Fase del plan:** no existe en el plan original; anexo del plan del 2026-10-27 (RDA-014)
 - **Objetivo:** responder con datos a la pregunta que más angustia al negocio, «¿cuánto trabajo viene en los próximos meses?», con dos respuestas distintas y honestas: lo que **ya está comprometido** (dato real) y lo que **probablemente llegue** (estimación estadística con su margen).
-- **Precondición:** 06-01 desplegada (los meses se calculan en hora de Chile, AUD-02-003), Épica 07 completa (los cálculos viven en selectores y servicios con pruebas directas) y 08-07 decidida (con qué se dibujan los gráficos).
-- **Última revisión:** 2026-10-27 (creada a pedido del desarrollador; sin aprendizaje automático por decisión del desarrollador, RDA-018).
+- **Precondición:** 06-01 desplegada (los meses se calculan en hora de Chile, AUD-02-003), Épica 07 completa (los cálculos viven en selectores y servicios con pruebas directas) y 08-07 decidida (con qué se dibujan los gráficos), y Épica 15 completa (2026-12-15, RDA-032: la pantalla nace con el diseño definitivo).
+- **Última revisión:** 2026-12-15 (precondición: Épica 15, RDA-032). Antes, 2026-10-27 (creada a pedido del desarrollador; sin aprendizaje automático por decisión del desarrollador, RDA-018).
 
 ## Por qué sin aprendizaje automático (contexto para quien llega)
 

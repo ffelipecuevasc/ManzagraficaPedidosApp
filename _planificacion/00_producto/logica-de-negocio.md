@@ -4,6 +4,8 @@
 
 > **v1.1 · 2026-12-13 · cotizador por medidas (RDA-031).** Respuestas del dueño sobre su HTML «Manza Gráfica · Cotizador» y decisiones del desarrollador del mismo día, dichas por él. Solo se **agregan** reglas (COT-08 a COT-12; iteración **10-03**, redactada el mismo día), notas en BD-01, PED-03, ITM-03 y PRC-01, filas en las secciones 12 y 15, los abiertos A-10 a A-12 y la sección 16 b; la frase de BD-01 en «Cómo se lee» suma la excepción de la RDA-031. **Nada de lo anterior se borra.** Las referencias `archivo:línea` no se volvieron a verificar: siguen valiendo para `1af6e66`.
 
+> **v1.2 · 2026-12-15 · Épica 15 «Diseño visual» (RDA-032).** Cambia el **destino** de TAB-03 (zona «Por Agendar»): de la Épica 10 a la iteración **15-06**. Se registra su nombre y su color, aprobados el 2026-12-07. Notas en PED-08 y TAB-06 y una fila en la sección 12. Ninguna otra regla cambia.
+
 ## Para qué sirve este documento
 
 Aquí están las reglas de negocio de la aplicación y el porqué de cada una, en un solo lugar, para que **ningún agente de IA ni ninguna persona las cambie por no conocerlas**. También sirve de base para conversar con el dueño.
@@ -119,7 +121,7 @@ Cada regla tiene un código (por ejemplo, `PED-03`), un **nivel**, un **estado e
 - **Pendiente sin épica:** «mejorar luego» el flujo de estados (por ejemplo, separar «Terminado» de «Entregado»). Es una propuesta fuera de alcance (registro, sección 4); no se mezcla con otras iteraciones.
 - **Pruebas:** `test_pedidos.CambiarEstadoTests`, `test_mutaciones_post.CambiarEstadoPostTests`.
 
-**PED-08 · Prioridad del pedido.** Confirmado · cliente (2026-12-07) · **Pendiente: Épica 10** (con la zona «Por Agendar», TAB-03 y TAB-06).
+**PED-08 · Prioridad del pedido.** Confirmado · cliente (2026-12-07) · **Pendiente: Épica 10** (con TAB-06; la zona «Por Agendar», TAB-03, pasó a la 15-06 el 2026-12-15, RDA-032).
 - **Qué decidió el dueño:** un pedido se puede marcar como **prioritario**. En el formulario hay un elemento llamativo **al inicio del paso 3** (donde se agregan los productos) que pregunta con una casilla si el pedido es prioritario.
 - **Cómo, sin tocar el modelo:** `Pedido.prioridad` ya existe (`models.py:70`, entero, por defecto 1) y hoy nadie lo usa. Convención: **1 = normal, 2 = prioritario, 3 = sin uso**. La casilla es un campo virtual del formulario (como `abono_inicial`) que escribe 1 o 2.
 - **Antes de implementar:** contar en la réplica (solo lectura) que todos los pedidos actuales están en 1.
@@ -338,7 +340,7 @@ El dueño usaba un cotizador propio en HTML para responder en el mesón «¿cuá
 - **Por qué:** el dueño usa «Terminado» como entregado y `ENTREGADO` no se usa (PED-07). El tablero y el panel excluyen solo `TERMINADO`, que es lo correcto. **No se hace la iteración «sacar ENTREGADO del tablero».**
 - **Riesgo conocido:** si alguien pusiera `ENTREGADO` desde el admin, ese pedido aparecería como crítico si está atrasado (`views.py:112`, `:798`). Se acepta.
 
-**TAB-03 · Zona «Por Agendar» para los pedidos sin fecha de entrega.** Confirmado · cliente (respuesta 8, 2026-11-18) y desarrollador (nombre y color, 2026-12-07) · **Pendiente: Épica 10.**
+**TAB-03 · Zona «Por Agendar» para los pedidos sin fecha de entrega.** Confirmado · cliente (respuesta 8, 2026-11-18) y desarrollador (nombre y color, 2026-12-07) · **Pendiente:** ~~Épica 10~~ **Épica 15, iteración 15-06** (2026-12-15, RDA-032).
 - **Qué:** los pedidos sin fecha van a una zona nueva, **antes de la crítica** y con otro color. Hoy cuentan en el total de activos pero en ninguna zona, y eso distorsiona el nivel de presión (AUD-02-013): `trabajo_semanal.html` solo tiene Zona Crítica, Urgente y Normal (`:75`, `:140`, `:210`).
 - **Nombre y color:** ~~(«Por Agendar», violeta) son propuestas sin confirmar; falta una propuesta para `DESIGN.md`~~ **Aprobados por el desarrollador el 2026-12-07** (dicho; registrado el 2026-12-15): se llama **«Zona Por Agendar»** y su color es el **violeta**, que `DESIGN.md` (sección 2.2) reserva para esta zona.
 - **Relación con PED-02:** con la fecha obligatoria, los pedidos nuevos no caen aquí; la zona recoge los antiguos sin fecha hasta que alguien los edite.
@@ -350,7 +352,7 @@ El dueño usaba un cotizador propio en HTML para responder en el mesón «¿cuá
 **TAB-05 · Estadísticas de pedidos.** Observado en el código · Implementada (06-01); aprobada tal cual.
 - **Qué:** pedidos del mes, crecimiento contra el mes anterior, «eficiencia» (pedidos del mes ya `TERMINADO`) y un gráfico de enero a diciembre (`views.py:568-693`), con límites de mes en hora de Chile (`utils.py:468`), sin `TruncMonth`.
 
-**TAB-06 · Prioridad en el tablero y en el panel.** Confirmado · cliente (2026-12-07) · **Pendiente: Épica 10** (junto con PED-08 y TAB-03).
+**TAB-06 · Prioridad en el tablero y en el panel.** Confirmado · cliente (2026-12-07) · **Pendiente: Épica 10** (junto con PED-08; TAB-03 va antes, en la 15-06, RDA-032).
 - **Tablero:** cada zona (Por Agendar, Crítica, Urgente, Normal) tiene **dos tablas**: arriba los pedidos **prioritarios**, con el color original de la zona; abajo los de **prioridad normal**, con el mismo color **más claro** para que se note la diferencia.
 - **Panel:** la tarjeta «Pedidos al Mes» (`dashboard.html:105-108`, `pedidos_mes_count` en `views.py:133` y `:170`) se **reemplaza** por **«PRIORITARIOS ATRASADOS»**: pedidos prioritarios (prioridad ≥ 2), **no `TERMINADO`**, con fecha de entrega **anterior a hoy** (hora de Chile). La métrica «pedidos del mes» **se queda** en el gráfico circular, que ya la usa.
 - **Pendiente:** diseño de las dos tablas y color claro de cada zona en `DESIGN.md`.
@@ -456,7 +458,8 @@ Los números de iteración se fijan al redactar cada una (la Épica 14 llega has
 | **14** | **Productos:** precio neto mayor que cero, limpieza de los de $0 y **ayuda «precio con IVA deseado»** con redondeo hacia abajo (2026-12-13) | PRC-01, COT-12 | Contar los productos en $0 en la réplica |
 | **08** | **Candado de precio y aviso del 15 %** | ITM-03 | RDA; la validación del servidor viene de la Épica 09 |
 | **09** | **Matriz de permisos del operador** y control de acceso centralizado (09-01); **validación de precio y total para el operador**; **evento de cambio de precio del producto** | USR-02, ITM-02, EVT-05, PED-05, CLI-02, PRC-03 | RDA-030 **Aceptada el 2026-12-07** (su punto 7 sigue abierto, A-04); migración Clase 1 del evento (`sqlmigrate`) |
-| **10** | **Tablero:** zona «Por Agendar», **prioridad** (casilla, tablas por zona, tarjeta «Prioritarios atrasados») | PED-08, TAB-03, TAB-06 | Contar `prioridad` en la réplica; propuesta de `DESIGN.md` |
+| **15 (15-06)** | **Zona «Por Agendar»** del tablero (2026-12-15, RDA-032; iteración redactada). La Épica 15 se ejecuta entre la 08 y la 09 | TAB-03 | Épica 08 completa y 15-05; `DESIGN.md` actualizado en la 15-01 |
+| **10** | **Tablero:** ~~zona «Por Agendar»,~~ **prioridad** (casilla, tablas por zona, tarjeta «Prioritarios atrasados») | PED-08, ~~TAB-03,~~ TAB-06 | Contar `prioridad` en la réplica; propuesta de `DESIGN.md` |
 | **10** | **Clientes:** teléfono válido para WhatsApp, avisos de repetidos por RUT o teléfono | CLI-01 | RDA-023 |
 | **10 (10-03)** | **Cotizaciones: cotizador por medidas** (2026-12-13, iteración redactada, decisiones resueltas): cálculo sin cliente, ancho y alto en cm que pasan al pedido, descuento global de 5 a 20 %, dato «% bajo el precio base» | COT-08 a COT-11 | **RDA-031**; precondición de la Épica 10 (Épicas 07 y 08); iteración «Cotizaciones y conversión» de la Épica 14 desplegada; iteración «Productos» de la Épica 14 desplegada y precios ingresados (COT-12); dueño con todos los precios ingresados |
 | **07** | **Cantidad con tres decimales redondeada en silencio** | ITM-05 | AUD-02-015, 07-02 |
@@ -572,3 +575,4 @@ Respuestas del dueño y decisiones del desarrollador, dichas por él.
 - **Respuestas del dueño:** se toman como las dijo el desarrollador; el asistente nunca habló con el dueño.
 - **Documentos de planificación:** la lectura del clon puede ir atrasada respecto de la última sincronización del proyecto.
 - **v1.1 (2026-12-13):** se editó sobre la copia que entregó el desarrollador ese día. El HTML del dueño se leyó completo; el código **no** se volvió a leer para esta versión.
+- **v1.2 (2026-12-15):** para TAB-03 se leyó `pedidos/views/trabajo_semanal.py` en `main` = `e20300c`. Las demás referencias no se volvieron a verificar.

@@ -710,6 +710,14 @@ Agregado sin reescribir el plan, por decisión del desarrollador durante la Fase
 
 Las fases 0 a 3 conservan su orden estricto. Desde ahí, el orden de ejecución es el número de la épica: 04, 05, 06, 07, 08, 09, 10, 11, 12, 13 y 14. La Épica 13 instala rutinas que no terminan y se ejecuta junto con la 14.
 
+### 5.4. Épica 15 (agregada el 2026-12-15, RDA-032)
+
+| Épica | Nombre | Qué | Por qué |
+|---|---|---|---|
+| 15 | Diseño visual | Sistema de diseño completo, navegación que funciona en el celular, rediseño del acceso, el panel, el trabajo semanal y las estadísticas de la base, y aplicación del sistema al resto de las pantallas. Incluye la zona «Por Agendar». | La paleta y la estructura sirven, pero la revisión del 2026-12-15 midió textos poco legibles, estados inconsistentes y un menú que no se adapta al celular. La Épica 08 deja el rediseño fuera de su alcance. |
+
+**Orden vigente:** 07, 08, **15**, 09, 10, 11, 12 y 13, con la 14 abierta siempre. Reemplaza el orden de 5.3 solo en ese punto.
+
 ---
 
 *Documento de trabajo técnico. Sujeto a revisión al completar cada fase.*

@@ -436,3 +436,35 @@ Notas agregadas **sin reescribir los hallazgos**; sin cambiar gravedades ni esta
 
 - **AUD-02-020 · sigue Abierto; medición hecha en local.** Con `STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION` activo en el contenedor local (edición temporal de `compose.yaml`, revertida): la suite (875 pruebas, dos corridas) **solo falla en el sensor de entorno esperado** (`test_modo_sql_igual_a_produccion`), y diez flujos con Playwright en la base inventada pasan. Los textos largos los detiene el navegador (`maxlength`) o el formulario de Django, y los montos fuera de rango los detiene el formulario: **ninguno llega a MySQL**. **Sin fallos de clase A (dato que se truncaba) ni de clase B (prueba que dependía del truncado).** Vuelta a la paridad comprobada (875 `OK`, `mysql.W002` con `check --database default`, `paridad_replica.py` código 0). **Lo que no cubre:** los datos que producción ya guardó (propuesta (a) del registro, pendiente aparte), el respaldo y la restauración (no medibles en local) y las demás banderas del modo por defecto. **Producción no cambió.** Proponer el modo estricto para producción sigue siendo otra decisión y otra iteración (requeriría una RDA).
 - **AUD-02-015 · observado en la 06-05.** Una cantidad de 1,125 en una cotización se guarda como **1,13** sin avisar al usuario. El redondeo ocurre antes de MySQL, así que el modo SQL no lo cambia. Sin cambio de estado; sigue en la 07-02.
+---
+
+## Auditoría 06 · Revisión visual de la aplicación
+
+- **Fecha:** 2026-12-15
+- **Auditor:** Claude (Opus 5.5), a pedido del desarrollador
+- **Alcance:** 24 pantallas en una copia local de `main` = `4daabd0`, con datos inventados, a 1440 × 900 en modo claro y oscuro, y 5 de ellas a 360 px. Contraste, tamaño de texto, nombres accesibles, coherencia de estados y adaptación al celular. No incluye producción, la réplica, el PDF ni los estados al pasar el puntero. Método y límites en la [bitácora de redacción de la Épica 15](../99_bitacora/epica-15-diseno-visual/bitacora-epica-15-redaccion.md).
+
+### Resumen
+
+La paleta, la estructura y la información están bien. Lo que falta es un sistema: cada pantalla resolvió por su cuenta los colores, los tamaños y los nombres. Ningún hallazgo afecta datos, cálculos ni seguridad. Severidades y destinos propuestos por el auditor.
+
+### Hallazgos
+
+| ID | Severidad | Área | Hallazgo | Acción recomendada | Estado |
+| :- | :-------- | :--- | :------- | :----------------- | :----- |
+| AUD-06-001 | Media | Frontend/Celular | **El menú lateral no se oculta en pantallas angostas.** `base.html` fija un menú de 256 px y `ml-64` en el contenido: a 360 px quedan 104 px útiles. Las 5 pantallas revisadas a 360 px se desbordan. Da número a las dos notas «sin número AUD» del registro (2026-11-28 y 2026-12-01). | Menú que se abre con un botón bajo 1024 px: 15-02. | Abierto |
+| AUD-06-002 | Media | Frontend/Accesibilidad | **Textos bajo el contraste mínimo** (WCAG 2.2 AA): 234 de 1.388 en modo claro y 179 de 1.388 en oscuro. Se repiten el gris `slate-400` sobre blanco, el amarillo sobre fondo claro (parte de AUD-02-017) y los textos con opacidad. | Tokens con contraste calculado (15-01) y aplicación por pantalla (15-03 a 15-09). | Abierto |
+| AUD-06-003 | Media | Frontend/UX | **Un mismo estado se ve distinto según la pantalla.** En el tablero, «Pendiente» toma el color de la zona (rojo, amarillo o verde). El listado de pedidos llama «Completado» a lo que el resto llama «Terminado» (`pedido_list.html:194`). | Un solo parcial de estado (15-02), aplicado en 15-05 y 15-08. | Abierto |
+| AUD-06-004 | Media | Frontend/Accesibilidad | **169 controles de solo ícono sin nombre propio.** El ícono es texto, así que un lector de pantalla anuncia «visibility» o «edit» en vez de la acción. | Con la 08-06 el ícono deja de ser texto: cada control necesita `aria-label` desde esa iteración. Parcial en la 15-02, aplicación en 15-05 a 15-09. | Abierto |
+| AUD-06-005 | Baja | Frontend/UX | **147 textos de menos de 12 px**, la mayoría de 10 px en mayúsculas. | Mínimo de 12 px en `DESIGN.md` (15-01) y aplicación en 15-04 a 15-09. | Abierto |
+
+### Notas
+
+- **Las cifras dependen de los datos inventados.** Sirven para comparar antes y después con los mismos datos.
+- **Destinos nuevos de hallazgos anteriores**, que esperaban iteración en la Épica 08 (RDA-032). Sin cambio de gravedad ni de estado:
+  - **AUD-05-001** (columna «Acciones» de cotizaciones): **15-08**.
+  - **AUD-05-006** y **AUD-05-007** (aviso de error): **15-02**.
+  - **AUD-05-008**, punto 1 (parpadeos y rojo de bajo contraste): **15-04, 15-05 y 15-09**. Los demás puntos siguen en la Épica 08.
+  - **AUD-05-019** (texto de `DESIGN.md` sobre la confirmación): incluido en la propuesta de la **15-01**.
+  - **AUD-02-013**, la parte de los pedidos sin fecha: **15-06**.
+- **Siguen en la Épica 08:** AUD-02-017 y AUD-02-018 (08-05), AUD-05-005 con el candado de precio, y AUD-05-009.

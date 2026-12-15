@@ -1,0 +1,106 @@
+# Épica 15 · Diseño visual
+
+- **Estado:** Pendiente (definición e iteraciones 15-01 a 15-10 redactadas el 2026-12-15; sin ejecutar)
+- **Fase del plan:** no existe en el plan original; anexo del plan del 2026-12-15 (5.4) y RDA-032
+- **Orden de ejecución:** después de la Épica 08 y **antes** de la 09. El número 15 no sigue el orden de ejecución: es la excepción que fija la RDA-032.
+- **Objetivo:** que la aplicación se vea profesional, se lea sin esfuerzo y funcione en el celular, **perfeccionando** el diseño actual. Se conservan la estructura de las pantallas, la paleta y las funciones.
+- **Precondición:** Épica 08 completa (parciales, Tailwind compilado, tipografías e íconos autoalojados, sin CDN y con la política de contenido estricta) y medida en la 08-09.
+- **Última revisión:** 2026-12-15 (creada a pedido del desarrollador).
+
+## Por qué esta épica (contexto para quien llega)
+
+La Épica 08 cambia **cómo se construye y se sirve** el frontend, y deja «Rediseño visual de las pantallas» fuera de su alcance. Esta épica cambia **cómo se ve**. Van separadas por tres razones:
+
+1. La 08-04 se valida comprobando que las pantallas se ven igual. Si además cambiara el diseño, no se sabría si una diferencia es una mejora o un error.
+2. La 08-09 se compara con la 08-01. Un rediseño en medio ensucia la medición.
+3. Las Épicas 09 a 12 crean pantallas nuevas: nacen con el diseño definitivo si esta va antes.
+
+La revisión del 2026-12-15 (Auditoría 06, `auditoria-tecnica.md`) midió 24 pantallas en modo claro y oscuro. La paleta está bien; falta consistencia. 234 de 1.388 textos no alcanzan el contraste mínimo en modo claro y 179 en oscuro; un mismo estado se ve con otro color o con otro nombre según la pantalla; hay 147 textos de menos de 12 px, y a 360 px el menú lateral aplasta el contenido.
+
+## Referencias visuales
+
+El resultado esperado está en [`referencias/`](referencias/README.md): capturas, HTML con las medidas exactas, la imagen del acceso, las tipografías y los íconos en SVG. **Dirección general aprobada por el desarrollador el 2026-12-15** [dicho]. Antes de empezar cualquier iteración se lee `referencias/README.md`, que dice qué es obligatorio, qué no se copia y qué documento manda si algo se contradice.
+
+## Alcance
+
+1. **Sistema de diseño (15-01):** `DESIGN.md` completo y sus valores como tokens del CSS compilado.
+2. **Componentes y navegación (15-02):** parciales de botón, estado, tarjeta, encabezado y aviso; menú lateral que en pantallas angostas se abre con un botón.
+3. **Pantallas con referencia propia:** acceso (15-03), panel de control (15-04), trabajo semanal (15-05) y estadísticas de la base de datos (15-07).
+4. **Zona «Por Agendar» (15-06):** la única función nueva de la épica. Viene de la Épica 10 (TAB-03).
+5. **El resto de la aplicación:** listados, detalles y estadísticas de negocio (15-08); formularios, confirmaciones y páginas de error (15-09).
+6. **Cierre (15-10):** accesibilidad, celular, limpieza de lo que quedó sin uso y medición comparada con la 08-09.
+
+## Iteraciones
+
+| Iteración | Nombre | Depende de | Referencia |
+| :-------- | :----- | :--------- | :--------- |
+| [15-01](iteracion-15-01-sistema-de-diseno.md) | Sistema de diseño y tokens | 08-09 | `sistema` |
+| [15-02](iteracion-15-02-componentes-y-navegacion.md) | Componentes base y navegación adaptable | 15-01 | Todas (menú y encabezado) |
+| [15-03](iteracion-15-03-inicio-de-sesion.md) | Inicio de sesión | 15-02 | `acceso` |
+| [15-04](iteracion-15-04-panel-de-control.md) | Panel de control | 15-02 | `panel` |
+| [15-05](iteracion-15-05-trabajo-semanal-diseno.md) | Trabajo Semanal: diseño | 15-02 | `trabajo-semanal` |
+| [15-06](iteracion-15-06-zona-por-agendar.md) | Trabajo Semanal: zona «Por Agendar» | 15-05 | `trabajo-semanal` |
+| [15-07](iteracion-15-07-estadisticas-base-de-datos.md) | Estadísticas de la base de datos | 15-02 | `estadisticas-bd` |
+| [15-08](iteracion-15-08-listados-detalles-y-estadisticas.md) | Listados, detalles y estadísticas de negocio | 15-02 | `listado-pedidos`, `detalle-pedido` |
+| [15-09](iteracion-15-09-formularios-y-confirmaciones.md) | Formularios, confirmaciones y páginas de error | 15-02 | Se deriva de `sistema` |
+| [15-10](iteracion-15-10-revision-final.md) | Revisión final, limpieza y medición | 15-03 a 15-09 | Todas |
+
+La 15-01 y la 15-02 van primero y en ese orden. De la 15-03 a la 15-09 el orden es el recomendado; lo único obligatorio es que la 15-06 vaya después de la 15-05.
+
+## Reglas comunes a todas las iteraciones
+
+Rigen en las diez y no se repiten en cada archivo.
+
+1. **Paso 0, verificar antes de tocar.** Estas iteraciones se redactaron sobre `main` = `e20300c` (2026-12-15), antes de las Épicas 07 (07-02 a 07-04) y 08. Las rutas de archivo, los números de línea y los conteos de pruebas **habrán cambiado**. El agente busca cada pantalla por el **nombre de su ruta de Django** (`dashboard`, `trabajo_semanal`, `estadisticas_bd`…), anota en la bitácora dónde está hoy y se detiene si algo que la iteración da por existente ya no existe.
+2. **Solo cambia lo que se ve.** Sin cambios en cálculos, reglas de negocio, permisos, rutas, nombres de campos ni formularios enviados, salvo lo que la iteración declare. La 15-06 es la única que agrega comportamiento.
+3. **Sin estilos en línea.** Desde la 08-08 la política estricta bloquea el atributo `style` y las etiquetas `<style>`. El HTML de las referencias sí los usa: **no se copian**. Un ancho, un alto o un ángulo que depende de un dato va en un **atributo SVG** (`width`, `stroke-dasharray`), como ya hace la pantalla de la base de datos (06-04), y dentro de `{% localize off %}` para que la coma decimal no rompa el dibujo (AUD-05-029).
+4. **Íconos:** solo Material Symbols Rounded, desde los SVG de `static/icons/` que deja la 08-06. Una excepción la autoriza solo el desarrollador. Ver [mapa-de-iconos.md](mapa-de-iconos.md).
+5. **Sin dependencias nuevas**, ni de Python ni de Node.
+6. **Pruebas:** la suite completa en verde. Si una prueba compara un texto o una etiqueta que cambia de lugar, se ajusta **dónde** se busca, nunca **qué** se comprueba; cada ajuste se lista en la bitácora. Lo que se puede comprobar en el HTML se prueba antes de implementarlo (`AGENTS.md` 8.15).
+7. **Consultas:** ninguna pantalla hace más consultas que antes; se mide antes y después (`AGENTS.md` 8.12).
+8. **Revisión de pantallas** con Playwright MCP a 360 × 800, 768 × 1024 y 1280 × 800, en modo claro y oscuro, recorriendo también con el teclado. Se compara con las capturas de `referencias/capturas/`. A 1440 px, tamaño de las capturas, compara el desarrollador.
+9. **Contraste:** texto 4,5:1 (3:1 desde 24 px, o desde 18,66 px en negrita) y bordes de controles, íconos con significado y foco 3:1 (WCAG 2.2 AA).
+10. **Esquema:** ninguna iteración crea migraciones. `makemigrations --check --dry-run` sin cambios.
+11. **Despliegue:** una iteración, un despliegue y una etiqueta (RDA-007). Cambian estáticos: compilar estilos, `collectstatic`, un solo Reload y `Ctrl+F5` en cada equipo. Respaldo previo de rutina. Retroceso: la etiqueta anterior, también con `collectstatic`.
+12. **Reglas que esperan a otra épica no se adelantan** (`logica-de-negocio.md`): fecha obligatoria y pagos (Épica 14), permisos del operador (09), prioridad (10), candado de precio (08).
+
+## Decisiones de la épica
+
+- **2026-12-15 · Épica propia y orden 08 → 15 → 09 (RDA-032).**
+- **2026-12-15 · Dirección visual aprobada** [dicho]: acceso dividido 60/40 con imagen propia, una sola familia de íconos, zona violeta en el tablero y estadísticas de la base en lenguaje simple.
+- **2026-12-07 · Zona «Por Agendar»**, violeta y antes de la Zona Crítica (TAB-03) [dicho].
+- **2026-12-15 · «Pendiente» se mantiene en rojo** [dicho]. Los tres estados usan un punto de color y texto neutro, así el rojo del estado no se confunde con el de la Zona Crítica.
+- **Decisiones con valor por defecto:** la 15-06 y la 15-07 traen una cada una. **Si el desarrollador no dice otra cosa antes de ejecutarlas, rige la opción recomendada.**
+
+## Fuera de alcance
+
+- Cambiar la paleta, el logotipo o la estructura de navegación.
+- El PDF de cotización y la impresión de la orden: se comprueba que sigan igual.
+- La prioridad de los pedidos y las dos tablas por zona (TAB-06, PED-08): Épica 10. Esta épica deja el espacio.
+- Las demás ideas del tablero (Épica 10), el candado de precio (08) y el cotizador (10-03).
+- El formato de los montos (AUD-05-015) y las fallas ya asignadas a la Épica 14.
+- El panel de administración de Django.
+
+## Criterio de término
+
+- Las pantallas coinciden con sus referencias en jerarquía, orden, colores, tipografía e íconos, a juicio del desarrollador.
+- Ningún texto bajo el contraste mínimo en las 24 pantallas de la Auditoría 06, en ambos modos, medido con el mismo método.
+- Ninguna pantalla tiene desplazamiento horizontal de página a 360 px. Una tabla ancha se desplaza dentro de su propio recuadro o se muestra como lista.
+- Ningún texto visible de menos de 12 px.
+- Los tres estados del pedido se ven y se llaman igual en toda la aplicación.
+- `DESIGN.md` sin `PENDIENTE_DESARROLLADOR` sobre color, tipografía, forma, foco, íconos ni movimiento.
+- Peso transferido y número de peticiones de las tres vistas de la 08-09 no aumentan más de 10 %, salvo el acceso, que suma su imagen.
+
+## Riesgos
+
+| Riesgo | Cómo se controla |
+| :----- | :--------------- |
+| El agente copia el HTML de referencia con sus estilos en línea y la política de contenido deja la pantalla sin estilos | Regla común 3, y criterio «consola sin infracciones» en cada iteración |
+| `index.js` abre el menú buscando la clase `text-primary` en el enlace activo: al cambiar las clases, el menú deja de abrirse | La 15-02 cambia el selector a `aria-current="page"` en la misma iteración |
+| Tailwind compilado no incluye clases escritas en archivos `.py` o `.js` | Nota en la Épica 08 (08-05) y comprobación en la 15-01 |
+| Una iteración de la Épica 14 toca la misma plantilla al mismo tiempo | No se ejecutan en paralelo: se termina y despliega una antes de empezar la otra |
+| Cambiar muchas pantallas a la vez | Un despliegue por iteración, con retroceso a la etiqueta anterior |
+
+## Notas
+
+- **2026-12-15:** creada a pedido del desarrollador. Absorbe la idea I del tablero (pedidos sin fecha) y la idea D (días de atraso) de la Épica 10. Asume AUD-05-001, AUD-05-006, AUD-05-007 y la parte visual de AUD-05-008, que esperaban iteración en la Épica 08.

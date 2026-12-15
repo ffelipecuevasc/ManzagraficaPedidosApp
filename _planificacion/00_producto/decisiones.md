@@ -19,7 +19,7 @@ Las RDA-002 a RDA-010 registran las nueve decisiones D1 a D9 que el plan de trab
 | RDA-011 | Épicas numeradas igual que las fases del plan | Reemplazada por RDA-014 |
 | RDA-012 | Procedimientos operativos en `docs/operacion/` | Aceptada |
 | RDA-013 | Errores en el registro del servidor con `logging`; eventos de negocio en MySQL | Aceptada |
-| RDA-014 | Épicas numeradas según su orden de ejecución, de 00 a 14 | Aceptada; reemplazada en parte por RDA-022 (contenido de la Épica 14) |
+| RDA-014 | Épicas numeradas según su orden de ejecución, de 00 a 14 | Aceptada; reemplazada en parte por RDA-022 (contenido de la Épica 14) y enmendada por RDA-032 (la Épica 15 va entre la 08 y la 09) |
 | RDA-015 | Vistas delgadas con servicios y selectores; sin patrón repositorio sobre el ORM | Aceptada |
 | RDA-016 | Interfaz renderizada en el servidor con plantillas de Django; sin migración a React | Aceptada |
 | RDA-017 | Dos roles sobre la tabla nativa de usuarios y borrado físico con doble confirmación | Aceptada; enmendada en parte por RDA-030 (permisos del operador) |
@@ -37,6 +37,7 @@ Las RDA-002 a RDA-010 registran las nueve decisiones D1 a D9 que el plan de trab
 | RDA-029 | Política de neto, IVA y bruto: el catálogo guarda el neto, la cotización es neta y el pedido nace bruto | Aceptada; revierte la D1 A de la 14-02 y la respuesta a del 2026-11-18; puntos 8 y 9 abiertos |
 | RDA-030 | Permisos del operador: matriz por área, validación en el servidor y evento de cambio de precio | Aceptada; enmienda RDA-017 y RDA-008; punto 7 abierto |
 | RDA-031 | Cotizador por medidas en el módulo de cotizaciones: descuento global en vez de escala de precios, columnas nulas y Épica 10 ampliada | Aceptada; segunda excepción a «sin tocar modelos» (solo Clase 2); amplía la Épica 10 (iteración 10-03) |
+| RDA-032 | La Épica 15 «Diseño visual» se ejecuta entre la 08 y la 09 y recibe la zona «Por Agendar» | Aceptada; enmienda a RDA-014 (solo el orden de ejecución) |
 
 ---
 
@@ -204,6 +205,7 @@ Las RDA-002 a RDA-010 registran las nueve decisiones D1 a D9 que el plan de trab
 - **Estado:** Aceptada; reemplazada en parte por RDA-022 (solo el contenido de la Épica 14)
 - **Reemplaza a:** RDA-011
 - **Reemplazada en parte por RDA-022 (2026-11-18):** la Épica 14 ya no es «Tecnología en la nube (AWS)» sino «Mantenimiento» (tabla de abajo, fila «— → Épica 14»). La numeración por orden de ejecución sigue vigente.
+- **Enmendada por RDA-032 (2026-12-15):** la Épica 15 se ejecuta después de la 08 y antes de la 09. Es la única cuyo número no sigue el orden de ejecución.
 
 **Contexto:** el desarrollador pidió, durante la Épica 02, sumar al plan trabajo que no existía en él: reorganizar el frontend, un módulo de usuarios con roles, mejoras del tablero «Trabajo Semanal», automatizaciones por correo, una proyección de pedidos y servicios de AWS. Además separó la antigua Fase 6 en dos (mantención y arquitectura) y sacó de la Fase 5 los estilos y recursos del navegador. Con eso, la regla «la Épica `NN` es la Fase `N`» de RDA-011 deja de ser posible.
 **Decisión:** las épicas se numeran según su **orden de ejecución**, de 00 a 14, y el número de cada épica coincide con su lugar en la secuencia. El origen en el plan queda escrito en la cabecera de cada definición («Fase del plan») y en el anexo de `plan-de-trabajo.md`. Las iteraciones nuevas toman el correlativo libre de su épica; los números que quedan sin uso no se reasignan, para que ninguna referencia antigua apunte a otra cosa. Las referencias a la numeración anterior en documentos escritos antes de esta fecha (bitácoras, iteraciones cerradas, evidencias, Auditorías 01 y 02, documentos de la Épica 02 y `docs/operacion/`) no se reescriben: se leen con la tabla de equivalencias de abajo.
@@ -666,3 +668,33 @@ La lista blanca es exactamente lo que ofrece la barra del editor: `p`, `br`, `b`
 - Se pierde: el descuento por volumen automático del HTML; las cotizaciones antiguas no tienen medidas ni descuento.
 - A vigilar: que el servidor y `index.js` calculen y redondeen igual la superficie y el descuento; si el dato «% bajo el precio base» reemplaza el aviso del 15 % en pedidos (A-12, Épica 08); que la validación del operador (Épica 09) acepte el reparto del descuento hecho por un superusuario al convertir.
 - La definición de la Épica 10 recibe una nota con fecha 2026-12-13; su objetivo escrito (el tablero) queda ampliado por esta RDA y por la RDA-023.
+## RDA-032 · La Épica 15 «Diseño visual» se ejecuta entre la 08 y la 09 y recibe la zona «Por Agendar»
+
+- **Fecha:** 2026-12-15
+- **Estado:** Aceptada (decisión del desarrollador, dicha por él)
+- **Enmienda a:** RDA-014, solo en el orden de ejecución
+
+**Contexto:** el desarrollador pidió profesionalizar el diseño de la aplicación sin cambiar su estructura ni su paleta. La Épica 08 deja el rediseño fuera de su alcance, se valida comprobando que las pantallas se ven igual y termina comparando su medición con la inicial. Las Épicas 09 a 12 crean pantallas nuevas. La RDA-014 dice que el número de cada épica es su lugar en la secuencia, de 00 a 14.
+
+**Decisión:**
+
+1. Se crea la **Épica 15 · Diseño visual**, con diez iteraciones. Se ejecuta **después de la 08 y antes de la 09**. El orden vigente es: 07, 08, **15**, 09, 10, 11, 12, 13. La Épica 14 sigue abierta siempre (RDA-022).
+2. **No se renumera nada.** La 15 es la excepción: su número no indica su lugar.
+3. La **zona «Por Agendar»** (TAB-03) pasa de la Épica 10 a la **15-06**. La prioridad de los pedidos (PED-08, TAB-06) se queda en la 10 y se construye sobre el tablero rediseñado.
+4. Los íconos son de **una sola familia, Material Symbols Rounded**, como SVG propios. La **08-06** los instala directamente en esa familia, para no migrarlos dos veces. Una excepción la autoriza solo el desarrollador.
+5. Las referencias visuales aprobadas se versionan dentro de la carpeta de la épica (`referencias/`).
+
+**Alternativas consideradas:**
+
+- **Más iteraciones en la Épica 08:** descartada. Mezcla «cómo se construye» con «cómo se ve», impide validar la 08-04 por comparación y ensucia la medición de la 08-09.
+- **Insertarla como Épica 09 y renumerar las siguientes:** descartada. Obliga a cambiar referencias en decenas de documentos y en las RDA.
+- **Hacerla al final, después de la 13:** descartada. Las pantallas de las Épicas 09 a 12 nacerían con el diseño antiguo y habría que rehacerlas.
+- **Tratarla en la Épica 14:** descartada. No cumple la RDA-024: es un rediseño y depende de la Épica 08.
+
+**Consecuencias:**
+
+- Se gana: las pantallas nuevas nacen con el diseño definitivo, y los pedidos sin fecha dejan de ser invisibles antes.
+- Se pierde: las Épicas 09 a 12 empiezan más tarde.
+- A vigilar: quien lea la numeración puede creer que la 15 va al final. Por eso las definiciones de las Épicas 08 a 12, el registro y `_planificacion/README.md` llevan la nota.
+- A vigilar: el peso de las páginas no puede subir más de 10 % sobre la 08-09, salvo el acceso, que suma su imagen.
+- La idea «Épica 15 → migrar todo a AWS» (registro, sección 4) pierde ese número. Si se retoma, toma el siguiente libre.

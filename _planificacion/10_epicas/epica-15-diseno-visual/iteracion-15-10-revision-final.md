@@ -1,0 +1,61 @@
+# Iteración 15-10 · Revisión final, limpieza y medición
+
+- **Épica:** 15 · Diseño visual
+- **Estado:** Pendiente
+- **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
+- **Depende de:** 15-03 a 15-09
+- **RDA relacionadas:** RDA-010, RDA-032
+- **Hallazgos que cierra:** AUD-06-001 a AUD-06-005
+- **Cambio de esquema:** Ninguno
+- **Respaldo previo al despliegue:** Sí, el de rutina
+- **Etiqueta propuesta:** `v15.10-cierre-visual`
+- **Referencia visual:** Todas las de [referencias](referencias/README.md)
+- **Reglas comunes:** [definición de la épica](definicion-epica-15.md#reglas-comunes-a-todas-las-iteraciones)
+
+## Objetivo
+
+Comprobar que todo quedó como un solo sistema, retirar lo que ya no se usa y demostrar con cifras que la aplicación no se puso más pesada.
+
+## Qué hay hoy
+
+Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
+
+- Al llegar aquí conviven los tokens antiguos y los nuevos, y puede haber clases, parciales, íconos o reglas de `index.css` sin uso.
+- Línea base de la Auditoría 06 (2026-12-15), en 24 pantallas: textos bajo el contraste mínimo, 234 en claro y 179 en oscuro, de 1.388 en cada modo; 147 textos de menos de 12 px; 169 botones con el nombre del ícono como nombre accesible.
+
+## Tareas
+
+1. **Repetir la medición de la Auditoría 06** en las mismas pantallas y anotar antes y después. El método está en la bitácora de redacción de la épica. Ejecutar JavaScript en la página con `browser_evaluate` **requiere consulta**.
+2. **Recorrido de teclado** por todas las pantallas: orden lógico, foco visible y nada inalcanzable.
+3. **Lector de pantalla:** el desarrollador recorre el acceso, el panel, el trabajo semanal y un formulario con el Narrador de Windows.
+4. **Zoom de 200 %** a 1280 px y `prefers-reduced-motion`.
+5. **Coherencia:** buscar en las plantillas tonos retirados (`rose`, `amber`, `green`), `animate-pulse`, tamaños fijos como `text-[10px]`, `style=`, íconos de la familia antigua y los textos «Completado» y «Sin Agendar». No debe quedar ninguno, salvo en el PDF de cotización.
+6. **Limpieza:** retirar los tokens antiguos, las reglas sin uso de `index.css`, y los parciales e íconos que nadie usa. **Eliminar archivos requiere consulta** (`AGENTS.md`, sección 6).
+7. **Medir** las tres vistas de la 08-09 con el mismo método, y además el acceso.
+8. **Documentos:** `DESIGN.md` sin pendientes visuales (propuesta al desarrollador), `logica-de-negocio.md`, `auditoria-tecnica.md`, y la nota a la Épica 10 con lo que encuentra hecho en el tablero.
+
+## Qué no cambia
+
+- Ninguna pantalla se rediseña aquí. Un ajuste mayor que un detalle se registra como propuesta.
+
+## Pruebas
+
+- Una prueba que recorre las plantillas y falla si encuentra un tono retirado, `animate-pulse`, `style=` o la familia antigua de íconos, con el PDF como única excepción. Evita que el problema vuelva.
+- Suite completa en verde.
+
+## Criterios de aceptación
+
+- [ ] Cero textos bajo el contraste mínimo y cero bajo 12 px en las 24 pantallas, en ambos modos, con el mismo método de la línea base.
+- [ ] Cero botones cuyo nombre accesible sea el nombre de un ícono.
+- [ ] Sin desplazamiento horizontal de página a 360 px en ninguna pantalla.
+- [ ] Peso y peticiones de las tres vistas: no más de 10 % sobre la 08-09.
+- [ ] AUD-06-001 a AUD-06-005 cerrados con su evidencia.
+- [ ] El desarrollador recorrió la aplicación en la réplica, en escritorio y en su celular, y da por aprobada la épica.
+
+## Fuera de alcance
+
+- Pantallas de las Épicas 09 a 12, que nacen con este sistema.
+
+## Datos requeridos del cliente
+
+- Ninguno.

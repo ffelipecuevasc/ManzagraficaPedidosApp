@@ -1,0 +1,88 @@
+# Iteración 15-08 · Listados, detalles y estadísticas de negocio
+
+- **Épica:** 15 · Diseño visual
+- **Estado:** Pendiente
+- **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
+- **Depende de:** 15-02
+- **RDA relacionadas:** RDA-032
+- **Hallazgos que cierra:** AUD-05-001; aporta a AUD-06-002, AUD-06-003, AUD-06-004 y AUD-06-005
+- **Cambio de esquema:** Ninguno
+- **Respaldo previo al despliegue:** Sí, el de rutina
+- **Etiqueta propuesta:** `v15.8-listados-detalles`
+- **Referencia visual:** Listado: [oscuro](referencias/capturas/listado-pedidos-oscuro.webp) · [claro](referencias/capturas/listado-pedidos-claro.webp) · HTML en `referencias/html/listado-pedidos-*.html`. Detalle: [oscuro](referencias/capturas/detalle-pedido-oscuro.webp) · [claro](referencias/capturas/detalle-pedido-claro.webp) · HTML en `referencias/html/detalle-pedido-*.html`
+- **Reglas comunes:** [definición de la épica](definicion-epica-15.md#reglas-comunes-a-todas-las-iteraciones)
+
+## Objetivo
+
+Que las pantallas de consulta, entre ellas las dos más visitadas (detalle y listado de pedidos), compartan una misma tabla, una misma ficha y los mismos estados.
+
+## Qué hay hoy
+
+Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
+
+- **Listados:** `lista_pedidos`, `lista_cotizaciones`, `lista_pagos`, `lista_clientes`, `lista_productos` y `respaldar_bd`.
+- **Detalles:** `detalle_pedido`, `detalle_cotizacion`, `detalle_pago` y `detalle_producto`.
+- **Estadísticas:** `estadisticas_pedidos` y `estadisticas_pagos`.
+- El listado de pedidos llama «Completado» al estado que el resto llama «Terminado».
+- En cotizaciones, la columna «Acciones» puede quedar fuera de la vista a pantalla completa (AUD-05-001; su causa no se investigó).
+- `estadisticas_pagos` es la pantalla con más textos de bajo contraste en modo claro (55) y más texto diminuto (48).
+- El saldo en $0 se muestra en rojo, como si fuera un problema.
+
+## Tareas
+
+Un commit por bloque y un solo despliegue: el propósito es uno, aplicar el sistema a las pantallas de consulta.
+
+**A · Listados**
+
+1. Filtros de pedidos en una fila compacta con su cantidad; el activo con borde amarillo y `aria-current`. Se mantienen los parámetros de búsqueda, filtro, orden y página en los enlaces.
+2. Búsqueda dentro del recuadro de la tabla, con etiqueta accesible.
+3. Tabla común: encabezados de 12 px sin mayúsculas, filas de 56 px, el nombre del cliente como encabezado de fila y números alineados a la derecha con cifras de ancho fijo.
+4. **Acciones siempre visibles a 1280 y a 1366 px.** En AUD-05-001, primero reproducir y anotar la causa; después corregirla.
+5. Los encabezados que ordenan pasan a ser botones con `aria-sort` en su celda, conservando `data-sort` (`initTableSorting`).
+6. Estados del pedido con `_estado.html`. Las cotizaciones usan la misma pieza con sus propios estados.
+7. Bajo 768 px, cada fila se muestra como lista.
+
+**B · Detalles**
+
+1. `detalle_pedido` según la referencia: estado, resumen, entrega con su plazo y acciones arriba; detalle e imagen; ítems; y abajo cliente y finanzas.
+2. **Finanzas:** el saldo es la cifra principal. En amarillo si falta, en verde con «Pagado» si es 0. Barra SVG de avance y lo pagado sobre el total.
+3. Las acciones según el estado siguen siendo las de hoy, con los mismos formularios POST y confirmaciones.
+4. El detalle de cotización, pago y producto usa la misma ficha.
+5. «Imprimir Orden» se revisa en la vista previa del navegador: **debe salir igual que antes**.
+
+**C · Estadísticas de pedidos y de pagos**
+
+1. Sistema, contraste y texto mínimo de 12 px, sin cambiar métricas ni gráficos de fondo.
+2. Las barras usan atributos SVG. «Cobrar (WhatsApp)» como botón secundario de al menos 24 px de alto y separado del siguiente.
+
+## Qué no cambia
+
+- Las consultas, la paginación, el orden y los filtros.
+- Los textos de WhatsApp y sus enlaces.
+- El HTML enriquecido se sigue mostrando con `html_seguro` (04-07).
+
+## Pruebas
+
+- Ninguna pantalla muestra «Completado».
+- Cada botón de ícono tiene `aria-label` con el número o nombre del registro.
+- Los enlaces de página conservan búsqueda, filtro y orden.
+- Saldo 0 no usa el color crítico.
+- Los oráculos de dinero y las pruebas de consultas por pantalla siguen en verde sin cambiar sus cifras.
+
+## Criterios de aceptación
+
+- [ ] `listado-pedidos` y `detalle-pedido` coinciden con sus referencias, a juicio del desarrollador.
+- [ ] AUD-05-001: causa anotada y «Acciones» visible a 1280, 1366 y 1440 px en los seis listados.
+- [ ] A 360 px, las doce pantallas sin desplazamiento horizontal de página.
+- [ ] Ningún texto bajo el contraste mínimo ni bajo 12 px en las doce.
+- [ ] La orden impresa sale igual que antes.
+- [ ] Mismas consultas que antes en las doce (medido).
+
+## Fuera de alcance
+
+- Filtros y exportación de clientes, contar cotizaciones y etiquetas de «activos» (AUD-05-021 a AUD-05-024): Épicas 10 y 14.
+- La impresión en blanco del detalle de pago (AUD-05-028) y la alineación del gráfico de pedidos (AUD-05-030): Épica 14. Si ya están resueltas, se conservan.
+
+## Datos requeridos del cliente
+
+- Ninguno.

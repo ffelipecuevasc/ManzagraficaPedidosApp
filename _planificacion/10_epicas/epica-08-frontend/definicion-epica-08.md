@@ -4,7 +4,7 @@
 - **Fase del plan:** subfases 5.4 y 5.5 (`plan-de-trabajo.md`, «FASE 5») más trabajo nuevo; anexo del plan del 2026-10-27 (RDA-014)
 - **Objetivo:** que el navegador reciba una página liviana, sin compiladores ni librerías desde CDN, y que las plantillas tengan una estructura ordenada y reutilizable con el lenguaje de plantillas de Django (DTL).
 - **Precondición:** Épica 07 completa (las vistas ya están por dominio, así que mover plantillas toca módulos pequeños) y 04-09 desplegada (la política de seguridad de contenido en observación muestra qué recursos externos quedan).
-- **Última revisión:** 2026-11-28 (nota sobre la revisión y la medición con Playwright, RDA-025). Creada el 2026-10-27 a pedido del desarrollador.
+- **Última revisión:** 2026-12-15 (nota sobre la Épica 15, RDA-032). Antes, 2026-11-28 (nota sobre la revisión y la medición con Playwright, RDA-025). Creada el 2026-10-27 a pedido del desarrollador.
 
 ## Por qué esta épica (contexto para quien llega)
 
@@ -42,7 +42,7 @@ Node.js y pnpm se usan **solo en la máquina del desarrollador** para compilar e
 
 ## Para la redacción (iteración por definir) · nota del 2026-11-04
 
-- **Columna ACCIONES del listado de cotizaciones (AUD-05-001):** a pantalla completa queda fuera de vista y exige desplazamiento horizontal. Revisar el listado de cotizaciones y, con la medición de la 08-01, los demás listados. Iteración que lo corrige: `PENDIENTE_DESARROLLADOR`. La nota no cambia el alcance ni las iteraciones de la épica.
+- **Columna ACCIONES del listado de cotizaciones (AUD-05-001):** a pantalla completa queda fuera de vista y exige desplazamiento horizontal. Revisar el listado de cotizaciones y, con la medición de la 08-01, los demás listados. Iteración que lo corrige: ~~`PENDIENTE_DESARROLLADOR`~~ **15-08** (2026-12-15, RDA-032). La nota no cambia el alcance ni las iteraciones de la épica.
 
 ## Revisión y medición con Playwright · nota del 2026-11-28 (RDA-025)
 
@@ -53,6 +53,17 @@ La nota no cambia el alcance ni las iteraciones de la épica; fija con qué herr
 - **08-01 y 08-09:** la redacción de la 08-01 decide si la medición del navegador (tiempo hasta el primer contenido pintado, peso transferido, número de peticiones) se toma con Playwright (`browser_network_requests` y, con consulta, `browser_evaluate` sobre la API de rendimiento del navegador) o con las herramientas de desarrollo del navegador del desarrollador. **La 08-09 repite el mismo método que haya usado la 08-01**: si cambia la herramienta, las cifras no se comparan. `PENDIENTE_DESARROLLADOR`, se decide al redactar la 08-01.
 - **Lista blanca de orígenes:** `.claude/mcp/playwright.config.json` permite hoy los cinco CDN que cargan las plantillas (`cdn.tailwindcss.com`, `cdn.jsdelivr.net`, `code.jquery.com`, `fonts.googleapis.com`, `fonts.gstatic.com`), para que las pantallas se vean con estilos. Cada iteración que retira un CDN (08-05, 08-06, 08-07) propone al desarrollador quitar su origen de la lista (`.claude/` no la editan los agentes). Al terminar la épica, la lista queda solo con el servidor local, lo que además sirve de comprobación: si algo sigue pidiendo un CDN, el navegador lo bloquea.
 - **08-05:** `package.json` y `pnpm-lock.yaml` ya existen (los creó el desarrollador para `@playwright/mcp`, RDA-025). La 08-05 agrega Tailwind al mismo archivo, con versión exacta, y no lo crea de nuevo.
+
+## Lo que la Épica 15 necesita de esta · nota del 2026-12-15 (RDA-032)
+
+La Épica 15 «Diseño visual» se ejecuta después de esta y antes de la 09. **No cambia las iteraciones ni el criterio de término.** Precisa cuatro puntos para no hacer dos veces el mismo trabajo:
+
+- **08-06 · Íconos:** los SVG se instalan directamente en la familia **Material Symbols Rounded**. Los archivos y la equivalencia de cada nombre actual ya están listos en [mapa-de-iconos.md](../epica-15-diseno-visual/mapa-de-iconos.md). No se necesita ninguna dependencia. El dibujo de algunos íconos cambia un poco: es esperable. **Cada control de solo ícono necesita `aria-label` desde esta iteración**, porque deja de tener texto (AUD-06-004).
+- **08-05 · Barrido de clases:** además de las plantillas, debe cubrir `index.js` **y los archivos `.py`**. `pedidos/base_datos.py` contiene clases de Tailwind para los niveles del disco; si el barrido no lo incluye, esos colores desaparecen del CSS compilado.
+- **08-05 · Amarillo en modo claro (AUD-02-017):** se recomienda `#854D0E`, el valor aprobado en las referencias.
+- **08-08 · Política estricta:** los anchos y ángulos que hoy van en `style` (`dashboard.html`, `estadisticas_pagos.html`, `trabajo_semanal.html`) se resuelven ahí. La solución recomendada son los atributos SVG, como en la 06-04, porque es la que usa la Épica 15.
+
+**Pasan a la Épica 15:** AUD-05-001 (15-08), AUD-05-006 y AUD-05-007 (15-02) y la parte visual de AUD-05-008 (15-04, 15-05 y 15-09). **Se quedan aquí:** AUD-02-017, AUD-02-018, AUD-05-005, AUD-05-009, el resto de AUD-05-008 y el candado de precio.
 
 ## Iteraciones
 
@@ -77,7 +88,7 @@ La nota no cambia el alcance ni las iteraciones de la épica; fija con qué herr
 
 ## Fuera de alcance
 
-- Rediseño visual de las pantallas. Esta épica cambia cómo se construyen y se sirven, no cómo se ven (salvo AUD-02-017 y AUD-02-018).
+- Rediseño visual de las pantallas: **Épica 15**, que se ejecuta a continuación (RDA-032). Esta épica cambia cómo se construyen y se sirven, no cómo se ven (salvo AUD-02-017 y AUD-02-018).
 - Pantallas nuevas: Épicas 09 a 12, que ya usan los parciales.
 - Cambiar la generación de PDF.
 
