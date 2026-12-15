@@ -39,12 +39,12 @@ Se auditaron los ocho criterios de término de `definicion-epica-06.md` (secció
 
 | # | Salvedad | Dueño | Fecha | Origen |
 | :- | :------- | :---- | :---- | :----- |
-| a | Primera mantención automática con respaldo y el tiempo de esa primera visita | Desarrollador | 2026-12-15 (no bloquea) | [documento] registro, sección 3 |
+| a | ~~Primera mantención automática con respaldo y el tiempo de esa primera visita~~ **(2026-12-15) La primera mantención automática ocurrió** (3,45 s, sin `WARNING`, respaldo con origen «Mantención diaria») [dicho; [evidencia-06-04](../../10_epicas/epica-06-mantencion-respaldos/evidencia-06-mantencion-respaldos/evidencia-06-04.md), paso 11]. **Sigue abierto:** el tiempo de la petición de esa visita **no se midió** | Desarrollador | ~~2026-12-15 (no bloquea)~~ Sin fecha: no se puede repetir con esa visita | [documento] registro, sección 3 |
 | b | Recalibrar `BASE_FIJA_BYTES` a 207.939.351 B (hoy 205.172.438, `pedidos/disco.py:66`) | Agente, con el desarrollador | Próximo cambio de `pedidos/disco.py` | [verificado] la constante; [dicho] la cifra nueva (día 0 de la 06-04) |
 | c | AUD-02-020 sigue `Abierto`; consulta de solo lectura sobre los datos históricos, aparte | Desarrollador | Sin fecha | [documento] |
 | d | AUD-04-001 abierta (08-07; dos casos de doble envío de 0,3 s), AUD-02-024 (Épica 14), AUD-02-015 (07-02; 1,125 → 1,13) | Desarrollador | Con su iteración | [documento]; el caso 1,125 [verificado] en la 06-05; los 0,3 s [dicho] |
 | e | Evaluar que el archivo WSGI del servidor importe `PedidosApp.wsgi` | Desarrollador | Sin fecha | [documento] `archivo-wsgi-servidor.md` |
-| f | «Run until»: 2027-01-03 dicha frente a 2027-01-01 en `evidencia-05-06.md:23`; sin verificar | Desarrollador | Antes del 2027-01-01 | [dicho] y [documento] |
+| f | ~~«Run until»: 2027-01-03 dicha frente a 2027-01-01 en `evidencia-05-06.md:23`; sin verificar~~ **Resuelta el 2026-12-15 (dicho):** antes de renovar marcaba el 7 ENE 2027; la web app se renovó ese día y quedó en **2027-01-15**. Ni 2027-01-01 ni 2027-01-03 eran correctas | Desarrollador | ~~Antes del 2027-01-01~~ Cerrada | [dicho] y [documento] |
 | g | El log no registra el Reload ni la línea `INFO` de la descarga; 5 `OSError: write error` (AUD-04-004); tiempo de una descarga no medido; pasos 5 y 6 de la evidencia de la 06-04 sin informar | Desarrollador | Sin fecha | [dicho] |
 | h | Propuestas de interfaz en el registro, sección 4 (sin abrir hallazgos): `ReferenceError: $ is not defined` en las pantallas de pago; formulario rápido de cliente sin `maxlength` | Desarrollador decide | Sin fecha | [verificado] en la 06-05 |
 | i | Línea de `AGENTS.md` sobre `PedidosApp/wsgi.py`: **ya existe** (`AGENTS.md:136`, sección 6) | — | Cerrada | [verificado] |

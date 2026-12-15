@@ -3,8 +3,8 @@
 - **Fecha del pedido:** 2026-12-06
 - **Pedido por:** Claude Code (Sonnet 5.5), al cerrar el trabajo local de la iteración (tandas 1 a 3; commits `bd278b4`, `a4cbfa3` y `0a33eea`)
 - **Criterios que dependen de esta evidencia:** el **umbral de tiempo** de la medición del disco dentro de la petición (D7, `PENDIENTE_DESARROLLADOR`); el costo del disco en la petición; la coincidencia de «último respaldo», «última mantención» y «origen» con el servidor; **el SHA-256 de la descarga** (D3 y D5); la corrida de `contar_duplicados` en producción; `migrate --plan` sin operaciones; el conteo de superusuarios (R1); y, sin bloquear el cierre, la primera mantención automática de un día 1 o 15 y la recalibración de la base fija. Etiqueta propuesta **`v6.4-modulo-bd`** (la crea el desarrollador); retroceso **`v6.3-gestion-disco`**.
-- **Estado (2026-12-06, noche):** **respondida por el desarrollador, con huecos.** Respondidos los pasos 1 a 4 y 7 a 10 y el chequeo final, con lo que el desarrollador informó; los pasos 5 y 6 y varios datos sueltos **no se informaron** y se marcan «No informado». El paso 11 queda **pendiente para el 2026-12-15** y no bloquea el cierre. ~~**pedida, sin respuestas.** Ningún paso de este archivo se ha ejecutado en producción.~~
-- **Origen de las respuestas:** todo lo de producción es **[dicho]** por el desarrollador (un resumen en el chat, no las salidas completas de la consola); el agente no ejecutó nada en producción. **[medido por el agente]** es solo lo que el agente comprobó en local con comandos de solo lectura de `git` (etiqueta, objeto y diferencias). **[derivado]** es una cuenta del agente sobre esos datos. **«No informado»** quiere decir que el dato no venía en el resumen, **no** que el paso no se haya hecho.
+- **Estado (2026-12-06, noche):** **respondida por el desarrollador, con huecos.** Respondidos los pasos 1 a 4 y 7 a 10 y el chequeo final, con lo que el desarrollador informó; los pasos 5 y 6 y varios datos sueltos **no se informaron** y se marcan «No informado». El paso 11 queda ~~**pendiente para el 2026-12-15** y no bloquea el cierre~~ **(actualizado el 2026-12-15: respondido, con un hueco; ver el paso 11)**. ~~**pedida, sin respuestas.** Ningún paso de este archivo se ha ejecutado en producción.~~
+- **Origen de las respuestas:** todo lo de producción es **[dicho]** por el desarrollador (un resumen en el chat, no las salidas completas de la consola); el agente no ejecutó nada en producción. **[medido por el agente]** es solo lo que el agente comprobó en local con comandos de solo lectura de `git` (etiqueta, objeto y diferencias). **[derivado]** es una cuenta del agente sobre esos datos. **«No informado»** quiere decir que el dato no venía en el resumen, **no** que el paso no se haya hecho. **(Agregado el 2026-12-15, paso 11)** **[consola del desarrollador, 2026-12-15]** son las salidas que pegó; **[captura del desarrollador, 2026-12-15]**, las pantallas de producción que adjuntó; **[log]**, las líneas del log de PythonAnywhere que pegó, siempre **complementarias** (RDA-026).
 
 > Este archivo existe solo porque el agente no puede obtener estos datos por su cuenta. Responde solo lo que se pide. **Sin IP ni datos de clientes:** solo tamaños, conteos, tiempos y nombres de respaldo (que son fechas). Los **números de pedido** de `contar_duplicados --ids` se quedan en tu consola: no los pegues aquí.
 
@@ -30,7 +30,7 @@
 
 ## Cómo usar este archivo
 
-**Orden.** Los pasos 1 a 10 son del **día 0** (el día del despliegue, en este orden). El paso 11 es del **2026-12-15** [inferido por calendario: el siguiente día 15] y **no bloquea el cierre**.
+**Orden.** Los pasos 1 a 10 son del **día 0** (el día del despliegue, en este orden). El paso 11 es del **2026-12-15** [inferido por calendario: el siguiente día 15] y **no bloquea el cierre**. **(Hecho el 2026-12-15.)**
 
 **Terminales** (como en `despliegue.md`, sección 0):
 
@@ -347,9 +347,9 @@ ls -l backups/
 | Dato | Valor |
 | :--- | :---- |
 | Nombre del respaldo forzado y su evento (`usuario_id`, origen en el resumen) | No informado (si se corrió el forzado, no se informó) |
-| Respaldo del paso 1 (reutilizado, D10): ¿salió del botón? Su `usuario_id` | No informado de forma explícita |
+| Respaldo del paso 1 (reutilizado, D10): ¿salió del botón? Su `usuario_id` | No informado de forma explícita. **Dato posterior (2026-12-15):** el evento `respaldo_generado` de `respaldo_06-12-2026_21-02-20.sql` tiene `usuario_id` **1** y su resumen no trae «Origen: mantencion_diaria»: **salió del botón web** [consola 15-12; derivado] |
 | Origen que muestra la pantalla para el forzado y para el del paso 1 | **«El Origen en pantalla coincide con los eventos `respaldo_generado`»** [dicho]. Los valores concretos («Manual», «Mantención diaria», «Sin registro de origen») no se informaron |
-| Los de la 06-03: ¿siguen y qué origen muestran? | No informado |
+| Los de la 06-03: ¿siguen y qué origen muestran? | No informado el 06-12. **Dato posterior:** la captura de «Respaldar BD» del 15-12 los muestra: **05-12 19:08 «Mantención diaria»** y **05-12 19:09 «Manual»**, como se esperaba; el del 06-12 21:02 se lee **«Manual»** [captura 15-12, entregada antes en el chat] |
 | Rotación: ¿se borró algo? (nombres) | No informado |
 
 ### Paso 8 · Descarga: SHA-256, nombres inválidos, cero escrituras y tiempo
@@ -514,22 +514,36 @@ grep "mantencion_diaria" /var/log/manzagrafica.pythonanywhere.com.server.log | c
 
 - **Lo esperado:** un respaldo `respaldo_15-12-2026_…sql` nuevo; una fila nueva de `HistorialBD` con la hora de la visita; en la pantalla, «Última mantención» con esa hora, «Corte vigente: 15-12-2026 · con respaldo» y el respaldo nuevo con origen **«Mantención diaria»**; el evento más reciente con `usuario_id` en `None`. La última orden (los logs) **es complementaria y puede no mostrar nada**: no concluyas nada de su ausencia.
 - **Riesgo conocido:** el 2026-12-05 el volcado tardó 5,14 s y la primera visita con respaldo **podría pasar el umbral de 5 s** (`WARNING`, no es un error) [documento: evidencia-06-03, E]; el tope del volcado es de 15 s.
-- **Estado (2026-12-06): pendiente para el 2026-12-15. No bloquea el cierre.** Se llena ese día; nada de abajo se ha respondido.
+- ~~**Estado (2026-12-06): pendiente para el 2026-12-15. No bloquea el cierre.** Se llena ese día; nada de abajo se ha respondido.~~ **Estado (2026-12-15): respondido, con un hueco: el tiempo de la petición del panel no se midió.** No bloqueaba el cierre y no lo cambia.
+- **Qué se hizo distinto de lo pedido** [dicho por el desarrollador]: **no ejecutó los comandos «antes»** (`ls -l backups/` y las tres últimas filas de `HistorialBD`) **ni abrió la pestaña Red**: lo olvidó. Los comandos «después» se corrieron hacia las **10:52** de Chile [derivado: el prompt de la consola marca 13:52 UTC], unos 40 minutos después de la mantención (10:12:55). De la orden de las tres filas de `HistorialBD` solo quedó pegada **una línea** (la última, `2026-12-07 16:55:44.271944-03:00`); `ls -l backups/` «después» no se pegó.
+- **Qué mide el umbral** [código: `ejecutar_mantencion`, `pedidos/mantencion.py`]: los 5 s se comparan con el tiempo de la **mantención** (`resultado.segundos`), no con el de la petición completa. El `WARNING` se puede juzgar, por tanto, sin la pestaña Red; el tiempo de la petición sigue siendo un dato aparte.
 - **Respuesta:**
 
 | Dato | Valor |
 | :--- | :---- |
-| ¿Fue la primera visita del día? Hora (Chile) | |
-| Tiempo total de la petición del panel (Red) | |
-| Respaldo nuevo (nombre) y origen en la pantalla | |
-| Fila nueva de `HistorialBD` (hora) y evento (`usuario_id`) | |
-| `WARNING` por umbral o tope, si salió | |
+| ¿Fue la primera visita del día? Hora (Chile) | **Sí, hacia las 10:12:55** [derivado]. La mantención empezó a esa hora [log: `inicio (día de Chile 2026-12-15)`] y **fue la que hizo el respaldo del corte**: si otra hubiera corrido antes ese día, habría respaldado ella y esta habría dicho «no corresponde hoy» (como el 06-12, el 07-12 y el 14-12 en el mismo log). Es una deducción: los comandos «antes» no se ejecutaron y el log es complementario |
+| Tiempo total de la petición del panel (Red) | **NO MEDIDO** [dicho: olvido]. **Dato del servidor que no lo reemplaza** [log]: la mantención tardó **3,45 s** (10:12:55 a 10:12:59); métricas 0,23 s, purga 0,05 s y el resto, ≈ 3,17 s, el respaldo [derivado: 3,45 − 0,23 − 0,05]; CPU **0,11 s** «con procesos hijos». La petición completa dura **al menos** esos 3,45 s más el armado del panel [inferido: la mantención corre dentro de la petición]. No se puede repetir: la segunda visita del día no ejecuta la mantención |
+| Respaldo nuevo (nombre) y origen en la pantalla | **`respaldo_15-12-2026_10-12-56.sql`**, 15-12-2026 10:12, **1,6 MiB**; origen **«Mantención diaria»**; rotación **«Cajón 1 · Protegido por el corte del 15-12-2026»** [captura de «Respaldar BD»]. El log lo confirma: `paso respaldo: hecho (respaldo_15-12-2026_10-12-56.sql (corte del 1…` (la línea quedó cortada a 200 caracteres). Tamaño exacto en bytes: no informado (falta el `ls -l` «después») |
+| Fila nueva de `HistorialBD` (hora) y evento (`usuario_id`) | **Fila:** «Última mantención» **15-12-2026 10:12**, «Hoy» [captura de «Estadísticas BD»]; el log marca `paso metricas: hecho (fila creada)` a las 10:12:56. Que sea la **única** del día no se comprobó con la salida de consola (solo quedó pegada la tercera línea, la del 07-12 16:55:44, que coincide con la fila creada ese día en el log [derivado]). **Evento** `respaldo_generado`: **2026-12-15 13:12:59 UTC (= 10:12:59 Chile), `usuario_id` `None`**, resumen «Origen: mantencion_diaria · Respaldo respaldo_15-12-2026_10-12-56.sql generado» [consola]. El evento anterior es el del respaldo del paso 1: 2026-12-07 00:02:25 UTC (= 06-12 21:02:25 Chile), `usuario_id` **1** |
+| `WARNING` por umbral o tope, si salió | **Ninguno** [log y código]. La mantención duró 3,45 s, bajo el umbral de 5 s; el código solo avisa si pasa de 5 s, y ese aviso empezaría con «mantencion_diaria:», así que el `grep` de la consola lo habría mostrado. Que no salga en el log no prueba nada por sí solo (RDA-026), pero **la duración de 3,45 s lo descarta** [derivado]. El tope de 15 s tampoco se alcanzó: el volcado terminó y dejó archivo |
+
+**Otros datos de la misma observación** (no los pedía el paso; son lo que mostró la pantalla y la consola):
+
+| Dato | Valor |
+| :--- | :---- |
+| Versión en producción ese día | El prompt de la consola dice `(HEAD detached at v6.4-modulo-bd)` [consola]: producción seguía en `v6.4-modulo-bd`, antes del despliegue de la 07-01 |
+| «Estadísticas BD»: último respaldo y última mantención | Último respaldo **15-12-2026 10:12**, «Hoy»; **«Corte vigente: 15-12-2026 · con respaldo»**. Última mantención **15-12-2026 10:12**, «Hoy». Días sin fila en los últimos 30 (sin contar hoy): **13 de 30** [captura] |
+| Uso del disco | **40,6 %, «Normal»**; 207,7 MiB de 512,0 MiB (el día 0: 207,6 MiB estimados, 40,6 %). Respaldos 9,4 MiB (de ellas, referencias 0,7 MiB); imágenes 2,6 MiB; total medido 12,0 MiB; **«Medido en 0,014 s»**, muy bajo el umbral de 1,0 s [captura] |
+| Base fija | La pantalla muestra **195,7 MiB**, que equivale a la base vigente de 205.172.438 B [derivado: 195,7 × 1.048.576 ≈ 205,2 millones]. **La recalibración del paso 4 sigue sin aplicarse** (base nueva calculada: 207.939.351 B), como estaba previsto |
+| Tamaño de la base y filas | Base **2,48 MiB**; crecimiento del mes **+0,07 MiB (+2,9 %)**. Filas, cifras del 15-12-2026: pedidos **1.124** (+73 en el mes), clientes **930** (+58), cotizaciones **36** (+3), productos **62** (+2) [captura] |
+
+- **Lectura contra «Lo esperado»:** respaldo nuevo `respaldo_15-12-2026_…sql` **sí**; fila nueva con la hora de la visita **sí** (10:12 en pantalla); «Última mantención» con esa hora, «Corte vigente: 15-12-2026 · con respaldo» y origen «Mantención diaria» **sí**; evento con `usuario_id` en `None` **sí**. **Cumple todo lo esperado, salvo la medición de la petición en la pestaña Red.**
 
 ---
 
 ## Qué criterios cierra cada paso
 
-| Paso | Criterio de la iteración | Resultado (2026-12-06) |
+| Paso | Criterio de la iteración | Resultado (2026-12-06; el paso 11, 2026-12-15) |
 | :--- | :----------------------- | :--------------------- |
 | 2 | `migrate --plan` sin operaciones; sin migración; un solo reinicio | **Sin migración** (diff vacío, dicho y medido en local). `migrate --plan` literal y número de Reloads: no informados; el reinicio no se pudo confirmar por el log |
 | 3 | Costo del disco en la petición medido el día 0 contra el umbral que fija el desarrollador; la pantalla y `medir_disco` coinciden | **Cumplido el costo:** cinco aperturas de 287 a 686 ms, «Medido en» ≤ 0,013 s, umbral 1,0 s. **La coincidencia pantalla–orden no se informó por separado** |
@@ -538,7 +552,7 @@ grep "mantencion_diaria" /var/log/manzagrafica.pythonanywhere.com.server.log | c
 | 8 | **SHA-256 de la descarga igual en servidor y PC**; los nombres inválidos dan 404; la descarga no escribe | **SHA-256 igual; tres 404; sin sesión redirige.** «No escribe»: probado en local, no informado en producción. Tiempo de descarga **no medido** |
 | 9 | Riesgo 4: número de superusuarios | **1** |
 | 10 | Duplicados corridos en producción, solo en conteos | **Hecho:** 1.090 pedidos, 1 grupo de 2, 0,082 s. Tiempo de CPU (`real`, `user`, `sys`) no informado |
-| 11 | Primera mantención automática (no bloquea el cierre) | **Pendiente 2026-12-15** |
+| 11 | Primera mantención automática (no bloquea el cierre) | ~~**Pendiente 2026-12-15**~~ **Hecho el 2026-12-15, con un hueco:** respaldo `respaldo_15-12-2026_10-12-56.sql`, origen «Mantención diaria»; fila creada 10:12:56; evento con `usuario_id` `None`; mantención de **3,45 s** (bajo el umbral de 5 s), sin `WARNING`. **Tiempo de la petición (Red): no medido** |
 
 ## Lo que no se pudo verificar
 
@@ -546,6 +560,7 @@ grep "mantencion_diaria" /var/log/manzagrafica.pythonanywhere.com.server.log | c
 - ~~**El tiempo de la petición de «Estadísticas»** con `media/` real y un solo worker: nunca se midió (paso 3).~~ **Medido el 2026-12-06** [dicho]: 287 a 686 ms en cinco aperturas.
 - ~~**El SHA-256 y el tiempo de una descarga real** (paso 8)~~ **El SHA-256 se comparó** [dicho]. **El tiempo de la descarga sigue sin medirse.** Siguen sin verse las **cabeceras de seguridad que emite hoy producción** (HSTS, `X-Frame-Options`; el registro dice que no constaban el 2026-11-27). La descarga lleva `Cache-Control: no-store` y `application/octet-stream` [probado en local].
 - **No informados el 2026-12-06 (no significa que no se hicieran):** los pasos 5 y 6 completos (último respaldo, última mantención y días sin fila, con `limpiar_historial_bd`); el reparto de la rotación del paso 1 y si el respaldo previo salió del botón web (de eso depende leer «Manual», D10); si se corrió el respaldo forzado del paso 7 y qué origen mostró cada fila; la coincidencia entre la pantalla y `medir_disco` en el paso 3; la huella de `ls -l` y el conteo de eventos antes y después de la descarga; si existe un `emergencia_`; `real`, `user` y `sys` de `contar_duplicados`; la suite y `makemigrations` en el PC; la salida literal de `migrate --plan`; y el conteo de `limpiar_historial_bd` del chequeo final.
+- **Paso 11 (2026-12-15), lo que no se pudo verificar:** el tiempo de la petición del panel (pestaña Red, no medido); el «antes» (`ls -l backups/` y las tres últimas filas de `HistorialBD`), que no se ejecutó; que la fila del 15-12 sea la **única** del día (solo quedó pegada una de las tres líneas); el tamaño exacto del respaldo en bytes y el `ls -l` «después». Que fue la primera mantención del día se **deduce** del log y del mecanismo (ver la tabla del paso 11), no de una salida «antes». Los datos de producción siguen siendo [dicho] o [captura]; el agente no ejecutó nada en PythonAnywhere.
 - **El reinicio no se confirmó por el log:** el log no registra el Reload (pendiente e); se probó con la pantalla nueva.
 - **La prueba del enlace simbólico con nombre válido (C8)** está **omitida en Windows** (crear enlaces exige privilegios); se ejecuta donde el sistema lo permite. En producción (Linux) **no se ha corrido**. Mitigación: `listar_respaldos` descarta los enlaces simbólicos, así que la segunda guarda los rechaza [código].
 - **Si el grupo de duplicados de la réplica o el de producción es el caso documentado del 2026-10-27 (AUD-04-001).** El desarrollador informa dos casos de doble envío, del **13-10 y del 27-10** [dicho; el año no se dijo, y el caso documentado es del 2026-10-27]; la relación entre esos dos y el grupo que encontró el conteo no consta (la fecha de carga de la réplica es «No informado»; el mes del grupo de producción no se informó).

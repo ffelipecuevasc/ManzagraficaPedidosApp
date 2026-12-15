@@ -1,6 +1,6 @@
 # Iteración 07-01 · Modularización de las vistas
 
-- **Estado:** ~~Pendiente~~ **En revisión** (2026-12-07: ejecutada en local, 15 pasos; sin commit ni despliegue; [bitácora de ejecución](../../99_bitacora/epica-07-arquitectura-codigo/bitacora-07-01.md))
+- **Estado:** ~~Pendiente~~ **En revisión** (2026-12-07: ejecutada en local, 15 pasos; ~~sin commit ni despliegue~~ **(corregido el 2026-12-15)** con dos commits en `origin/main` [dicho; verificado con `git`, solo lectura]: `a1ae18c` (2026-12-07; mezcla código, pruebas y documentos, aunque su mensaje dice «solo documentos») y `960a7f8` (2026-12-15; corrigió tres comentarios); sin etiqueta ni despliegue; [bitácora de ejecución](../../99_bitacora/epica-07-arquitectura-codigo/bitacora-07-01.md))
 - **Épica:** 07 · Arquitectura del código ([definición](definicion-epica-07.md))
 - **Fase del plan:** 6, subfase 6.4 (antes 06-04; RDA-014)
 - **Hallazgos que cierra:** ninguno. Es una refactorización pura (RDA-015).
@@ -302,7 +302,7 @@ En la consola de PythonAnywhere, desde `/home/<usuario>/<carpeta del proyecto>` 
 3. `python -X importtime manage.py check 2>&1 | grep -E 'pedidos\.views'`: ningún módulo de `pedidos.views` pasa de 50 ms acumulados. Atención: cuenta para los 100 segundos diarios de CPU de las consolas.
 4. Después de la recarga, el arranque con el comando de `arranque-en-frio.md` (sección 5): un `Starting uWSGI`, una `aplicacion_lista` con cifra y su `ready_in`. Por E7, **no se espera** que `aplicacion_lista` cambie frente a la referencia (0,33 s en producción el 2026-12-01; 0,15 s en local); si sube de forma clara, avisa.
 5. Abrir el panel, un pedido y la pantalla de la base de datos. En `server.log`, cualquier línea de la aplicación de esas pantallas debe decir `registrador=pedidos.views` (D2). No debe aparecer `registrador=pedidos.views.` seguido de un submódulo.
-6. **Cierre antes de «Run until».** La fecha vigente no está verificada: 2027-01-01 o 2027-01-03 (registro, `PENDIENTE_DESARROLLADOR` de la 06-01). Se toma la más temprana: el despliegue y su día 0 cierran antes del 2027-01-01, o se renueva antes.
+6. **Cierre antes de «Run until».** ~~La fecha vigente no está verificada: 2027-01-01 o 2027-01-03 (registro, `PENDIENTE_DESARROLLADOR` de la 06-01). Se toma la más temprana: el despliegue y su día 0 cierran antes del 2027-01-01, o se renueva antes.~~ **(2026-12-15, dicho por el desarrollador)** La web app se renovó ese día y «Run until» quedó en **2027-01-15** (antes marcaba el 7 ENE 2027; ni 2027-01-01 ni 2027-01-03 eran correctas). El despliegue y su día 0 cierran antes del 2027-01-15, o se renueva antes.
 
 **Retroceso:** `retroceso.md`, caso 1, a `v6.4-modulo-bd` (D4).
 

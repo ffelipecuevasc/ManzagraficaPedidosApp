@@ -48,7 +48,7 @@
 | 9 · Superusuarios | 1 |
 | 10 · Duplicados | 1.090 pedidos, 1 grupo de 2 (≤ 5 s), consulta de 0,082 s; después se borró un pedido del grupo (1.089; un conteo nuevo da 0 grupos) |
 | Chequeo final | `nivel=ERROR` 5 antes y 5 después (`OSError: write error`, 30-11 a 03-12); CPU del día 13,64 s de 100 |
-| 11 | Pendiente 2026-12-15, sin bloquear |
+| 11 | ~~Pendiente 2026-12-15, sin bloquear~~ **(2026-12-15) Respondido, con un hueco:** mantención de 3,45 s, sin `WARNING`, respaldo `respaldo_15-12-2026_10-12-56.sql` con origen «Mantención diaria»; el tiempo de la petición del panel **no se midió** [dicho; [evidencia-06-04](../../10_epicas/epica-06-mantencion-respaldos/evidencia-06-mantencion-respaldos/evidencia-06-04.md), paso 11] |
 
 ## Avisos
 
@@ -65,7 +65,7 @@
 
 ## Pendientes (en el registro, sección 3)
 
-- **(a)** 2026-12-15: primera mantención automática y su tiempo (paso 11; la pantalla lo muestra sin logs).
+- **(a)** ~~2026-12-15: primera mantención automática y su tiempo (paso 11; la pantalla lo muestra sin logs).~~ **(2026-12-15) La mantención automática ocurrió y la pantalla la mostró sin logs** (3,45 s, sin `WARNING`) [dicho; [evidencia-06-04](../../10_epicas/epica-06-mantencion-respaldos/evidencia-06-mantencion-respaldos/evidencia-06-04.md), paso 11]. **Sigue abierto:** el tiempo de la petición del panel **no se midió**.
 - **(b)** Recalibrar la base fija a **207.939.351 B** con `du` en el próximo cambio de `pedidos/disco.py`.
 - **(c)** 06-05 y `mysql.W002` (AUD-02-020).
 - **(d)** Los 5 `OSError: write error` (30-11 a 03-12): ya registrados (AUD-04-004); solo se anota que siguen igual.
