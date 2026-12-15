@@ -81,8 +81,29 @@ Ninguna necesita una RDA nueva: D1 a D3, D7 y D8 aplican la RDA-015; D4 y D5 se 
 
 **No se tocó:** `AGENTS.md`, `DESIGN.md`, el `README.md` de la raíz, `_planificacion/README.md`, la 07-03, la Épica 15, `decisiones.md`, `auditoria-tecnica.md` ni `logica-de-negocio.md`.
 
+## Decisiones del desarrollador (2026-12-15) [dicho]
+
+Base: `main` = `3f8c658`, `git status --short` vacío antes de editar.
+
+| D | Resuelta |
+| :- | :------- |
+| D1 | A: paquetes por dominio, `__init__` sin reexportar |
+| D2 | A: `con_saldos` a `selectors/pedidos.py`, se elimina `consultas.py`; vale como consulta previa de `AGENTS.md`, sección 6 |
+| D3 | A: `selectors/respaldos.py` |
+| D4 | A: AUD-02-014 sale de la 07-02 y queda en la Épica 14 (RDA-029, puntos 8 y 9 abiertos) |
+| D5 | B: bloque F, último paso, redondeo idéntico, solo escrituras |
+| D6 | B: `v7.2-servicios-selectores` (A a E) y `v7.3-cantidades-decimal` (F); la 07-03 pasa a `v7.4` |
+| D7 | A completa, con la regla 4 |
+| D8 | A |
+| D9 | A: el día 0 no escribe en producción |
+| D10 | A: `importtime` relativo, en la misma consola |
+
+**Aclaración D5/D6:** la primera respuesta de D6 fue «uno solo» (A), que contradecía D5 B (despliegue propio del bloque F). El desarrollador lo aclaró y D6 quedó B.
+
+**Archivos tocados en esta pasada:** la iteración (estado, D1 a D10 resueltas, condicionales firmes; pasos y tabla de parches sin reescribir), la definición (una nota), el registro y esta bitácora.
+
 ## Pendiente
 
-- Decisiones D1 a D10 del desarrollador.
+- ~~Decisiones D1 a D10 del desarrollador.~~ Resueltas el 2026-12-15.
 - Aprobación del desarrollador para empezar la ejecución en local.
 - Propuesta (no hecha): reapuntar las citas `views.py:NNN` de `logica-de-negocio.md` al cerrar la Épica 07.

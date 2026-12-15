@@ -1,12 +1,12 @@
 # Iteración 07-02 · Capa de servicios y selectores
 
-- **Estado:** **Pendiente (redactada el 2026-12-15; D1 a D10 abiertas, `PENDIENTE_DESARROLLADOR`).** No se ejecuta hasta que el desarrollador resuelva las decisiones y lo indique. Solo documentos: no se tocó código, pruebas, plantillas ni migraciones, y no se ejecutó nada.
+- **Estado:** ~~Pendiente (redactada el 2026-12-15; D1 a D10 abiertas).~~ **Pendiente, decisiones resueltas el 2026-12-15 (D1 A, D2 A, D3 A, D4 A, D5 B, D6 B, D7 A, D8 A, D9 A, D10 A), lista para ejecutar; espera la aprobación de inicio del desarrollador.** Solo documentos: no se tocó código, pruebas, plantillas ni migraciones, y no se ejecutó nada.
 - **Épica:** 07 · Arquitectura del código ([definición](definicion-epica-07.md))
 - **Fase del plan:** 6, subfase 6.5 (antes 06-05; RDA-014, RDA-015)
-- **Hallazgos que cierra:** **AUD-02-015** (cantidades con `float`), solo en su bloque final y con su propio despliegue si D5 y D6 salen como se recomienda. **No cierra AUD-02-014** (D4). AUD-02-025 ya salió de esta iteración en la 05-02 (2026-12-01).
+- **Hallazgos que cierra:** **AUD-02-015** (cantidades con `float`), en el bloque F, con su propio despliegue (D5 B y D6 B). **No cierra AUD-02-014:** sale de la 07-02 y queda en la Épica 14 (D4 A). AUD-02-025 ya salió de esta iteración en la 05-02 (2026-12-01).
 - **Clase de migración:** ninguna. No se crea, edita ni aplica una migración.
 - **Requiere respaldo previo al despliegue:** no (no cambia el esquema ni los datos existentes). El respaldo de los días 1 y 15 sigue su curso normal.
-- **Etiquetas propuestas** (convención de `despliegue.md`, sección 1: el correlativo sigue el orden de los despliegues, no el de las iteraciones): `v7.2-servicios-selectores` (bloques A a E) y, si D6 = B, `v7.3-cantidades-decimal` (bloque F). Retroceso: `v7.1-vistas-modulos` y `v7.2-servicios-selectores`. La 07-03 pasaría a `v7.4-…`.
+- **Etiquetas propuestas** (convención de `despliegue.md`, sección 1: el correlativo sigue el orden de los despliegues, no el de las iteraciones): `v7.2-servicios-selectores` (bloques A a E) y `v7.3-cantidades-decimal` (bloque F) (D6 B). Retroceso: `v7.1-vistas-modulos` y `v7.2-servicios-selectores`. La 07-03 pasa a `v7.4-…`.
 - **Depende de:** 07-01 `Terminada` (desplegada como `v7.1-vistas-modulos`). No depende de la Épica 08.
 - **La esperan:** 10-03 (el «módulo de servicios de cotizaciones»), 11-03 («selectores de saldo»), 15-05 (selector del trabajo semanal, «si la 07-02 ya lo creó») y la Épica 12 (cálculos en selectores).
 - **Redactada:** 2026-12-15 ([bitácora de redacción](../../99_bitacora/epica-07-arquitectura-codigo/bitacora-07-02-redaccion.md)). **Base de las mediciones:** `main`, commit `9d2c2ef`, árbol limpio.
@@ -198,11 +198,15 @@ Las dos silenciosas son las peligrosas: se reapuntan al servicio y la guardia nu
 | Commit, etiquetas, despliegue y día 0 en PythonAnywhere | No | Sí; el agente entrega los comandos |
 | Eliminar `consultas.py` y mover `filas_de_respaldos` (`AGENTS.md`, sección 6: mover o eliminar archivos requiere consulta previa) | Propone | La aprobación de D2 y D3 es esa consulta |
 
-## Decisiones (D1 a D10, abiertas: `PENDIENTE_DESARROLLADOR`)
+## Decisiones (D1 a D10, resueltas por el desarrollador el 2026-12-15)
 
-Cada una trae sus opciones y una recomendada. Ninguna contradice una RDA aceptada: D1 a D3, D7 y D8 aplican la RDA-015; D6, D9 y D10 son de despliegue; D4 y D5 son los dos avisos de contradicción de más abajo y las resuelve el desarrollador.
+**Resultado:** D1 A, D2 A, D3 A, D4 A, D5 B, D6 B, D7 A (completa, con la regla 4), D8 A, D9 A, D10 A: todas las recomendadas. D2 A es además la consulta previa de `AGENTS.md`, sección 6, para mover y eliminar archivos. **Aclaración:** al responder, D6 salió primero como «uno solo» (A), que contradecía D5 B (despliegue propio del bloque F); el desarrollador lo aclaró y quedó **B**. Las alternativas se conservan como registro.
+
+Cada una traía sus opciones y una recomendada. Ninguna contradice una RDA aceptada: D1 a D3, D7 y D8 aplican la RDA-015; D6, D9 y D10 son de despliegue; D4 y D5 son los dos avisos de contradicción de más abajo y las resuelve el desarrollador.
 
 ### D1. Estructura de paquetes
+
+**Resuelta (2026-12-15): opción A.**
 
 - **A (recomendada):** `pedidos/services/` y `pedidos/selectors/` como **paquetes con un módulo por dominio**, con `__init__.py` **sin reexportaciones**. Servicios: `pedidos.py`, `cotizaciones.py`, `pagos.py`, `items.py`. Selectores: `pedidos.py`, `panel.py`, `estadisticas.py`, `trabajo_semanal.py`, `respaldos.py` (D3). Las vistas importan el **módulo** (`from ..services import pagos as servicios_pagos`) y llaman `servicios_pagos.registrar_pago(...)`.
 - **B:** dos archivos, `services.py` y `selectors.py`. Descartada: solo los servicios de escritura sumarían unas 350 a 450 líneas [inferido] y chocarían con el tope de 450 líneas por módulo (D3 de la 07-01).
@@ -212,11 +216,15 @@ Cada una trae sus opciones y una recomendada. Ninguna contradice una RDA aceptad
 
 ### D2. Destino de `pedidos/consultas.py` (aviso 4)
 
+**Resuelta (2026-12-15): opción A.** Es la consulta previa de `AGENTS.md`, sección 6, para mover `con_saldos` y eliminar `consultas.py`.
+
 - **A (recomendada):** `con_saldos` pasa **tal cual** a `pedidos/selectors/pedidos.py`, con su docstring (la trampa de las dos sumas) y los nombres `pagado_db` y `saldo_db`; `consultas.py` se **elimina** en el mismo paso y se reapuntan las tres vistas. Es lo que ya dicen la D4 de la 05-02 y el docstring del propio archivo. Ningún código ni prueba fuera de esas vistas lo importa (E6).
 - **B:** dejar `consultas.py` y que los selectores nuevos lo importen. Deja dos lugares para lo mismo y el docstring seguiría prometiendo una mudanza que no ocurre.
 - **C:** mover y dejar `consultas.py` como reexportación temporal. Sin usuarios externos, no aporta.
 
 ### D3. Destino de la lista de respaldos (aviso 4; propuesta del registro, 2026-12-06)
+
+**Resuelta (2026-12-15): opción A**, `pedidos/selectors/respaldos.py`.
 
 La propuesta del registro dice «un módulo de datos (`base_datos.py` u otro)».
 
@@ -226,11 +234,15 @@ La propuesta del registro dice «un módulo de datos (`base_datos.py` u otro)».
 
 ### D4. AUD-02-014 (aviso 1)
 
+**Resuelta (2026-12-15): opción A.** AUD-02-014 sale de la 07-02 y queda en la Épica 14 (RDA-029, puntos 8 y 9 abiertos).
+
 - **A (recomendada):** **sacarla de la 07-02.** Se queda en la Épica 14 (iteración «Cotizaciones y conversión», aún sin redactar), con la RDA-029 y sus puntos 8 y 9 abiertos. La 07-02 **fija el comportamiento actual** con las pruebas que ya existen (E5) y copia al servicio `valor_venta = cotizacion.valor_total`, con un comentario que remite a la RDA-029.
 - **B:** corregirla aquí. Contradice la RDA-029 (la implementación va en la Épica 14), no se puede hacer sin resolver los puntos 8 y 9, y rompe «refactor puro, un despliegue, un propósito».
 - **C:** dejarla en la 07-02 solo como prueba de caracterización nueva. Redundante: las tres de E5 ya la fijan.
 
 ### D5. AUD-02-015 (aviso 2)
+
+**Resuelta (2026-12-15): opción B.** Bloque F, último paso, redondeo idéntico, solo escrituras.
 
 - **A:** dentro del mismo despliegue que el refactor. Mezcla un cambio de tipo con una mudanza de código: si algo falla, la causa no es inequívoca.
 - **B (recomendada):** **como último paso (bloque F) y con su propio despliegue**, con **redondeo idéntico**: cada valor que hoy se guarda, se guarda igual. Distingue **escrituras** (los 4 sitios, que el bloque C reduce a 1) de **lecturas** (los 2 `float(item.cantidad)` del JSON para el JavaScript): **las lecturas se quedan**, porque `json.dumps` no serializa `Decimal` y cambiarlas alteraría el JSON que consume `index.js` (`2.0` frente a `"2.00"`), un cambio de contrato fuera de alcance. La guardia de `float(` lleva una lista explícita de esos dos sitios.
@@ -240,11 +252,15 @@ Sin importar la opción: **no se agrega validación de decimales en el servidor*
 
 ### D6. Despliegue único o por bloques
 
+**Resuelta (2026-12-15): opción B**, dos despliegues: `v7.2-servicios-selectores` (bloques A a E) y `v7.3-cantidades-decimal` (bloque F); la 07-03 pasa a `v7.4`. La primera respuesta fue A («uno solo»), que contradecía D5 B; el desarrollador la aclaró el mismo día.
+
 - **A:** un solo despliegue con todo, incluido el bloque F.
 - **B (recomendada):** **dos**: `v7.2-servicios-selectores` (bloques A a E: refactor puro) y `v7.3-cantidades-decimal` (bloque F). Es la única frontera real de riesgo: el refactor no cambia datos ni tipos; el bloque F sí cambia cómo se guarda una cantidad.
 - **C:** uno por bloque (conversión, pedidos y pagos, lecturas, cantidades): cuatro días 0. Más aislamiento, pero cada despliegue es un día 0 en un plan gratuito que hiberna, con «Run until» en **2027-01-15** y sin tarea programada. Se justifica solo si el desarrollador quiere desplegar la conversión sola.
 
 ### D7. Forma de los servicios, de los selectores y sus dependencias
+
+**Resuelta (2026-12-15): opción A completa**, las ocho reglas, incluida la 4 (`convertir_cotizacion` arma el formulario dentro del bloqueo).
 
 Propuesta de reglas (todas con guardia, paso 3):
 
@@ -270,6 +286,8 @@ Alternativa a la regla 6: una `comun` compartida (la forma de las vistas). Desca
 
 ### D8. Qué se mueve y qué se queda
 
+**Resuelta (2026-12-15): opción A**, núcleo de escritura y lecturas con lógica.
+
 - **A (recomendada):** se mueve lo del alcance (arriba). Se quedan en la vista: la mantención del panel; la geometría del gráfico SVG de `estadisticas_pedidos` (presentación pura); la serialización de ítems para el JavaScript (los 2 `float` de lectura); el rechazo de una cotización `ACEPTADA` en `editar_cotizacion` (COT-04, la moverá la Épica 14 con su comprobación en el servidor); el aviso por abono en `editar_pedido` (`_abono_devuelto`); `restaurar_bd` y compañía; el CRUD simple de clientes y productos; `Paginator`.
 - **B:** además, `eliminar_cliente` y `eliminar_producto` (la captura de `ProtectedError`, `AGENTS.md`, regla 8.14) a servicios. Poco valor: no hay lógica más allá de capturar.
 - **C:** además, `restaurar_bd`. Descartada: 113 líneas, dependen de ella 29 parches y de ella depende `mysqldump`; ganancia baja, riesgo alto.
@@ -278,6 +296,8 @@ Criterio de término de la definición («ninguna vista contiene lógica de nego
 
 ### D9. Qué escribe el día 0 en producción
 
+**Resuelta (2026-12-15): opción A.** El día 0 no escribe en producción.
+
 Las escrituras de esta iteración no son lecturas: probarlas en producción deja datos reales.
 
 - **A (recomendada):** el día 0 **no escribe**: pantallas de lectura, `server.log` y la primera operación real del negocio observada. Las escrituras se comprueban antes, en local, con la suite, las pruebas directas y Playwright en el 8001 (base inventada), y en la réplica por el desarrollador.
@@ -285,6 +305,8 @@ Las escrituras de esta iteración no son lecturas: probarlas en producción deja
 - **C:** ninguna comprobación de escritura en producción. No recomendada: la primera escritura real sería la prueba.
 
 ### D10. Umbral de arranque (`importtime`)
+
+**Resuelta (2026-12-15): opción A**, criterio relativo, antes y después en la misma consola.
 
 La 07-01 dejó una lección (aviso 8 de esa iteración): el umbral de 50 ms salió de medidas locales y en el servidor la suma dio 56,1 ms. `AGENTS.md`, sección 11, pide avisar de todo aumento del arranque en frío.
 
@@ -296,7 +318,7 @@ Local: la línea base del paso 1 y la final (paso 20).
 
 ## Pasos
 
-Cada paso termina con las pruebas dirigidas del dominio tocado (`python manage.py test pedidos.tests.test_<archivo>`) y, al cierre de cada **bloque**, con la suite completa. **Referencia de la suite:** 883 pruebas, 2 omitidas (bitácora de la 07-01, 2026-12-07; **se vuelve a medir en el paso 1**). Los pasos suponen D1 = A, D2 = A, D3 = A, D4 = A, D5 = B, D6 = B, D7 a D10 = A.
+Cada paso termina con las pruebas dirigidas del dominio tocado (`python manage.py test pedidos.tests.test_<archivo>`) y, al cierre de cada **bloque**, con la suite completa. **Referencia de la suite:** 883 pruebas, 2 omitidas (bitácora de la 07-01, 2026-12-07; **se vuelve a medir en el paso 1**). Los pasos siguen las decisiones resueltas el 2026-12-15: D1 a D4 A, D5 B, D6 B, D7 a D10 A.
 
 **Por qué este orden:** (1) se mide todo lo que no debe cambiar antes de tocar nada; (2) se empieza por la **conversión**, la operación más compleja (bloqueo, formulario validado bajo el bloqueo, pedido, ítems, pago, estado y cierre en una transacción): si el patrón sirve ahí, el resto es más simple; (3) en cada operación, la **prueba directa del servicio va antes de mover**: queda roja (el servicio no existe), se crea copiando el cuerpo, queda verde, y recién entonces la vista se adelgaza y la prueba por HTTP (que no se toca, salvo los parches) confirma que nada cambió; (4) las lecturas van después porque no escriben y su riesgo es menor; (5) la cantidad con `Decimal` va al final y sola.
 
@@ -359,7 +381,7 @@ Cada paso termina con las pruebas dirigidas del dominio tocado (`python manage.p
     - Playwright MCP en el 8001 a 360 × 800 y 1280 × 800, claro y oscuro: **flujos de escritura completos** (crear, editar y duplicar pedido; convertir cotización con y sin abono; ingresar, editar y eliminar pago; eliminar pedido con y sin pagos) y las pantallas de lectura. Entrar por `/accounts/login/?next=/pedidos/lista/`, **no** por la portada: el panel dispara la mantención diaria (aviso 2 de la 07-01).
 21. **Documentos vivos** (alcance, punto 6), bitácora y registro. Sección 3.21 de `despliegue.md` con etiqueta, día 0 y retroceso.
 
-### Bloque F · AUD-02-015, segundo despliegue (D5 = B, D6 = B)
+### Bloque F · AUD-02-015, segundo despliegue (D5 B y D6 B, resueltas)
 
 22. **Prueba roja:** una guardia que busca `float(` aplicado a una cantidad en `services/` y falla mientras `items.py` conserve su uso. Lista explícita de los dos sitios de lectura que quedan permitidos.
 23. **Conversión.** Una función `a_decimal` en `services/items.py` (opciones: `Decimal(str(valor))` sobre lo que devuelve `json.loads`, o `json.loads(..., parse_float=Decimal)`, que evita el `float` intermedio; se elige con la prueba delante). Convierte `decimal.InvalidOperation` en `ValueError` para no cambiar el contrato con `ERRORES_DE_ITEM` (E4). **Todas las filas de la tabla del paso 9 deben seguir dando exactamente lo mismo**, sin editarlas: eso es el «redondeo idéntico».
@@ -452,7 +474,7 @@ Para `v7.3-cantidades-decimal` se repite lo mismo y, en el paso 6, la primera es
 - [ ] Cada servicio de escritura tiene pruebas directas sin cliente HTTP, incluida la de «falla al final» con la reversión comprobada.
 - [ ] Rutas idénticas; consultas por operación y por pantalla iguales o menos; eventos y contexto de lecturas idénticos (paso 20).
 - [ ] Los 37 parches y las 8 lecturas de texto están apuntados al módulo donde se usa el nombre; las mutaciones del paso 19 constan en la bitácora, todas en rojo y deshechas.
-- [ ] `consultas.py` ya no existe y `con_saldos` está en `selectors/pedidos.py` (D2), o D2 consta con otra decisión.
+- [ ] `consultas.py` ya no existe y `con_saldos` está en `selectors/pedidos.py` (D2 A).
 - [ ] La lista de respaldos está donde dice D3, con `views.respaldos` conservando `listar_respaldos`, `registrar_evento` y `open`.
 - [ ] `AUD-02-014` no se tocó y sus tres pruebas de E5 siguen en verde sin edición (D4).
 - [ ] Suite completa en verde con 2 omitidas; `check` y `makemigrations --check --dry-run` sin cambios; ningún módulo sobre 450 líneas.
@@ -486,8 +508,8 @@ Para `v7.3-cantidades-decimal` se repite lo mismo y, en el paso 6, la primera es
 
 ## Contradicciones y avisos
 
-1. **AUD-02-014: la definición la manda a la 07-02; la RDA-029 la lleva a la Épica 14.** `definicion-epica-07.md` (alcance 2) la incluye «según la respuesta del cliente»; la RDA-029 (Aceptada, 2026-12-07) dice que la implementación va en la Épica 14 (RDA-024) y deja abiertos sus puntos 8 y 9; `logica-de-negocio.md` COT-05 la marca «Pendiente: Épica 14»; el registro (sección 3, fila de «destino del hallazgo») la tiene sin destino único. **No la resuelvo.** Propuesta: D4 = A (sacarla y fijar el comportamiento actual con las pruebas existentes). Si el desarrollador elige otra cosa, la definición se corrige con una nota fechada.
-2. **AUD-02-015 (ITM-05) cambia un tipo y la épica exige refactor puro.** Propuesta: D5 = B y D6 = B (último paso, redondeo idéntico, despliegue propio), distinguiendo **escrituras** (4 sitios; 1 tras el bloque C) de **lecturas** (2, se quedan). **El «redondeo idéntico» no está demostrado por lectura:** no ejecuté nada y no sé si Django redondea la mitad al par o hacia arriba (E4); el paso 9 lo mide y el bloque F lo exige. Además, la trampa de `InvalidOperation` (E4) cambiaría un aviso por un 500 si se omitiera.
+1. **AUD-02-014: la definición la manda a la 07-02; la RDA-029 la lleva a la Épica 14.** `definicion-epica-07.md` (alcance 2) la incluye «según la respuesta del cliente»; la RDA-029 (Aceptada, 2026-12-07) dice que la implementación va en la Épica 14 (RDA-024) y deja abiertos sus puntos 8 y 9; `logica-de-negocio.md` COT-05 la marca «Pendiente: Épica 14»; el registro (sección 3, fila de «destino del hallazgo») la tiene sin destino único. ~~**No la resuelvo.** Propuesta: D4 = A.~~ **Resuelto el 2026-12-15 (D4 A):** sale de la 07-02 y queda en la Épica 14; la definición lleva una nota fechada.
+2. **AUD-02-015 (ITM-05) cambia un tipo y la épica exige refactor puro.** **Resuelto el 2026-12-15: D5 B y D6 B** (último paso, redondeo idéntico, despliegue propio), distinguiendo **escrituras** (4 sitios; 1 tras el bloque C) de **lecturas** (2, se quedan). **El «redondeo idéntico» no está demostrado por lectura:** no ejecuté nada y no sé si Django redondea la mitad al par o hacia arriba (E4); el paso 9 lo mide y el bloque F lo exige. Además, la trampa de `InvalidOperation` (E4) cambiaría un aviso por un 500 si se omitiera.
 3. **Cotizador (RDA-031, COT-08 a COT-12, A-10 a A-12, 10-03).** La 07-02 solo deja `services/cotizaciones.py` como lugar natural. No crea servicio de medidas, superficie ni descuento, no agrega columnas y no toca esas filas del registro ni de la lógica. La superficie se guarda en `cantidad`: que la conversión de cantidad quede en un punto (`services/items.py`) **no amplía el alcance**; la 10-03 deberá cuidar que su `superficie_m2` use `Decimal` y se integre con `a_decimal`.
 4. **Destino de `consultas.py` y de la lista de respaldos.** No hay contradicción de documentos sino decisiones sin tomar: la D4 de la 05-02 y el docstring dicen «a `selectors`»; el registro tiene la D4 de la 05-02 en la sección 3, «Decisiones por tomar», y la propuesta de la lista de respaldos en la sección 4. D2 y D3 las proponen con opciones.
 5. **Las cifras del encargo difieren por 1 a 3 líneas** de las medidas (E1). Se usan las medidas, con su comando.
