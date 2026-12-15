@@ -63,7 +63,8 @@ class ServicioEventosTests(TestCase):
         crear_pago(pedido)
         crear_pago(pedido)
         self.client.force_login(crear_usuario())
-        with mock.patch('pedidos.views.pagos.registrar_evento') as servicio:
+        # 07-02: `registrar_evento` ya no se usa en la vista de pagos; lo usan los servicios de pagos.
+        with mock.patch('pedidos.services.pagos.registrar_evento') as servicio:
             with self.assertNumQueries(CONSULTAS_LISTA_PAGOS):
                 self.assertEqual(self.client.get('/pagos/lista/').status_code, 200)
         servicio.assert_not_called()

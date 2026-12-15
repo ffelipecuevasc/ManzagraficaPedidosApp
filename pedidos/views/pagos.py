@@ -2,15 +2,13 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .. import envio_unico
 from ..consultas import con_saldos
-from ..eventos import registrar_evento
 from ..forms import PagoForm
 from ..models import Pago, Pedido
-from ..services.pagos import actualizar_estado_pago_pedido
+from ..services import pagos as servicios_pagos
 from .comun import _avisar_formulario_vencido
 
 
@@ -65,16 +63,8 @@ def ingresar_pago(request, pedido_id=None):
         if estado_envio == envio_unico.INVALIDO:
             _avisar_formulario_vencido(request)
         elif form.is_valid():
-            # El pago, el estado financiero del pedido y el evento van juntos (03-03, AUD-02-004).
-            with transaction.atomic():
-                pago = form.save(commit=False)
-                pago.registrado_por = request.user
-                pago.save()
-
-                pedido_relacionado = pago.pedido
-                actualizar_estado_pago_pedido(pedido_relacionado)
-                registrar_evento('pago_registrado', request.user, 'pago', pago.pk,
-                                 f'Pago #{pago.pk} registrado en el pedido #{pedido_relacionado.pk}')
+            # El pago, el estado financiero del pedido y el evento van juntos, en el servicio (07-02).
+            pago = servicios_pagos.registrar_pago(form, request.user)
 
             messages.success(request, f"Pago de ${pago.monto} registrado correctamente.")
             envio_unico.consumir(request, token, pago.pk)
@@ -103,18 +93,10 @@ def editar_pago(request, pk):
     if request.method == 'POST':
         form = PagoForm(request.POST, instance=pago)
         if form.is_valid():
-            # El pago y el estado de los pedidos afectados van juntos (03-03, R12). `pedido_asociado`
-            # se leyó antes de armar el formulario, así que sigue siendo el pedido anterior del pago.
-            with transaction.atomic():
-                pago_guardado = form.save()
-
-                # CRÍTICO: Recalcular estado del pedido porque el monto pudo cambiar
-                actualizar_estado_pago_pedido(pago_guardado.pedido)
-                if pedido_asociado.pk != pago_guardado.pedido_id:
-                    # El pago cambió de pedido: el anterior también deja de contarlo.
-                    actualizar_estado_pago_pedido(pedido_asociado)
-                registrar_evento('pago_modificado', request.user, 'pago', pago_guardado.pk,
-                                 f'Pago #{pago_guardado.pk} modificado en el pedido #{pago_guardado.pedido_id}')
+            # El pago y el estado de los pedidos afectados van juntos, en el servicio (07-02, 03-03, R12).
+            # `pedido_asociado` se leyó antes de armar el formulario, así que sigue siendo el pedido
+            # anterior del pago: el servicio lo necesita porque el formulario ya cambió el del pago.
+            pago_guardado = servicios_pagos.modificar_pago(form, request.user, pedido_asociado)
 
             messages.success(request, 'Pago actualizado correctamente.')
             return redirect('detalle_pedido', pago_guardado.pedido.id)
@@ -139,14 +121,8 @@ def eliminar_pago(request, pk):
 
     if request.method == 'POST':
         monto_eliminado = pago.monto
-        # Borrar el pago y recalcular el pedido son una sola unidad (03-03).
-        with transaction.atomic():
-            pago.delete()
-
-            # CRÍTICO: Recalcular estado del pedido tras la eliminación
-            actualizar_estado_pago_pedido(pedido)
-            registrar_evento('pago_eliminado', request.user, 'pago', pk,
-                             f'Pago #{pk} eliminado del pedido #{pedido.pk}')
+        # Borrar el pago y recalcular el pedido son una sola unidad, en el servicio (07-02, 03-03).
+        servicios_pagos.eliminar_pago(pago, request.user)
 
         messages.warning(request, f'Se eliminó el pago de ${monto_eliminado}. El saldo del pedido ha sido actualizado.')
         return redirect('detalle_pedido', pedido.id)

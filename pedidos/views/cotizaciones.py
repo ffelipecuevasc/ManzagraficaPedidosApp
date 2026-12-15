@@ -15,9 +15,11 @@ from django.utils import timezone
 
 from .. import envio_unico
 from ..forms import ClienteForm, ConversionCotizacionForm, CotizacionForm
-from ..models import Cotizacion, ItemCotizacion, Producto
+from ..models import Cotizacion, Producto
 from ..services import cotizaciones as servicios_cotizaciones
-from .comun import ERRORES_DE_ITEM, TEXTO_ITEM_FALLIDO, _avisar_formulario_vencido
+from ..services import items as servicios_items
+from ..services.items import ERRORES_DE_ITEM
+from .comun import TEXTO_ITEM_FALLIDO, _avisar_formulario_vencido
 
 # Nombre fijo (D2 de la 07-01): la línea de producción sigue diciendo registrador=pedidos.views.
 logger = logging.getLogger('pedidos.views')
@@ -91,17 +93,7 @@ def crear_cotizacion(request):
                     # --- Guardar Ítems (Espejo de crear_pedido) ---
                     items_json = request.POST.get('items_json')
                     if items_json:
-                        data_items = json.loads(items_json)
-                        for item in data_items:
-                            # item es: {'producto_id': '5', 'cantidad': 2, 'precio_unitario': 15000, ...}
-                            producto_obj = Producto.objects.get(pk=item['producto_id'])
-
-                            ItemCotizacion.objects.create(
-                                cotizacion=cotizacion,
-                                producto=producto_obj,
-                                cantidad=float(item['cantidad']),
-                                precio_unitario=int(item['precio_unitario'])
-                            )
+                        servicios_items.crear_items_de_cotizacion(cotizacion, items_json)
                     # -----------------------------------------------
 
                 # Redirigimos al detalle para revisar antes de "enviar"
@@ -147,15 +139,7 @@ def editar_cotizacion(request, pk):
                     items_json = request.POST.get('items_json')
                     if items_json:
                         cotizacion.items.all().delete()
-                        data_items = json.loads(items_json)
-                        for item in data_items:
-                            producto_obj = Producto.objects.get(pk=item['producto_id'])
-                            ItemCotizacion.objects.create(
-                                cotizacion=cotizacion,
-                                producto=producto_obj,
-                                cantidad=float(item['cantidad']),
-                                precio_unitario=int(item['precio_unitario'])
-                            )
+                        servicios_items.crear_items_de_cotizacion(cotizacion, items_json)
                 return redirect('detalle_cotizacion', pk=pk)
             except ERRORES_DE_ITEM:
                 # Un ítem no se pudo guardar: el atomic ya revirtió todo y la base conserva los ítems y el

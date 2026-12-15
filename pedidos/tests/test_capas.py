@@ -46,11 +46,17 @@ ESCRITURAS_DEL_ORM = {'save', 'create', 'delete', 'update', 'bulk_create', 'bulk
 # Tabla E2: función de servicio -> (bloques `atomic`, ¿evento dentro del bloque?, `select_for_update`).
 FRONTERAS = {
     ('cotizaciones', 'convertir_cotizacion'): (1, True, 1),
+    ('pagos', 'registrar_pago'): (1, True, 0),
+    ('pagos', 'modificar_pago'): (1, True, 0),
+    ('pagos', 'eliminar_pago'): (1, True, 0),
 }
 
 # (módulo de la vista, vista) que ya delegan en un servicio: no abren transacciones ni registran eventos.
 VISTAS_MOVIDAS = [
     ('pedidos.views.cotizaciones', 'convertir_a_pedido'),
+    ('pedidos.views.pagos', 'ingresar_pago'),
+    ('pedidos.views.pagos', 'editar_pago'),
+    ('pedidos.views.pagos', 'eliminar_pago'),
 ]
 
 
@@ -203,6 +209,24 @@ class FronterasTransaccionalesTests(SimpleTestCase):
                        and (n.type is None or ast.unparse(n.type) in ('Exception', 'BaseException'))]
             with self.subTest(archivo=archivo.name):
                 self.assertEqual(amplias, [])
+
+
+class ItemsTests(SimpleTestCase):
+    """Guardia 8 de la 07-02: `ERRORES_DE_ITEM` vive en `services/items.py` y las vistas importan esa tupla."""
+
+    def test_las_vistas_capturan_la_tupla_del_servicio(self):
+        from pedidos.services import items
+        for modulo in ('pedidos.views.pedidos', 'pedidos.views.cotizaciones'):
+            with self.subTest(modulo=modulo):
+                self.assertIs(importlib.import_module(modulo).ERRORES_DE_ITEM, items.ERRORES_DE_ITEM)
+
+    def test_las_vistas_ya_no_leen_ni_crean_items_por_su_cuenta(self):
+        for modulo in ('pedidos.views.pedidos', 'pedidos.views.cotizaciones'):
+            fuente = inspect.getsource(importlib.import_module(modulo))
+            with self.subTest(modulo=modulo):
+                self.assertNotIn('json.loads', fuente)
+                self.assertNotIn("item['producto_id']", fuente)
+                self.assertNotIn("float(item['cantidad'])", fuente)
 
 
 class VistasMovidasTests(SimpleTestCase):

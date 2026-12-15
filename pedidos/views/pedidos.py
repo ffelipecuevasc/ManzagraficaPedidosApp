@@ -18,8 +18,10 @@ from ..consultas import con_saldos
 from ..eventos import registrar_evento
 from ..forms import ClienteForm, PedidoEdicionForm, PedidoForm, ReabrirPedidoForm
 from ..models import Cliente, ItemPedido, Pago, Pedido, Producto
+from ..services import items as servicios_items
+from ..services.items import ERRORES_DE_ITEM
 from ..services.pagos import actualizar_estado_pago_pedido
-from .comun import ERRORES_DE_ITEM, TEXTO_ITEM_FALLIDO, _avisar_formulario_vencido
+from .comun import TEXTO_ITEM_FALLIDO, _avisar_formulario_vencido
 
 # Nombre fijo (D2 de la 07-01): la línea de producción sigue diciendo registrador=pedidos.views.
 logger = logging.getLogger('pedidos.views')
@@ -92,15 +94,7 @@ def crear_pedido(request):
                     # (03-04); cualquier otra excepción responde 500 con la traza en server.log.
                     items_json = request.POST.get('items_json')
                     if items_json:
-                        data_items = json.loads(items_json)
-                        for item in data_items:
-                            producto_obj = Producto.objects.get(pk=item['producto_id'])
-                            ItemPedido.objects.create(
-                                pedido=pedido,
-                                producto=producto_obj,
-                                cantidad=float(item['cantidad']),
-                                precio_unitario=int(item['precio_unitario'])
-                            )
+                        servicios_items.crear_items_de_pedido(pedido, items_json)
 
                     # 3. Lógica de Pago (CORREGIDA: Variable segura y flujo directo)
                     # Extraemos el valor del formulario de manera segura
@@ -194,15 +188,7 @@ def editar_pedido(request, pk):
                     items_json = request.POST.get('items_json')
                     if items_json:
                         pedido.items.all().delete()  # Borrón
-                        data_items = json.loads(items_json)
-                        for item in data_items:
-                            producto_obj = Producto.objects.get(pk=item['producto_id'])
-                            ItemPedido.objects.create(
-                                pedido=pedido,
-                                producto=producto_obj,
-                                cantidad=float(item['cantidad']),
-                                precio_unitario=int(item['precio_unitario'])
-                            )
+                        servicios_items.crear_items_de_pedido(pedido, items_json)
 
                     # El valor de venta pudo cambiar (R11).
                     actualizar_estado_pago_pedido(pedido)

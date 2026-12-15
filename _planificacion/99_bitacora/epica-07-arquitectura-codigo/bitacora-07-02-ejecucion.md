@@ -142,9 +142,127 @@ Código y pruebas:
 
 Documentos: esta bitácora, la iteración (estado y nota de la pasada) y el registro.
 
+---
+
+# Pasada 2 · tramo C1: ítems y pagos (pasos 9 y 10)
+
+- **Fecha:** 2026-12-15 (noche)
+- **Base:** `main`, commit `1e31325` (la pasada 1), árbol limpio [verificado con `git status --short`]. `git log --oneline 1e31325..HEAD -- pedidos/ PedidosApp/`: **vacío**, sin deriva.
+- **Estado al cerrar:** `En ejecución (pasada 2, tramo C1)`. Sin commit, etiqueta ni despliegue. Solo `pedidos/` (código y pruebas): sin migraciones, plantillas, `index.js`, `forms.py` ni `requirements.txt`. Sin Playwright, sin docker, sin `mysql`.
+- **No se tocó el paso 11 ni el bloque F.** `float(` e `int(` siguen donde estaban (ahora en un solo lugar).
+
+## Paso 9 · Ítems
+
+### La caracterización de la cantidad, antes de mover nada [verificado]
+
+Un script temporal (`lb_cantidades.py`, fuera del repositorio) mandó 37 entradas por **las cuatro puertas** (crear y editar pedido, crear y editar cotización) con el código de la pasada 1 y guardó qué queda en la base. **Las cuatro puertas dan el mismo resultado en las 37 entradas.** Con esos valores se escribió `pedidos/tests/test_cantidades_items.py` (4 pruebas, una por puerta, 37 subpruebas cada una), que **pasó con el código de hoy antes de mover nada** (`Ran 4 tests`, `OK`; `lb/caracterizacion_antes.txt`).
+
+| Entrada (JSON) | Qué se guarda hoy |
+| :------------- | :---------------- |
+| número `2`, `1.5`, `0.5` | 2,00 · 1,50 · 0,50 |
+| número `1.125` · `2.675` · `0.285` · `1.005` | **1,13 · 2,68 · 0,29 · 1,01** (mitad hacia arriba) |
+| número `0.005` · `0.015` · `0.004` | 0,01 · 0,02 · 0,00 |
+| número `1e-3` · `1E2` | 0,00 · 100,00 |
+| número `-1` · `0` | **−1,00 · 0,00** (se guardan; el servidor no los rechaza) |
+| número `99999999.99` | 99999999,99 |
+| número `100000000` | **99999999,99** (se recorta en silencio) |
+| número `12345678.904` | 12345678,90 |
+| número `NaN`, `Infinity`, `-Infinity` | **página 500**, nada guardado |
+| texto `"2.5"` · `"1.125"` · `"2.675"` · `"0.004"` | 2,50 · 1,13 · 2,68 · 0,00 |
+| texto `" 3 "` · `"1e2"` | 3,00 · 100,00 |
+| texto `"1,5"` (coma) · `"abc"` · `""` | formulario con el aviso fijo, nada guardado |
+| texto `"nan"`, `"inf"` | **página 500**, nada guardado |
+| `null` · `[]` · `{}` · clave ausente | formulario con el aviso fijo, nada guardado |
+| `true` · `false` | 1,00 · 0,00 |
+
+**Corrige un [inferido] de la redacción:** la iteración (E4) y la bitácora de redacción decían que, por lectura de Django, esperaba que la mitad se redondeara **al par** (1,125 → 1,12) y que la diferencia con el «1,13» de la 06-05 podía venir de dónde se leyó. **Medido: la mitad se redondea hacia arriba** (1,125 → 1,13, 0,005 → 0,01, 1,005 → 1,01); el 1,13 de la 06-05 es lo que se guarda. Va como nota en E4. La tabla es el criterio del «redondeo idéntico» del bloque F.
+
+### `services/items.py` [verificado]
+
+- `ERRORES_DE_ITEM` (la misma tupla de cinco excepciones) vive ahora aquí; `views/comun.py` ya no la define ni importa `json` ni `Producto`; `views/pedidos.py` y `views/cotizaciones.py` la importan de `..services.items`.
+- `_lineas(items_json)` es un **generador** que hace, por línea y en el mismo orden de antes: `Producto.objects.get(pk=…)`, `float(cantidad)`, `int(precio)`. Un fallo en una línea llega después de haber creado las anteriores, y el `atomic` de quien llama las revierte.
+- `crear_items_de_pedido(pedido, items_json)` y `crear_items_de_cotizacion(cotizacion, items_json)` hacen el `create` de cada línea. **Las cuatro copias del bucle** (`pedidos.py:93-103` y `:194-205`; `cotizaciones.py:93-105` y `:148-159` de `HEAD`) quedan en una sola. `float(` de escritura: **de 4 sitios a 1** (`services/items.py`, en `_lineas`); las 2 lecturas del JavaScript no se tocan.
+- El `if items_json:` y el borrado de los ítems anteriores (`items.all().delete()`) **se quedan en la vista**, dentro de su `atomic` actual, como pidió el tramo: las cuatro vistas llaman a la función dentro de su bloque.
+- No abre transacción, no registra eventos y no importa nada de HTTP.
+
+### Pruebas [verificado]
+
+- `test_cantidades_items.py` (4): caracterización, **pasó antes y después** de mover.
+- `test_servicios_items.py` (8): crea ítems de pedido y de cotización en orden; lista vacía; las seis causas de fallo (producto inexistente, JSON inválido, clave ausente, cantidad y precio no numéricos, cantidad nula) con su excepción; que están en `ERRORES_DE_ITEM`; que la primera línea existe antes de leer la segunda y el bloque la revierte; que el módulo no usa `transaction` ni `registrar_evento`.
+- `test_capas.py`: guardia 8 (`ItemsTests`, 2 pruebas): las vistas capturan **la misma tupla** del servicio y ya no tienen `json.loads`, `item['producto_id']` ni `float(item['cantidad'])`.
+
+Pruebas dirigidas del paso (servicios de ítems, caracterización, fronteras, pedidos, cotizaciones, capas, errores, contrato de error, regresiones, abono en edición, duplicar ítems): **182 `OK`** tras corregir una prueba mía (`lb/dirigidas_p9.txt`): `test_el_servicio_no_abre_transaccion_ni_registra_eventos` buscaba «transaction» en el texto del módulo y su docstring la nombra; ahora comprueba los nombres que el módulo usa.
+
+## Paso 10 · Pagos
+
+Orden pedido: `registrar_pago`, `modificar_pago`, `eliminar_pago`. Pruebas directas **rojas primero**, servicio, verdes, vista delgada.
+
+**Salida roja** [verificado, `lb/rojo_servicios_pagos.txt`]: `test_servicios_pagos.py`, 15 pruebas sin cliente HTTP: `Ran 15 tests`, `FAILED (errors=15)` (`AttributeError`: `pedidos.services.pagos` no tiene `registrar_pago`, `modificar_pago` ni `eliminar_pago`, ni `registrar_evento`).
+
+**Verde** [verificado, `lb/verde_servicios_pagos.txt`]: `Ran 15 tests`, `OK`.
+
+| Servicio | Firma | Dentro del bloque (en orden) | Evento |
+| :------- | :---- | :--------------------------- | :----- |
+| `registrar_pago` | `(form, usuario)` → pago | `form.save(commit=False)`, autor, `save()`, estado del pedido | `pago_registrado`, al final |
+| `modificar_pago` | `(form, usuario, pedido_anterior)` → pago | `form.save()`, estado del pedido nuevo y, si cambió de pedido, del anterior | `pago_modificado`, al final |
+| `eliminar_pago` | `(pago, usuario)` | `pago.delete()`, estado del pedido | `pago_eliminado`, con el `pk` capturado antes |
+
+Las dos trampas del paso 10, cubiertas por prueba directa y por mutación:
+- `editar_pago` (la vista): sigue leyendo `pedido_asociado` **antes** de armar el formulario y se lo pasa a `modificar_pago`. La prueba directa `test_cambiar_de_pedido_recalcula_los_dos` lo cubre.
+- `eliminar_pago` (el servicio): `pk = pago.pk` y `pedido = pago.pedido` se leen **antes** de `delete()`; `test_el_evento_lleva_el_pk_del_pago_borrado` lo cubre. El `pedido` ya venía cargado por la vista (`pago.pedido`), así que no suma consultas.
+
+Las tres vistas ya no importan `transaction` ni `registrar_evento` (`views/pagos.py` 166 → 142 líneas). `lista_pagos` y `detalle_pago` no cambian.
+
+**Reapuntados** (tabla de parches de la iteración): `test_eventos.py:66` → `pedidos.services.pagos.registrar_evento`; `test_fronteras_transaccionales.py:255, 268, 280` → `falla_al_final(servicios_pagos)` (`views.pagos` → `services.pagos`); y la lectura de texto `:289`: el bucle sobre las tres vistas ahora comprueba **el servicio** (`transaction.atomic()` presente, sin `except Exception`) **y la vista** (sin `transaction.atomic()` y sin `except Exception`), para que no pase en vacío; conserva su nombre. `test_capas.py`: `FRONTERAS` suma `registrar_pago`, `modificar_pago` y `eliminar_pago` (un `atomic`, evento dentro, sin `select_for_update`, sin `try`) y `VISTAS_MOVIDAS` suma las tres vistas.
+
+**Diff del cuerpo movido** (`git diff --no-index -w` entre los bloques de `HEAD:pedidos/views/pagos.py` y `services/pagos.py`): solo `request.user` → `usuario` y `pedido_asociado` → `pedido_anterior`; el resto es el recorte de contexto de la vista (formulario, mensajes, redirección).
+
+### Mutaciones [verificado]
+
+Sobre una copia del servicio (`lb/copias/servicio_pagos.py`); `diff` sin salida y `grep MUTACION` = 0 al deshacer.
+
+| # | Mutación temporal | Resultado |
+| :- | :---------------- | :-------- |
+| M9 | `eliminar_pago` usa `pago.pk` (queda `None`) en el evento | Rojo: `test_el_evento_lleva_el_pk_del_pago_borrado` |
+| — | `modificar_pago` ignora el pedido anterior (`if False and …`) | Rojo: `test_cambiar_de_pedido_recalcula_los_dos` |
+| M1 | `registrar_pago`: `registrar_evento` fuera del `with` | Rojo en 3: la directa «un fallo al final…», `PagosAtomicosTests.test_ingresar_pago_con_fallo…` y la guardia de frontera |
+
+Las tres corridas juntas: `Ran 34 tests`, `FAILED (failures=5)` (una prueba por mutación más la guardia).
+
+## Cierre del tramo C1 [verificado]
+
+| Comparación contra la línea base de la pasada 1 | Resultado |
+| :---------------------------------------------- | :-------- |
+| Suite completa | **940 pruebas** (911 + 4 caracterización + 8 ítems + 15 pagos + 2 guardias), **`OK`, 2 omitidas**, 857,3 s |
+| `check` / `makemigrations --check --dry-run` | sin problemas / `No changes detected` |
+| Rutas (patrón, nombre, función y módulo) | **idénticas** (`diff` sin salida) |
+| Consultas por operación, eventos y contexto de las 6 lecturas | **idénticos** (`diff` de `lb/linea_base_antes.json` y `lb/linea_base_p2.json` sin salida): las 16 operaciones, incluidas las tres de pagos (13, 12 y 10 consultas) |
+| Tabla de la cantidad | **idéntica** a la medida antes de mover (`diff` de `cantidades_antes.json` y `cantidades_p2.json` sin salida: las 37 entradas por las cuatro puertas) |
+| `importtime` (3 corridas) | `pedidos.views` 21,1 / 20,9 / 23,6 ms (mediana **21,1 ms**; línea base 20,1; cierre de la pasada 1 21,9). `pedidos.services` 0,4 ms; `.pagos` 0,37; `.items` 0,4 a 0,5; `.cotizaciones` 2,3 a 2,5 acumulados (incluye `pagos` y el formulario) |
+| Tamaños (`wc -l`) | `services/items.py` 54, `services/pagos.py` 85, `services/cotizaciones.py` 101; `views/pagos.py` 142, `views/pedidos.py` 408, `views/cotizaciones.py` 254; ningún módulo sobre 450 |
+
+## Qué no coincidió con la iteración
+
+1. **Las pruebas directas de ítems no fueron rojas primero.** El paso 9 pide como «pruebas primero» la caracterización (que sí pasó antes de mover y es la red de seguridad); `test_servicios_items.py` se escribió **después** de crear `items.py`. Los ítems no tienen una conducta nueva que declarar roja: el servicio es la extracción literal del bucle.
+2. **Un [inferido] mío resultó falso** (redondeo al par frente a mitad hacia arriba); está corregido arriba y en una nota de E4 de la iteración.
+3. **Mi script de descubrimiento** acumulaba filas de cotizaciones entre casos (la lista de `crear_cotizacion` mostraba 2 cantidades); se corrigió antes de escribir la prueba y las cuatro puertas coincidieron en los 37 casos.
+4. **La prueba `test_las_vistas_de_pagos_abren_su_transaccion_y_no_capturan` conserva su nombre** pero ahora comprueba servicio y vista (la lectura de texto sobre la vista delgada habría pasado en vacío).
+5. **`views/pedidos.py` y `views/cotizaciones.py` importan la tupla de dos maneras** (`from ..services import items as servicios_items` y `from ..services.items import ERRORES_DE_ITEM`): el primero para llamar, el segundo para el `except`. Es intencional, no duplicado.
+6. **Mutaciones pendientes del paso 19:** M3, M4, M5, M6 y M8 siguen para su paso; M6 (llamada a `registrar_evento` en `lista_pagos`) no se hizo porque `views.pagos` ya no importa `registrar_evento` y el parche viejo falla con `AttributeError` (la red de D1), que es lo que se quiere.
+7. **Sin «guardia 9» de `float(`** (bloque F): el servicio de ítems conserva `float(` e `int(` a propósito.
+
+## Archivos tocados (pasada 2, C1)
+
+Código y pruebas:
+- `pedidos/services/items.py` (nuevo); `pedidos/services/pagos.py` (suma los tres servicios)
+- `pedidos/views/comun.py`, `pedidos/views/pedidos.py`, `pedidos/views/cotizaciones.py`, `pedidos/views/pagos.py`
+- `pedidos/tests/test_cantidades_items.py`, `test_servicios_items.py`, `test_servicios_pagos.py` (nuevos); `test_capas.py`, `test_eventos.py`, `test_fronteras_transaccionales.py`
+
+Documentos: esta bitácora, la iteración (estado y nota en E4) y el registro.
+
 ## Pendiente (pasadas siguientes)
 
-- Bloque C (pasos 9 a 13): ítems, pagos, pedidos y cotizaciones.
+- Paso 11 (pedidos), paso 12 (cotizaciones), cierre del bloque C (13).
 - Bloque D (14 a 17): lecturas y lista de respaldos.
 - Bloque E (18 a 21) y bloque F (22 a 25).
 - Propuesta al registro: actualizar el docstring de `ConversionCotizacionForm` cuando se toque `forms.py`.

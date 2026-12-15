@@ -21,6 +21,7 @@ from django.test import TestCase, override_settings
 from pedidos import views
 from pedidos.models import Cotizacion, ItemCotizacion, ItemPedido, Pago, Pedido, RegistroEvento
 from pedidos.services import cotizaciones as servicios_cotizaciones
+from pedidos.services import pagos as servicios_pagos
 
 from . import ayudas
 from .factorias import (
@@ -253,7 +254,7 @@ class PagosAtomicosTests(FronteraBase):
         self.pedido = crear_pedido(valor_venta=10_000)
 
     def test_ingresar_pago_con_fallo_no_deja_pago_ni_estado(self):
-        with self.falla_al_final(views.pagos), self.assertLogs('django.request', 'ERROR'):
+        with self.falla_al_final(servicios_pagos), self.assertLogs('django.request', 'ERROR'):
             respuesta = self.ejecutar('post', '/pagos/ingresar/', {
                 'pedido': self.pedido.pk, 'monto': 10_000, 'metodo': 'EFECTIVO', 'nota': ''})
 
@@ -266,7 +267,7 @@ class PagosAtomicosTests(FronteraBase):
         self.pedido.estado_pago = 'PAGADO'
         self.pedido.save()
 
-        with self.falla_al_final(views.pagos), self.assertLogs('django.request', 'ERROR'):
+        with self.falla_al_final(servicios_pagos), self.assertLogs('django.request', 'ERROR'):
             respuesta = self.ejecutar('post', f'/pagos/editar/{pago.pk}/', {
                 'pedido': self.pedido.pk, 'monto': 3_000, 'metodo': 'EFECTIVO', 'nota': ''})
 
@@ -278,18 +279,25 @@ class PagosAtomicosTests(FronteraBase):
     def test_eliminar_pago_con_fallo_conserva_el_pago(self):
         pago = crear_pago(self.pedido, monto=4_000)
 
-        with self.falla_al_final(views.pagos), self.assertLogs('django.request', 'ERROR'):
+        with self.falla_al_final(servicios_pagos), self.assertLogs('django.request', 'ERROR'):
             respuesta = self.ejecutar('post', f'/pagos/eliminar/{pago.pk}/')
 
         self.assertEqual(respuesta.status_code, 500)
         self.assertTrue(Pago.objects.filter(pk=pago.pk).exists())
 
     def test_las_vistas_de_pagos_abren_su_transaccion_y_no_capturan(self):
+        # 07-02: la transacción pasó a los servicios; la vista delgada ya no la abre y no se puede
+        # vigilar con `assertNotIn` solo (pasaría en vacío): se comprueban las dos cosas.
+        servicios = {'ingresar_pago': servicios_pagos.registrar_pago, 'editar_pago': servicios_pagos.modificar_pago,
+                     'eliminar_pago': servicios_pagos.eliminar_pago}
         for vista in (views.ingresar_pago, views.editar_pago, views.eliminar_pago):
             with self.subTest(vista=vista.__name__):
-                fuente = inspect.getsource(vista)
+                fuente = inspect.getsource(servicios[vista.__name__])
                 self.assertNotIn('except Exception', fuente)
                 self.assertIn('transaction.atomic()', fuente)
+                fuente_vista = inspect.getsource(vista)
+                self.assertNotIn('except Exception', fuente_vista)
+                self.assertNotIn('transaction.atomic()', fuente_vista)
 
 
 class EstadoPagoCoherenteTests(FronteraBase):
