@@ -22,7 +22,7 @@ from django.urls import URLPattern, URLResolver, get_resolver
 
 from pedidos import views
 
-TOPE_DE_LINEAS = 450  # D3 de la 07-01, confirmado con el wc -l real de pedidos.py (420).
+TOPE_DE_LINEAS = 450  # D3 de la 07-01, confirmado con el wc -l real de pedidos.py (422).
 CARPETA = settings.BASE_DIR / 'pedidos' / 'views'
 
 
