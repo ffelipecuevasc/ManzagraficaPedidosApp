@@ -39,7 +39,7 @@ Resultado esperado: `OK`. Si hay regresiones declaradas, `OK (expected failures=
 
 Las pruebas corren **sin modo estricto** (`NO_ENGINE_SUBSTITUTION`), igual que producción (decisión 02-01, opción A, AUD-02-020). Por eso `test` muestra la advertencia `mysql.W002`: es esperada y no se silencia, porque silenciarla la ocultaría también en `check --deploy`. `python manage.py check` sin opciones **no** la muestra: Django solo corre los chequeos de base de datos con `check --database default` (comprobado en la 06-05).
 
-Una prueba que dependa del truncado o el ajuste silencioso de MySQL (un texto más largo que la columna, un número fuera de rango) lo declara con un comentario `# Depende del truncado silencioso (AUD-02-020)`. **Medición de la 06-05 (2026-12-07):** con `STRICT_TRANS_TABLES` activo, la suite solo falla en `test_modo_sql_igual_a_produccion` (el sensor del modo), así que hoy **ninguna prueba depende del truncado**. Si una prueba nueva dependiera de él, lleva el comentario.
+Una prueba que dependa del truncado o el ajuste silencioso de MySQL (un texto más largo que la columna, un número fuera de rango) lo declara con un comentario `# Depende del truncado silencioso (AUD-02-020)`. **Medición de la 06-05 (2026-12-07):** con `STRICT_TRANS_TABLES` activo, la suite solo falla en `test_modo_sql_igual_a_produccion` (el sensor del modo), así que ese día **ninguna prueba dependía del truncado** ~~y hoy ninguna prueba depende del truncado~~. **Desde la 07-02 (2026-12-15) hay una:** `test_cantidades_items.py`, la fila «número 100000000 (se recorta)», que lleva ese comentario y daría error con `STRICT_TRANS_TABLES`. Si una prueba nueva dependiera de él, lleva el comentario.
 
 ## 5. Organización
 

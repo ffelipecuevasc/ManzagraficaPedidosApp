@@ -1,6 +1,6 @@
 # Lógica de negocio · Manza Gráfica App
 
-> **v1 · 2026-12-07 · incorporado a `_planificacion/00_producto/`, con la RDA-029 y la RDA-030 aceptadas el 2026-12-07.** Consolida el borrador v0 del 2026-11-20 con las decisiones del dueño (dichas por el desarrollador, 2026-12-07) y con una lectura del código en `main` = `1af6e66` (2026-12-07 12:25). Las referencias `archivo:línea` valen para ese commit y se vuelven a verificar al cerrar cada iteración, porque cualquier cambio en `views.py`, `models.py` o `forms.py` mueve líneas. **Aviso: las referencias a `views.py:NNN` quedarán desactualizadas cuando se despliegue la 07-01**, que reparte las vistas en el paquete `pedidos/views/` (hoy ejecutada en local, `En revisión`, ~~sin commit ni despliegue~~ **(2026-12-15)** con los commits `a1ae18c` y `960a7f8` en `origin/main` [dicho], sin etiqueta ni despliegue); al cerrarla hay que reapuntarlas al módulo que corresponda. **Las pruebas no se ejecutaron** para este documento.
+> **v1 · 2026-12-07 · incorporado a `_planificacion/00_producto/`, con la RDA-029 y la RDA-030 aceptadas el 2026-12-07.** Consolida el borrador v0 del 2026-11-20 con las decisiones del dueño (dichas por el desarrollador, 2026-12-07) y con una lectura del código en `main` = `1af6e66` (2026-12-07 12:25). Las referencias `archivo:línea` valen para ese commit y se vuelven a verificar al cerrar cada iteración, porque cualquier cambio en `views.py`, `models.py` o `forms.py` mueve líneas. **Aviso: las referencias a `views.py:NNN` quedarán desactualizadas cuando se despliegue la 07-01**, que reparte las vistas en el paquete `pedidos/views/` (hoy ejecutada en local, `En revisión`, ~~sin commit ni despliegue~~ **(2026-12-15)** con los commits `a1ae18c` y `960a7f8` en `origin/main` [dicho], sin etiqueta ni despliegue); al cerrarla hay que reapuntarlas al módulo que corresponda. **(2026-12-16, tras cerrar la 07-02) Hecho:** las referencias a `views.py:NNN` se reapuntaron al módulo y la función actuales (`views/`, `services/` y `selectors/`), **sin números de línea**, comprobadas con búsquedas en el código; las de `models.py`, `forms.py`, `utils.py`, `mantencion.py` y las plantillas siguen valiendo para `1af6e66` y no se volvieron a verificar. **Las pruebas no se ejecutaron** para este documento.
 
 > **v1.1 · 2026-12-13 · cotizador por medidas (RDA-031).** Respuestas del dueño sobre su HTML «Manza Gráfica · Cotizador» y decisiones del desarrollador del mismo día, dichas por él. Solo se **agregan** reglas (COT-08 a COT-12; iteración **10-03**, redactada el mismo día), notas en BD-01, PED-03, ITM-03 y PRC-01, filas en las secciones 12 y 15, los abiertos A-10 a A-12 y la sección 16 b; la frase de BD-01 en «Cómo se lee» suma la excepción de la RDA-031. **Nada de lo anterior se borra.** Las referencias `archivo:línea` no se volvieron a verificar: siguen valiendo para `1af6e66`.
 
@@ -44,7 +44,7 @@ Cada regla tiene un código (por ejemplo, `PED-03`), un **nivel**, un **estado e
 **GEN-01 · Los montos son enteros en pesos chilenos.** Confirmado · desarrollador (`AGENTS.md` 8.13) · Implementada.
 - **Qué:** `valor_venta`, `monto`, `valor_neto`, `iva`, `valor_bruto`, `precio_unitario` y `valor_total` son enteros: `models.py:60` (`valor_venta` es `PositiveIntegerField`), `:110` (`Pago.monto`, también positivo), `:143`, `:147`, `:225`, `:277`, `:292`. Sin centavos.
 - **Por qué:** el peso chileno no usa centavos y los decimales con `float` producen diferencias de un peso.
-- **Abierto:** las cantidades se convierten con `float()` al guardar (`views.py:251`, `:352`, `:923`, `:976`), aunque la regla 8.13 pide `Decimal`. Es deuda técnica, no regla de negocio (ver ITM-05).
+- **Resuelto en la `v7.3-cantidades-decimal` (2026-12-16):** las cantidades se convierten con `Decimal` en `services/items.py::a_decimal`, que usan `crear_items_de_pedido` y `crear_items_de_cotizacion` (AUD-02-015, regla 8.13). Las dos lecturas con `float(item.cantidad)` que arman el JSON de las pantallas de edición se quedan (`views/pedidos.py::editar_pedido` y `views/cotizaciones.py::editar_cotizacion`). ~~**Abierto:** las cantidades se convierten con `float()` al guardar (`views.py:251`, `:352`, `:923`, `:976`), aunque la regla 8.13 pide `Decimal`.~~ Es deuda técnica, no regla de negocio (ver ITM-05).
 
 **GEN-02 · El IVA es el 19 % del neto, redondeado al peso.** Confirmado · desarrollador (`AGENTS.md` 8.13) · Implementada.
 - **Qué:** `Producto.save()` calcula `iva = int(round(valor_neto * 0.19))` y `valor_bruto = valor_neto + iva` (`models.py:156-159`).
@@ -52,11 +52,11 @@ Cada regla tiene un código (por ejemplo, `PED-03`), un **nivel**, un **estado e
 - **No cambiar sin consultar:** la tasa y el método de redondeo. La política de neto, IVA y bruto entre producto, cotización y pedido es el tema de la **RDA-029** (Aceptada el 2026-12-07).
 
 **GEN-03 · «Hoy» es el día de Chile.** Confirmado · desarrollador (`AGENTS.md` 8.6) · **Implementada (06-01).**
-- **Qué:** la base guarda en UTC y la zona es `America/Santiago` (`settings.py:243`, `:247`). «Hoy» sale de `timezone.localdate()`: `views.py:93` (panel), `:575`, `:790`, `:938`, `:1759` y `models.py:242` (`esta_vencida`). Los límites de un día o de un mes los dan `utils.py:454-473`, sin `__date` ni `TruncMonth` (comentario en `views.py:620`).
+- **Qué:** la base guarda en UTC y la zona es `America/Santiago` (`settings.py:243`, `:247`). «Hoy» sale de `timezone.localdate()` (el panel, de `timezone.localtime()`): `views/panel.py::dashboard`, `views/estadisticas.py::estadisticas_pedidos` y `::estadisticas_pagos`, `views/trabajo_semanal.py::trabajo_semanal`, `views/cotizaciones.py::crear_cotizacion` y `models.py:242` (`esta_vencida`). Los límites de un día o de un mes los dan `utils.py:454-473`, sin `__date` ni `TruncMonth` (comentario en `selectors/estadisticas.py::pedidos_por_mes`).
 - **No cambiar sin consultar:** volver a `timezone.now().date()` o a `__date` reintroduce el desfase de 21:00 a 24:00 de Chile (horario de verano). Regresiones R8 y R9 (`test_regresiones`, `test_fechas_locales`).
 
 **GEN-04 · Todo o nada en las escrituras compuestas.** Confirmado · desarrollador (RDA-019, `AGENTS.md` 8.3) · Implementada.
-- **Qué:** un pedido con sus ítems y su abono, una cotización con sus ítems, una conversión, un pago con el estado financiero y reabrir un pedido se guardan en un solo `transaction.atomic()`. Si algo falla, no queda nada a medias (por ejemplo, `views.py:224-290`, `:1040-1090`).
+- **Qué:** un pedido con sus ítems y su abono, una cotización con sus ítems, una conversión, un pago con el estado financiero y reabrir un pedido se guardan en un solo `transaction.atomic()`. Si algo falla, no queda nada a medias (por ejemplo, `services/pedidos.py::crear_pedido` y `services/cotizaciones.py::convertir_cotizacion`).
 - **Pruebas:** `test_fronteras_transaccionales`, `test_regresiones.ItemsTodoONadaTests`, `test_duplicar_items.AtomicidadTests`, `test_eliminar_pedido.AtomicidadTests`.
 
 **GEN-05 · Un envío repetido no crea un duplicado.** Confirmado · desarrollador (03-04, decisión 5-A; AUD-04-001) · Implementada en crear pedido, crear cotización e ingresar pago.
@@ -64,7 +64,7 @@ Cada regla tiene un código (por ejemplo, `PED-03`), un **nivel**, un **estado e
 - **Abierto:** «Reabrir pedido» no usa el token (AUD-05-017, Baja, Épica 14). La protección funciona con un solo worker; con varios haría falta una restricción en la base.
 
 **GEN-06 · Los mensajes al usuario no muestran detalles técnicos.** Confirmado · desarrollador (RDA-013, contrato de error 03-04) · Implementada.
-- **Qué:** el mensaje explica qué pasó y qué hacer, sin identificadores ni `str(e)`. La traza queda en `server.log`. Si falla un ítem, el formulario vuelve con lo escrito (`views.py:42-47`, `TEXTO_ITEM_FALLIDO`).
+- **Qué:** el mensaje explica qué pasó y qué hacer, sin identificadores ni `str(e)`. La traza queda en `server.log`. Si falla un ítem, el formulario vuelve con lo escrito (`views/comun.py::TEXTO_ITEM_FALLIDO`; las causas que se atienden, `services/items.py::ERRORES_DE_ITEM`).
 
 **GEN-07 · Las reglas obligatorias se validan en el servidor, no solo en la pantalla.** Confirmado · cliente (2026-12-07: «precio obligatorio… a nivel frontend como la fecha de entrega», aclarado: es la validación del formulario de Django) · Pendiente por regla.
 - **Qué:** cuando decimos «obligatorio» o «mínimo» (fecha de entrega, precio del producto, método de pago, monto mínimo), la comprobación vive en el formulario o la vista de Django. El navegador solo ayuda (atributo `min`, aviso en pantalla). Sin tocar el modelo (BD-01).
@@ -75,7 +75,7 @@ Cada regla tiene un código (por ejemplo, `PED-03`), un **nivel**, un **estado e
 ## 1. Pedidos
 
 **PED-01 · Qué se pide al crear un pedido.** Observado en el código · Implementada (con PED-02 pendiente).
-- **Qué:** cliente, resumen, detalles, imagen de referencia opcional, fecha de entrega, valor de venta (calculado) y abono inicial opcional (`forms.py:90-116`, `Meta.exclude` en `:102`). El servidor fija estado `PENDIENTE`, estado financiero, autor y fecha de solicitud (`views.py:208-290`).
+- **Qué:** cliente, resumen, detalles, imagen de referencia opcional, fecha de entrega, valor de venta (calculado) y abono inicial opcional (`forms.py:90-116`, `Meta.exclude` en `:102`). El servidor fija estado `PENDIENTE`, estado financiero, autor y fecha de solicitud (el autor y el estado financiero, en `services/pedidos.py::crear_pedido`; el estado y la fecha, por defecto del modelo, `models.py:57` y `:61`).
 - **Pruebas:** `test_pedidos.CrearPedidoTests`.
 
 **PED-02 · La fecha de entrega es obligatoria, empieza vacía y debe ser desde mañana.** Confirmado · cliente (respuestas 8 y f del 2026-11-18; precisado el 2026-12-07) · **Pendiente: Épica 14.**
@@ -84,7 +84,7 @@ Cada regla tiene un código (por ejemplo, `PED-03`), un **nivel**, un **estado e
   - **Reabrir:** igual. **Ya implementada** (`forms.py:226-242`, 14-02).
   - **Convertir una cotización:** igual. El campo nace vacío (se quita la fecha sugerida a 7 días) y la cotización **no se puede convertir con la fecha vacía** (COT-05).
   - **Editar:** la fecha es **siempre obligatoria**, también en un pedido antiguo que no la tiene. «Desde mañana» **solo rige si se cambia la fecha** (si no, un pedido atrasado no se podría editar).
-- **Hoy:** el campo admite vacío (`models.py:58`, `blank=True, null=True`); el validador `FechaDesdeMananaValidator` existe pero solo lo usa «Reabrir» (`forms.py:210-224`); `ConversionCotizacionForm` exige fecha sin mínimo (`forms.py:181-187`) y la vista sugiere hoy + 7 (`views.py:1105`).
+- **Hoy:** el campo admite vacío (`models.py:58`, `blank=True, null=True`); el validador `FechaDesdeMananaValidator` existe pero solo lo usa «Reabrir» (`forms.py:210-224`); `ConversionCotizacionForm` exige fecha sin mínimo (`forms.py:181-187`) y la vista sugiere hoy + 7 (`views/cotizaciones.py::convertir_a_pedido`).
 - **Cómo:** en el formulario (GEN-07), **sin** volver obligatoria la columna (sería Clase 3, prohibida). Los pedidos antiguos sin fecha siguen existiendo hasta que alguien los edite; mientras, se muestran en la zona nueva del tablero (TAB-03).
 - **Aviso:** el docstring de `forms.py:213` dice que aplicar el validador al crear, editar o convertir es «trabajo de la Épica 10». Esta decisión lo trae a la **Épica 14** (RDA-024: acotado, un despliegue, sin rediseño). Alinear ese texto al redactar la iteración.
 
@@ -96,27 +96,27 @@ Cada regla tiene un código (por ejemplo, `PED-03`), un **nivel**, un **estado e
 - **Pruebas actuales:** `test_dinero.SubtotalItemsTests.test_valor_venta_distinto_de_la_suma_de_items_se_acepta` fija el comportamiento viejo del servidor. **No la borres ni la cambies sin consultar:** cuando se implemente la validación del operador, esa prueba debe seguir cubriendo al superusuario.
 
 **PED-04 · Editar un pedido reemplaza todos sus ítems y no registra abonos.** Observado en el código + 14-06 · Implementada.
-- **Qué:** al guardar, si llegan ítems se borran los anteriores y se crean los nuevos en una sola transacción; si no llegan, se conservan (`views.py:343-355`, borrón en `:345`). Después se recalcula el estado financiero. **La edición no tiene abono inicial:** `PedidoEdicionForm` lo quita (`forms.py:140-150`) y, si un envío viejo lo trae, `editar_pedido` lo rechaza con un aviso y no guarda nada (14-06). Los pagos se registran en «Ingresar pago» (PAG-02).
+- **Qué:** al guardar, si llegan ítems se borran los anteriores y se crean los nuevos en una sola transacción; si no llegan, se conservan (`services/pedidos.py::editar_pedido`, con el borrón de los ítems dentro del mismo servicio). Después se recalcula el estado financiero. **La edición no tiene abono inicial:** `PedidoEdicionForm` lo quita (`forms.py:140-150`) y, si un envío viejo lo trae, `editar_pedido` lo rechaza con un aviso y no guarda nada (14-06). Los pagos se registran en «Ingresar pago» (PAG-02).
 - **Pruebas:** `test_pedidos.EditarPedidoTests`, `test_abono_edicion`, `test_fronteras_transaccionales.EditarPedidoItemFallidoTests`.
 
 **PED-05 · Eliminar un pedido borra también sus pagos y sus ítems.** Confirmado · cliente (respuesta 1, 2026-11-18) · Implementada (04-10).
-- **Qué:** `Pago.pedido` e `ItemPedido.pedido` están en `CASCADE` (`models.py:109`, `:272`). Si hay pagos, la pantalla muestra cuántos y cuánto suman y exige escribir `ELIMINAR` (`views.py:397-430`, comprobación en `:415`). El evento guarda la cantidad de pagos, nunca el monto.
+- **Qué:** `Pago.pedido` e `ItemPedido.pedido` están en `CASCADE` (`models.py:109`, `:272`). Si hay pagos, la pantalla muestra cuántos y cuánto suman y exige escribir `ELIMINAR` (`services/pedidos.py::eliminar_pedido`, que hace la comprobación; la pantalla es `views/pedidos.py::eliminar_pedido`). El evento guarda la cantidad de pagos, nunca el monto.
 - **Quién:** hoy cualquier usuario con sesión. **El operador no podrá eliminar pedidos** (USR-02, Épica 09).
 - **No cambiar sin consultar:** no pases `Pago.pedido` a `PROTECT` ni agregues un «anular» en lugar de borrar.
 - **Pruebas:** `test_eliminar_pedido`.
 
 **PED-06 · Reabrir un pedido.** Confirmado · cliente (respuestas 2 y f; **cambia el 2026-12-07**) · Implementada en lo esencial; **el precio cambia: Pendiente, Épica 14.**
-- **Qué hace hoy (`v14.2-duplicar-items`):** crea un pedido nuevo con el mismo cliente, resumen, detalles e imagen (misma ruta, el archivo no se copia). Copia los ítems **con el precio histórico** y conserva el `valor_venta` del original. **No copia los pagos.** Nace `PENDIENTE`, con autor quien lo reabre y fecha de entrega pedida en una página intermedia (`views.py:528-566`; `forms.py:226-242`).
+- **Qué hace hoy (`v14.2-duplicar-items`):** crea un pedido nuevo con el mismo cliente, resumen, detalles e imagen (misma ruta, el archivo no se copia). Copia los ítems **con el precio histórico** y conserva el `valor_venta` del original. **No copia los pagos.** Nace `PENDIENTE`, con autor quien lo reabre y fecha de entrega pedida en una página intermedia (`views/pedidos.py::duplicar_pedido` y `services/pedidos.py::duplicar_pedido`; `forms.py:226-242`).
 - **Qué decidió el dueño el 2026-12-07:**
   - El pedido reabierto usa el **precio actual del catálogo** (no el histórico) y su **total se recalcula en el servidor** con esos precios.
   - El botón «Reabrir» **solo aparece en un pedido `TERMINADO`** (ya es así: `pedido_detail.html:88-93`).
 - **Por qué importa:** esto **revierte la decisión D1 A de la 14-02** («precio histórico»). Va con la RDA-029 y una nota en el registro; no se arregla suelto.
-- **Hoy el servidor acepta reabrir un pedido en cualquier estado** (`views.py:528-566` no revisa el estado). Si debe exigir `TERMINADO` también en el servidor: ver «Abiertos» (A-03).
+- **Hoy el servidor acepta reabrir un pedido en cualquier estado** (ni `views/pedidos.py::duplicar_pedido` ni `services/pedidos.py::duplicar_pedido` revisan el estado). Si debe exigir `TERMINADO` también en el servidor: ver «Abiertos» (A-03).
 - **Pruebas:** `test_duplicar_items`, `test_pedidos.DuplicarPedidoTests`. Varias fijan el precio histórico y deberán actualizarse con la iteración.
 
 **PED-07 · Estados operativos del pedido: Pendiente, En proceso y Terminado (= entregado).** Confirmado · cliente (2026-12-07) · Implementada; el flujo se mejorará más adelante.
 - **Qué:** el negocio usa tres estados. **«Terminado» significa que el pedido ya se entregó.** El modelo conserva además `ENTREGADO` (`models.py:47`), pero **no se usa**: la pantalla no ofrece botón para llegar a él (`pedido_detail.html:43-93`). Solo el admin de Django lo permite (`admin.py:15-21`, `list_editable`).
-- **Qué hace el servidor:** acepta cualquier transición, incluso retroceder o saltar, y solo por POST; un estado inexistente no cambia nada (`views.py:438-453`). Cambiar el estado nunca toca el estado financiero.
+- **Qué hace el servidor:** acepta cualquier transición, incluso retroceder o saltar, y solo por POST; un estado inexistente no cambia nada (`services/pedidos.py::cambiar_estado_pedido`, que llama la vista del mismo nombre). Cambiar el estado nunca toca el estado financiero.
 - **Por qué no se quita `ENTREGADO`:** eliminar una opción de un campo es cambio de esquema Clase 3 si hay datos, y no aporta.
 - **Pendiente sin épica:** «mejorar luego» el flujo de estados (por ejemplo, separar «Terminado» de «Entregado»). Es una propuesta fuera de alcance (registro, sección 4); no se mezcla con otras iteraciones.
 - **Pruebas:** `test_pedidos.CambiarEstadoTests`, `test_mutaciones_post.CambiarEstadoPostTests`.
@@ -138,7 +138,7 @@ Cada regla tiene un código (por ejemplo, `PED-03`), un **nivel**, un **estado e
 **ITM-02 · Solo un superusuario edita el precio de un ítem; al operador el servidor se lo impide.** Confirmado · cliente (2026-12-07) · **Pendiente: Épica 09** (09-01, control de acceso centralizado).
 - **Qué decidió el dueño:** el precio de cada ítem lo puede cambiar **solo un superusuario**. Esto **reemplaza** la respuesta d del 2026-11-18 («cualquier usuario edita precios»).
 - **Cómo se hace cumplir:** en la pantalla (campo bloqueado, ITM-03) **y en el servidor**, sin tocar los modelos. Para un **operador**, el servidor valida que cada `precio_unitario` sea el del catálogo y que el total sea la suma de los ítems; si no, rechaza y vuelve a mostrar el formulario. Para un superusuario el servidor no verifica nada.
-- **Hoy:** `crear_pedido`, `editar_pedido`, `crear_cotizacion` y `editar_cotizacion` guardan el precio que llega en `items_json` sin compararlo con el catálogo (`views.py:251-252`, `:352-353`, `:923-924`, `:976-977`). Con un solo usuario (superusuario) no hay diferencia práctica.
+- **Hoy:** `crear_pedido`, `editar_pedido`, `crear_cotizacion` y `editar_cotizacion` guardan el precio que llega en `items_json` sin compararlo con el catálogo (`services/items.py::_lineas`, que usan `crear_items_de_pedido` y `crear_items_de_cotizacion`). Con un solo usuario (superusuario) no hay diferencia práctica.
 - **Atención:** validar el total exige que el servidor y `index.js` redondeen igual (ITM-06): redondeo por línea y total = suma de las líneas.
 - **No cambiar sin consultar:** no aplicar esta validación al superusuario ni «recalcular» sus precios.
 - **Prueba que deberá cambiar:** `test_pedidos.CrearPedidoTests.test_el_precio_lo_envia_el_navegador` (hoy fija que el servidor acepta cualquier precio).
@@ -151,7 +151,7 @@ Cada regla tiene un código (por ejemplo, `PED-03`), un **nivel**, un **estado e
 
 **ITM-04 · Precio que propone la pantalla: bruto en pedidos, neto en cotizaciones.** Confirmado · cliente (2026-12-07) · **Pendiente: Épica 14, con RDA-029.**
 - **Qué decidió el dueño:** en los **pedidos** los ítems se cargan con el precio **bruto** (con IVA incluido); en las **cotizaciones** se cargan con el precio **neto**, y el PDF muestra neto, IVA y bruto (COT-02).
-- **Hoy:** ambos formularios cargan `valor_bruto` (`pedido_form.html:150`, `cotizacion_form.html:145`), y el producto creado al vuelo devuelve el bruto (`views.py:1235`). Para cotizaciones habrá que cargar `valor_neto` y que el producto rápido devuelva ambos valores.
+- **Hoy:** ambos formularios cargan `valor_bruto` (`pedido_form.html:150`, `cotizacion_form.html:145`), y el producto creado al vuelo devuelve el bruto (`views/productos.py::api_crear_producto_rapido`). Para cotizaciones habrá que cargar `valor_neto` y que el producto rápido devuelva ambos valores.
 
 **ITM-05 · Un producto «Unitario» no admite cantidades con decimales.** Observado en el código · Implementada **solo en el navegador**.
 - **Qué:** la pantalla rechaza decimales si la unidad es `UNITARIO`; m² y metro lineal aceptan decimales (`index.js:548-556`). La cantidad debe ser mayor que 0. El servidor no repite estas validaciones.
@@ -168,16 +168,16 @@ Cada regla tiene un código (por ejemplo, `PED-03`), un **nivel**, un **estado e
 ## 3. Pagos y estado financiero
 
 **PAG-01 · El dinero real vive en la tabla de pagos.** Confirmado · desarrollador (02-02, 03-03) · Implementada.
-- **Qué:** lo pagado es la suma de los `Pago` del pedido y el saldo es `valor_venta − pagado` (`models.py:78-89`). El abono inicial se guarda como un `Pago` con la nota «Abono inicial al crear pedido» (`views.py:258-272`). El campo antiguo `valor_abonado` ya no existe.
+- **Qué:** lo pagado es la suma de los `Pago` del pedido y el saldo es `valor_venta − pagado` (`models.py:78-89`). El abono inicial se guarda como un `Pago` con la nota «Abono inicial al crear pedido» (`services/pedidos.py::crear_pedido`). El campo antiguo `valor_abonado` ya no existe.
 - **Pruebas:** `test_dinero.SaldoPedidoTests`.
 
 **PAG-02 · Registrar, editar y eliminar pagos recalcula el estado financiero, y nunca toca el estado operativo.** Confirmado · desarrollador (03-03) y cliente (2026-12-07) · Implementada; la prueba nueva está **Pendiente: Épica 14.**
-- **Qué:** cada operación recalcula `estado_pago` en la misma transacción; si un pago cambia de pedido, se recalculan los dos (`views.py:1566-1617` ingresar, `:1619-1655` editar, `:1657-1680` eliminar). `actualizar_estado_pago_pedido` guarda solo `estado_pago` (`views.py:190-201`).
+- **Qué:** cada operación recalcula `estado_pago` en la misma transacción; si un pago cambia de pedido, se recalculan los dos (`services/pagos.py`: `registrar_pago` al ingresar, `modificar_pago` al editar y `eliminar_pago` al eliminar; las pantallas están en `views/pagos.py`). `actualizar_estado_pago_pedido` (`services/pagos.py`) guarda solo `estado_pago`.
 - **Condición del dueño:** pagar **no cambia** el estado operativo del pedido (Pendiente, En proceso, Terminado). Hoy se cumple por construcción; se agrega **una prueba** que lo fije (Épica 14, paquete de pagos).
 - **Pruebas:** `test_pedidos.PagosTests`, `test_pagos`, `test_pagos_ids`, `test_fronteras_transaccionales`.
 
 **PAG-03 · Estado financiero: Pendiente, Parcial o Pagado.** Observado en el código · Implementada.
-- **Qué:** saldo ≤ 0 → `PAGADO`; se pagó algo → `PARCIAL`; si no, `PENDIENTE` (`views.py:190-201`).
+- **Qué:** saldo ≤ 0 → `PAGADO`; se pagó algo → `PARCIAL`; si no, `PENDIENTE` (`services/pagos.py::actualizar_estado_pago_pedido`).
 - **Deuda conocida:** `estado_pago` repite lo que se calcula de los pagos (dos fuentes de verdad). Unificarlas sería Clase 3: se difiere. Toda escritura de pagos debe llamar a `actualizar_estado_pago_pedido`.
 - **Pruebas:** `test_regresiones.OraculoEstadoPagoTests`, `EstadoPagoTests`.
 
@@ -199,7 +199,7 @@ Cada regla tiene un código (por ejemplo, `PED-03`), un **nivel**, un **estado e
 
 **PAG-07 · El método de pago es obligatorio: «Selecciona un método de pago».** Confirmado · cliente (2026-12-07) · **Pendiente: Épica 14, paquete de pagos.**
 - **Qué:** el selector parte en un texto guía «Selecciona un método de pago», sin ninguna opción elegida. Si no se elige, se avisa y no se guarda. Rige en los tres lugares donde se paga: el abono al crear un pedido, «Ingresar pago» y el abono al convertir una cotización (cuando hay abono).
-- **Hoy:** el selector parte con una opción elegida (`pedido_form.html:457-462`, `cotizacion_convertir.html:93-98`); la vista toma `request.POST.get('metodo_pago', 'EFECTIVO')` en crear (`views.py:262`) y `'TRANSFERENCIA'` en convertir (`views.py:1073`) **sin comprobar** que sea una opción válida; `Pago.metodo` tiene `default='EFECTIVO'` (`models.py:112`). Los métodos son Efectivo, Transferencia, Débito y Crédito (`models.py:102-107`).
+- **Hoy:** el selector parte con una opción elegida (`pedido_form.html:457-462`, `cotizacion_convertir.html:93-98`); la vista toma `request.POST.get('metodo_pago', 'EFECTIVO')` en crear (`views/pedidos.py::crear_pedido`) y `'TRANSFERENCIA'` en convertir (`views/cotizaciones.py::convertir_a_pedido`) **sin comprobar** que sea una opción válida; `Pago.metodo` tiene `default='EFECTIVO'` (`models.py:112`). Los métodos son Efectivo, Transferencia, Débito y Crédito (`models.py:102-107`).
 - **Cómo (GEN-07):** el formulario valida contra `Pago.METODOS_PAGO` en el servidor. Los valores por defecto desaparecen de las vistas.
 
 **PAG-08 · Un pago es un entero de al menos $1.** Confirmado · cliente (2026-12-07) · **Pendiente: Épica 14, paquete de pagos.**
@@ -212,7 +212,7 @@ Cada regla tiene un código (por ejemplo, `PED-03`), un **nivel**, un **estado e
 ## 4. Cotizaciones y conversión
 
 **COT-01 · Ciclo de una cotización: Borrador, Aceptada y Vencida.** Confirmado · cliente (2026-12-07) · **Pendiente (Vencida): Épica 14, tema Cotizaciones.**
-- **Qué decidió el dueño:** solo se usan tres estados. **Borrador** (nace así), **Aceptada** (al convertirla en pedido, `views.py:1088`) y **Vencida**, que **se calcula y no se guarda**: una cotización en Borrador cuya fecha de vencimiento ya pasó.
+- **Qué decidió el dueño:** solo se usan tres estados. **Borrador** (nace así), **Aceptada** (al convertirla en pedido, `services/cotizaciones.py::convertir_cotizacion`) y **Vencida**, que **se calcula y no se guarda**: una cotización en Borrador cuya fecha de vencimiento ya pasó.
 - **Hoy:** el modelo tiene cinco estados (`models.py:208-214`). `esta_vencida` exige `ENVIADA` (`models.py:241-242`), que nunca se asigna, por lo que **«vencida» no aparece jamás**.
 - **Los estados `ENVIADA`, `RECHAZADA` y `EXPIRADA` se quedan en la base sin uso** (quitarlos sería Clase 3). Ningún agente debe agregarles pantallas ni transiciones.
 - **Una cotización vencida no se renueva:** se crea una nueva (decisión del 2026-12-07, «con eso basta»).
@@ -223,17 +223,17 @@ Cada regla tiene un código (por ejemplo, `PED-03`), un **nivel**, un **estado e
 - **No cambiar sin consultar:** el texto del PDF y los rótulos van juntos con la RDA-029.
 
 **COT-03 · Validez y vencimiento.** Observado en el código · Implementada.
-- **Qué:** validez por defecto de 15 días (`models.py:227`); vencimiento = emisión + validez (`models.py:236-238`). La fecha de emisión es hoy en hora de Chile (`views.py:938`, `:944`) y no se edita en pantalla.
+- **Qué:** validez por defecto de 15 días (`models.py:227`); vencimiento = emisión + validez (`models.py:236-238`). La fecha de emisión es hoy en hora de Chile (`views/cotizaciones.py::crear_cotizacion`) y no se edita en pantalla.
 - **Pruebas:** `test_cotizaciones.CrearCotizacionTests`, `test_fechas_locales`.
 
 **COT-04 · Una cotización aceptada no se edita ni se convierte; una vencida no se convierte; una aceptada sí se puede borrar.** Confirmado · cliente (2026-12-07) y desarrollador (03-03) · Implementada (aceptada); **Pendiente (vencida): Épica 14.**
-- **Aceptada:** editar o convertir lleva al detalle sin cambiar nada (`views.py:955-956`, `:1042-1043`, `:1098-1099`); la conversión bloquea la fila con `select_for_update` (`:1041`).
+- **Aceptada:** editar o convertir lleva al detalle sin cambiar nada (`views/cotizaciones.py::editar_cotizacion` y `::convertir_a_pedido`, y `services/cotizaciones.py::convertir_cotizacion`, que devuelve «ya aceptada»); la conversión bloquea la fila con `select_for_update` (`services/cotizaciones.py::convertir_cotizacion`).
 - **Vencida:** **no se puede convertir** (nuevo). Hoy se puede, porque «vencida» nunca se calcula (COT-01). Debe comprobarse **en el servidor**, dentro de la misma transacción de la conversión.
-- **Borrar una aceptada es válido:** el pedido que salió de ella queda, sin vínculo (no hay clave foránea entre los dos): `views.py:1018-1024`.
+- **Borrar una aceptada es válido:** el pedido que salió de ella queda, sin vínculo (no hay clave foránea entre los dos): `views/cotizaciones.py::eliminar_cotizacion`.
 - **Pruebas:** `test_cotizaciones.EditarCotizacionTests`, `test_fronteras_transaccionales.ConversionRepetidaTests`.
 
 **COT-05 · Convertir una cotización en pedido: el pedido nace bruto, con la fecha vacía.** Confirmado · cliente (respuesta a, 2026-11-18; **cambia el 2026-12-07**) · **Pendiente: Épica 14, con RDA-029.**
-- **Qué hace hoy:** en una sola transacción crea el pedido con cliente, resumen, detalles, ítems con su precio, `valor_venta = valor_total` (el **neto**), la fecha del formulario y, si hay abono, el pago y el estado financiero; la cotización pasa a `ACEPTADA` y queda un evento (`views.py:1026-1107`).
+- **Qué hace hoy:** en una sola transacción crea el pedido con cliente, resumen, detalles, ítems con su precio, `valor_venta = valor_total` (el **neto**), la fecha del formulario y, si hay abono, el pago y el estado financiero; la cotización pasa a `ACEPTADA` y queda un evento (`services/cotizaciones.py::convertir_cotizacion`, que llama la vista `views/cotizaciones.py::convertir_a_pedido`).
 - **Qué decidió el dueño el 2026-12-07:**
   - **El pedido nace bruto** (neto + IVA). Esto **reemplaza** la respuesta a del 2026-11-18 («queda neto»).
   - **El total puede diferir en $1 o $2 del PDF** (el PDF calcula el IVA sobre el neto total; el pedido suma líneas redondeadas): el dueño lo acepta.
@@ -244,7 +244,7 @@ Cada regla tiene un código (por ejemplo, `PED-03`), un **nivel**, un **estado e
 - **Pruebas:** `test_cotizaciones.ConvertirCotizacionTests`; `test_fronteras_transaccionales.ConversionFormularioTests`, `ConversionAtomicaTests`.
 
 **COT-06 · PDF de la cotización.** Observado en el código · Implementada (el contenido cambia con COT-02).
-- **Qué:** se genera con WeasyPrint, importado dentro de la vista para no alargar el arranque en frío (`views.py:1109-1141`; `AGENTS.md` 8.9). Pasará a mostrar neto, IVA y bruto.
+- **Qué:** se genera con WeasyPrint, importado dentro de la vista para no alargar el arranque en frío (`views/cotizaciones.py::exportar_cotizacion_pdf`; `AGENTS.md` 8.9). Pasará a mostrar neto, IVA y bruto.
 
 **COT-07 · Cada cotización tiene un folio visible, único y correlativo.** Confirmado · desarrollador (14-04, pedido del cliente del 2026-11-20) · Implementada (`v14.3-rut-y-folio`).
 - **Qué:** `Cotizacion.folio` es único y no editable (`models.py:217`); lo asigna `save()` con el contador `SecuenciaFolio` dentro de la misma transacción del `INSERT` (`models.py:245-264`; `SecuenciaFolio` en `:167`). Las URL siguen usando la clave interna, no el folio. Se muestra en la lista, el detalle, el PDF y la nota del abono de conversión.
@@ -305,7 +305,7 @@ El dueño usaba un cotizador propio en HTML para responder en el mesón «¿cuá
 - **Qué:** el catálogo guarda el neto. En un pedido se ofrece el bruto (neto + IVA); en una cotización, el neto. El aviso del 15 % usa el catálogo como referencia (ITM-03).
 
 **PRC-03 · Un producto usado en pedidos o cotizaciones no se puede borrar, y no se ocultan productos.** Confirmado · desarrollador (`AGENTS.md` 8.14) y cliente (2026-12-07) · Implementada.
-- **Qué:** `ItemPedido.producto` e `ItemCotizacion.producto` están en `PROTECT` (`models.py:273`, `:290`). La vista muestra un mensaje que explica por qué (`views.py:1194-1211`).
+- **Qué:** `ItemPedido.producto` e `ItemCotizacion.producto` están en `PROTECT` (`models.py:273`, `:290`). La vista muestra un mensaje que explica por qué (`views/productos.py::eliminar_producto`).
 - **Decisión del dueño:** **no** se agrega «producto inactivo» ni archivado. Si el negocio deja de ofrecer algo, sigue en la lista.
 - **Quién:** solo superusuarios eliminan productos (USR-02).
 
@@ -324,7 +324,7 @@ El dueño usaba un cotizador propio en HTML para responder en el mesón «¿cuá
 - **Pruebas:** `test_rut_folio`, `test_historial_clientes`.
 
 **CLI-02 · Un cliente con historial no se puede borrar.** Confirmado · desarrollador (`AGENTS.md` 8.14; 04-06) y cliente (2026-12-07) · **Implementada (04-06, `v4.8-historial-clientes`).**
-- **Qué:** `Pedido.cliente` y `Cotizacion.cliente` están en `PROTECT` (`models.py:50`, `:220`). Si el cliente tiene pedidos o cotizaciones, la vista dice «No se puede eliminar este cliente porque tiene pedidos o cotizaciones registrados. Para conservar su historial, no está permitido borrarlo.», no borra nada y no registra evento (`views.py:751-767`).
+- **Qué:** `Pedido.cliente` y `Cotizacion.cliente` están en `PROTECT` (`models.py:50`, `:220`). Si el cliente tiene pedidos o cotizaciones, la vista dice «No se puede eliminar este cliente porque tiene pedidos o cotizaciones registrados. Para conservar su historial, no está permitido borrarlo.», no borra nada y no registra evento (`views/clientes.py::eliminar_cliente`).
 - **Quién puede borrar un cliente sin historial:** solo un superusuario (USR-02, Épica 09).
 - **Pruebas:** `test_historial_clientes` (regresión R14).
 
@@ -333,12 +333,12 @@ El dueño usaba un cotizador propio en HTML para responder en el mesón «¿cuá
 ## 7. Panel, trabajo semanal y estadísticas
 
 **TAB-01 · Clasificación de pedidos activos: crítico, urgente y normal.** Observado en el código · Implementada.
-- **Qué:** un pedido es «activo» si no está `TERMINADO`. **Crítico:** su fecha de entrega ya pasó. **Urgente:** vence entre hoy y los próximos 7 días. **Normal:** vence después. El nivel de presión es (críticos + urgentes) / activos (`views.py:787-850`, clasificación en `:798-803`; panel en `:112-115`).
+- **Qué:** un pedido es «activo» si no está `TERMINADO`. **Crítico:** su fecha de entrega ya pasó. **Urgente:** vence entre hoy y los próximos 7 días. **Normal:** vence después. El nivel de presión es (críticos + urgentes) / activos (`selectors/trabajo_semanal.py::tablero_semanal`, que clasifica, y la vista `views/trabajo_semanal.py::trabajo_semanal`; en el panel, `selectors/panel.py::indicadores_del_panel`).
 - **Pruebas:** `test_pedidos.ClasificacionTests`, `test_dinero.DashboardOraculoTests`.
 
 **TAB-02 · «`ENTREGADO` sale del tablero»: sin efecto.** Confirmado · cliente (respuestas 7 y c, 2026-11-18) · **Reinterpretada el 2026-12-07: ya no aplica.**
 - **Por qué:** el dueño usa «Terminado» como entregado y `ENTREGADO` no se usa (PED-07). El tablero y el panel excluyen solo `TERMINADO`, que es lo correcto. **No se hace la iteración «sacar ENTREGADO del tablero».**
-- **Riesgo conocido:** si alguien pusiera `ENTREGADO` desde el admin, ese pedido aparecería como crítico si está atrasado (`views.py:112`, `:798`). Se acepta.
+- **Riesgo conocido:** si alguien pusiera `ENTREGADO` desde el admin, ese pedido aparecería como crítico si está atrasado (`selectors/panel.py::indicadores_del_panel` y `selectors/trabajo_semanal.py::tablero_semanal`). Se acepta.
 
 **TAB-03 · Zona «Por Agendar» para los pedidos sin fecha de entrega.** Confirmado · cliente (respuesta 8, 2026-11-18) y desarrollador (nombre y color, 2026-12-07) · **Pendiente:** ~~Épica 10~~ **Épica 15, iteración 15-06** (2026-12-15, RDA-032).
 - **Qué:** los pedidos sin fecha van a una zona nueva, **antes de la crítica** y con otro color. Hoy cuentan en el total de activos pero en ninguna zona, y eso distorsiona el nivel de presión (AUD-02-013): `trabajo_semanal.html` solo tiene Zona Crítica, Urgente y Normal (`:75`, `:140`, `:210`).
@@ -346,15 +346,15 @@ El dueño usaba un cotizador propio en HTML para responder en el mesón «¿cuá
 - **Relación con PED-02:** con la fecha obligatoria, los pedidos nuevos no caen aquí; la zona recoge los antiguos sin fecha hasta que alguien los edite.
 
 **TAB-04 · Deuda crítica: pedidos terminados con saldo.** Observado en el código · Implementada; aprobada tal cual el 2026-12-07.
-- **Qué:** el panel financiero llama «deuda crítica» a los pedidos `TERMINADO` con saldo y los lista; «riesgo» son los pedidos `EN_PROCESO` sin ningún pago (`views.py:1710-1713`). Las barras de progreso excluyen `ENTREGADO` (`:1726`), que no se usa.
+- **Qué:** el panel financiero llama «deuda crítica» a los pedidos `TERMINADO` con saldo y los lista; «riesgo» son los pedidos `EN_PROCESO` sin ningún pago (`selectors/estadisticas.py::kpis_de_deuda`). Las barras de progreso excluyen `ENTREGADO` (`selectors/estadisticas.py::barras_de_progreso`), que no se usa.
 - **Pruebas:** `test_dinero.EstadisticasPagosOraculoTests`.
 
 **TAB-05 · Estadísticas de pedidos.** Observado en el código · Implementada (06-01); aprobada tal cual.
-- **Qué:** pedidos del mes, crecimiento contra el mes anterior, «eficiencia» (pedidos del mes ya `TERMINADO`) y un gráfico de enero a diciembre (`views.py:568-693`), con límites de mes en hora de Chile (`utils.py:468`), sin `TruncMonth`.
+- **Qué:** pedidos del mes, crecimiento contra el mes anterior, «eficiencia» (pedidos del mes ya `TERMINADO`) y un gráfico de enero a diciembre (`views/estadisticas.py::estadisticas_pedidos`, con `selectors/estadisticas.py::kpis_de_pedidos` y `::pedidos_por_mes`), con límites de mes en hora de Chile (`utils.py:468`), sin `TruncMonth`.
 
 **TAB-06 · Prioridad en el tablero y en el panel.** Confirmado · cliente (2026-12-07) · **Pendiente: Épica 10** (junto con PED-08; TAB-03 va antes, en la 15-06, RDA-032).
 - **Tablero:** cada zona (Por Agendar, Crítica, Urgente, Normal) tiene **dos tablas**: arriba los pedidos **prioritarios**, con el color original de la zona; abajo los de **prioridad normal**, con el mismo color **más claro** para que se note la diferencia.
-- **Panel:** la tarjeta «Pedidos al Mes» (`dashboard.html:105-108`, `pedidos_mes_count` en `views.py:133` y `:170`) se **reemplaza** por **«PRIORITARIOS ATRASADOS»**: pedidos prioritarios (prioridad ≥ 2), **no `TERMINADO`**, con fecha de entrega **anterior a hoy** (hora de Chile). La métrica «pedidos del mes» **se queda** en el gráfico circular, que ya la usa.
+- **Panel:** la tarjeta «Pedidos al Mes» (`dashboard.html:105-108`, `pedidos_mes_count` en `views/panel.py::dashboard`, que sale de `mes_actual` en `selectors/panel.py::indicadores_del_panel`) se **reemplaza** por **«PRIORITARIOS ATRASADOS»**: pedidos prioritarios (prioridad ≥ 2), **no `TERMINADO`**, con fecha de entrega **anterior a hoy** (hora de Chile). La métrica «pedidos del mes» **se queda** en el gráfico circular, que ya la usa.
 - **Pendiente:** diseño de las dos tablas y color claro de cada zona en `DESIGN.md`.
 
 ---
@@ -362,7 +362,7 @@ El dueño usaba un cotizador propio en HTML para responder en el mesón «¿cuá
 ## 8. Usuarios y roles
 
 **USR-01 · Hoy hay un solo usuario, superusuario.** Confirmado · cliente (respuesta 12, 2026-11-18) · Implementada.
-- **Qué:** toda vista exige sesión (`@login_required`). Las vistas de Base de datos (estadísticas, respaldar, descargar, generar y restaurar) exigen además ser superusuario: `es_superusuario` en `views.py:1249`, aplicado en `:1349`, `:1373`, `:1400`, `:1422`, `:1536`. Las rutas públicas son solo `robots.txt` y el acceso.
+- **Qué:** toda vista exige sesión (`@login_required`). Las vistas de Base de datos (estadísticas, respaldar, descargar, generar y restaurar) exigen además ser superusuario: `es_superusuario` en `views/comun.py`, aplicado en `views/respaldos.py` a `respaldar_bd`, `descargar_respaldo_bd`, `generar_respaldo_bd`, `restaurar_bd` y `estadisticas_bd`. Las rutas públicas son solo `robots.txt` y el acceso.
 - **Pruebas:** `test_acceso`, `test_rutas_publicas`.
 - **No cambiar sin consultar:** una vista nueva sin `@login_required` queda pública; la prueba de inventario la detecta.
 
@@ -380,7 +380,7 @@ El dueño usaba un cotizador propio en HTML para responder en el mesón «¿cuá
 | Cotizaciones | Todo | Crea, edita, convierte; eliminar: sin decidir (A-04) |
 | Base de datos, usuarios, admin de Django | Todo | **Nada** |
 
-- **Cómo:** en la interfaz **y en el servidor** (no basta con ocultar un botón), **sin tocar los modelos**, con el control de acceso centralizado de la 09-01. Hoy ninguna de estas restricciones existe: productos (incluido `api_crear_producto_rapido`), clientes, pagos y pedidos son solo `@login_required` (`views.py:1169-1245`, `:751`, `:1657`, `:397`).
+- **Cómo:** en la interfaz **y en el servidor** (no basta con ocultar un botón), **sin tocar los modelos**, con el control de acceso centralizado de la 09-01. Hoy ninguna de estas restricciones existe: productos (incluido `api_crear_producto_rapido`), clientes, pagos y pedidos son solo `@login_required` (`views/productos.py`, `views/clientes.py::eliminar_cliente`, `views/pagos.py::eliminar_pago` y `views/pedidos.py::eliminar_pedido`).
 - **Excepción a `AGENTS.md` (sección 9):** la regla «nunca se confía en los datos que calcula el navegador» tiene una única excepción, fijada en la RDA-030: el servidor **no** verifica los precios ni el total que envía un superusuario; al operador sí los verifica contra el catálogo.
 - **Dispositivos:** el equipo usa **computadores** (2026-12-07).
 - **Autoría:** los usuarios se borran físicamente; el autor en pedidos, pagos y eventos queda en nulo (RDA-017).
@@ -415,14 +415,14 @@ El dueño usaba un cotizador propio en HTML para responder en el mesón «¿cuá
 
 **RES-01 · Respaldos: dos cajones, y uno automático los días 1 y 15.** Confirmado · desarrollador (RDA-027, 06-03; RDA-009 y 026, 06-02; RDA-028, 06-04) · Implementada.
 - **Qué hay en el servidor:** los **5 más recientes** (cajón 1, `utils.py:228`) **más el primer respaldo posterior a cada corte** (día 1 y 15) de los **últimos 90 días** (cajón 2, `utils.py:229`), unos 11 o 12 archivos en total. El de **emergencia** va aparte y solo se conserva el último (`utils.py:138-146`, `:211-219`; `clasificar_respaldos` en `:299`).
-- **Cómo se generan:** a mano (solo superusuario, solo POST; `views.py:1401-1419`) y **automáticamente los días 1 y 15** con la primera visita del día al panel (`mantencion.py:130-143`). Umbrales de la mantención: 5 s para considerar lenta la primera visita y 15 s de tope del volcado (`mantencion.py:57-58`).
-- **Descarga:** un superusuario descarga un respaldo existente con su origen (automático, manual o emergencia): `views.py:1374-1397`, RDA-028.
+- **Cómo se generan:** a mano (solo superusuario, solo POST; `views/respaldos.py::generar_respaldo_bd`) y **automáticamente los días 1 y 15** con la primera visita del día al panel (`mantencion.py:130-143`). Umbrales de la mantención: 5 s para considerar lenta la primera visita y 15 s de tope del volcado (`mantencion.py:57-58`).
+- **Descarga:** un superusuario descarga un respaldo existente con su origen (automático, manual o emergencia): `views/respaldos.py::descargar_respaldo_bd`, RDA-028.
 - **Verificado con la última iteración de la Épica 06:** el «5» se mantiene.
 - **Abierto:** ~~la **primera ejecución automática** está prevista para el **2026-12-15** y todavía no ocurrió (`PENDIENTE`)~~ **La primera ejecución automática ocurrió el 2026-12-15** [dicho por el desarrollador; [evidencia-06-04](../10_epicas/epica-06-mantencion-respaldos/evidencia-06-mantencion-respaldos/evidencia-06-04.md), paso 11]: mantención de 3,45 s, sin `WARNING`, respaldo `respaldo_15-12-2026_10-12-56.sql` con origen «Mantención diaria». El tiempo de la petición del panel **no se midió**. La copia fuera del servidor sigue siendo manual (`docs/operacion/respaldo.md`).
 - **Pruebas:** `test_rotacion_respaldos`, `test_mantencion`, `test_respaldos_descarga`.
 
 **RES-02 · Restauración endurecida.** Confirmado · desarrollador (04-04, D1 a D6) · Implementada (`v4.6-restauracion`).
-- **Qué, en orden:** archivo `.sql`; escribir `RESTAURAR`; hasta 20 MB; estructura de volcado válida (cabecera de `mysqldump`, cierre, UTF-8, tablas `pedidos_pedido` y `django_migrations`, sin `CREATE`/`DROP DATABASE`, `USE`, `GRANT` ni `CREATE USER`); **respaldo de emergencia obligatorio y válido** (si falla, no se restaura); constancia en `server.log` antes y después; evento al final. El archivo subido se borra siempre (`views.py:1421-1533`; `utils.py:65-125`).
+- **Qué, en orden:** archivo `.sql`; escribir `RESTAURAR`; hasta 20 MB; estructura de volcado válida (cabecera de `mysqldump`, cierre, UTF-8, tablas `pedidos_pedido` y `django_migrations`, sin `CREATE`/`DROP DATABASE`, `USE`, `GRANT` ni `CREATE USER`); **respaldo de emergencia obligatorio y válido** (si falla, no se restaura); constancia en `server.log` antes y después; evento al final. El archivo subido se borra siempre (`views/respaldos.py::restaurar_bd`; `utils.py:65-125`).
 - **Pruebas:** `test_restauracion_endurecida`.
 - **No cambiar sin consultar:** el orden de las comprobaciones y la regla «sin respaldo de emergencia, no se restaura».
 - **Abierto:** la restauración real nunca se probó en producción, por diseño. El ensayo en la réplica cumplió (6,2 s).
@@ -437,7 +437,7 @@ El dueño usaba un cotizador propio en HTML para responder en el mesón «¿cuá
 - **Mirando adelante:** el dueño quiere hacer crecer la aplicación hacia un mini-ERP, y el desarrollador espera **reevaluar y refactorizar la estructura de la base** más adelante. Cuando eso ocurra habrá que revisar esta regla y las obligaciones que hoy viven solo en formularios. No se hace ahora.
 
 **BD-02 · Métricas diarias del tamaño de la base.** Observado en el código · **Implementada (06-01).**
-- **Qué:** `registrar_metricas_diarias` (`utils.py:474`) guarda, como mucho una vez al día, el tamaño de la base y los totales de pedidos, clientes, cotizaciones y productos. El día se calcula con el rango del día de Chile (`utils.py:454-466`), sin `__date`. **Ya no corre en las vistas:** la dispara la mantención de la primera visita del día (`views.py:90`; `mantencion.py:116`) y `estadisticas_bd` solo lee (`views.py:1535-1548`). `HistorialBD` no se purga.
+- **Qué:** `registrar_metricas_diarias` (`utils.py:474`) guarda, como mucho una vez al día, el tamaño de la base y los totales de pedidos, clientes, cotizaciones y productos. El día se calcula con el rango del día de Chile (`utils.py:454-466`), sin `__date`. **Ya no corre en las vistas:** la dispara la mantención de la primera visita del día (`views/panel.py::dashboard`, que llama a `mantencion_si_corresponde`; `mantencion.py:116`) y `estadisticas_bd` solo lee (`views/respaldos.py::estadisticas_bd`). `HistorialBD` no se purga.
 - **Pruebas:** `test_mantencion`, `test_fechas_locales`.
 
 **BD-03 · La réplica local es la única base de ensayo.** Confirmado · desarrollador (RDA-002, RDA-006) · Vigente.
@@ -570,7 +570,7 @@ Respuestas del dueño y decisiones del desarrollador, dichas por él.
 
 - **Código:** `main` = `1af6e66`, clon de solo lectura. Se leyeron `models.py`, `forms.py`, `views.py`, `validadores.py`, `eventos.py`, `mantencion.py`, `utils.py`, `admin.py`, `static/pedidos/js/index.js` y las plantillas citadas (en las partes citadas, no completas). No se ejecutó nada.
 - **Pruebas:** se verificó que existan los archivos, las clases y los métodos que se citan (`pedidos/tests/`); **no se ejecutaron** y no se comprobó qué fijan exactamente. Las pruebas que fijan el comportamiento viejo (precio histórico al reabrir, el servidor que acepta cualquier precio, el abono a un pedido de $0) deberán cambiar con su iteración.
-- **Referencias de línea:** valen para `1af6e66`. La 07-01 (modularización de las vistas) está ejecutada en local y aún sin desplegar: cuando llegue a `main`, las referencias a `views.py:NNN` apuntarán a otro archivo y otra línea.
+- **Referencias de línea:** valen para `1af6e66`. La 07-01 (modularización de las vistas) está ejecutada en local y aún sin desplegar: cuando llegue a `main`, las referencias a `views.py:NNN` apuntarán a otro archivo y otra línea. **(2026-12-16)** Ya no citan `views.py`: apuntan al módulo y la función actuales (ver la nota del encabezado).
 - **Producción:** nada. Los conteos de A-08 los hace el desarrollador en la réplica.
 - **Respuestas del dueño:** se toman como las dijo el desarrollador; el asistente nunca habló con el dueño.
 - **Documentos de planificación:** la lectura del clon puede ir atrasada respecto de la última sincronización del proyecto.

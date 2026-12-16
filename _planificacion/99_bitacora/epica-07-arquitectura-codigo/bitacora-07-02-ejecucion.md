@@ -640,10 +640,10 @@ El mensaje de éxito de la conversión no se ve en pantalla (las plantillas no r
 
 ## Propuestas al desarrollador (no aplicadas)
 
-1. **`docs/operacion/pruebas.md`, sección 4:** la frase «hoy **ninguna prueba depende** del truncado» ya no es cierta: `test_cantidades_items.py` (fila `número 100000000 (se recorta)`) lleva el comentario `# Depende del truncado silencioso (AUD-02-020)`. Cambiarla a «una sola prueba (`test_cantidades_items.py`) depende del truncado» o equivalente. Es un documento de operación: lo decides tú.
-2. **Docstring de `ConversionCotizacionForm`** (`pedidos/forms.py`, líneas 176-180): dice que «el estado de la cotización lo comprueba la vista, dentro de la transacción»; desde la 07-02 lo comprueba el servicio `convertir_cotizacion`. `forms.py` no se tocó (fuera de los límites de esta pasada).
-3. **Orden de las filas D1 a D10 del registro:** siguen en «Abiertas o con algo pendiente (130)» aunque están resueltas (tachadas, con su fecha); convendría pasarlas a «Cerradas» y bajar el contador a 120. Reordenar el registro no se hizo.
-4. **Cuando se decida,** los tres `@dataclass` (arriba) y la limpieza de `pruebas.md` pueden ir en la 07-04 («deuda técnica menor») si no quieres tocarlos en la 07-02.
+1. **Estado: resuelta (2026-12-16, pase de correcciones documentales):** `pruebas.md`, sección 4, ya dice que desde la 07-02 hay una prueba que depende del truncado. **`docs/operacion/pruebas.md`, sección 4:** la frase «hoy **ninguna prueba depende** del truncado» ya no es cierta: `test_cantidades_items.py` (fila `número 100000000 (se recorta)`) lleva el comentario `# Depende del truncado silencioso (AUD-02-020)`. Cambiarla a «una sola prueba (`test_cantidades_items.py`) depende del truncado» o equivalente. Es un documento de operación: lo decides tú.
+2. **Estado: sigue abierta** (es código, `forms.py`: la edición es del desarrollador). **Docstring de `ConversionCotizacionForm`** (`pedidos/forms.py`, líneas 176-180): dice que «el estado de la cotización lo comprueba la vista, dentro de la transacción»; desde la 07-02 lo comprueba el servicio `convertir_cotizacion`. `forms.py` no se tocó (fuera de los límites de esta pasada).
+3. **Estado: resuelta en el commit `c4d2270` (2026-12-16):** las diez filas pasaron a «Cerradas» del registro. **Orden de las filas D1 a D10 del registro:** siguen en «Abiertas o con algo pendiente (130)» aunque están resueltas (tachadas, con su fecha); convendría pasarlas a «Cerradas» y bajar el contador a 120. Reordenar el registro no se hizo.
+4. **Estado: sigue abierta, destino 07-04** («deuda técnica menor»); la mitad de `pruebas.md` ya quedó resuelta (propuesta 1), queda evaluar los tres `@dataclass`. **Cuando se decida,** los tres `@dataclass` (arriba) y la limpieza de `pruebas.md` pueden ir en la 07-04 («deuda técnica menor») si no quieres tocarlos en la 07-02.
 
 ## Qué no coincidió con la iteración
 
