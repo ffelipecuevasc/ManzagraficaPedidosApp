@@ -5,10 +5,13 @@ llama **dentro** del `transaction.atomic()` de quien escribe (hoy, la vista; des
 servicio): si un ítem falla, la excepción sale de aquí, el bloque se revierte y la captura de
 `ERRORES_DE_ITEM` está fuera de él (03-02, 03-04, RDA-019).
 
-La conversión de la cantidad sigue siendo `float(...)`, **igual que antes**: cambiarla es el bloque F
-(AUD-02-015) y su red de seguridad es `pedidos/tests/test_cantidades_items.py`.
+La cantidad se convierte con `a_decimal` (bloque F, AUD-02-015): `Decimal`, nunca `float`. El resultado
+que se guarda es **el mismo de antes** para todo valor de hasta 10 cifras significativas, y su red de
+seguridad es `pedidos/tests/test_cantidades_items.py` (37 entradas por las cuatro puertas, sin editar).
 """
 import json
+import re
+from decimal import Decimal, InvalidOperation
 
 from ..models import ItemCotizacion, ItemPedido, Producto
 
@@ -16,6 +19,60 @@ from ..models import ItemCotizacion, ItemPedido, Producto
 # Son las cinco causas medidas en las pruebas: producto inexistente, JSON inválido, clave ausente y
 # cantidad o precio no numéricos. Cualquier otra excepción sigue yendo a la página 500 (RDA-019).
 ERRORES_DE_ITEM = (json.JSONDecodeError, KeyError, TypeError, ValueError, Producto.DoesNotExist)
+
+# Lo que `float` hacía con los extremos y `Decimal` no (medido contra la conversión anterior):
+# - Un número que un `float` no puede representar (de 2**1024 - 2**970 hacia arriba: la mitad entre el mayor
+#   `float` y 2**1024) daba `inf`, y `inf` terminaba en la página 500. Un `Decimal` lo dejaría pasar tal cual
+#   hasta MySQL, con cientos de cifras (o mil millones de caracteres con `1e999999999`): se devuelve
+#   `Infinity` y sigue siendo la página 500.
+# - Bajo `1e-400` un `float` daba 0.0; aquí, 0.
+LIMITE_DE_FLOAT = Decimal(2 ** 1024 - 2 ** 970)
+EXPONENTE_MINIMO = -400
+# De las formas no finitas, `float` aceptaba solo estas (con signo y en cualquier combinación de mayúsculas);
+# `Decimal` acepta además `sNaN` y `NaN123`, que `float` rechazaba con `ValueError`.
+FORMAS_NO_FINITAS = ('nan', 'inf', 'infinity')
+# `float` aceptaba un guion bajo solo entre dos dígitos (`"1_000"`); `Decimal` también acepta `"1__0"`,
+# `"1_"` y `"_1"`.
+GUION_BAJO_SUELTO = re.compile(r'(?<!\d)_|_(?!\d)')
+
+
+def a_decimal(valor):
+    """Convierte la cantidad de una línea del `items_json` a `Decimal`, sin pasar por `float`.
+
+    Recibe lo que devuelve `json.loads`: un número (el navegador manda un número JSON, `parseFloat` de
+    `index.js`) o un texto (así lo mandan las pruebas). Un `float` se convierte por su `repr`, el texto más
+    corto que lo identifica (es lo que escribe JavaScript), no por su valor binario exacto: 2.675 es 2.675.
+
+    Mantiene el contrato con `ERRORES_DE_ITEM` (E4 de la iteración): un texto que no es número lanza
+    `ValueError` (`Decimal` lanzaría `decimal.InvalidOperation`, que no es un `ValueError` y pasaría el
+    aviso a la página 500) y `null`, una lista o un objeto lanzan `TypeError`. `NaN` e `Infinity` salen como
+    valores no finitos, que el campo rechaza al guardar con la página 500, igual que antes.
+    """
+    if isinstance(valor, bool):
+        # `true` y `false` se guardaban como 1 y 0 (`float(True)`): ITM-05 los deja pasar.
+        resultado = Decimal(int(valor))
+    elif isinstance(valor, float):
+        resultado = Decimal(repr(valor))
+    elif isinstance(valor, (int, str)):
+        if isinstance(valor, str) and GUION_BAJO_SUELTO.search(valor):
+            raise ValueError('La cantidad no es un número.')
+        try:
+            resultado = Decimal(valor)
+        except InvalidOperation:
+            raise ValueError('La cantidad no es un número.') from None
+        if isinstance(valor, str) and not resultado.is_finite() \
+                and valor.strip().lstrip('+-').lower() not in FORMAS_NO_FINITAS:
+            raise ValueError('La cantidad no es un número.')
+    else:
+        raise TypeError('La cantidad debe ser un número o un texto.')
+
+    if resultado.is_finite():
+        # `copy_abs` y no `abs`: `abs` aplica el contexto y se desborda con `1e999999999`.
+        if resultado.copy_abs() >= LIMITE_DE_FLOAT:
+            return Decimal('Infinity')
+        if resultado.adjusted() < EXPONENTE_MINIMO:
+            return Decimal(0)
+    return resultado
 
 
 def _lineas(items_json):
@@ -29,7 +86,7 @@ def _lineas(items_json):
     for item in data_items:
         # item es: {'producto_id': '5', 'cantidad': 2, 'precio_unitario': 15000, ...}
         producto_obj = Producto.objects.get(pk=item['producto_id'])
-        yield producto_obj, float(item['cantidad']), int(item['precio_unitario'])
+        yield producto_obj, a_decimal(item['cantidad']), int(item['precio_unitario'])
 
 
 def crear_items_de_pedido(pedido, items_json):

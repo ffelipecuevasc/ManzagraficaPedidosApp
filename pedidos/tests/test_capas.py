@@ -11,7 +11,9 @@ Fijan la forma nueva para que no se degrade, igual que `test_modulos_vistas.py` 
 - las dependencias van en un solo sentido (D7, regla 6);
 - las fronteras transaccionales vigentes (tabla E2 de la iteración) se conservan: el `atomic` y el
   evento dentro, sin captura dentro del bloque y sin `except Exception` en los servicios;
-- las vistas ya movidas no abren transacciones ni registran eventos.
+- las vistas ya movidas no abren transacciones ni registran eventos;
+- (bloque F, AUD-02-015) ningún servicio usa `float`: la cantidad se convierte con `a_decimal`, y las dos
+  lecturas que arman el JSON del JavaScript son las únicas con `float(item.cantidad)`.
 
 Se amplía en cada paso de la 07-02 con el módulo que se mueve.
 """
@@ -316,6 +318,53 @@ class VistasDeEscrituraTests(SimpleTestCase):
                 self.assertNotIn('registrar_evento', importados)
                 self.assertEqual([n.lineno for n in ast.walk(arbol_) if es_atomic(n)], [])
                 self.assertEqual(llamadas(arbol_, 'registrar_evento'), [])
+
+
+# Guardia 9 (bloque F, AUD-02-015): las dos únicas lecturas que siguen usando `float(` sobre una cantidad.
+# Arman el JSON que lee el JavaScript de la interfaz (`'cantidad': float(item.cantidad)`): no escriben nada.
+LECTURAS_CON_FLOAT_PERMITIDAS = {
+    'pedidos': "float(item.cantidad)",
+    'cotizaciones': "float(item.cantidad)",
+}
+
+
+def usos_de_float(arbol_):
+    """Los usos del nombre `float` que convierten algo: `float(...)`, `map(float, ...)`, `parse_float=float`.
+
+    No cuenta `isinstance(x, float)`: preguntar por el tipo no convierte nada (`a_decimal` lo necesita para
+    distinguir el número que manda el navegador del texto que mandan las pruebas).
+    """
+    de_isinstance = {id(a) for n in ast.walk(arbol_) if isinstance(n, ast.Call)
+                     and getattr(n.func, 'id', '') == 'isinstance' for a in ast.walk(n)}
+    return [n for n in ast.walk(arbol_) if isinstance(n, ast.Name) and n.id == 'float'
+            and id(n) not in de_isinstance]
+
+
+def lecturas_de_cantidad(arbol_):
+    """Los diccionarios `{'cantidad': <valor>}` del árbol: (línea, texto del valor)."""
+    return [(n.lineno, ast.unparse(valor)) for n in ast.walk(arbol_) if isinstance(n, ast.Dict)
+            for clave, valor in zip(n.keys, n.values)
+            if isinstance(clave, ast.Constant) and clave.value == 'cantidad']
+
+
+class CantidadesSinFloatTests(SimpleTestCase):
+    """Guardia 9 de la 07-02 (bloque F): ninguna cantidad que se guarda pasa por `float`."""
+
+    def test_ningun_servicio_usa_float(self):
+        # Cualquier uso del nombre `float` en `services/`, no solo en `items.py`: hoy no hay otro y ninguno
+        # tiene por qué haberlo (los montos son enteros y las cantidades, `Decimal`; AGENTS.md, regla 13).
+        for archivo in archivos(SERVICIOS):
+            with self.subTest(archivo=archivo.name):
+                self.assertEqual([n.lineno for n in usos_de_float(arbol(archivo))], [],
+                                 'una cantidad se convierte con `a_decimal`, nunca con `float`')
+
+    def test_las_dos_lecturas_con_float_siguen_existiendo_y_son_las_unicas_de_las_vistas_de_items(self):
+        for modulo, esperado in LECTURAS_CON_FLOAT_PERMITIDAS.items():
+            arbol_ = arbol(RAIZ / 'views' / f'{modulo}.py')
+            with self.subTest(vista=modulo):
+                self.assertEqual([texto for _, texto in lecturas_de_cantidad(arbol_)], [esperado])
+                # Un solo `float` en todo el módulo, y es esa lectura: la vista no convierte nada que se guarde.
+                self.assertEqual(len(usos_de_float(arbol_)), 1)
 
 
 class VistasMovidasTests(SimpleTestCase):

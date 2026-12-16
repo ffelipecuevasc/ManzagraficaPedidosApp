@@ -4,15 +4,115 @@ La red de seguridad de la cantidad es `test_cantidades_items.py` (por las cuatro
 fija la forma del servicio: qué crea, en qué orden lee cada línea y qué excepciones deja salir.
 """
 import json
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 from django.db import transaction
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 
 from pedidos.models import ItemCotizacion, ItemPedido, Producto
 from pedidos.services import items as servicio
 
 from .factorias import crear_cotizacion, crear_pedido, crear_producto
+
+
+class ADecimalTests(SimpleTestCase):
+    """`a_decimal` (bloque F, AUD-02-015): la cantidad pasa a `Decimal` sin pasar por `float`.
+
+    Se ejercitan las dos rutas de entrada: el **número** JSON que manda el navegador (`json.loads` lo
+    devuelve como `float`, `int` o `bool`) y el **texto** que mandan las pruebas. La tabla de lo que se
+    guarda con cada entrada, por las cuatro puertas HTTP, está en `test_cantidades_items.py`.
+    """
+
+    def convertir(self, crudo):
+        return servicio.a_decimal(json.loads(crudo))
+
+    def test_un_numero_json_no_arrastra_el_error_binario_del_float(self):
+        # 0.1 como float es 0.1000000000000000055...; se convierte por su texto más corto, no por su valor exacto.
+        for crudo, esperado in [('0.1', '0.1'), ('2.675', '2.675'), ('1.005', '1.005'), ('0.285', '0.285'),
+                                ('4.35', '4.35'), ('1e-3', '0.001'), ('12345678.904', '12345678.904')]:
+            with self.subTest(numero=crudo):
+                resultado = self.convertir(crudo)
+                self.assertIsInstance(resultado, Decimal)
+                self.assertEqual(resultado, Decimal(esperado))
+
+    def test_el_numero_y_el_texto_dan_lo_mismo(self):
+        for crudo in ['2', '1.5', '0.5', '1.125', '2.675', '0.005', '-1', '0', '99999999.99', '1e2']:
+            with self.subTest(valor=crudo):
+                self.assertEqual(self.convertir(crudo), self.convertir(f'"{crudo}"'))
+
+    def test_un_entero_json_se_convierte_sin_perder_nada(self):
+        self.assertEqual(self.convertir('2'), Decimal(2))
+        self.assertEqual(self.convertir('12345678901234567890'), Decimal('12345678901234567890'))
+
+    def test_los_booleanos_valen_uno_y_cero_como_con_float(self):
+        self.assertEqual(self.convertir('true'), Decimal(1))
+        self.assertEqual(self.convertir('false'), Decimal(0))
+
+    def test_un_texto_con_espacios_o_signo_se_acepta_como_con_float(self):
+        for texto, esperado in [(' 3 ', '3'), ('\t3\n', '3'), (' 3', '3'), ('+2', '2'), ('5.', '5'), ('.5', '0.5'),
+                                ('1e2', '1E+2'), ('1_000', '1000'), ('٣', '3'), ('-0', '-0')]:
+            with self.subTest(texto=texto):
+                self.assertEqual(servicio.a_decimal(texto), Decimal(esperado))
+
+    def test_un_texto_que_no_es_numero_lanza_value_error_y_no_invalid_operation(self):
+        # `Decimal('abc')` lanza `decimal.InvalidOperation`, que no es un `ValueError` y no está en
+        # `ERRORES_DE_ITEM`: el aviso del formulario pasaría a la página 500 (E4 de la iteración).
+        for texto in ['abc', '', ' ', '1,5', '1 2', '1.2.3', '0x10', '$5', '5%', '1__0', '_1', '1_', '--5', 'e5', '1e']:
+            with self.subTest(texto=texto):
+                with self.assertRaises(ValueError) as contexto:
+                    servicio.a_decimal(texto)
+                self.assertNotIsInstance(contexto.exception, InvalidOperation)
+                self.assertTrue(issubclass(ValueError, servicio.ERRORES_DE_ITEM))
+
+    def test_null_lista_y_objeto_lanzan_type_error(self):
+        for crudo in ['null', '[]', '[1]', '[0,[1],0]', '{}']:
+            with self.subTest(valor=crudo):
+                with self.assertRaises(TypeError):
+                    self.convertir(crudo)
+
+    def test_las_formas_no_finitas_que_float_aceptaba_salen_no_finitas(self):
+        # El campo las rechaza al guardar (`ValidationError`, la página 500): igual que antes.
+        for crudo in ['NaN', 'Infinity', '-Infinity', '"nan"', '"+nan"', '"-NaN"', '"inf"', '"-inf"', '" Infinity "',
+                      '"iNfInItY"']:
+            with self.subTest(valor=crudo):
+                self.assertFalse(self.convertir(crudo).is_finite())
+
+    def test_las_formas_no_finitas_que_float_rechazaba_siguen_siendo_un_aviso(self):
+        # `Decimal` acepta `sNaN` y `NaN123`; `float` los rechazaba con `ValueError`.
+        for texto in ['snan', '-sNaN', 'nan123', 'NaN0', 'infinit', 'infinityx']:
+            with self.subTest(texto=texto):
+                with self.assertRaises(ValueError):
+                    servicio.a_decimal(texto)
+
+    def test_lo_que_un_float_no_puede_representar_sigue_dando_un_valor_no_finito(self):
+        # Antes daba `inf` (página 500); un `Decimal` con ese exponente llegaría a MySQL con miles de
+        # millones de cifras: se devuelve `Infinity`, sin construir nada enorme.
+        for crudo in ['1e400', '-1e400', '"1e400"', '"1e999999999"', '"-1e999999999"', '1' + '0' * 400]:
+            with self.subTest(valor=crudo[:20]):
+                self.assertFalse(self.convertir(crudo).is_finite())
+        # El borde: el mayor `float` pasa; la mitad hacia 2**1024, no.
+        self.assertTrue(servicio.a_decimal('1.7976931348623157e308').is_finite())
+        self.assertFalse(servicio.a_decimal('1.797693134862315808e308').is_finite())
+
+    def test_lo_que_un_float_dejaba_en_cero_vale_cero(self):
+        # Bajo `1e-400` (sin incluirlo): un valor así no cambia lo que se guarda (0.00) y no vale la pena
+        # mandarle a MySQL un texto de hasta mil millones de ceros.
+        for texto in ['1e-401', '-1e-401', '1e-999999999', '0e-999999']:
+            with self.subTest(texto=texto):
+                self.assertEqual(servicio.a_decimal(texto), 0)
+                self.assertTrue(servicio.a_decimal(texto).is_finite())
+
+    def test_no_se_usa_float_para_convertir(self):
+        # `Decimal(float)` y `Decimal(str(float))` dan resultados distintos: la ruta correcta es el texto más corto.
+        self.assertNotEqual(Decimal(2.675), servicio.a_decimal(2.675))
+        self.assertEqual(servicio.a_decimal(2.675), Decimal('2.675'))
+
+    def test_con_mas_de_diez_cifras_el_valor_es_el_exacto(self):
+        # Hasta 10 cifras significativas el resultado guardado es el mismo de antes (240.000 casos medidos).
+        # Con más de 10, el campo redondeaba a 10 cifras al recibir un `float` y MySQL volvía a redondear:
+        # 1234567.8949 se guardaba como 1234567.90. `a_decimal` entrega el valor exacto (ver
+        # `CantidadConMasDeDiezCifrasTests`).
+        self.assertEqual(servicio.a_decimal(json.loads('1234567.8949')), Decimal('1234567.8949'))
 
 
 def linea(producto, cantidad='1', precio=1_000, **cambios):

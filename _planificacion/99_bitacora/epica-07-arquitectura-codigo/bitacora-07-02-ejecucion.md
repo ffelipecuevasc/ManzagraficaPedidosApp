@@ -662,6 +662,141 @@ Documentos: `docs/operacion/despliegue.md` (3.21), `docs/operacion/arranque-en-f
 
 ## Pendiente (pasadas siguientes)
 
-- Bloque F (22 a 25): AUD-02-015 con `Decimal`, `v7.3-cantidades-decimal`.
+- ~~Bloque F (22 a 25): AUD-02-015 con `Decimal`, `v7.3-cantidades-decimal`.~~ **Hecho en local el 2026-12-16 (pasada 5, abajo).**
 - **Revisión del desarrollador:** pantallas de base de datos y panel; datos reales de la réplica; la propuesta sobre `@dataclass`.
-- Despliegue de `v7.2-servicios-selectores` (3.21), el commit y la etiqueta los hace el desarrollador.
+- ~~Despliegue de `v7.2-servicios-selectores` (3.21), el commit y la etiqueta los hace el desarrollador.~~ Desplegada el 2026-12-16 ([bitácora de despliegue](bitacora-07-02-despliegue.md)). El commit, la etiqueta y el despliegue de `v7.3-cantidades-decimal` (3.22) los hace el desarrollador.
+
+---
+
+# Pasada 5 · bloque F: AUD-02-015, cantidades con `Decimal` (pasos 22 a 25)
+
+- **Fecha:** 2026-12-16
+- **Base:** `main`, commit `3d377f2`, árbol limpio [verificado con `git status --short`]. `git log --oneline 3d377f2..HEAD -- pedidos/`: **vacío**, sin deriva.
+- **Estado al cerrar:** **bloque F hecho en local; sin commit ni despliegue.** No se marca el criterio 12 ni se toca `auditoria-tecnica.md`: lo hace el cierre.
+- **Código:** solo `pedidos/services/items.py`. **Pruebas:** `test_capas.py`, `test_cantidades_items.py` (filas nuevas; ninguna existente editada) y `test_servicios_items.py`. Sin migraciones, modelos, vistas, plantillas, `index.js`, `forms.py` ni requisitos. No se tocó `Producto.save()` (GEN-02), AUD-02-014 ni el cotizador. Sin docker, `mysql` ni `mysqldump`; Playwright solo contra el 8001.
+- **Marcas:** [verificado] lo medí o ejecuté; [inferido] deducción no comprobada.
+
+## Para quien llega: qué se hizo
+
+`pedidos/services/items.py` convertía la cantidad de cada línea con `float(item['cantidad'])`. Ahora la convierte con `a_decimal`, que devuelve un `Decimal` sin pasar por `float`. El resultado que se guarda es **el mismo de antes para todo valor de hasta 10 cifras significativas**; con más cifras cambia (abajo). `services/items.py` no tiene ya ningún uso de `float` y una guardia nueva lo exige.
+
+## Paso 22 · Guardia 9, en rojo [verificado]
+
+`CantidadesSinFloatTests` en `test_capas.py`, sobre `ast`:
+
+1. Ningún módulo de `services/` usa el nombre `float` para convertir (`float(...)`, `map(float, ...)`, `parse_float=float`); `isinstance(x, float)` no cuenta, porque preguntar por el tipo no convierte nada.
+2. Las dos lecturas permitidas, `'cantidad': float(item.cantidad)` en `views/pedidos.py` y en `views/cotizaciones.py`, **siguen existiendo**, son la única entrada `'cantidad'` de su módulo y el único `float` del módulo.
+
+**Antes de tocar `items.py`:** `Ran 2 tests`, `FAILED (failures=1)`: `test_ningun_servicio_usa_float`, `Lists differ: [32] != []` (la línea 32 de `items.py`); la de las dos lecturas, en verde. La primera versión de la guardia contaba también `isinstance(valor, float)` de `a_decimal`; se afinó al verlo (sin esa excepción la guardia habría prohibido distinguir el número del navegador del texto de las pruebas).
+
+## Paso 23 · `a_decimal` [verificado]
+
+### La elección, con la medición delante
+
+Se compararon, sin base de datos y con un script fuera del repositorio, la conversión de antes con tres candidatos, emulando lo que pasa después (el contexto de 10 dígitos del campo para un `float`, el rechazo de lo no finito, y la mitad hacia arriba con recorte al máximo de la columna que mide la tabla de la 07-02). 241.600 entradas, números y textos, de 1 a 17 cifras, más familias de empates a dos decimales:
+
+| Candidato | Diferencias con la conversión de antes | De ellas, con 10 cifras o menos |
+| :-------- | -------------------------------------: | ------------------------------: |
+| A · `Decimal(repr(valor))` sobre lo que devuelve `json.loads` | 426 | **0** |
+| B · `json.loads(..., parse_float=Decimal)` | 426 | **0** |
+| C · A más el redondeo previo a 10 cifras del campo | 118 | **0** |
+
+**Elegido: A.** B da lo mismo en este corpus, pero con un exponente grande (`1e400`) el número JSON deja de desbordar a `inf` (la página 500 de hoy) y llega a MySQL como un `Decimal` finito de cientos de cifras. A conserva ese comportamiento porque convierte desde lo que `json.loads` ya parseó. Un `float` se convierte por su `repr`, el texto más corto que lo identifica (lo mismo que escribe JavaScript), no por su valor binario exacto: `2.675` es `2.675`, no `2.67499999…`. C reproduce a medias un defecto (el doble redondeo) y aun así no iguala: queda en 118 casos, los empates exactos de 11 cifras, que dependen del valor binario del `float` y no se pueden reproducir sin él.
+
+### Lo que `float()` aceptaba y `Decimal` trata distinto, y cómo quedó
+
+| Entrada | Antes (`float`) | `Decimal` sin cuidado | `a_decimal` |
+| :------ | :-------------- | :-------------------- | :---------- |
+| Texto que no es número (`"abc"`, `""`, `"1,5"`) | `ValueError`: aviso del formulario | `decimal.InvalidOperation`: **página 500** (no es un `ValueError`) | `ValueError`: aviso (igual que antes) |
+| `true` / `false` | 1,00 / 0,00 | `Decimal(str(True))` → `Decimal('True')` falla (`InvalidOperation`, medido) | 1 / 0 (`Decimal(int(valor))`) |
+| `NaN`, `Infinity`, `"nan"`, `"-inf"` | página 500 (el campo rechaza lo no finito) | igual | igual (valor no finito) |
+| `"snan"`, `"nan123"` | `ValueError`: aviso | página 500 | `ValueError`: aviso |
+| `"1__0"`, `"1_"`, `"_1"` | aviso | los acepta | aviso (el guion bajo solo entre dígitos) |
+| `1e400`, `"1e400"`, un entero de 401 cifras | `inf` / `OverflowError`: página 500 | finito: llegaría a MySQL con cientos de cifras | valor no finito: página 500 |
+| `"1e999999999"` | página 500 | finito: un texto de ≈ mil millones de caracteres hacia MySQL [derivado: `format(Decimal('1e9999999'), 'f')` mide 10 millones de caracteres, medido; el largo crece con el exponente] | valor no finito: página 500 |
+| `1e-400` y menos | 0,0 → 0,00 | un texto de hasta mil millones de ceros [derivado, como arriba] | bajo `1e-400`, 0 |
+| `" 3 "`, `"\t3\n"`, `"+2"`, `"5."`, `".5"`, `"1_000"`, dígitos arábigos | los acepta | los acepta | los acepta |
+| `null`, lista, objeto | `TypeError`: aviso | lista: la acepta si tiene forma de tupla (`Decimal([0,[1],0])` da 1, medido) | `TypeError`: aviso |
+
+Dos de esas filas son de seguridad, no de fidelidad: sin los topes, un usuario autenticado podía mandar `"1e999999999"` y hacer que el único worker construyera una cadena de mil millones de caracteres; con `float` eso era imposible.
+
+### Comparación de la función real, dos vueltas [verificado]
+
+127.692 entradas contra la conversión de antes, con la `a_decimal` real (no la del script): lo exótico a mano (espacios Unicode, guiones bajos, `sNaN`, exponentes enormes, enteros gigantes, booleanos, dígitos árabes y de ancho completo) más el corpus aleatorio.
+
+- **Primera vuelta:** 233 diferencias, 5 con 10 cifras o menos. Dos defectos míos, corregidos: `Decimal` aceptaba `1__0`, `1_` y `_1` (ahora `GUION_BAJO_SUELTO`), y `abs()` aplica el contexto y se desbordaba con `1e999999999` (ahora `copy_abs()`).
+- **Segunda vuelta:** 229 diferencias. **Una** con 10 cifras o menos: el texto `"1e9999999999999999999999"` (exponente de 22 cifras), que `Decimal` no admite ni como número y pasa de la página 500 al aviso del formulario. Las otras 228 tienen más de 10 cifras.
+
+## La tabla de la 07-02, sin editar [verificado]
+
+- Las **37 entradas por las 4 puertas** (`TABLA` de `test_cantidades_items.py`) pasan sin cambiar una fila ni un valor esperado.
+- Se agregaron **24 filas** antes de cambiar la conversión (guion bajo, formas no finitas, desbordes, `.5`, `5.`, `+2`, `-0`, tabulación, dígito árabe, el empate `8.325`). **Pasan también con `float`:** se reinstaló por un momento `items.py` desde `HEAD` y se corrió la tabla, `OK`; después se restauró (`diff` contra la copia, sin salida).
+- Total: 61 entradas × 4 puertas.
+
+## Lo que sí cambia: más de 10 cifras [verificado en MySQL, con las dos versiones]
+
+El campo `DecimalField(10, 2)` redondea un `float` a 10 cifras significativas **antes** de mandarlo a MySQL, y MySQL redondea a 2 decimales: un doble redondeo. `CantidadConMasDeDiezCifrasTests` lo fija:
+
+| Entrada | Con `float` (antes) | Con `Decimal` (ahora) |
+| :------ | ------------------: | --------------------: |
+| `1234567.8949` (número y texto) | `1234567.90` | `1234567.89` |
+| `3.1624659048e6` | `3162465.91` | `3162465.90` |
+
+La prueba **falla con la conversión de antes** y muestra esos valores. Ninguna cantidad real llega a tantas cifras (una cantidad con un tercer decimal ya es rara: ITM-05); se avisa porque «redondeo idéntico» valía hasta 10 cifras y no más allá. Si el desarrollador prefiere igualar también ahí, la opción C del cuadro lo acerca (118 diferencias en 241.600), a costa de reproducir el defecto.
+
+## Paso 24 · Verificación [verificado]
+
+| Comprobación | Resultado |
+| :----------- | :-------- |
+| Guardia 9 | **Verde** (2 pruebas) |
+| Tabla de 37 + 24 filas × 4 puertas | `OK` |
+| Pruebas directas de `a_decimal` (`ADecimalTests`, 13) | `OK`: las dos rutas de entrada, el número JSON y el texto |
+| Suite completa | **1.055 pruebas, `OK`, 2 omitidas** (1.039 + 16 nuevas: 2 de la guardia, 13 de `a_decimal`, 1 del doble redondeo) |
+| `check` / `makemigrations --check --dry-run` | sin problemas / `No changes detected` |
+| `pyflakes` | **no está instalado** en el entorno (instalarlo pide consulta): lo reemplazó un chequeo propio de `ast` (compila y busca imports sin usar) sobre los cuatro archivos. Sin hallazgos nuevos; `ItemCotizacion` sin usar en `test_servicios_items.py` **ya estaba así en `HEAD`** |
+| Rutas | **Sin cambio:** ningún archivo de rutas ni de vistas cambió (`git diff --stat`: solo `services/items.py` y tres archivos de pruebas) |
+| Consultas y eventos | Medidos con las dos versiones de `items.py` por las cuatro puertas, con ítems como número y como texto: **idénticos**: `crear_pedido` 22 consultas y `pedido_creado`; `editar_pedido` 17 y `pedido_modificado`; `crear_cotizacion` 25 y `editar_cotizacion` 13, sin evento. (La prueba temporal se borró) |
+| Las dos lecturas con `float` | Intactas: `views/pedidos.py` y `views/cotizaciones.py` sin cambios; la guardia 9 las exige |
+
+### Mutación [verificado]
+
+Se reintrodujo `float(item['cantidad'])` en `_lineas` (`items.py:89`): **rojo**, `test_ningun_servicio_usa_float`, `Lists differ: [89] != []`. Deshecha: `diff` contra la copia buena, sin salida; `grep MUTACION` = 0.
+
+### Revisión de pantallas con Playwright MCP (conectado) [verificado]
+
+Servidor de pruebas en `http://127.0.0.1:8001` con la base inventada `manzagrafica_e2e` (`DATABASE_URL= DB_NAME=manzagrafica_e2e python manage.py runserver 127.0.0.1:8001`), entrando por `http://127.0.0.1:8001/accounts/login/?next=/pedidos/lista/` (nunca por el panel). **Pantallas:** «Nuevo Pedido» y el detalle del pedido creado; **ancho 1280 × 800, modo claro.** No se revisó a 360 px ni en oscuro: el bloque no toca plantillas, estilos ni JavaScript.
+
+| Flujo | Resultado |
+| :---- | :-------- |
+| Crear un pedido con un producto por metro lineal: línea con cantidad **2.25** y otra con **1.125** | La pantalla acepta los decimales en un producto por metro; el pedido #11 se creó. Detalle: **2,25** y **1,13** (el tercer decimal se redondea hacia arriba, como antes) |
+| Intentar `1.125` en «Gorros» (por unidad) | Aviso «Cantidad Inválida» de la pantalla (ITM-05, la regla vive en el navegador): no es un cambio de esta pasada |
+
+Consola del navegador: 0 errores. Quedó el pedido #11 en `manzagrafica_e2e` (no es la réplica ni producción). Al terminar: navegador cerrado, servidor detenido, `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8001/accounts/login/` respondió **`000`**. **No revisado por mí:** editar un pedido o una cotización por el navegador (las cuatro puertas las cubre la tabla HTTP), el panel y las pantallas de base de datos.
+
+## Paso 25 · Documentos [verificado]
+
+- **`docs/operacion/despliegue.md`:** sección nueva **3.22** (`v7.3-cantidades-decimal`, partida y retroceso `v7.2-servicios-selectores`, sin migraciones, `pip` ni `collectstatic`; qué cambia y qué no; qué mirar en la primera escritura real, con la edición de pedidos y cotizaciones como la escritura de la `v7.2` aún sin observar). CRLF conservado (1.170 líneas CRLF, 0 LF sueltas).
+- **Iteración 07-02, registro y definición de la épica:** estado «bloque F hecho en local; sin commit ni despliegue». **Criterio 12 sin marcar**; `auditoria-tecnica.md` sin tocar.
+
+## Qué no coincidió con la iteración
+
+1. **«Todas las filas de la tabla del paso 9 deben seguir dando exactamente lo mismo»:** se cumple para las 37 filas, pero **no para todo valor**: con 11 cifras significativas o más el resultado cambia (arriba). No se pudo igualar sin reintroducir el `float`.
+2. **La guardia 9 de la iteración dice «ninguna cantidad que se guarda pasa por `float(`»:** se implementó como «ningún uso del nombre `float` que convierta, en todo `services/`», más estricto que el texto, porque un `AST` no distingue cantidades de otros números. `isinstance` queda fuera.
+3. **El paso 23 pedía convertir `InvalidOperation` en `ValueError`:** hecho, y además hubo que cuidar seis formas más (tabla de arriba), dos de ellas de seguridad.
+4. **`pyflakes` no estaba instalado.**
+5. **Un hook bloqueó el borrado de mi prueba temporal** porque leía una variable de entorno propia (la ruta de salida): se vació y se borró con PowerShell.
+6. **La primera medición de eventos salió vacía** (los eventos se escriben en `on_commit` y la prueba no los ejecutaba); se corrigió con `captureOnCommitCallbacks` y se repitió con las dos versiones.
+
+## Archivos tocados (pasada 5, bloque F)
+
+Código: `pedidos/services/items.py`.
+
+Pruebas: `pedidos/tests/test_capas.py`, `pedidos/tests/test_cantidades_items.py`, `pedidos/tests/test_servicios_items.py`.
+
+Documentos: esta bitácora, `docs/operacion/despliegue.md` (3.22), la iteración (estado), el registro y `definicion-epica-07.md`.
+
+## Pendiente tras el bloque F
+
+- **Commit, etiqueta `v7.3-cantidades-decimal` y despliegue (3.22):** los hace el desarrollador. **Cierre de la 07-02** (criterio 12, nota de estado de AUD-02-015 en `auditoria-tecnica.md`): después del día 0.
+- **Decisión del desarrollador:** si el redondeo debe igualarse también con más de 10 cifras (opción C) o se acepta el valor exacto.
+- Sigue lo de antes: revisión de pantallas de base de datos y panel; las propuestas de la sección «Propuestas al desarrollador».

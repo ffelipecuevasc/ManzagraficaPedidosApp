@@ -1087,6 +1087,45 @@ La 07-02 (bloques A a E) saca la lógica de negocio de las vistas a `pedidos/ser
 - Después del checkout, `git status --short` debe quedar vacío. Las carpetas `pedidos/services/` y `pedidos/selectors/` solo con `__pycache__/` no rompen nada (no tienen `__init__.py` en el árbol anterior y nadie las importa) pero puedes borrarlas para no confundirte [inferido].
 - Si `v7.3-cantidades-decimal` ya está desplegada, su retroceso va a `v7.2-servicios-selectores`, no a `v7.1-vistas-modulos`.
 
+### 3.22 Despliegue del bloque F de la 07-02 (`v7.3-cantidades-decimal`): cantidades con `Decimal`
+
+El bloque F de la 07-02 (AUD-02-015) cambia **una sola función**: la cantidad de un ítem de pedido o de cotización se convierte con `a_decimal` (`pedidos/services/items.py`), con `Decimal`, y ya no con `float(...)`. Alcanza a las cuatro puertas que crean ítems: crear y editar pedido, crear y editar cotización. **Sin migraciones, sin `pip`, sin `collectstatic` y sin respaldo previo obligatorio** (el de los días 1 y 15 sigue su curso): no cambia modelos, vistas, plantillas, `index.js`, `forms.py` ni dependencias; `DecimalField(10, 2)` guarda lo mismo. Detalle en la [iteración 07-02](../../_planificacion/10_epicas/epica-07-arquitectura-codigo/iteracion-07-02-capa-de-servicios-y-selectores.md) (bloque F, pasos 22 a 25) y en la [bitácora de ejecución](../../_planificacion/99_bitacora/epica-07-arquitectura-codigo/bitacora-07-02-ejecucion.md) (pasada 5). Partida y retroceso: `v7.2-servicios-selectores`.
+
+**Estado (2026-12-16): hecho en local; sin commit, etiqueta ni despliegue.**
+
+**Qué cambia y qué no, medido en local [verificado]:**
+
+- **Lo que se guarda es lo mismo, para todo valor de hasta 10 cifras significativas:** las 37 entradas de `test_cantidades_items.py` (sin editar) dan lo mismo por las cuatro puertas, y 241.600 entradas aleatorias comparadas contra la conversión anterior dan **0 diferencias** hasta 10 cifras. Las 24 filas nuevas de esa tabla se midieron también con `float` y pasan igual.
+- **Lo único que cambia son los valores con 11 cifras significativas o más** (por ejemplo `1234567.8949`, o `3.1624659048e6`): con `float`, el campo redondeaba a 10 cifras y MySQL volvía a redondear a 2 decimales (un doble redondeo: `1234567.8949` se guardaba como `1234567.90`); ahora MySQL redondea una vez (`1234567.89`). Medido con MySQL real en las dos versiones. Ninguna cantidad real llega a tantas cifras; igualarlo exigiría reintroducir el `float`. Hay una prueba que lo fija (`CantidadConMasDeDiezCifrasTests`).
+- **Un texto con un exponente de más de 18 cifras** (`"1e9999999999999999999999"`) pasa de la página 500 al aviso del formulario. Nadie lo manda (el navegador manda un número).
+- **Lo que `float` hacía con los extremos se conserva:** `NaN`, `Infinity` y un número que un `float` no representa (`1e400`) siguen dando la página 500; un texto que no es número, el aviso del formulario.
+
+#### A. Antes (en tu PC)
+
+1. `python manage.py test pedidos` en verde (1.055 pruebas y 2 omitidas medidas el 2026-12-16; vuelve a contarlas); `makemigrations --check --dry-run` → `No changes detected`; `check` sin problemas.
+2. `git log --oneline v7.2-servicios-selectores..main`: lo que viaja con la etiqueta. Debe ser solo el commit de código y pruebas del bloque F y los de documentos; si una iteración de la Épica 14 entró a `main`, viaja junto.
+3. `git diff --stat v7.2-servicios-selectores -- pedidos/` debe mostrar **solo** `services/items.py` y las pruebas `test_capas.py`, `test_cantidades_items.py` y `test_servicios_items.py`. Los diffs de `requirements.txt`, `pedidos/migrations` y `pedidos/static` contra `v7.2-servicios-selectores` deben salir **vacíos**.
+
+#### B. Orden del despliegue
+
+1. Checkout de la etiqueta como en 3.2. `git describe --tags` → `v7.3-cantidades-decimal`, `git status --short` **vacío** y los tres diffs vacíos.
+2. **Un solo Reload** y una sola línea `Starting uWSGI` (3.6). No se espera que `aplicacion_lista` cambie.
+3. **`importtime` (opcional, criterio relativo):** el cambio agrega `decimal` y `re`, que Django ya carga; no se espera diferencia. Si quieres comprobarlo, tres corridas antes y tres después de `python -X importtime manage.py check 2>&1 | grep -E 'pedidos\.(views|services)'`, en la misma consola; cada corrida cuenta para los 100 segundos diarios de CPU. **La medida que importa de este despliegue es la de la 07-03**, que sí suma módulos (3.21, B.4).
+4. **Día 0, sin escribir:** abre una lista y un detalle de pedido y de cotización. Esta vez **no hace falta crear datos de prueba**: el día 0 se cierra con la primera escritura real.
+5. **La primera escritura real que lleve una cantidad con decimales** (crear o **editar** un pedido o una cotización; un producto por metro con `2,5`, por ejemplo): se mira que
+   - la cantidad que queda en el detalle sea la que se escribió, con dos decimales (`2,5` → `2,50`; un tercer decimal se redondea hacia arriba: `1,125` → `1,13`, como siempre);
+   - `server.log` **no tenga un `nivel=ERROR` nuevo** (referencia: 27 en total al 2026-12-16 a las 12:01, 0 desde el Reload de la `v7.2`; vuelve a contarlos) y **ninguna** línea con `pedidos.services` ni `pedidos.selectors`;
+   - quede el evento de siempre (`pedido_creado` o `pedido_modificado`; las cotizaciones no dejan evento).
+
+   **Qué más cubre esta escritura:** editar un pedido o una cotización es una de las escrituras de la `v7.2` que **todavía no se observó en producción** (solo se vio `crear_pedido`); aprovecha para mirarlas, sin crear nada solo para eso.
+6. Cierra el día 0 antes de la fecha de «Run until» de la web app (**2027-01-15** [dicho por el desarrollador, 2026-12-15]) o renueva antes.
+
+#### C. Retroceso
+
+- `retroceso.md`, **caso 1** (sin migraciones, sin estáticos): `git checkout v7.2-servicios-selectores` y un Reload. Se retrocede ante un 5xx al crear o editar un pedido o una cotización con una cantidad con decimales, un `nivel=ERROR` nuevo tras la primera escritura, o una cantidad guardada distinta de la escrita (más allá de redondear a dos decimales).
+- **No hay datos que deshacer:** `ItemPedido.cantidad` e `ItemCotizacion.cantidad` siguen siendo `DecimalField(10, 2)`; los ítems creados con la `v7.3` se leen igual con la `v7.2`.
+- Después del checkout, `git status --short` debe quedar vacío.
+
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
 El paso a paso exacto, con las salidas que hay que anotar, está en `../../_planificacion/10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-05.md`, parte B. Resume lo propio de este despliegue (punto 8 de la lista):

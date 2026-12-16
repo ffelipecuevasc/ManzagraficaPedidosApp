@@ -80,6 +80,33 @@ TABLA = [
     ('lista vacía', '[]', AVISO, None),
     ('objeto vacío', '{}', AVISO, None),
     ('clave ausente', None, AVISO, None),
+    # Filas del bloque F (paso 23), agregadas **antes** de cambiar la conversión y medidas con `float`: pasan
+    # igual con `float` y con `Decimal`. Son los extremos donde `Decimal` trata distinto lo que `float` aceptaba
+    # (texto con guion bajo, formas no finitas, desbordes) y un par de empates más.
+    ('número 8.325', '8.325', GUARDADO, '8.33'),
+    ('número 1e400 (desborda el float)', '1e400', ERROR_500, None),
+    ('número -1e400', '-1e400', ERROR_500, None),
+    ('número 1e-400 (se queda en cero)', '1e-400', GUARDADO, '0.00'),
+    ('número entero de 401 cifras', '1' + '0' * 400, ERROR_500, None),
+    ('texto "1e400"', '"1e400"', ERROR_500, None),
+    ('texto "1e999999999"', '"1e999999999"', ERROR_500, None),
+    ('texto "1e-999999999"', '"1e-999999999"', GUARDADO, '0.00'),
+    ('texto "-inf"', '"-inf"', ERROR_500, None),
+    ('texto " Infinity " (con espacios)', '" Infinity "', ERROR_500, None),
+    ('texto "+nan"', '"+nan"', ERROR_500, None),
+    ('texto "snan"', '"snan"', AVISO, None),
+    ('texto "nan123"', '"nan123"', AVISO, None),
+    ('texto "1_000" (guion bajo entre dígitos)', '"1_000"', GUARDADO, '1000.00'),
+    ('texto "1__0"', '"1__0"', AVISO, None),
+    ('texto "_1"', '"_1"', AVISO, None),
+    ('texto "1_"', '"1_"', AVISO, None),
+    ('texto "0x10"', '"0x10"', AVISO, None),
+    ('texto "5."', '"5."', GUARDADO, '5.00'),
+    ('texto ".5"', '".5"', GUARDADO, '0.50'),
+    ('texto "+2"', '"+2"', GUARDADO, '2.00'),
+    ('texto "-0"', '"-0"', GUARDADO, '0.00'),
+    ('texto con tabulación', '" 3\\t"', GUARDADO, '3.00'),
+    ('texto con dígito arábigo', '"\\u0663"', GUARDADO, '3.00'),
 ]
 
 
@@ -156,3 +183,33 @@ class CantidadDeUnItemTests(TestCase):
 
     def test_editar_cotizacion(self):
         self.comprobar_tabla(self.editar_cotizacion)
+
+
+@override_settings(DEBUG=False)
+class CantidadConMasDeDiezCifrasTests(TestCase):
+    """Lo único que el bloque F (AUD-02-015) cambia de lo que se guarda, y por qué.
+
+    Hasta 10 cifras significativas el resultado es **el mismo** que con `float` (la tabla de arriba y 240.000
+    entradas aleatorias comparadas contra la conversión anterior, sin una diferencia). Con más de 10, el campo
+    `DecimalField(10, 2)` redondeaba un `float` a 10 cifras antes de mandarlo a MySQL, y MySQL volvía a
+    redondear a 2 decimales: un doble redondeo. `1234567.8949` pasaba a `1234567.895` y se guardaba como
+    `1234567.90`, no como `1234567.89`. Con `Decimal` el valor llega exacto y MySQL redondea una sola vez.
+    No hay una cantidad real con tantas cifras (un tercer decimal ya es raro: ITM-05); se deja fijado para
+    que el cambio no pase inadvertido. Igualarlo exigiría reintroducir el `float`.
+    """
+
+    def test_el_redondeo_es_uno_solo_y_no_dos(self):
+        self.client.force_login(crear_usuario())
+        cliente = crear_cliente()
+        producto = crear_producto(valor_neto=10_000)
+        manana = (timezone.localdate() + timedelta(days=5)).isoformat()
+        for crudo, esperado in [('1234567.8949', '1234567.89'), ('"1234567.8949"', '1234567.89'),
+                                ('3.1624659048e6', '3162465.90')]:
+            with self.subTest(entrada=crudo):
+                ItemPedido.objects.all().delete()
+                items = (f'[{{"producto_id": "{producto.pk}", "precio_unitario": 1000, "cantidad": {crudo}}}]')
+                respuesta = self.client.post('/pedidos/nuevo/', ayudas.con_token(self.client, '/pedidos/nuevo/', {
+                    'cliente': cliente.pk, 'resumen_pedido': 'R', 'fecha_entrega': manana,
+                    'valor_venta': 1000, 'items_json': items}))
+                self.assertEqual(respuesta.status_code, 302)
+                self.assertEqual(list(ItemPedido.objects.values_list('cantidad', flat=True)), [Decimal(esperado)])
