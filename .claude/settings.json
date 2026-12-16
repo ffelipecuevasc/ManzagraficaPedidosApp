@@ -78,7 +78,8 @@
       "Edit(/compose.yaml)",
       "Edit(/package.json)",
       "Edit(/pnpm-lock.yaml)",
-      "Edit(/tailwind.config.js)"
+      "Edit(/tailwind.config.js)",
+      "Edit(/_planificacion/00_producto/logica-de-negocio.md)"
     ],
     "deny": [
       "Bash(git commit *)",

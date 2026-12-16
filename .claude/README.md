@@ -42,6 +42,7 @@
 | `rm`, `mv` | Mover o borrar archivos requiere aprobación. |
 | Edición de `pedidos/migrations/` | Una migración aplicada nunca se edita; una nueva se revisa con `sqlmigrate`. |
 | Edición de `PedidosApp/`, `manage.py`, `requirements.txt`, `.gitignore`, `compose.yaml`, `package.json`, `pnpm-lock.yaml`, `tailwind.config.js` | Son archivos de configuración: un error en ellos rompe el arranque o el despliegue. `.env.example` también figura aquí, pero no cuenta: su edición está en `deny` (`Edit(**/.env.*)`), que gana. |
+| Edición de `_planificacion/00_producto/logica-de-negocio.md` | Es el documento de reglas de negocio: debe seguir el ritmo de las iteraciones, pero cada edición se aprueba para que el desarrollador vea qué regla, estado o referencia cambia. |
 
 **Además, los hooks preguntan por su cuenta**, aunque la herramienta esté en `allow`:
 
