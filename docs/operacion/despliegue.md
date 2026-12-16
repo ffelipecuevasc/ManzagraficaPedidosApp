@@ -1058,6 +1058,35 @@ La 07-01 convierte `pedidos/views.py` en el paquete `pedidos/views/` (un módulo
 - Después del checkout, `git status --short` debe quedar vacío. Si queda una carpeta `pedidos/views/` con solo `__pycache__/`, no rompe nada (Python prefiere `views.py` a una carpeta sin `__init__.py`), pero puedes borrarla para no confundirte [inferido].
 - Si un arreglo urgente viajó junto (D4), el retroceso también lo quita: vuelve a aplicarlo después.
 
+### 3.21 Despliegue de la 07-02 (`v7.2-servicios-selectores`): servicios y selectores
+
+La 07-02 (bloques A a E) saca la lógica de negocio de las vistas a `pedidos/services/` (lo que escribe, con las transacciones) y `pedidos/selectors/` (lo que lee), **sin cambiar el comportamiento**: mismas rutas, mismas respuestas, mismas consultas por pantalla, mismos eventos y las mismas fronteras transaccionales. Elimina `pedidos/consultas.py` (`con_saldos` pasó a `selectors/pedidos.py`). No cambia modelos, estáticos ni dependencias; la plantilla `respaldar_bd.html` solo cambia un comentario. **Sin migraciones, sin `pip`, sin `collectstatic` y sin respaldo previo obligatorio** (el de los días 1 y 15 sigue su curso). El **bloque F** (AUD-02-015, cantidades con `Decimal`) es **otro despliegue**, `v7.3-cantidades-decimal` (D6 de la iteración), con su propia sección. Detalle en [iteración 07-02](../../_planificacion/10_epicas/epica-07-arquitectura-codigo/iteracion-07-02-capa-de-servicios-y-selectores.md). Retroceso: `v7.1-vistas-modulos`.
+
+**Estado (2026-12-15): ejecutada en local, sin desplegar** (bloques A a E; `En revisión`).
+
+#### A. Antes (en tu PC)
+
+1. `python manage.py test pedidos` en verde (1.039 pruebas y 2 omitidas medidas el 2026-12-15; vuelve a contarlas); `makemigrations --check --dry-run` → `No changes detected`; `check` sin problemas.
+2. `git log --oneline v7.1-vistas-modulos..main`: revisa todo lo que viaja con la etiqueta. Si una iteración de la Épica 14 entró a `main`, viaja junto.
+3. Los diffs de `requirements.txt`, `pedidos/migrations` y `pedidos/static` contra `v7.1-vistas-modulos` deben salir **vacíos**.
+
+#### B. Orden del despliegue (con el día 0 sin escrituras, D9 de la iteración)
+
+1. **`importtime` ANTES, en la consola del servidor, con `v7.1-vistas-modulos` todavía desplegada:** tres corridas de `python -X importtime manage.py check 2>&1 | grep -E 'pedidos\.(views|services|selectors|forms)'`. Anota, de cada corrida, el acumulado (segunda columna, en microsegundos) de `pedidos.views` y de `pedidos.forms` (referencia que no cambia), y saca la mediana. Cada corrida cuenta para los 100 segundos diarios de CPU de la consola.
+2. Checkout de la etiqueta como en 3.2. Los diffs de requisitos, migraciones y estáticos contra `v7.1-vistas-modulos` salen **vacíos**.
+3. `git describe --tags` → `v7.2-servicios-selectores` y `git status --short` **vacío**.
+4. **`importtime` DESPUÉS, en la misma consola y el mismo día:** las mismas tres corridas, con la misma línea. **Criterio relativo (D10 de la iteración):** no hay un tope absoluto; se comparan las medianas de `pedidos.views` antes y después con `pedidos.forms` al lado, y se registran en la bitácora de despliegue. **Referencia local** (A/B, 9 corridas por árbol, [arranque-en-frio.md](arranque-en-frio.md), sección 3): 23,4 ms (v7.1) y 29,9 ms (07-02), **+6,5 ms (+28 %)**. En el servidor, la 07-01 midió ≈ 2,8 veces lo local (56,1 ms contra 19,9 ms), así que un aumento de ≈ 18 ms allá no sería sorpresa [inferido]. No bloquea; se avisa (`AGENTS.md`, sección 11).
+5. **Un solo Reload** y una sola línea `Starting uWSGI` (3.6).
+6. **Día 0, sin escribir:** con el comando de `arranque-en-frio.md`, sección 5, un `Starting uWSGI` con una `aplicacion_lista` y su `ready_in` (no se espera que `aplicacion_lista` cambie: las vistas, los servicios y los selectores se cargan en la primera petición). Abre el panel, la lista y el detalle de un pedido, la lista y el detalle de una cotización, la lista y el detalle de un pago, las estadísticas de pedidos y de pagos, el trabajo semanal, «Respaldar BD» y «Estadísticas BD». **No crees ni borres nada en producción** (un pedido de prueba gastaría un número visible y una cotización de prueba, un folio correlativo). En `server.log`, toda línea de la aplicación sigue diciendo `registrador=pedidos.views`; **ninguna** dice `pedidos.services` ni `pedidos.selectors`. Cuenta los `nivel=ERROR` antes y después del uso (referencia de la 07-01: 6 y 6; vuelve a contarlos).
+7. **La primera escritura real del negocio** (crear un pedido, ingresar un pago, convertir una cotización…): observa que no aparezca un `nivel=ERROR` nuevo en `server.log` y que el resultado sea el de siempre. Si algo falla, retrocede.
+8. Cierra el día 0 antes de la fecha de «Run until» de la web app (**2027-01-15** [dicho por el desarrollador, 2026-12-15]) o renueva antes.
+
+#### C. Retroceso
+
+- `retroceso.md`, **caso 1** (sin migraciones, sin estáticos): `git checkout v7.1-vistas-modulos` y un Reload. Se retrocede ante un 5xx en cualquier pantalla, una línea `registrador=` distinta de `pedidos.views` o un `nivel=ERROR` nuevo tras la primera escritura.
+- Después del checkout, `git status --short` debe quedar vacío. Las carpetas `pedidos/services/` y `pedidos/selectors/` solo con `__pycache__/` no rompen nada (no tienen `__init__.py` en el árbol anterior y nadie las importa) pero puedes borrarlas para no confundirte [inferido].
+- Si `v7.3-cantidades-decimal` ya está desplegada, su retroceso va a `v7.2-servicios-selectores`, no a `v7.1-vistas-modulos`.
+
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
 El paso a paso exacto, con las salidas que hay que anotar, está en `../../_planificacion/10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-05.md`, parte B. Resume lo propio de este despliegue (punto 8 de la lista):

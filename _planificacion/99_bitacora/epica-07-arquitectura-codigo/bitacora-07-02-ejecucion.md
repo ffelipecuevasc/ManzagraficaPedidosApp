@@ -493,8 +493,175 @@ Código y pruebas:
 
 Documentos: esta bitácora, la iteración (estado) y el registro.
 
+## Pendiente tras el bloque D
+
+(Superado por el bloque E: ver abajo.) Bloque E y bloque F.
+
+---
+
+# Pasada 4 · bloque E: cierre del primer despliegue (pasos 18 a 21)
+
+- **Fecha:** 2026-12-15 (noche)
+- **Base:** `main`, commit `e052630` (el cierre del bloque D), árbol limpio [verificado con `git status --short`]. `git log --oneline e052630..HEAD -- pedidos/ PedidosApp/`: **vacío**, sin deriva.
+- **Estado al cerrar:** `En revisión (bloques A a E hechos en local; sin commit ni despliegue)`. Sin commit, etiqueta ni despliegue. **Código solo en el paso 18** (dos pruebas); el resto son mediciones y documentos. Sin migraciones, plantillas, `index.js`, `forms.py` ni `requirements.txt`. Sin docker, `mysql` ni `mysqldump`. No se tocó el bloque F, `float(`, `int(` ni AUD-02-014.
+
+## Paso 18 · Pruebas ajustadas [verificado]
+
+- **`test_arranque.py`** (`test_vistas_no_importan_weasyprint_al_cargar`): ahora quita de `sys.modules` y **restaura** los tres paquetes (`pedidos.views*`, `pedidos.services*` y `pedidos.selectors*`) y devuelve los originales como atributos de `pedidos` (`setattr(pedidos, paquete, original)`). Comprueba que `pedidos.views.cotizaciones`, `pedidos.services.cotizaciones` y `pedidos.selectors.estadisticas` se **cargaron de verdad** (no desde la caché) y que WeasyPrint no se cargó. Sin quitar los paquetes nuevos, un servicio o un selector que importara algo pesado arriba habría pasado inadvertido.
+- **`test_errores.py:33`** (`test_decorador_transaccion_segura_retirado`): lee los `.py` de los tres paquetes, y comprueba que encontró `def crear_pedido` (vistas y servicio) y `def conteos_por_estado` (selectores).
+- **`test_modulos_vistas.py`:** no hizo falta cambiarlo. Sus guardias valen para `views/` (el tope de 450, las exportaciones y las dependencias de las vistas) y los paquetes nuevos tienen las suyas en `test_capas.py`.
+- Pruebas dirigidas (`test_arranque`, `test_errores`, `test_modulos_vistas`, `test_capas`): `Ran 43`, `OK`. Otra corrida con `test_arranque` y las que parchan por texto (`test_eventos`, `test_registro`, `test_fronteras_transaccionales`, `test_envio_unico`, `test_pantalla_bd`, `test_servicios_pagos`): `Ran 152`, `OK`. El ejecutor de Django ordena las clases por tipo, no por mi orden de etiquetas, así que **no** prueba por sí solo que la restauración funcione «en el peor orden»; la suite completa es la que lo exige.
+
+## Paso 19 · Mutaciones [verificado]
+
+La tabla de la iteración (M1 a M9) quedó completa. Constan hechas, en rojo y deshechas con `diff` limpio:
+
+| # | Dónde se hizo | Pasada |
+| :- | :------------ | :----- |
+| M1 | evento fuera del bloque: conversión, pagos (`registrar_pago`), pedidos (`crear_pedido`) | 1, C1, C2 |
+| M2 | `transaction.atomic()` en una vista: conversión y `cambiar_estado_pedido` | 1, C2 |
+| M3 | `except Exception` en un servicio | C2 |
+| M4 | parámetro `request` en un servicio | C2 |
+| M5 | escritura en un selector (`update`; `save`) | C2, D |
+| M7 | sin `select_for_update` en `convertir_cotizacion` | 1 |
+| M8 | `from . import pedidos` dentro de `services/cotizaciones.py` | C2 (y la guardia se corrigió) |
+| M9 | `pago.pk` tras `delete()` | C1 |
+
+**Hechas en esta pasada:**
+
+| # | Mutación temporal | Resultado |
+| :- | :---------------- | :-------- |
+| M6 | en `lista_pagos`, `from ..services.pagos import registrar_evento` y una llamada a `registrar_evento(...)` (adaptación de la M1 de la 07-01) | Rojo: `test_eventos.ServicioEventosTests.test_listado_no_usa_el_servicio_ni_suma_consultas`, ya apuntada a `pedidos.services.pagos.registrar_evento` |
+| M-WP (del paso 18) | `import weasyprint` en el encabezado de `services/pagos.py` | Rojo: `test_arranque.CargaDiferidaWeasyprintTests` |
+
+Corrida: `Ran 18 tests`, `FAILED (failures=2)`. Al deshacer: `diff` de `views/pagos.py` y `services/pagos.py` contra la copia, sin salida; `grep MUTACION` = 0.
+
+## Paso 20 · Verificación final [verificado]
+
+| Comparación contra la línea base de la pasada 1 | Resultado |
+| :---------------------------------------------- | :-------- |
+| Suite completa | **1.039 pruebas, `OK`, 2 omitidas**, 1.650,1 s (las mismas que al cerrar el bloque D: el paso 18 solo ajustó dos pruebas) |
+| `check` / `makemigrations --check --dry-run` | sin problemas / `No changes detected` |
+| Rutas (patrón, nombre, función y módulo) | **idénticas** (`diff` sin salida) |
+| Consultas por operación (16), eventos y contexto de las 6 lecturas | **idénticos** (`diff` de `linea_base_antes.json` y `linea_base_e.json` sin salida) |
+| HTML de «Respaldar BD» (carpeta falsa) | **idéntico** byte a byte |
+| Tabla de la cantidad (37 entradas × 4 puertas) | **idéntica** |
+| `wc -l` de los tres paquetes | el mayor, `views/pedidos.py` con **268** líneas; `views/cotizaciones.py` 240, `views/respaldos.py` 248, `services/pedidos.py` 187, `services/cotizaciones.py` 138; ningún módulo sobre 450 |
+
+### Revisión de pantallas con Playwright MCP (conectado) [verificado]
+
+Servidor de pruebas en `http://127.0.0.1:8001` con la base inventada `manzagrafica_e2e` (`DATABASE_URL= DB_NAME=manzagrafica_e2e python manage.py runserver 127.0.0.1:8001`, en segundo plano). Entrada por `http://127.0.0.1:8001/accounts/login/?next=/pedidos/lista/` (nunca por el panel: `/` y «Respaldar BD» no se abrieron), escribiendo `E2E_USUARIO` y `E2E_CLAVE` (los valores los pone Playwright). Todo fue contra el 8001.
+
+**Flujos de escritura**, a 1280 × 800, claro, con datos inventados:
+
+| Flujo | Resultado |
+| :---- | :-------- |
+| Crear pedido (cliente y producto con Select2, **cantidad 2,5**, abono $1.000) | Pedido #8 con ítem 2,50, total $2.975, pagado $1.000, pendiente $1.975 |
+| Cambiar estado (Iniciar, Terminar) | `PENDIENTE` → `EN PROCESO` → `TERMINADO` |
+| Ingresar pago ($975), editar su monto ($1.975) y eliminarlo | el estado financiero siguió a cada paso: parcial, pagado, parcial de nuevo ($1.000 pagado, $1.975 pendiente) |
+| Editar pedido (resumen) | resumen cambiado, ítem 2,50 y pagos intactos |
+| Reabrir pedido (duplicar, fecha 2027-01-10) | Pedido #9 `PENDIENTE`, ítem 2,50, sin pagos |
+| Crear cotización (cantidad 3,5; el campo «Detalles» obligatorio la primera vez rechazó el envío en el navegador, igual que antes) | Cotización #3 `BORRADOR`, $4.165 |
+| Editar cotización | resumen cambiado |
+| Convertir con abono mayor que el total ($9.999.999) | vuelve la misma pantalla con «El abono no puede ser mayor al valor total…», conservando lo escrito, **sin crear nada** |
+| Convertir con abono válido ($1.500) | Pedido #10, ítem 3,50, total $4.165, pagado $1.500; la cotización pasó a `ACEPTADA` y volver a convertir redirige al detalle |
+| Eliminar pedido sin pagos (#9) | borrado; vuelve a la lista |
+| Eliminar pedido con pagos (#8) | pide escribir `ELIMINAR` (el primer clic con el campo vacío no cambió de pantalla ni borró nada; que sea la validación del navegador es [inferido]); con la confirmación borró el pedido y su pago |
+
+El mensaje de éxito de la conversión no se ve en pantalla (las plantillas no recorren `messages`, anotado desde la 03-03): no es cambio de esta iteración.
+
+**Pantallas de lectura** (`document.documentElement.scrollWidth > clientWidth` y título en cada una; sin `ERROR` en consola salvo lo dicho):
+
+| Pantalla | 1280 claro | 360 claro | 1280 oscuro | 360 oscuro |
+| :------- | :--------: | :-------: | :---------: | :--------: |
+| Lista de pedidos | ✓ | ✓ | ✓ | ✓ |
+| Detalle de pedido (#10) | ✓ | ✓ | ✓ | ✓ |
+| Lista de cotizaciones | ✓ | ✓ | — | — |
+| Detalle de cotización (#3) | ✓ | ✓ | ✓ | ✓ |
+| Lista de pagos | ✓ | ✓ | — | — |
+| Detalle de pago (#5) | ✓ | ✓ | — | — |
+| Estadísticas de pedidos (gráfico) | ✓ | ✓ | — | — |
+| Estadísticas de pagos | ✓ | ✓ | ✓ | ✓ |
+| Trabajo semanal | ✓ | ✓ | ✓ | ✓ |
+
+«✓» = cargó con su título, **sin desborde horizontal** y, en oscuro, con la clase `dark` activa (fondo `rgb(10, 10, 10)`). El modo oscuro se cubrió en **cinco de las nueve** pantallas y no en todas: era una decisión mía para acotar las 36 combinaciones; el desarrollador puede ampliar. Una primera idea (medir con `iframe`) la bloqueó el hook (`revisar_evaluate_playwright.py` no permite crear `iframe`) y **no busqué otro camino**: se revisó con navegación real. **No revisadas:** el panel (`/`), «Respaldar BD», «Restaurar BD» y «Estadísticas BD» (el hook pregunta; la sección 11.9 de `pruebas.md` pide un superusuario temporal): quedan **a cargo del desarrollador**, junto con todo lo que dependa de los datos reales de la réplica. El HTML de «Respaldar BD» se comparó antes y después con la carpeta falsa.
+
+- **Consola:** el único error JavaScript fue `ReferenceError: $ is not defined` en el formulario de pagos (`pagos/ingresar/` y `pagos/editar/`), **anterior** a la 07-02 (anotado en la 07-01, aviso 4); el aviso `An invalid form control with name='detalles' is not focusable` al crear una cotización sin el campo obligatorio es el de la validación del navegador.
+- **`server.log` de la sesión:** `nivel=ERROR` = **0**; `nivel=WARNING` = 1, el `404` esperado de `/pagos/detalle/6/` (ese pago se borró al eliminar su pedido). El registro de `django.server` solo deja las respuestas de nivel `WARNING` o superior (404 y 5xx): no consta una línea por cada 200 o 302, así que lo que sí se verificó es que **no hubo ningún 5xx** ni ningún `ERROR`.
+- Al terminar: modo claro restaurado, navegador cerrado, servidor detenido; `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8001/accounts/login/` respondió **`000`** (sin conexión).
+- **Datos que quedaron en la base inventada** `manzagrafica_e2e` (no es la réplica ni producción): el pedido #10 con su abono y la cotización #3 `ACEPTADA`.
+
+### `importtime` A/B (D10; solo mide e informa) [verificado]
+
+Árbol A: `git archive v7.1-vistas-modulos` extraído a una carpeta temporal **fuera del repositorio**; árbol B: el repositorio con la 07-02. **Mismas variables de entorno ficticias** en ambos (`SECRET_KEY`, `DB_PASSWORD` y `DEBUG`; `check` no abre conexión), una corrida de calentamiento por árbol (el extraído no traía `.pyc`) y **9 corridas alternadas** de `python -X importtime manage.py check`, con el equipo en reposo. Una primera serie de 5 corridas sin calentamiento salió ruidosa (B entre 32 y 79 ms) y se descartó.
+
+| | Mediana de `pedidos.views` (acumulado) | Las 9 corridas (ms) | `pedidos.forms` (referencia) |
+| :-- | -------------------------------------: | :------------------ | ---------------------------: |
+| A · `v7.1-vistas-modulos` | **23,4 ms** | 22,5 · 23,4 · 24,0 · 23,3 · 40,7 · 22,2 · 21,9 · 31,4 · 43,7 | 7,9 ms |
+| B · 07-02 | **29,9 ms** | 31,0 · 29,6 · 29,4 · 29,9 · 28,9 · 29,2 · 30,8 · 74,2 · 32,5 | 7,3 ms |
+
+**Diferencia: +6,5 ms (+28 %)**, con `pedidos.forms` igual: el aumento es real y es de la capa nueva.
+
+**Desglose por módulo (mediana del tiempo propio y del acumulado, ms):**
+
+| Módulo | Propio A → B | Acumulado A → B |
+| :----- | -----------: | --------------: |
+| `pedidos.consultas` | 0,42 → — | 0,42 → — |
+| `pedidos.services` (paquete) | — → 0,42 | — → 0,42 |
+| `pedidos.services.items` | — → 0,36 | — → 0,36 |
+| `pedidos.services.pagos` | — → 0,36 | — → 0,36 |
+| `pedidos.services.pedidos` | — → **1,52** | — → 1,52 |
+| `pedidos.services.cotizaciones` | — → **1,84** | — → 2,56 |
+| `pedidos.selectors` (paquete) | — → 0,43 | — → 0,43 |
+| `pedidos.selectors.pedidos` | — → 0,39 | — → 0,39 |
+| `pedidos.selectors.panel` | — → 0,51 | — → 0,51 |
+| `pedidos.selectors.respaldos` | — → 0,46 | — → 0,46 |
+| `pedidos.selectors.estadisticas` | — → 0,61 | — → 1,00 |
+| `pedidos.selectors.trabajo_semanal` | — → **1,56** | — → 1,56 |
+| `pedidos.views.cotizaciones` | 0,70 → 0,62 | 1,61 → 4,46 |
+| `pedidos.views.pedidos` | 0,85 → 0,62 | 0,85 → 2,16 |
+| `pedidos.views.trabajo_semanal` | 0,48 → 0,47 | 0,48 → 2,00 |
+| `pedidos.views.estadisticas` | 0,54 → 0,46 | 0,97 → 1,85 |
+| `pedidos.views.respaldos` | 0,76 → 0,61 | 0,76 → 1,08 |
+| `pedidos.views.panel` / `pagos` / `comun` / `clientes` | sin cambio de fondo | `panel` 11,85 → 11,73 |
+
+- Los 11 módulos nuevos suman **≈ 8,5 ms propios** (4,5 de servicios y 4,0 de selectores); sin `consultas.py` (0,42), son ≈ 8,0. **Cada módulo cuesta ≈ 0,36 a 0,43 ms solo por existir** (los más chicos). Los **tres módulos que definen un `@dataclass`** (`services/pedidos.py`, `services/cotizaciones.py` y `selectors/trabajo_semanal.py`) pesan 1,5 a 1,8 ms propios contra 0,4 a 0,6 de sus vecinos: ≈ 1,1 ms de más cada uno, **≈ 3,4 ms de los 8,5** [derivado de la tabla].
+- **Microprueba aislada** (`micro_dataclass.py`, local, mínimo de 5 repeticiones de 300): definir una clase de 4 campos cuesta **0,42 ms** como `@dataclass`, **0,12 ms** como `NamedTuple` y **0,006 ms** como clase simple con `__slots__`. En caliente, los tres dataclasses suman ≈ 1,3 ms; en el primer arranque (`dataclasses` y sus plantillas sin precalentar) cuestan algo más [inferido: explica por qué el propio de esos tres módulos supera lo que mide la microprueba].
+- La cifra de 8,5 ms propios supera el +6,5 ms neto porque los módulos de las vistas (`views.pedidos`, `views.cotizaciones`, `views.estadisticas`…) ahora se cargan **más rápido** por sí mismos (menos código propio: de 0,01 a 0,23 ms menos cada una, según la tabla).
+- **Solo mide e informa:** no se cambió código. **Opciones que el desarrollador puede evaluar** (no aplicadas): cambiar los tres `@dataclass` por `NamedTuple` o clases simples (la RDA-015 los pide solo para resultados compuestos; ahorraría ≈ 0,9 ms medidos en caliente), o importar de forma perezosa lo que usa una sola vista. Ninguna es necesaria para cerrar la 07-02.
+- **Medida que vale:** la del servidor, antes y después, en la misma consola (`despliegue.md`, 3.21).
+
+## Paso 21 · Documentos vivos [verificado]
+
+- **`docs/operacion/despliegue.md`:** sección nueva **3.21** (antes de la sección 4; no hay un índice de secciones 3.x que actualizar): etiqueta `v7.2-servicios-selectores`, sin migraciones, `pip` ni `collectstatic`; el bloque F es otro despliegue (`v7.3-cantidades-decimal`); antes (suite, `git log v7.1-vistas-modulos..main`, diffs vacíos); `importtime` **antes** del checkout, **después** en la misma consola y el mismo día con criterio relativo (D10); un solo Reload; día 0 **sin escrituras** (D9) con las pantallas que se abren y qué mirar en `server.log` (`registrador=pedidos.views`, ninguna línea `pedidos.services` ni `pedidos.selectors`); primera escritura real observada; «Run until» 2027-01-15; retroceso (caso 1) a `v7.1-vistas-modulos` y, si ya está `v7.3`, a `v7.2-servicios-selectores`. Quedó en CRLF como el resto del archivo (1.130 líneas CRLF, 0 LF solas).
+- **`docs/operacion/arranque-en-frio.md`:** un punto nuevo en la sección 3 con el A/B de la 07-02 (23,4 → 29,9 ms, desglose y la microprueba de `@dataclass`) y la línea de «Actualizado». LF, como el resto.
+- **`registro-pendientes.md`:** ver abajo.
+- **`respaldar_bd.html`:** el comentario de la línea 6 ya se había actualizado en el bloque D.
+
+## Propuestas al desarrollador (no aplicadas)
+
+1. **`docs/operacion/pruebas.md`, sección 4:** la frase «hoy **ninguna prueba depende** del truncado» ya no es cierta: `test_cantidades_items.py` (fila `número 100000000 (se recorta)`) lleva el comentario `# Depende del truncado silencioso (AUD-02-020)`. Cambiarla a «una sola prueba (`test_cantidades_items.py`) depende del truncado» o equivalente. Es un documento de operación: lo decides tú.
+2. **Docstring de `ConversionCotizacionForm`** (`pedidos/forms.py`, líneas 176-180): dice que «el estado de la cotización lo comprueba la vista, dentro de la transacción»; desde la 07-02 lo comprueba el servicio `convertir_cotizacion`. `forms.py` no se tocó (fuera de los límites de esta pasada).
+3. **Orden de las filas D1 a D10 del registro:** siguen en «Abiertas o con algo pendiente (130)» aunque están resueltas (tachadas, con su fecha); convendría pasarlas a «Cerradas» y bajar el contador a 120. Reordenar el registro no se hizo.
+4. **Cuando se decida,** los tres `@dataclass` (arriba) y la limpieza de `pruebas.md` pueden ir en la 07-04 («deuda técnica menor») si no quieres tocarlos en la 07-02.
+
+## Qué no coincidió con la iteración
+
+1. **Revisión de pantallas parcial en oscuro y sin las pantallas de base de datos ni el panel** (arriba, con su razón).
+2. **`iframe` bloqueado por el hook:** se descartó la idea; no se buscó otro camino.
+3. **El A/B necesitó calentamiento:** la primera serie sin calentar ni descartar el primer arranque dio ruido de hasta 79 ms; la reporto y no la uso.
+4. **Los tres `@dataclass` explican solo una parte del aumento de `importtime`:** cada módulo nuevo cuesta ≈ 0,4 ms por existir.
+5. **`test_modulos_vistas.py` no cambió.**
+6. **La suite tardó 27,5 minutos** (1.650 s), en el extremo alto del rango de 12 a 27 minutos de la iteración; se corrió con el servidor del 8001 apagado, pero con las medidas A/B y la revisión de pantallas en la misma sesión y el equipo en uso.
+
+## Archivos tocados (pasada 4, bloque E)
+
+Código (solo el paso 18): `pedidos/tests/test_arranque.py`, `pedidos/tests/test_errores.py`.
+
+Documentos: `docs/operacion/despliegue.md` (3.21), `docs/operacion/arranque-en-frio.md`, esta bitácora, la iteración (estado) y el registro.
+
 ## Pendiente (pasadas siguientes)
 
-- Bloque E (18 a 21): ajustes de `test_arranque.py` y `test_errores.py`, mutaciones restantes (M3, M4, M6, M8 ya hechas en parte), verificación final con Playwright en el 8001, documentos vivos.
-- Bloque F (22 a 25): AUD-02-015.
-- Propuestas al desarrollador (no hechas): actualizar el docstring de `ConversionCotizacionForm` (`forms.py`) y la frase de `pruebas.md`, sección 4, sobre el truncado.
+- Bloque F (22 a 25): AUD-02-015 con `Decimal`, `v7.3-cantidades-decimal`.
+- **Revisión del desarrollador:** pantallas de base de datos y panel; datos reales de la réplica; la propuesta sobre `@dataclass`.
+- Despliegue de `v7.2-servicios-selectores` (3.21), el commit y la etiqueta los hace el desarrollador.

@@ -18,17 +18,30 @@ class CargaDiferidaWeasyprintTests(TestCase):
         # `__init__.py` y dejaría los submódulos en caché, así que se quitan todos y se importan de
         # nuevo. Al terminar se restauran los originales: las URL y los parches de las demás pruebas
         # usan esos objetos, no los de esta importación.
+        #
+        # 07-02: las vistas importan de `pedidos.services` y `pedidos.selectors`. Sin quitarlos también,
+        # quedarían en caché y un servicio o un selector que importara algo pesado arriba pasaría
+        # inadvertido: se quitan y se restauran los tres paquetes.
         import pedidos
         import pedidos.views
-        originales = {n: m for n, m in sys.modules.items() if n == 'pedidos.views' or n.startswith('pedidos.views.')}
-        paquete_original = pedidos.views
-        self.assertGreater(len(originales), 1, 'se esperaba el paquete con sus submódulos')
+        paquetes = ('views', 'services', 'selectors')
+
+        def del_paquete(nombre):
+            return any(nombre == f'pedidos.{p}' or nombre.startswith(f'pedidos.{p}.') for p in paquetes)
+
+        originales = {n: m for n, m in sys.modules.items() if del_paquete(n)}
+        paquetes_originales = {p: getattr(pedidos, p) for p in paquetes}
+        self.assertGreater(len([n for n in originales if n.startswith('pedidos.views.')]), 1,
+                           'se esperaba el paquete con sus submódulos')
+        self.assertIn('pedidos.services.cotizaciones', originales)
+        self.assertIn('pedidos.selectors.estadisticas', originales)
 
         def restaurar():
-            for nombre in [n for n in sys.modules if n == 'pedidos.views' or n.startswith('pedidos.views.')]:
+            for nombre in [n for n in sys.modules if del_paquete(n)]:
                 del sys.modules[nombre]
             sys.modules.update(originales)
-            pedidos.views = paquete_original
+            for paquete, original in paquetes_originales.items():
+                setattr(pedidos, paquete, original)
 
         self.addCleanup(restaurar)
         for nombre in originales:
@@ -38,6 +51,8 @@ class CargaDiferidaWeasyprintTests(TestCase):
         importlib.import_module('pedidos.views')
 
         self.assertIn('pedidos.views.cotizaciones', sys.modules)  # se cargó de verdad, no desde caché
+        self.assertIn('pedidos.services.cotizaciones', sys.modules)
+        self.assertIn('pedidos.selectors.estadisticas', sys.modules)
         self.assertNotIn('weasyprint', sys.modules)
 
 

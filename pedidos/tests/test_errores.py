@@ -29,10 +29,14 @@ class ErroresSinMiddlewareTests(TestCase):
         # 03-01, opción C (RDA-019): el decorador no abría transacción y duplicaba a Django.
         with self.assertRaises(ImportError):
             import pedidos.decorators  # noqa: F401
-        # 07-01: las vistas son un paquete; se lee cada módulo de pedidos/views/.
-        codigo_vistas = '\n'.join(ruta.read_text(encoding='utf-8')
-                                  for ruta in sorted((settings.BASE_DIR / 'pedidos' / 'views').glob('*.py')))
-        self.assertIn('def crear_pedido', codigo_vistas)  # la lectura encontró las vistas
+        # 07-01: las vistas son un paquete; se lee cada módulo de pedidos/views/. 07-02: y los de
+        # pedidos/services/ y pedidos/selectors/.
+        codigo_vistas = '\n'.join(
+            ruta.read_text(encoding='utf-8')
+            for paquete in ('views', 'services', 'selectors')
+            for ruta in sorted((settings.BASE_DIR / 'pedidos' / paquete).glob('*.py')))
+        self.assertIn('def crear_pedido', codigo_vistas)  # la lectura encontró las vistas y los servicios
+        self.assertIn('def conteos_por_estado', codigo_vistas)  # y los selectores
         self.assertNotIn('transaccion_segura', codigo_vistas)
 
     def test_error_en_vista_que_usaba_el_decorador_deja_una_sola_linea_con_traza(self):
