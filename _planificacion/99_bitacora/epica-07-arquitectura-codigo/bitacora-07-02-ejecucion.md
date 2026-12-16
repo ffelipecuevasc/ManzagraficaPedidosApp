@@ -372,8 +372,129 @@ Código y pruebas:
 
 Documentos: esta bitácora, la iteración (estado) y el registro.
 
+## Pendiente tras C2
+
+(Superado por la pasada 3: ver abajo.) Bloque D, bloque E y bloque F.
+
+---
+
+# Pasada 3 · bloque D: lecturas (pasos 14 a 17)
+
+- **Fecha:** 2026-12-15 (noche)
+- **Base:** `main`, commit `9a8cc1c` (el cierre del bloque C), árbol limpio [verificado con `git status --short`]. `git log --oneline 9a8cc1c..HEAD -- pedidos/ PedidosApp/`: **vacío**, sin deriva.
+- **Estado al cerrar:** `En ejecución (pasada 3, bloque D)`. Sin commit, etiqueta ni despliegue. Solo `pedidos/` (código y pruebas) y **un comentario** de la plantilla `respaldar_bd.html:6`; sin migraciones, `index.js`, `forms.py` ni `requirements.txt`. Sin Playwright, docker ni `mysql`. No se tocó el bloque E ni el F, `float(`, `int(` ni AUD-02-014.
+- **Trampa del panel:** los scripts de línea base parchan `mantencion_si_corresponde` (hoy es día 15). La carpeta de respaldos usada es **siempre una temporal falsa** (`BASE_DIR` apuntando a un directorio de archivos ficticios de pocos bytes); nunca se abrió `backups/`.
+
+## Antes de mover nada: la línea base que faltaba [verificado]
+
+La línea base de la pasada 1 no incluía el HTML de «Respaldar BD» (lista la carpeta `backups/`, que no se abre). Se midió ahora con una carpeta falsa: `lb_respaldos.py` arma 13 respaldos por fecha, un `emergencia_`, dos archivos que no son de respaldo, `.gitkeep` y dos eventos de origen, congela la hora al 2026-12-15 y guarda el HTML (85.778 bytes, sin el token CSRF). **Dos corridas dieron el mismo archivo** (`cmp`). También `lb_filas.py` guardó las filas que devuelve `filas_de_respaldos` con una carpeta pequeña, que se convirtieron en las expectativas de la prueba.
+
+## Paso 14 · `con_saldos` a `selectors/pedidos.py`
+
+- `con_saldos` se movió **tal cual** (docstring, la trampa de las dos sumas, `pagado_db`, `saldo_db`): el diff del cuerpo contra `consultas.py` original (`comparar_bloques.py`) no muestra **ninguna** diferencia.
+- `pedidos/consultas.py` se **eliminó** (D2 = A, ya consultado). `views/pedidos.py`, `views/pagos.py` y `views/estadisticas.py` importan de `..selectors.pedidos`; el comentario de `estadisticas.py:149` se actualizó.
+- `git grep` de `consultas.py`, `pedidos.consultas` y `from ..consultas` en `pedidos/`, `scripts/`, `docs/` y `PedidosApp/`: **nada** salvo la mención histórica de `despliegue.md:1095` (una línea del registro de despliegues, no se reescribe) y el docstring del propio selector que cuenta de dónde salió.
+
+## Paso 15 · Selectores de lectura
+
+**Pruebas de equivalencia primero (rojas)** [verificado, `lb/rojo_selectores.txt`]: `pedidos/tests/test_selectores.py`, 40 pruebas sobre los **mismos datos de la línea base** (9 pedidos, 2 clientes, estados en ciclo, entrega de hoy − 3 a hoy + 5 días, pagos de 3.000 × i salvo los múltiplos de 3). `Ran 40 tests`, `FAILED (errors=39)`: 39 `ImportError`/`AttributeError` (la prueba de `pedido_con_pagos` ya pasaba porque ese selector existía desde C2). Las cifras esperadas salen del contexto medido con la vista de antes (por ejemplo, deuda crítica 135.000 en 3 pedidos, proyección 369.000, ingresos del mes 81.000, 6 pedidos activos, tres críticos y urgentes por fecha).
+
+**Verde** [`lb/verde_selectores.txt`]: 39 de 40 pasaron a la primera; la que falló era **mi expectativa** y no el selector (`dia_peak` con dos urgentes el mismo día: el pedido de hoy + 2 de los datos está `TERMINADO`, no suma, y el resultado correcto es 2, no 3). Se corrigió la prueba con su comentario y quedó `OK`.
+
+| Selector | Qué devuelve | Consultas |
+| :------- | :----------- | --------: |
+| `selectors.pedidos.conteos_por_estado()` | `total`, `pendientes`, `en_proceso`, `completados` (0 si no hay) | 1 |
+| `selectors.pedidos.pedidos_de_la_lista(estado, busqueda, orden)` | queryset sin evaluar, con `select_related('cliente')`; el orden no permitido vuelve a `-fecha_solicitud` | 0 al armar, 1 al evaluar |
+| `selectors.panel.indicadores_del_panel(hoy)` | `criticos`, `urgentes`, `mes_actual`, `mes_pendientes`, `mes_en_proceso`, `mes_completados` | 1 |
+| `selectors.panel.clientes_con_mas_pedidos()` | los 5 primeros con `num_pedidos`, **sin evaluar** | 0 al armar, 1 al evaluar |
+| `selectors.estadisticas.kpis_de_pedidos(hoy)` | `total_mes_actual`, `crecimiento_pct`, `eficiencia_pct` (sin redondear) | 3 |
+| `selectors.estadisticas.pedidos_por_mes(anio)` | 12 cifras | 1 |
+| `selectors.estadisticas.kpis_de_deuda()` | las 5 cifras de la «query maestra» | 1 |
+| `selectors.estadisticas.barras_de_progreso()` | `total`, `pagados`, `sin_abono` (sin los `ENTREGADO`) | 1 |
+| `selectors.estadisticas.deudores()` | queryset sin evaluar, con cliente cargado, por fecha de entrega | 0 al armar, 1 al evaluar |
+| `selectors.estadisticas.ingresos_del_mes(hoy)` | la suma de los pagos del mes (0 si no hay) | 1 |
+| `selectors.trabajo_semanal.tablero_semanal(hoy)` | `TableroSemanal(activos, criticos, urgentes, normales)`, **sin evaluar** | 0 |
+| `selectors.trabajo_semanal.dia_peak(urgentes)` | `(fecha, cantidad)` o `(None, 0)` | 1 |
+
+**Lo que queda en la vista**, como decidió D8: `mantencion_si_corresponde(request)` y `base_datos.ultimo_respaldo` en el panel; los porcentajes de la dona; la geometría del gráfico SVG de `estadisticas_pedidos` (queda con `float(dato['total'])`, que es un conteo y no una cantidad); los porcentajes de las barras de `estadisticas_pagos`; `Paginator` de `lista_pedidos`; y los `len()` del tablero semanal en el mismo lugar que antes. `hoy` entra a los selectores como parámetro, obtenido con `timezone.localdate()` en la vista (`AGENTS.md`, 8.6).
+
+**Tamaños** [`wc -l`]: `views/pedidos.py` 307 → 268; `views/panel.py` 121 → 93; `views/estadisticas.py` 233 → 174; `views/trabajo_semanal.py` 71 → 49. Selectores: `pedidos.py` 100, `estadisticas.py` 116, `panel.py` 51, `trabajo_semanal.py` 51.
+
+## Paso 16 · Lista de respaldos a `selectors/respaldos.py` (D3 = A)
+
+- Se movieron `filas_de_respaldos`, `_origenes_de_respaldos`, `_texto_de_rotacion` y sus constantes (`DIAS_DE_EVENTOS_DE_RESPALDO`, `ORIGEN_*`, `TEXTO_CAJON_1`, `TEXTO_A_BORRAR`, `TEXTO_FUERA_DE_LA_ROTACION`, `TEXTO_EMERGENCIA`). El diff de las tres funciones contra `HEAD` no muestra diferencias y las 8 constantes son iguales (`diff` de las líneas).
+- **Prueba primero:** `SelectorDeLaListaDeRespaldosTests` (6 pruebas) con las filas medidas (orden y grupos, origen por evento, rotación de los cajones, emergencia, lo que no es respaldo, tamaño en MiB, una consulta de eventos).
+- **`views/respaldos.py` conserva** `listar_respaldos`, `registrar_evento`, `generar_respaldo_mysql`, `restaurar_bd_mysql`, `TOPE_VOLCADO_BYTES`, los dos textos y `FileSystemStorage`: los **29 parches** de esa vista no se tocaron y siguen en verde. Una guardia lo exige (abajo). `views/respaldos.py`: 340 → **248 líneas**; ya no importa `datetime`, `timedelta`, `formatear_mib`, `RegistroEvento`, `PREFIJO_EMERGENCIA`, `clasificar_respaldos` ni `momento_del_respaldo`.
+- **Comentario de plantilla:** `respaldar_bd.html:6` ahora dice `pedidos/selectors/respaldos.py (filas_de_respaldos, 07-02)`. Es lo único que se cambió en la plantilla.
+- Para borrar las 95 líneas movidas de `views/respaldos.py` usé `sed -i '45,139d'`, con los límites verificados antes (`cat -A` de las líneas 43 a 44 y 136 a 141) y una copia previa; es una **excepción puntual** a «cambia código con la herramienta de edición» (`AGENTS.md`, sección 5), como la 07-01 con su script de movimiento. El resto de los cambios de código se hicieron con la herramienta de edición.
+
+## Guardias de `test_capas.py` (ahora 21 pruebas) [verificado]
+
+- Las de selectores que ya existían (sin escritura, sin `logging`, dependencias de D7) **cubren los módulos nuevos sin editarse**: recorren la carpeta.
+- **Nueva `LecturasTests` (5):** `pedidos/consultas.py` no existe ni se puede importar; `con_saldos` está definido en `pedidos.selectors.pedidos`; las vistas `panel`, `estadisticas` y `trabajo_semanal` no importan modelos ni llaman `aggregate`, `annotate`, `filter` ni `exclude`; `lista_pedidos` no arma su consulta; y `views/respaldos.py` no define `filas_de_respaldos` ni sus dos auxiliares pero conserva los ocho nombres que las pruebas parchan.
+
+### Mutaciones [verificado]
+
+Sobre copias (`lb/copias/`); al deshacer, `diff` sin salida, `grep MUTACION` = 0 y sin `pedidos/consultas.py`.
+
+| # | Mutación temporal | Resultado |
+| :- | :---------------- | :-------- |
+| M5 | `Pedido(...).save()` dentro de `selectors/estadisticas.py` | Rojo: `test_ningun_selector_escribe` |
+| M9 | `import logging` en `selectors/panel.py` | Rojo: `test_los_selectores_no_registran` |
+| M13 | `from . import estadisticas` en `selectors/panel.py` | Rojo: `test_los_selectores_no_importan_servicios_ni_vistas` (la guardia corregida en C2 sí ve esta forma) |
+| M10 | recrear `pedidos/consultas.py` | Rojo: `test_consultas_py_ya_no_existe` |
+| M11 | `def filas_de_respaldos` de vuelta en `views/respaldos.py` | Rojo: la guardia de la lista de respaldos |
+| M12 | `len(activos)` dentro de `tablero_semanal` (evalúa sin querer) | Rojo en 2: `test_el_tablero_se_arma_sin_consultar` y `test_cada_grupo_es_una_consulta…` |
+
+Una sola corrida de las seis: `Ran 28 tests`, `FAILED (failures=7)` (M9 falla en dos guardias).
+
+## Paso 17 · Cierre del bloque D contra la línea base [verificado]
+
+| Comparación | Resultado |
+| :---------- | :-------- |
+| Suite completa | **1.039 pruebas** (994 + 40 selectores + 5 guardias), **`OK`, 2 omitidas**, 901,9 s |
+| `check` / `makemigrations --check --dry-run` | sin problemas / `No changes detected` |
+| Rutas (patrón, nombre, función y módulo) | **idénticas** (`diff` sin salida) |
+| Consultas, eventos y contexto de las 6 lecturas (dashboard, dos listas de pedidos, estadísticas de pedidos y de pagos, trabajo semanal) y de las 16 operaciones | **idénticos** (`diff` de `linea_base_antes.json` y `linea_base_d.json` sin salida): dashboard 4, lista 5, estadísticas de pedidos 6, de pagos 6, trabajo semanal 8 |
+| **HTML de «Respaldar BD»** (carpeta falsa) | **idéntico** byte a byte (`cmp` contra `respaldos_html_antes_1.html`) |
+| Filas de `filas_de_respaldos` | **idénticas** (`diff` de `filas_antes.txt` y `filas_d.txt`) |
+| Tabla de la cantidad (37 × 4 puertas) | **idéntica** |
+
+### `importtime`: aquí sí hay un aumento [verificado, equipo en reposo]
+
+Esta vez el equipo no estaba lento: `pedidos.forms` midió 7,1 / 7,8 / 8,4 ms, como en C1 (7,3).
+
+| Medición (`pedidos.views`, acumulado) | ms | `pedidos.forms` |
+| :------------------------------------ | -: | :-------------- |
+| Línea base de la pasada 1 | 24,7 / 19,2 / 20,1 (mediana **20,1**) | — |
+| Cierre de C1 (en reposo) | 21,1 / 20,9 / 23,6 (mediana **21,1**) | 7,3 |
+| **Cierre del bloque D** (en reposo) | 26,8 / 31,6 / 26,0 (mediana **26,8**) | 7,1 / 7,8 / 8,4 |
+
+El aumento desde la línea base es de **≈ 6,7 ms (+33 %) en la mediana local** y desde C1 de ≈ 5,7 ms, con `forms` sin cambio: **es real y viene de los módulos nuevos** (primera corrida, acumulados: `services` 0,4 más `items` 0,4, `pagos` 0,4, `cotizaciones` 3,2 y `pedidos` 1,3; `selectors` 0,5 más `pedidos` 0,4, `estadisticas` 1,1, `panel` 0,5, `respaldos` 0,5 y `trabajo_semanal` 1,5). Corresponde el **aviso de `AGENTS.md`, sección 11** (un cambio que aumenta el tiempo de la primera petición tras un arranque; no toca `aplicacion_lista`, que no carga las vistas). Es lo esperado de pasar de 12 módulos a 12 + 5 + 6 y se medirá en el servidor antes y después, en la misma consola, con el criterio relativo de D10. La 07-01 midió 56,1 ms en el servidor contra 19,9 en local: ese factor (≈ 2,8) deja `pedidos.views` en el orden de 75 ms en producción (26,8 × 2,8) [inferido, no medido; la 07-01 ya midió 56,1 ms allá].
+
+## Qué no coincidió con la iteración
+
+1. **Una expectativa mía mal calculada** en `test_selectores.py` (arriba): el selector estaba bien, la prueba no.
+2. **`sed -i` para quitar el bloque movido** de `views/respaldos.py` (arriba).
+3. **`importtime` sube ≈ 6,7 ms** desde la línea base local: antes de este bloque estaba dentro del ruido, ahora no. Es el aviso del criterio D10 y de `AGENTS.md`, sección 11.
+4. **La línea base del HTML de «Respaldar BD»** no existía y se midió antes de mover (con carpeta falsa); la iteración la pedía en el paso 17.
+5. **Lo único de plantilla es el comentario** de `respaldar_bd.html:6`.
+6. **`views/estadisticas.py` conserva `float(dato['total'])`** de la geometría del gráfico (un conteo, no una cantidad): no entra al bloque F.
+7. **El encargo decía «guardias 3 a 5»:** las ya existentes (sin `logging`, selectores sin escritura, dependencias) cubren los módulos nuevos sin edición; lo nuevo es `LecturasTests`.
+
+## Archivos tocados (pasada 3, bloque D)
+
+Código y pruebas:
+- `pedidos/selectors/pedidos.py` (suma `con_saldos`, `conteos_por_estado`, `pedidos_de_la_lista`); `selectors/panel.py`, `estadisticas.py`, `trabajo_semanal.py`, `respaldos.py` (nuevos)
+- `pedidos/consultas.py` (**eliminado**)
+- `pedidos/views/pedidos.py`, `pagos.py`, `estadisticas.py`, `panel.py`, `trabajo_semanal.py`, `respaldos.py`
+- `pedidos/templates/pedidos/respaldar_bd.html` (solo el comentario de la línea 6)
+- `pedidos/tests/test_selectores.py` (nuevo); `pedidos/tests/test_capas.py`
+
+Documentos: esta bitácora, la iteración (estado) y el registro.
+
 ## Pendiente (pasadas siguientes)
 
-- Bloque D (14 a 17): `con_saldos` a `selectors/pedidos.py` y eliminar `consultas.py`; selectores de lectura; lista de respaldos.
-- Bloque E (18 a 21) y bloque F (22 a 25).
+- Bloque E (18 a 21): ajustes de `test_arranque.py` y `test_errores.py`, mutaciones restantes (M3, M4, M6, M8 ya hechas en parte), verificación final con Playwright en el 8001, documentos vivos.
+- Bloque F (22 a 25): AUD-02-015.
 - Propuestas al desarrollador (no hechas): actualizar el docstring de `ConversionCotizacionForm` (`forms.py`) y la frase de `pruebas.md`, sección 4, sobre el truncado.

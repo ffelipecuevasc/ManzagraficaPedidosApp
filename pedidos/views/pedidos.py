@@ -6,15 +6,14 @@ from decimal import Decimal, InvalidOperation
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Count, Q
+from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST, require_http_methods
 
 from .. import envio_unico
-from ..consultas import con_saldos
 from ..forms import ClienteForm, PedidoEdicionForm, PedidoForm, ReabrirPedidoForm
 from ..models import Cliente, Pedido, Producto
-from ..selectors.pedidos import pedido_con_pagos
+from ..selectors.pedidos import con_saldos, conteos_por_estado, pedido_con_pagos, pedidos_de_la_lista
 from ..services import pedidos as servicios_pedidos
 from ..services.items import ERRORES_DE_ITEM
 from .comun import TEXTO_ITEM_FALLIDO, _avisar_formulario_vencido
@@ -212,57 +211,19 @@ def cambiar_estado_pedido(request, pk, nuevo_estado):
 
 @login_required
 def lista_pedidos(request):
-    # =========================================================================
-    # OPTIMIZACIÓN 1: Unificar las 4 consultas de conteo en 1 sola (aggregate)
-    # =========================================================================
-    conteos = Pedido.objects.aggregate(
-        total=Count('id'),
-        pendientes=Count('id', filter=Q(estado='PENDIENTE')),
-        en_proceso=Count('id', filter=Q(estado='EN_PROCESO')),
-        completados=Count('id', filter=Q(estado='TERMINADO'))
-    )
+    # Los cuatro conteos en una sola consulta y la consulta de la lista, en los selectores (07-02).
+    conteos = conteos_por_estado()
+    total_pedidos = conteos['total']
+    pendientes = conteos['pendientes']
+    en_proceso = conteos['en_proceso']
+    completados = conteos['completados']
 
-    total_pedidos = conteos['total'] or 0
-    pendientes = conteos['pendientes'] or 0
-    en_proceso = conteos['en_proceso'] or 0
-    completados = conteos['completados'] or 0
-
-    # =========================================================================
-    # OPTIMIZACIÓN 2: Prevenir N+1 usando select_related('cliente')
-    # =========================================================================
-    # Base QuerySet: Trae los pedidos Y los clientes asociados en un solo viaje.
-    pedidos = Pedido.objects.select_related('cliente').all()
-
-    # 2. Lógica de Ordenamiento (Sorting)
     orden = request.GET.get('orden', '-fecha_solicitud')  # Default: Lo más nuevo primero
-
-    campos_permitidos = [
-        'cliente__nombre', '-cliente__nombre',
-        'estado', '-estado',
-        'fecha_entrega', '-fecha_entrega',
-        'fecha_solicitud', '-fecha_solicitud',
-        'id', '-id'
-    ]
-
-    if orden in campos_permitidos:
-        pedidos = pedidos.order_by(orden)
-    else:
-        pedidos = pedidos.order_by('-fecha_solicitud')
-
-    # 3. Filtros Existentes (Estado)
     estado_filter = request.GET.get('estado')
-    if estado_filter:
-        pedidos = pedidos.filter(estado=estado_filter)
-
-    # 4. Búsqueda - Solo Cliente y Teléfono
     busqueda = request.GET.get('busqueda')
-    if busqueda:
-        pedidos = pedidos.filter(
-            Q(cliente__nombre__icontains=busqueda) |
-            Q(cliente__telefono__icontains=busqueda)
-        )
+    pedidos = pedidos_de_la_lista(estado_filter, busqueda, orden)
 
-    # 5. Paginación
+    # Paginación
     paginator = Paginator(pedidos, 10)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)

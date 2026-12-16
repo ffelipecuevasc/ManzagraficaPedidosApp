@@ -1,15 +1,11 @@
 """Panel de control: la portada, que además dispara la mantención diaria (RDA-009, RDA-026) (07-01)."""
-from datetime import timedelta
-
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count, Q
 from django.shortcuts import render
 from django.utils import timezone
 
 from .. import base_datos
 from ..mantencion import mantencion_si_corresponde
-from ..models import Cliente, Pedido
-from ..utils import limites_del_mes
+from ..selectors.panel import clientes_con_mas_pedidos, indicadores_del_panel
 
 
 # ==========================================
@@ -37,41 +33,19 @@ def dashboard(request):
     ultimo_respaldo_fecha = ultimo.momento if ultimo else None
 
     # =========================================================================
-    # OPTIMIZACIÓN: 1 SOLA CONSULTA PARA TODAS LAS TARJETAS Y EL GRÁFICO
+    # OPTIMIZACIÓN: 1 SOLA CONSULTA PARA TODAS LAS TARJETAS Y EL GRÁFICO (en el selector, 07-02)
     # =========================================================================
-    limite_semana = hoy + timedelta(days=7)
-    inicio_mes_actual, _ = limites_del_mes(hoy.year, hoy.month)
+    conteos = indicadores_del_panel(hoy)
 
-    # Convertimos 7 viajes a la base de datos en 1 solo usando aggregate y Q objects
-    conteos = Pedido.objects.aggregate(
-        # Tarjeta 2: Críticos (Atrasados y no terminados)
-        criticos=Count('id', filter=~Q(estado='TERMINADO') & Q(fecha_entrega__lt=hoy)),
+    # Asignación de variables (el selector ya deja en 0 lo que no hay)
+    criticos_count = conteos['criticos']
+    urgentes_count = conteos['urgentes']
+    pedidos_mes_count = conteos['mes_actual']
 
-        # Tarjeta 3: Urgentes (Próximos 7 días y no terminados)
-        urgentes=Count('id', filter=~Q(estado='TERMINADO') & Q(fecha_entrega__range=[hoy, limite_semana])),
-
-        # Tarjeta 4 y Total Dona: Mes Actual
-        mes_actual=Count('id', filter=Q(fecha_solicitud__gte=inicio_mes_actual)),
-
-        # Dona: Pendientes del mes
-        mes_pendientes=Count('id', filter=Q(fecha_solicitud__gte=inicio_mes_actual) & Q(estado='PENDIENTE')),
-
-        # Dona: En proceso del mes
-        mes_en_proceso=Count('id', filter=Q(fecha_solicitud__gte=inicio_mes_actual) & Q(estado='EN_PROCESO')),
-
-        # Dona: Completados del mes
-        mes_completados=Count('id', filter=Q(fecha_solicitud__gte=inicio_mes_actual) & Q(estado='TERMINADO'))
-    )
-
-    # Asignación de variables con fallback a 0
-    criticos_count = conteos['criticos'] or 0
-    urgentes_count = conteos['urgentes'] or 0
-    pedidos_mes_count = conteos['mes_actual'] or 0
-
-    total_pedidos = conteos['mes_actual'] or 0
-    pendientes = conteos['mes_pendientes'] or 0
-    en_proceso = conteos['mes_en_proceso'] or 0
-    completados = conteos['mes_completados'] or 0
+    total_pedidos = conteos['mes_actual']
+    pendientes = conteos['mes_pendientes']
+    en_proceso = conteos['mes_en_proceso']
+    completados = conteos['mes_completados']
 
     # Cálculo de Porcentajes (Conic Gradient CSS)
     if total_pedidos > 0:
@@ -90,9 +64,7 @@ def dashboard(request):
     # ==========================================
     # B. Datos para Gráfico de Barras (Top Clientes Histórico)
     # ==========================================
-    top_clientes = Cliente.objects.annotate(
-        num_pedidos=Count('pedido')
-    ).order_by('-num_pedidos')[:5]
+    top_clientes = clientes_con_mas_pedidos()
 
     max_pedidos = top_clientes[0].num_pedidos if top_clientes else 1
 

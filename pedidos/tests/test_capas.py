@@ -257,6 +257,49 @@ class ItemsTests(SimpleTestCase):
                 self.assertNotIn("float(item['cantidad'])", fuente)
 
 
+class LecturasTests(SimpleTestCase):
+    """Bloque D de la 07-02: las lecturas viven en `selectors/` y `consultas.py` ya no existe (D2 y D3)."""
+
+    def test_consultas_py_ya_no_existe(self):
+        import importlib.util
+        self.assertFalse((RAIZ / 'consultas.py').exists())
+        self.assertIsNone(importlib.util.find_spec('pedidos.consultas'))
+
+    def test_con_saldos_vive_en_el_selector_de_pedidos(self):
+        from pedidos.selectors import pedidos
+        self.assertEqual(pedidos.con_saldos.__module__, 'pedidos.selectors.pedidos')
+
+    def test_las_vistas_de_lectura_no_arman_consultas_ni_importan_modelos(self):
+        for nombre in ('panel', 'estadisticas', 'trabajo_semanal'):
+            arbol_ = arbol(RAIZ / 'views' / f'{nombre}.py')
+            modelos = [n for n in ast.walk(arbol_) if isinstance(n, ast.ImportFrom) and n.level == 2
+                       and n.module == 'models']
+            llamadas_orm = [n.lineno for n in ast.walk(arbol_) if isinstance(n, ast.Call)
+                            and getattr(n.func, 'attr', '') in ('aggregate', 'annotate', 'filter', 'exclude')]
+            with self.subTest(vista=nombre):
+                self.assertEqual(modelos, [], 'la vista de lectura no importa modelos: usa su selector')
+                self.assertEqual(llamadas_orm, [])
+
+    def test_lista_pedidos_no_arma_su_consulta(self):
+        fuente = inspect.getsource(importlib.import_module('pedidos.views.pedidos').lista_pedidos)
+        for texto in ('.aggregate(', '.annotate(', '.filter(', '.order_by(', 'select_related'):
+            with self.subTest(texto=texto):
+                self.assertNotIn(texto, fuente)
+
+    def test_la_lista_de_respaldos_vive_en_el_selector_y_la_vista_conserva_lo_que_las_pruebas_parchan(self):
+        from pedidos.selectors import respaldos as selector
+        vista = importlib.import_module('pedidos.views.respaldos')
+        self.assertEqual(selector.filas_de_respaldos.__module__, 'pedidos.selectors.respaldos')
+        for nombre in ('filas_de_respaldos', '_origenes_de_respaldos', '_texto_de_rotacion'):
+            with self.subTest(nombre=nombre):
+                self.assertNotIn(f'def {nombre}', inspect.getsource(vista))
+        # Los 29 parches de `views.respaldos` (07-01) apuntan a estos nombres: tienen que seguir ahí.
+        for nombre in ('listar_respaldos', 'registrar_evento', 'generar_respaldo_mysql', 'restaurar_bd_mysql',
+                       'TOPE_VOLCADO_BYTES', 'TEXTO_VOLCADO_INVALIDO', 'TEXTO_CONFIRMACION', 'FileSystemStorage'):
+            with self.subTest(parcheado=nombre):
+                self.assertTrue(hasattr(vista, nombre))
+
+
 class VistasDeEscrituraTests(SimpleTestCase):
     """Guardia 7 de la 07-02: las tres vistas de escritura no importan `transaction` ni `registrar_evento`."""
 

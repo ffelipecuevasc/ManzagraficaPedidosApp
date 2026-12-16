@@ -1,14 +1,9 @@
-"""Estadísticas de pedidos y de pagos (07-01)."""
-from datetime import timedelta
-
+"""Estadísticas de pedidos y de pagos (07-01; las consultas viven en `selectors/estadisticas.py`, 07-02)."""
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count, Q, Sum
 from django.shortcuts import render
 from django.utils import timezone
 
-from ..consultas import con_saldos
-from ..models import Pago, Pedido
-from ..utils import limites_del_mes
+from ..selectors import estadisticas as selectores
 
 
 @login_required
@@ -21,38 +16,13 @@ def estadisticas_pedidos(request):
     hoy = timezone.localdate()  # Día de Chile (06-01, AUD-02-003)
 
     # ---------------------------------------------------------
-    # A. DEFINICIÓN DE RANGOS TEMPORALES (instantes de Chile, AGENTS.md regla 6)
+    # B. CONSULTAS (KPIs): en el selector (07-02)
     # ---------------------------------------------------------
-    inicio_mes_actual, _ = limites_del_mes(hoy.year, hoy.month)
-    mes_anterior = (hoy.replace(day=1) - timedelta(days=1))
-    inicio_mes_anterior, _ = limites_del_mes(mes_anterior.year, mes_anterior.month)
+    kpis = selectores.kpis_de_pedidos(hoy)
+    total_mes_actual = kpis['total_mes_actual']
+    crecimiento_pct = kpis['crecimiento_pct']
+    eficiencia_pct = kpis['eficiencia_pct']
 
-    # ---------------------------------------------------------
-    # B. CONSULTAS (KPIs)
-    # ---------------------------------------------------------
-
-    # KPI 1: TOTAL PEDIDOS MES ACTUAL
-    pedidos_mes_actual = Pedido.objects.filter(fecha_solicitud__gte=inicio_mes_actual)
-    total_mes_actual = pedidos_mes_actual.count()
-
-    # KPI 2: CRECIMIENTO VS MES ANTERIOR
-    pedidos_mes_anterior = Pedido.objects.filter(
-        fecha_solicitud__gte=inicio_mes_anterior, fecha_solicitud__lt=inicio_mes_actual
-    ).count()
-
-    if pedidos_mes_anterior > 0:
-        crecimiento_pct = ((total_mes_actual - pedidos_mes_anterior) / pedidos_mes_anterior) * 100
-    else:
-        crecimiento_pct = 100 if total_mes_actual > 0 else 0
-
-    # KPI 3: TASA DE EFICIENCIA (COMPLETADOS VS TOTALES DEL MES)
-    # Cuántos de los pedidos de ESTE mes ya están terminados
-    completados_mes = pedidos_mes_actual.filter(estado='TERMINADO').count()
-
-    if total_mes_actual > 0:
-        eficiencia_pct = (completados_mes / total_mes_actual) * 100
-    else:
-        eficiencia_pct = 0
     # ---------------------------------------------------------
     # C. DATOS PARA EL GRÁFICO (Enero a Diciembre del Año Actual)
     # ---------------------------------------------------------
@@ -62,22 +32,15 @@ def estadisticas_pedidos(request):
     meses_nombres = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
     datos_anuales = [{'mes_idx': i, 'label': meses_nombres[i - 1], 'total': 0} for i in range(1, 13)]
 
-    # 2. Una sola consulta: 12 rangos de instantes de Chile con Count filtrado (06-01, D3).
-    #    Sin TruncMonth: la base no convierte zona horaria (AGENTS.md, regla 6; AUD-02-007).
-    rangos = [limites_del_mes(hoy.year, mes) for mes in range(1, 13)]
-    datos_bd = Pedido.objects.filter(
-        fecha_solicitud__gte=rangos[0][0], fecha_solicitud__lt=rangos[11][1]
-    ).aggregate(**{
-        f'mes_{mes}': Count('id', filter=Q(fecha_solicitud__gte=inicio, fecha_solicitud__lt=fin))
-        for mes, (inicio, fin) in enumerate(rangos, start=1)
-    })
+    # 2. Una sola consulta (en el selector): 12 rangos de instantes de Chile con Count filtrado (06-01, D3).
+    totales_por_mes = selectores.pedidos_por_mes(hoy.year)
 
     # 3. Fusionar datos reales con nuestra plantilla de 12 meses
     for dato in datos_anuales:
-        dato['total'] = datos_bd[f"mes_{dato['mes_idx']}"]
+        dato['total'] = totales_por_mes[dato['mes_idx'] - 1]
 
     # ---------------------------------------------------------
-    # D. LÓGICA SVG (GEOMETRÍA - Corregida)
+    # D. LÓGICA SVG (GEOMETRÍA - Corregida): presentación pura, se queda en la vista
     # ---------------------------------------------------------
     puntos_svg = ""
     area_svg = ""
@@ -141,45 +104,27 @@ def estadisticas_pagos(request):
     """
     Vista de Dashboard Financiero.
     Calcula KPIs, Barras de Progreso y Tabla de Deudores (ULTRA OPTIMIZADO).
+    Las consultas (la «query maestra» con `con_saldos`, 05-02) viven en `selectors/estadisticas.py` (07-02).
     """
-
-    # =========================================================================
-    # PASO 0: PREPARAR EL TERRENO (La "Query Maestra")
-    # =========================================================================
-    # 05-02: la misma anotación de siempre, ahora en `pedidos/consultas.py` para reutilizarla.
-    pedidos_financieros = con_saldos(Pedido.objects.all())
 
     # =========================================================================
     # SECCIÓN 1: KPIs (TARJETAS SUPERIORES) - Optimizado de 5 queries a 1
     # =========================================================================
-    kpis = pedidos_financieros.aggregate(
-        deuda_critica_total=Sum('saldo_db', filter=Q(estado='TERMINADO', saldo_db__gt=0)),
-        deuda_critica_cantidad=Count('id', filter=Q(estado='TERMINADO', saldo_db__gt=0)),
-        riesgo_total_monto=Sum('valor_venta', filter=Q(estado='EN_PROCESO', pagado_db=0)),
-        riesgo_cantidad=Count('id', filter=Q(estado='EN_PROCESO', pagado_db=0)),
-        proyeccion_total=Sum('saldo_db', filter=Q(saldo_db__gt=0)),
-    )
-
-    deuda_critica_total = kpis['deuda_critica_total'] or 0
-    deuda_critica_cantidad = kpis['deuda_critica_cantidad'] or 0
-    riesgo_total_monto = kpis['riesgo_total_monto'] or 0
-    riesgo_cantidad = kpis['riesgo_cantidad'] or 0
-    proyeccion_total = kpis['proyeccion_total'] or 0
+    kpis = selectores.kpis_de_deuda()
+    deuda_critica_total = kpis['deuda_critica_total']
+    deuda_critica_cantidad = kpis['deuda_critica_cantidad']
+    riesgo_total_monto = kpis['riesgo_total_monto']
+    riesgo_cantidad = kpis['riesgo_cantidad']
+    proyeccion_total = kpis['proyeccion_total']
 
     # =========================================================================
     # SECCIÓN 2: BARRAS DE PROGRESO - Optimizado de 3 queries a 1
     # =========================================================================
-    activos_qs = pedidos_financieros.exclude(estado='ENTREGADO')
+    agregados_activos = selectores.barras_de_progreso()
 
-    agregados_activos = activos_qs.aggregate(
-        total=Count('id'),
-        pagados=Count('id', filter=Q(saldo_db__lte=0)),
-        sin_abono=Count('id', filter=Q(pagado_db=0))
-    )
-
-    total_activos = agregados_activos['total'] or 0
-    pagados_count = agregados_activos['pagados'] or 0
-    sin_abono_count = agregados_activos['sin_abono'] or 0
+    total_activos = agregados_activos['total']
+    pagados_count = agregados_activos['pagados']
+    sin_abono_count = agregados_activos['sin_abono']
 
     if total_activos > 0:
         pct_pagados = int((pagados_count / total_activos) * 100)
@@ -196,19 +141,15 @@ def estadisticas_pagos(request):
     # =========================================================================
     # SECCIÓN 3: TABLA DE GESTIÓN (TOP DEUDORES) - Optimizado (Cero N+1)
     # =========================================================================
-    # CRÍTICO: Agregamos select_related('cliente') para que el HTML no bombardee la BD
-    deudores_list = pedidos_financieros.filter(
-        estado='TERMINADO',
-        saldo_db__gt=0
-    ).select_related('cliente').order_by('fecha_entrega')
+    # La consulta va sin evaluar: la plantilla la recorre (con `select_related('cliente')`).
+    deudores_list = selectores.deudores()
 
     hoy = timezone.localdate()  # Día de Chile (06-01)
 
     # =========================================================================
     # NUEVO KPI: INGRESOS REALES DEL MES EN CURSO
     # =========================================================================
-    inicio_mes, fin_mes = limites_del_mes(hoy.year, hoy.month)  # Mes de Chile (06-01, AUD-02-003)
-    ingresos_mes_actual = Pago.objects.filter(fecha__gte=inicio_mes, fecha__lt=fin_mes).aggregate(total=Sum('monto'))['total'] or 0
+    ingresos_mes_actual = selectores.ingresos_del_mes(hoy)  # Mes de Chile (06-01, AUD-02-003)
 
     # =========================================================================
     # CONTEXTO FINAL

@@ -1,31 +1,22 @@
-"""Tablero «Trabajo Semanal» (07-01)."""
-from datetime import timedelta
-
+"""Tablero «Trabajo Semanal» (07-01; las consultas viven en `selectors/trabajo_semanal.py`, 07-02)."""
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count
 from django.shortcuts import render
 from django.utils import timezone
 
-from ..models import Pedido
+from ..selectors.trabajo_semanal import dia_peak, tablero_semanal
 
 
 @login_required
 def trabajo_semanal(request):
     # 1. Definir Fechas
     hoy = timezone.localdate()  # Día de Chile (06-01)
-    limite_semana = hoy + timedelta(days=7)
 
-    # =========================================================================
-    # OPTIMIZACIÓN 1: Prevenir N+1 (select_related)
-    # =========================================================================
-    # Al pedir activos, forzamos un INNER JOIN con 'cliente' desde el principio.
-    # Así, cuando el HTML pida {{ pedido.cliente.nombre }}, el dato ya estará en memoria.
-    activos = Pedido.objects.select_related('cliente').exclude(estado='TERMINADO')
-
-    # 3. Clasificación
-    criticos = activos.filter(fecha_entrega__lt=hoy).order_by('fecha_entrega')
-    urgentes = activos.filter(fecha_entrega__range=[hoy, limite_semana]).order_by('fecha_entrega')
-    normales = activos.filter(fecha_entrega__gt=limite_semana).order_by('fecha_entrega')
+    # 2. Clasificación (select_related y filtros, en el selector): los querysets llegan sin evaluar.
+    tablero = tablero_semanal(hoy)
+    criticos = tablero.criticos
+    urgentes = tablero.urgentes
+    normales = tablero.normales
+    activos = tablero.activos
 
     # 4. Métricas
     # Usamos len() en lugar de .count() porque vamos a iterar sobre estos querysets
@@ -42,21 +33,8 @@ def trabajo_semanal(request):
     else:
         nivel_presion = 0
 
-    # =========================================================================
-    # OPTIMIZACIÓN 2: Procesamiento SQL (Día Peak)
-    # =========================================================================
-    # Le decimos a MySQL: "Toma los urgentes, agrúpalos por fecha, cuenta cuántos
-    # hay en cada grupo, ordénalos de mayor a menor, y dame solo el ganador".
-    peak_data = urgentes.values('fecha_entrega').annotate(
-        cantidad=Count('id')
-    ).order_by('-cantidad', 'fecha_entrega').first()
-
-    if peak_data:
-        dia_peak_date = peak_data['fecha_entrega']
-        dia_peak_cantidad = peak_data['cantidad']
-    else:
-        dia_peak_date = None
-        dia_peak_cantidad = 0
+    # Procesamiento SQL (Día Peak): en el selector, una consulta.
+    dia_peak_date, dia_peak_cantidad = dia_peak(urgentes)
 
     context = {
         'criticos': criticos,
