@@ -313,3 +313,178 @@ Estas cifras son de comprobación del formato, no resultados. Los archivos de so
 | `_planificacion/10_epicas/epica-08-frontend/iteracion-08-01-medicion-inicial-del-navegador.md` | «Ajustes tras el sondeo», M5 a M13, tablas A a E, pasos, G3, criterios, riesgos, D4, D6 y límites 14 a 16 |
 | `_planificacion/99_bitacora/epica-08-frontend/bitacora-08-01-ejecucion.md` | Esta sección |
 | `_planificacion/00_producto/registro-pendientes.md` | Sección 0, «Última actualización», filas abiertas y «Diciembre 2026» |
+
+---
+
+# Pasada 2B (2026-12-17): método congelado y recolección de las cargas
+
+- **Estado de esta pasada:** **En ejecución.** Solo recolección: **no se corrió el resumidor, no se llenaron tablas y no se cerró la iteración.**
+- **Agente:** Claude Code (Sonnet 5.5).
+- **Aprobación del desarrollador (2026-12-17):** congelar el método tal como está, con el criterio de ruido vigente (FCP, LCP, carga y «listo»). **Congelar significa no corregir sobre la marcha:** si algo falla, se detiene y se consulta (S7); una rareza se anota como hallazgo, no se arregla.
+- **Ya hecho por el desarrollador, no se repite aquí:** M13 (recursos medidos a mano) y la caché real (4 cargas con caché). Los dejó aparte; se copian a la bitácora en la pasada de cierre.
+
+## Comprobaciones previas (todas pasaron)
+
+| Comprobación | Resultado |
+| :----------- | :-------- |
+| `git status --short` | Vacío; `main` en `fce1dd2` |
+| Puerto 8001 antes de empezar | `000` (apagado) |
+| Docker y MySQL | Respondieron (la lectura de la base funcionó) |
+| `playwright` conectado | Sí (`browser_tabs` respondió) |
+| Fecha base de la siembra | 2026-12-17 = hoy en Chile (20:40 al empezar); el selector clasifica **5, 27 y 2** y hay 54 pedidos. **Si la recolección cruzara la medianoche de Chile, las zonas se correrían un día: habría que detenerse y volver a sembrar** |
+| Archivos `m-*.json` o `p-*.txt` en `.playwright-mcp/` | Ninguno (se buscó con la herramienta de búsqueda, sin comandos sobre esa carpeta) |
+| Pedido de detalle | Identificado por su resumen («Pedido sembrado de detalle»): terminado, 4 ítems y 2 pagos. **Su número no se anota** |
+
+## Paso 7 · Método congelado
+
+### Script de M8, exacto (el que se corre en cada carga)
+
+Es el de la iteración con el único cambio ya aprobado (`return JSON.stringify({ … })`). No se modifica durante la recolección.
+
+```javascript
+async () => {
+  const QUIETUD_MS = 2000, TOPE_MS = 15000, PASO_MS = 100;
+  const r1 = (n) => Math.round(n * 10) / 10;
+  const nav = performance.getEntriesByType('navigation')[0];
+  const fin = (r) => r.responseEnd;
+  const finales = () => performance.getEntriesByType('resource').map(fin);
+  // Desde cuándo está quieta la página: lo último que ocurrió (fin de `load` o último recurso).
+  let ultimoCambio = Math.max(nav.loadEventEnd, ...finales(), 0);
+  let cantidad = performance.getEntriesByType('resource').length;
+  const inicio = performance.now();
+  const espera = await new Promise((resolver) => {
+    const reloj = setInterval(() => {
+      const ahora = performance.now();
+      const n = performance.getEntriesByType('resource').length;
+      if (n !== cantidad) { cantidad = n; ultimoCambio = ahora; }
+      if (document.readyState !== 'complete' || document.fonts.status !== 'loaded') { ultimoCambio = ahora; }
+      if (ahora - ultimoCambio >= QUIETUD_MS) { clearInterval(reloj); resolver({ quietud: true, esperaMs: ahora - inicio }); }
+      else if (ahora - inicio >= TOPE_MS) { clearInterval(reloj); resolver({ quietud: false, esperaMs: ahora - inicio }); }
+    }, PASO_MS);
+  });
+  // LCP y CLS no se pueden leer con getEntriesByType: se piden con un observador «buffered» y se espera un instante.
+  const medidas = await new Promise((resolver) => {
+    let lcp = null; let cls = 0;
+    const obsLcp = new PerformanceObserver((l) => { const e = l.getEntries(); lcp = e[e.length - 1]; });
+    const obsCls = new PerformanceObserver((l) => { l.getEntries().forEach((e) => { if (!e.hadRecentInput) cls += e.value; }); });
+    obsLcp.observe({ type: 'largest-contentful-paint', buffered: true });
+    obsCls.observe({ type: 'layout-shift', buffered: true });
+    setTimeout(() => { obsLcp.disconnect(); obsCls.disconnect(); resolver({ lcp, cls }); }, 150);
+  });
+  const pintura = {};
+  performance.getEntriesByType('paint').forEach((p) => { pintura[p.name] = r1(p.startTime); });
+  const recursos = performance.getEntriesByType('resource').map((r) => ({
+    host: new URL(r.name).host, ruta: new URL(r.name).pathname, tipo: r.initiatorType,
+    estado: r.responseStatus, red: r.transferSize, comprimido: r.encodedBodySize,
+    descomprimido: r.decodedBodySize, fin: r1(r.responseEnd),
+  }));
+  const carga = r1(nav.loadEventEnd);
+  const ultimo = recursos.reduce((m, r) => Math.max(m, r.fin), 0);
+  return JSON.stringify({
+    agente: navigator.userAgent, ancho: innerWidth,
+    esquema: matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro',
+    claseDark: document.documentElement.classList.contains('dark'),
+    conexion: navigator.connection ? { tipo: navigator.connection.effectiveType, rtt: navigator.connection.rtt, bajada: navigator.connection.downlink } : null,
+    quietud: espera.quietud, esperaMs: r1(espera.esperaMs), topeMs: TOPE_MS,
+    navegacion: { estado: nav.responseStatus, ttfb: r1(nav.responseStart), dcl: r1(nav.domContentLoadedEventEnd), carga,
+                  red: nav.transferSize, comprimido: nav.encodedBodySize, descomprimido: nav.decodedBodySize },
+    pintura, lcp: medidas.lcp ? r1(medidas.lcp.startTime) : null, cls: Math.round(medidas.cls * 1000) / 1000,
+    listo: Math.max(carga, ultimo), ultimoRecurso: recursos.reduce((a, r) => (r.fin >= (a ? a.fin : 0) ? r : a), null),
+    recursos,
+  });
+}
+```
+
+### Secuencia (M6 y M7)
+
+1. Servidor 8001 con `DATABASE_URL= DB_NAME=manzagrafica_e2e`, ventana de 1280 × 800, **modo claro primero** y oscuro después (`browser_emulate_media`, confirmando `esquema` y `claseDark` en la primera carga de cada modo). **No se cierra el navegador entre cargas.**
+2. **Pantallas, en este orden:** R (acceso, en una pestaña de contexto aislado y sin sesión), V1 (el pedido sembrado de detalle), V2 (`/pedidos/lista/`), V3 (`/pedidos/trabajo-semanal/`) y V4 (`/pedidos/nuevo/`). Entrada por `/accounts/login/?next=/pedidos/lista/`; **nunca se abre el panel**.
+3. **Por cada pantalla y modo:** carga 0 (calentamiento, no cuenta) y cargas 1 a 5, cada una con un `browser_navigate` normal a la misma dirección y un `browser_evaluate` con M8 guardado en `.playwright-mcp/m-<vista>-<modo>-<n>.json`. **Una vez** por pantalla y modo, `browser_network_requests` (`static: true`) guardado en `.playwright-mcp/p-<vista>-<modo>.txt`.
+4. **Descarte (M9), solo por:** error HTTP, red caída o tope de quietud, anotando el motivo; **nunca por salir lenta**.
+5. Al terminar: servidor apagado (el puerto debe responder `000`) y navegador cerrado.
+
+### Hoja de la sesión (tabla D), al congelar
+
+| Dato | Valor |
+| :--- | :---- |
+| Fecha y hora | 2026-12-17, desde las 20:40 (hora de Chile) |
+| Commit de `main` | `fce1dd2` |
+| `@playwright/mcp` · Edge | `@playwright/mcp` no verificado (`0.0.86` según `pruebas.md`) · Edge `HeadlessChrome/159.0.0.0` con `Edg/159.0.0.0` (visto en el sondeo; se confirma en la primera carga) |
+| `navigator.connection` (tipo · rtt · bajada) | se anota con la primera carga (cambió entre cargas en el sondeo: rtt 100, 50 y 0; bajada 1,7 y 1,55) |
+| Fecha base de la siembra (= fecha de la medición) | 2026-12-17 |
+| Volumen sembrado (clientes · productos · pedidos totales · críticos · urgentes · futuros · terminados · sin fecha) | 872 · 55 · 54 · 5 · 27 · 2 · 20 · 0 |
+| Ítems y pagos del pedido de detalle | 4 y 2 |
+| Cargas descartadas · cargas con tope de quietud | se anotan abajo, al terminar |
+| Criterio de ruido (M7) | `(máx − mín) / mediana > 0,5` en FCP, LCP, carga y «listo» |
+
+## Recolección (terminada)
+
+**Resultado:** 10 celdas (5 pantallas × 2 modos), cada una con la carga 0 (calentamiento) y las cargas 1 a 5, y una lista de peticiones: **60 archivos `m-*.json` y 10 archivos `p-*.txt` en `.playwright-mcp/`**, todos con los nombres de la secuencia congelada. La recolección duró unos 12 minutos (de las 20:41 a las 20:52, hora de Chile), **antes de la medianoche**: las zonas de Trabajo Semanal no se corrieron. **No se corrió el resumidor y no se calculó ninguna cifra.**
+
+### Archivos por pantalla y modo
+
+| Pantalla | Modo | Cargas guardadas | Lista de peticiones |
+| :------- | :--- | :--------------- | :------------------ |
+| R Acceso | claro | `m-R-claro-0.json` a `m-R-claro-5.json` | `p-R-claro.txt` |
+| V1 Detalle de pedido | claro | `m-V1-claro-0.json` a `m-V1-claro-5.json` | `p-V1-claro.txt` |
+| V2 Listado de pedidos | claro | `m-V2-claro-0.json` a `m-V2-claro-5.json` | `p-V2-claro.txt` |
+| V3 Trabajo Semanal | claro | `m-V3-claro-0.json` a `m-V3-claro-5.json` | `p-V3-claro.txt` |
+| V4 Nuevo pedido | claro | `m-V4-claro-0.json` a `m-V4-claro-5.json` | `p-V4-claro.txt` |
+| R Acceso | oscuro | `m-R-oscuro-0.json` a `m-R-oscuro-5.json` | `p-R-oscuro.txt` |
+| V1 Detalle de pedido | oscuro | `m-V1-oscuro-0.json` a `m-V1-oscuro-5.json` | `p-V1-oscuro.txt` |
+| V2 Listado de pedidos | oscuro | `m-V2-oscuro-0.json` a `m-V2-oscuro-5.json` | `p-V2-oscuro.txt` |
+| V3 Trabajo Semanal | oscuro | `m-V3-oscuro-0.json` a `m-V3-oscuro-5.json` | `p-V3-oscuro.txt` |
+| V4 Nuevo pedido | oscuro | `m-V4-oscuro-0.json` a `m-V4-oscuro-5.json` | `p-V4-oscuro.txt` |
+
+(La confirmación de que existen los 70 archivos se hizo con la herramienta de búsqueda, sin comandos sobre `.playwright-mcp/`.)
+
+### Cómo se hizo (lo que difiere de lo escrito, nada del método)
+
+- Orden: **modo claro primero** (R, ingreso, V1, V2, V3, V4) y **modo oscuro después** (R, V1, V2, V3, V4), con `browser_resize` a 1280 × 800 y `browser_emulate_media` al empezar cada modo; ventana y modo se reaplicaron en cada pestaña nueva. El navegador no se cerró entre cargas.
+- **R se midió en una pestaña de contexto aislado y sin sesión**, una distinta para cada modo (`acceso` y `acceso-oscuro`), que se cerró al terminar; las demás pantallas, en la pestaña principal, con la sesión iniciada por `?next=/pedidos/lista/` (nunca se abrió el panel). Como cada pestaña aislada es un contexto nuevo, **la carga 0 de R sigue siendo la que absorbe el arranque**, y R es la única pantalla medida en ese tipo de contexto: se dice por si el desarrollador lo quiere tener presente al leer R contra las demás.
+- V1 es el pedido sembrado de detalle (identificado por su resumen, **sin anotar su número**).
+- Cada carga: un `browser_navigate` normal a la misma dirección y un `browser_evaluate` con el M8 congelado, **sin cambios**, guardado con `filename`. La lista de peticiones, una vez por pantalla y modo, **justo después de la carga 5**.
+
+### Confirmaciones del modo (primera carga de cada modo)
+
+| Modo | Pantalla leída | `esquema` | `claseDark` | `quietud` | Estado del documento |
+| :--- | :------------- | :-------- | :---------- | :-------- | :------------------- |
+| claro | R, carga 0 | claro | falso | verdadera | 200 |
+| oscuro | R, carga 0 | oscuro | verdadero | verdadera | 200 |
+
+### Cargas descartadas (M9) y topes de quietud
+
+- **Cargas descartadas: ninguna.** No hubo error HTTP (las diez listas de peticiones traen solo respuestas 200, más la redirección 302 de Tailwind, que es la esperada), ni red caída (ninguna navegación falló y todas las pantallas cargaron con su título), ni errores de consola (**0 errores** en cada carga). **Nada se repitió.**
+- **Topes de quietud: ninguno observado, con un límite que hay que decir.** El resultado de `browser_evaluate` con `filename` no vuelve a la conversación, así que **no se leyó cada archivo**. Se leyeron, como muestra y sin copiar cifras, cuatro cargas: `m-R-claro-0`, `m-V4-claro-5`, `m-R-oscuro-0` y `m-V4-oscuro-5` (las dos últimas son la pantalla más pesada de cada modo); las cuatro tienen `quietud` verdadera y estado 200. **El resto lo verifica el resumidor** (marca los topes y las cargas descartadas): si marca alguna, esa celda se repite como tanda 2 (`-r2`).
+- Se leyeron además las diez listas de peticiones, solo para comprobar los estados (ver arriba).
+
+### Avisos de la consola
+
+- **Acceso:** 2 avisos en cada carga; **demás pantallas:** 1 aviso; **0 errores en todas** (los conteos que informa `browser_navigate`). Son los mismos conteos del sondeo, donde los avisos eran el de «cdn.tailwindcss.com should not be used in production» y el de `index.js` por los botones de acordeón que no encuentra; **en esta pasada no se releyó el texto de los avisos**. Ningún error, y por lo tanto ningún aviso de política de contenido como error.
+
+### Hallazgos (anotados, no corregidos)
+
+1. **La fuente Inter del acceso en modo claro viene de otra dirección.** En `p-R-claro.txt` la tercera fuente de `fonts.gstatic.com` es `/l/font?kit=…` y en las otras nueve listas (incluida `p-R-oscuro.txt`) es `/s/inter/v21/UcC73…woff2`, la misma que vio el sondeo. Es probable que Google Fonts sirva otro archivo según el contexto (esa carga fue en la primera pestaña aislada) [inferido, no verificado]. **Consecuencia para el resumidor:** si el desarrollador midió a mano la ruta `/s/inter/v21/…`, esa petición de R-claro **no calza** con la tabla E (la llave es host y ruta) y quedará contada como «sin tamaño» sin completar. Conviene decidirlo al correr el resumidor (por ejemplo, agregar a mano la ruta `/l/font` con los mismos valores o anotarlo como límite de esa celda).
+2. **Los archivos de la lista numeran las peticiones de toda la sesión** (la lista del acceso en claro empieza en 73 y la última de oscuro en 830): cada archivo cubre solo la última navegación; el resumidor cuenta las líneas y no usa el número.
+3. **`navigator.connection` cambia entre cargas** (visto: `rtt` de 100 y de 50; `bajada` de 1,6). Es informativo; el resumidor no lo usa.
+4. **Cientos de archivos auxiliares:** cada navegación dejó un `page-*.yml` y un `console-*.log` en `.playwright-mcp/` (unos 75 de cada uno en esta pasada, además de los de las pasadas anteriores); **los borra el desarrollador al final** (decisión del 2026-12-17).
+5. **Dos hosts sin tamaño siguen igual que en el sondeo:** `cdn.tailwindcss.com` y `code.jquery.com` entregan los tres tamaños en cero en las cargas leídas; `fonts.gstatic.com` no aparece en la API (aparece en las listas). Es lo que la tabla E (medida a mano) viene a completar.
+
+### Hoja de la sesión (tabla D) completada con lo visto
+
+| Dato | Valor |
+| :--- | :---- |
+| Fecha y hora | 2026-12-17, de las 20:41 a las 20:52 (hora de Chile) |
+| Commit de `main` | `fce1dd2` |
+| `@playwright/mcp` · Edge | `@playwright/mcp` no verificado (`0.0.86` según `pruebas.md`) · `HeadlessChrome/159.0.0.0` con `Edg/159.0.0.0` (visto en las cargas leídas) |
+| `navigator.connection` (tipo · rtt · bajada) | `4g` · 100 y 50 (cambió entre cargas) · 1,6 |
+| Fecha base de la siembra (= fecha de la medición) | 2026-12-17 |
+| Volumen sembrado | 872 · 55 · 54 · 5 · 27 · 2 · 20 · 0 |
+| Ítems y pagos del pedido de detalle | 4 y 2 |
+| Cargas descartadas · cargas con tope de quietud | 0 · 0 observadas (el resumidor lo confirma sobre las 60 cargas) |
+| `CSP_OBSERVACION` | no se sabe (el `.env` no se lee); no apareció ningún aviso de política de contenido |
+
+### Cierre de la recolección
+
+- **Servidor 8001 apagado** (el puerto responde `000`) y **navegador cerrado**. `git status`: solo cambian los documentos de esta pasada; `.playwright-mcp/` no entra a Git.
+- **Pendiente para la pasada de cierre:** el desarrollador corre el resumidor sobre `.playwright-mcp/` (con `--a-mano recursos.json`), pega las tablas A a C y la fila por carga, y entrega M13 y la caché real; el agente los copia a la bitácora, llena las tablas, da el veredicto de las hipótesis H1 a H6, escribe las notas de AUD-04-005, AUD-01-010 y AUD-03-005 y cierra la iteración (pasos 14 a 18). **Los `page-*.yml` y `console-*.log` los borra el desarrollador.**
