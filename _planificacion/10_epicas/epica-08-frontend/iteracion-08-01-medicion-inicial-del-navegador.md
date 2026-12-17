@@ -1,6 +1,6 @@
 # Iteración 08-01 · Medición inicial del navegador
 
-- **Estado:** **Pendiente (redactada el 2026-12-17 y corregida el mismo día; solo documentos, sin ejecutar).** Las decisiones **D1 a D8 están resueltas** (dichas por el desarrollador el 2026-12-17; ver «Decisiones»). La iteración **sigue `Pendiente` hasta que el desarrollador apruebe el inicio**. No se midió nada en el navegador, no se sembró ninguna base, no se tocó código, pruebas ni configuración, y no se levantó ningún servidor. Lo que queda abierto no es una decisión sino **cifras que faltan** (`PENDIENTE_DESARROLLADOR`, ver D3) y **comprobaciones previas** que solo se pueden hacer ejecutando (paso 6).
+- **Estado:** **En ejecución (pasada 1 hecha el 2026-12-17: pasos 0 a 5; faltan el sondeo, la medición y el cierre).** El desarrollador aprobó el inicio y resolvió S8 el 2026-12-17; sin cifras nuevas de D3 se sembró lo acordado. Las guardias G1 a G3 se escribieron primero y se vieron fallar; los dos scripts existen, `manzagrafica_e2e` está sembrada (el selector clasifica 5, 27 y 2) y la suite está en verde (1.154 pruebas, 2 omitidas) ([bitácora de ejecución](../../99_bitacora/epica-08-frontend/bitacora-08-01-ejecucion.md)). **Todavía no se midió nada en el navegador ni se levantó ningún servidor.** ~~**Pendiente (redactada el 2026-12-17 y corregida el mismo día; solo documentos, sin ejecutar).**~~ Las decisiones **D1 a D8 están resueltas** (dichas por el desarrollador el 2026-12-17; ver «Decisiones»). ~~La iteración sigue `Pendiente` hasta que el desarrollador apruebe el inicio. No se midió nada en el navegador, no se sembró ninguna base, no se tocó código, pruebas ni configuración, y no se levantó ningún servidor.~~ (Superado por la pasada 1: inicio aprobado, base sembrada y código nuevo solo en `scripts/diagnostico/` y en las pruebas; sigue sin medirse nada ni levantarse servidor.) Lo que queda abierto no es una decisión sino **cifras que faltan** (`PENDIENTE_DESARROLLADOR`, ver D3) y **comprobaciones previas** que solo se pueden hacer ejecutando (paso 6).
 - **Épica:** 08 · Frontend ([definición](definicion-epica-08.md)). Es la **primera** iteración de la épica y fija la línea base con la que la 08-09 se compara.
 - **Fase del plan:** 5, subfase 5.6 (métricas del navegador; RDA-014, antes parte de la 05-06).
 - **Hallazgos que avanza, sin cerrar:** AUD-04-005 (la parte del navegador de «se demora unos 10 s en cargar»), AUD-01-010 (el compilador de Tailwind en el navegador) y AUD-03-005 (librerías sin `integrity`): esta iteración solo les pone **número de partida**; las cierran la 08-05 y la 08-07.
@@ -343,6 +343,7 @@ Lo que esta medición **no** puede decir, y que se repite en la bitácora y en l
 10. **La API de rendimiento no ve lo que Playwright bloquea, ni una petición que sigue en curso** (solo registra un recurso al terminar), ni el trabajo de Tailwind después de `load` (regenera CSS cuando el DOM cambia, por ejemplo cuando Select2 inserta nodos). Por eso la quietud se exige además con `readyState` y fuentes, y se contrasta con `browser_network_requests` (M8, M9).
 11. **Las filas de «Nuevo pedido» y de Trabajo Semanal dependen de D3:** con pocos clientes el HTML de V4 pesa menos que en producción (E4), y con otras zonas V3 cambia (E9). Las cifras de producción de las zonas son del 2026-12-17 [dicho] y **envejecen**: si al ejecutar son otras, se anota la diferencia, pero **se siembra lo acordado** para que la 08-09 sea comparable.
 12. **Trabajo Semanal muestra hoy todos los pedidos activos** (E9). Si una épica futura lo filtra, la 08-09 no será comparable en V3 y se avisa.
+13. **El detector de quietud solo ve recursos ya terminados** (agregado el 2026-12-17, pasada 1, por indicación del desarrollador). Se apoya en la API de rendimiento (*Resource Timing*), que registra un recurso **cuando termina**: una petición que todavía está en vuelo no figura en `performance.getEntriesByType('resource')`, así que el script de M8 no la ve. Por eso puede dar por quieta una página que aún espera una petición lenta, y esa petición queda fuera de «listo» y del peso. El script de M8 **no se cambia** (decisión del desarrollador); la defensa es la que ya describen M8 y M9: exigir además `readyState` completo y fuentes cargadas, y contrastar el total con `browser_network_requests`. La 08-09 repite el mismo script, así que el sesgo, si existe, es el mismo en las dos mediciones [inferido: no se midió]. Es el mismo hecho que la segunda mitad del límite 10, dicho aquí con su consecuencia para «listo».
 
 ## Alcance
 
@@ -443,7 +444,7 @@ Si más adelante se prefiere la orden de gestión, mover el script es un cambio 
 | Pedidos `TERMINADO` | 20, uno de ellos el de detalle (4 ítems y 2 pagos) | Elegido por el redactor; solo asegura varias páginas en el listado; **no aparece en Trabajo Semanal** |
 | Pedidos sin fecha de entrega | `PENDIENTE_DESARROLLADOR` (**no se siembran hasta que se dé la cifra**) | No aparecen en ninguna zona (E9); solo moverían el porcentaje de presión |
 
-- **Reparto determinista de las zonas (propuesta):** 5 críticos en cinco días distintos (de hoy − 5 a hoy − 1); 27 urgentes repartidos por turno en los ocho días de hoy a hoy + 7 (cuatro días con 4 pedidos y cuatro con 3; así el día peak está definido y los extremos del rango quedan cubiertos); 2 futuros, a hoy + 8 y a hoy + 15. Estados alternados entre `PENDIENTE` y `EN_PROCESO`; ninguno `TERMINADO`.
+- **Reparto determinista de las zonas (propuesta):** 5 críticos en cinco días distintos (de hoy − 5 a hoy − 1); 27 urgentes repartidos por turno en los ocho días de hoy a hoy + 7 (~~cuatro días con 4 pedidos y cuatro con 3~~ **tres días con 4 pedidos y cinco con 3**: 27 = 3 × 4 + 5 × 3; la cuenta anterior sumaba 28 y se corrigió en la pasada 1, el 2026-12-17; los tres primeros días —hoy, hoy + 1 y hoy + 2— empatan en 4 y `dia_peak` desempata por la fecha más cercana, o sea hoy; los extremos del rango quedan cubiertos); 2 futuros, a hoy + 8 y a hoy + 15. Estados alternados entre `PENDIENTE` y `EN_PROCESO`; ninguno `TERMINADO`.
 - **Las zonas se comprueban con el propio selector** (`tablero_semanal(hoy)`): la guardia G2 exige que clasifique exactamente 5, 27 y 2.
 - **`PENDIENTE_DESARROLLADOR`:** cifras **de hoy** de clientes y productos (las de arriba son anteriores) y de pedidos sin fecha. Las tres zonas **sí** constan (5, 27 y 2) y no se inventan otras.
 
@@ -478,7 +479,7 @@ Si más adelante se prefiere la orden de gestión, mover el script es un cambio 
 - **S5 · No se toca nada de lo medido:** ni plantillas ni `index.js`. Si el agente ve algo roto, lo anota como propuesta.
 - **S6 · Una sola versión de la aplicación:** se mide `main` en el commit que haya al iniciar (se anota); si cambia a mitad de la medición, se vuelve a empezar la tanda.
 - **S7 · Las comprobaciones previas mandan:** si el sondeo del paso 6 muestra que el método no sirve (por ejemplo, `browser_close` no vacía la caché, o el hook no deja guardar la salida de `browser_evaluate` en `.playwright-mcp/`), se detiene y se consulta; **no se improvisa otro método**.
-- **S8 · El resumidor es un script del repositorio, no un cálculo suelto.** El desarrollador pidió que las medianas se calculen por código (punto 4 de las correcciones); no dijo dónde vive. Propongo `scripts/diagnostico/resumir_medicion_navegador.py` porque **la 08-09 debe repetir exactamente la misma cuenta**, y un script en la carpeta temporal del agente se pierde. Es código nuevo, de solo lectura y sin dependencias. **Alternativa si no lo quieres en el repositorio:** vive en la carpeta temporal y su texto completo se copia a la bitácora (es repetible, pero más frágil). Se resuelve al aprobar el inicio.
+- **S8 · El resumidor es un script del repositorio, no un cálculo suelto.** El desarrollador pidió que las medianas se calculen por código (punto 4 de las correcciones); no dijo dónde vive. Propongo `scripts/diagnostico/resumir_medicion_navegador.py` porque **la 08-09 debe repetir exactamente la misma cuenta**, y un script en la carpeta temporal del agente se pierde. Es código nuevo, de solo lectura y sin dependencias. **Alternativa si no lo quieres en el repositorio:** vive en la carpeta temporal y su texto completo se copia a la bitácora (es repetible, pero más frágil). Se resuelve al aprobar el inicio. **Resuelto el 2026-12-17 [dicho]:** el resumidor vive en `scripts/diagnostico/resumir_medicion_navegador.py`.
 
 ## Pasos
 
@@ -550,14 +551,14 @@ No se agregan pruebas de comportamiento de la aplicación: la iteración no la c
 
 ## Criterios de aceptación
 
-- [ ] Aprobación de inicio del desarrollador y S8 resuelta; D1 a D8 resueltas (hecho el 2026-12-17) y «Método» sin cambios respecto de lo aprobado.
+- [x] Aprobación de inicio del desarrollador y S8 resuelta; D1 a D8 resueltas (hecho el 2026-12-17) y «Método» sin cambios respecto de lo aprobado (aprobación y S8 dichas el 2026-12-17; el script de M8 y los pasos M1 a M13 no se tocaron en la pasada 1).
 - [ ] La siembra existe y `manzagrafica_e2e` tiene el volumen declarado; **Trabajo Semanal muestra 5 críticos, 27 urgentes y 2 futuros**; el recuento queda en la bitácora; G1 se vio en rojo antes de escribir el script.
 - [ ] El resumidor existe, G3 pasa y las medianas de la bitácora salen de él.
 - [ ] El sondeo del paso 6 hecho (a a j) y sus resultados anotados; si el hook no deja guardar el `filename` o algún host externo no informa tamaño, se consultó o se pidió M13.
 - [ ] Método congelado en la bitácora: script exacto, secuencia, orden de las vistas y hoja de la sesión.
 - [ ] Tablas A a F llenas para las vistas de D2, con mediana y rango, con la columna Q y con las cargas descartadas y los topes contados; ninguna casilla inventada: lo que no se pudo medir dice «no medible» y por qué.
 - [ ] Las seis hipótesis H1 a H6 tienen su veredicto.
-- [ ] Los límites 1 a 12 aparecen en la bitácora de ejecución, con los que hayan cambiado.
+- [ ] Los límites 1 a 13 aparecen en la bitácora de ejecución, con los que hayan cambiado.
 - [ ] El servidor 8001 quedó apagado (`000`), el navegador cerrado y `.playwright-mcp/` sin capturas de pantallas (solo salidas de cifras).
 - [ ] Notas de estado en AUD-04-005, AUD-01-010 y AUD-03-005, **sin cerrar ninguno**; la fila de siembra de la sección 4 marcada resuelta.
 - [ ] Los pasos del contraste de producción entregados.
@@ -614,3 +615,14 @@ No se agregan pruebas de comportamiento de la aplicación: la iteración no la c
 ## Resultado de la ejecución
 
 *(Se escribe al ejecutar. Las tablas A a F de «Método» se llenan aquí con la salida del resumidor y las cifras por carga van a la bitácora de ejecución.)*
+
+### Pasada 1 (2026-12-17): pasos 0 a 5
+
+Detalle en la [bitácora de ejecución](../../99_bitacora/epica-08-frontend/bitacora-08-01-ejecucion.md). **Tablas A a F: vacías, no se midió nada.**
+
+- **Deriva (paso 0):** ninguna; las rutas relevantes no cambiaron desde `5514eb2`.
+- **Entorno (paso 2):** `check` y `makemigrations --check --dry-run` limpios; `manzagrafica_e2e` con las 12 migraciones aplicadas y ninguna pendiente.
+- **Guardias:** G1 y G2 (23 pruebas) y G3 (34), vistas en rojo antes de escribir los scripts y comprobadas con mutaciones. Suite completa: 1.154 pruebas, 2 omitidas.
+- **Siembra (pasos 3 y 4), fecha base 2026-12-17** (tabla E, parcial): 872 clientes, 55 productos, 54 pedidos (5 críticos, 27 urgentes, 2 futuros y 20 terminados), 69 ítems, 33 pagos, 0 sin fecha; el pedido de detalle tiene 4 ítems y 2 pagos. Cifras de clientes y productos **no son de hoy** (D3); sin pedidos sin fecha por falta de cifra.
+- **Resumidor (paso 5):** escrito y probado con archivos de ejemplo; el formato real de los archivos de `browser_evaluate` con `filename` se confirma en el sondeo 6(c).
+- **Corrección a D3:** el reparto de los 27 urgentes es 3 días con 4 y 5 con 3 (no 4 y 4).
