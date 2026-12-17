@@ -99,7 +99,7 @@ Cada archivo se restauró desde una copia tomada antes y se comprobó con `diff`
 
 ## Criterios de aceptación
 
-Ver la iteración, sección «Criterios de aceptación». ~~**Sin marcar** (dependen del desarrollador): `importtime` en el servidor, la revisión del admin, el día 0 y el cierre de la Épica 07.~~ **(2026-12-17) Todos marcados** tras el día 0: `importtime` en el servidor, la revisión de pantallas, el día 0 y el cierre de la Épica 07; con la salvedad de que «sin 400 ni 500» no describe lo que se vio y de que la creación de un pedido por la interfaz sigue sin verse.
+Ver la iteración, sección «Criterios de aceptación». ~~**Sin marcar** (dependen del desarrollador): `importtime` en el servidor, la revisión del admin, el día 0 y el cierre de la Épica 07.~~ **(2026-12-17) Todos marcados** tras el día 0: `importtime` en el servidor, la revisión de pantallas, el día 0 y el cierre de la Épica 07; con la salvedad de que la creación de un pedido por la interfaz sigue sin verse. ~~Otra salvedad: que «sin 400 ni 500» no describe lo que se vio.~~ **(2026-12-17, corrección)** El desarrollador revisó con los ojos la lista de clientes, el enlace antiguo y el admin en producción y dijo que «todo se mostró perfectamente», sin errores HTTP [dicho]; sin detalle punto por punto.
 
 ## Decisiones tomadas
 
@@ -142,14 +142,14 @@ Ver la iteración, sección «Criterios de aceptación». ~~**Sin marcar** (depe
 | `importtime`, mediana de 3, antes → después | `pedidos.views` 29,0 → 31,8 ms (+2,8); `pedidos.forms` 10,8 → 11,2 ms; `pedidos.selectors.clientes` ≈ 1,5 ms. Solo advertencia (S1) |
 | Arranque | Un solo `Starting uWSGI` a las 12:26:39 (Chile); `aplicacion_lista` 0,67 s; `ready_in` 2 s. La `v7.4` marcó 0,68 s: dos muestras en el borde alto del rango (0,28 a 0,69 s), sin causa atribuida |
 | `nivel=ERROR` | Archivo actual 7 y 7; con los rotados 27 (12:53:18); 0 líneas con `pedidos.views.clientes`, `pedidos.selectors.clientes` ni `pedidos.admin` |
-| Lecturas (paso 8) [dicho] | Lista de clientes, enlace `/<n>/`, admin de solo lectura y pantallas de siempre: sin 400 ni 500 |
+| Lecturas (paso 8) [dicho] | Lista de clientes, enlace `/<n>/`, admin de solo lectura y pantallas de siempre: sin 400 ni 500. **(2026-12-17, corrección)** Revisión visual hecha por el desarrollador de la lista de clientes, el enlace antiguo y el admin: «todo se mostró perfectamente»; sin detalle punto por punto |
 | Operación real (paso 10) | No se buscó ni se creó un pedido de prueba |
 
 ### Avisos del día 0
 
 1. **Arranque en el borde alto, dos veces seguidas** (0,68 y 0,67 s). No subió respecto de la `v7.4`. **Corrección a S1:** `pedidos/admin.py` sí se importa dentro de `django.setup()` [inferido: `django.contrib.admin` está en `INSTALLED_APPS`, `settings.py:110`], y la 07-04 le agregó un mixin y cinco clases; su costo no se midió (`arranque-en-frio.md`, 2.8). La fila del registro sigue abierta.
 2. **Ninguna operación real del negocio observada.** El paso 10 recomendaba esperarla; el cierre lo decidió el desarrollador [dicho]. Sin observar: duplicar, convertir una cotización, editar un pedido, editar una cotización, registrar un pago y una cotización con decimales. **Crear y editar un pedido usan `PedidoForm` con `fields`** (cambiado aquí): solo las cubren las pruebas [derivado].
-3. **«Sin 400 ni 500» no describe lo que se vio** (páginas de la lista, tarjetas, botones del admin): ausencia de errores, no confirmación punto por punto del paso 8.
+3. ~~**«Sin 400 ni 500» no describe lo que se vio** (páginas de la lista, tarjetas, botones del admin): ausencia de errores, no confirmación punto por punto del paso 8.~~ **(2026-12-17, corrección) Revisión visual hecha por el desarrollador [dicho], sin detalle punto por punto.** Dijo: «revisé el detalle de la lista de clientes, el enlace antiguo y el admin en producción» y «todo se mostró perfectamente», sin errores HTTP. No dio cifras (número de páginas, tarjetas al paginar, botones del admin) y no se infieren.
 4. **Crear un pedido por la interfaz** no lo vio nadie (ni el agente en local, por `valor_venta`, ni el desarrollador en producción).
 
 ### Cierre de la Épica 07
