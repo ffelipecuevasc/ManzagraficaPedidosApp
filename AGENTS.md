@@ -176,6 +176,7 @@ En Claude Code, el hook `.claude/hooks/bloquear_comandos_fragiles.py` bloquea es
 15. **Pruebas primero en las correcciones.** Cada defecto se corrige escribiendo antes una prueba que falla y que pasa con la corrección. Las pruebas se organizan por dominio en un paquete de pruebas, usan funciones o factorías que construyen datos coherentes y corren contra MySQL.
 16. **Dependencias.** Versiones exactas siempre, en Python y en Node. `requirements.txt` se guarda en UTF-8 sin BOM y con fin de línea LF.
 17. **Interfaz.** Las plantillas extienden `pedidos/base.html` y siguen `DESIGN.md`. No se agregan recursos nuevos desde CDN. Texto y controles cumplen contraste WCAG 2.2 AA y tienen foco visible.
+18. **Idioma del código.** El dominio del negocio se nombra en castellano: modelos, campos, funciones, clases, módulos, constantes, rutas y sus nombres, y pruebas (`registrar_pago`, `saldo_pendiente`, `lista_clientes`). Los comentarios y los docstrings van en castellano. Se usa inglés solo donde lo imponen Django o Python: los nombres que exige el marco (`Meta`, `save`, `clean`, `handle`, `get_queryset`, `has_view_permission`, `urlpatterns`, `setUp`, `__str__`) y los sufijos de convención (`Form`, `Admin`, `Mixin`). La regla rige para el código **nuevo y el que se toca**; no se renombra código existente por este solo motivo, y nunca los modelos ni sus campos (cambiar un nombre de tabla o de columna es una migración de Clase 3, regla 1).
 
 ## 9. Convenciones de la API
 
