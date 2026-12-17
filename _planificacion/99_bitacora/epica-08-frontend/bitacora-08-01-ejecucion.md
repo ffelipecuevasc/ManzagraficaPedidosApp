@@ -245,3 +245,71 @@ Mide **una sola vez**, con la caché desactivada, los tres hosts que no informan
 - Creados por Playwright, fuera de Git: `.playwright-mcp/sondeo-R-1.json` y las instantáneas y registros de consola de la sesión.
 - Modificados: esta bitácora, la iteración (estado y «Resultado de la ejecución») y `registro-pendientes.md` (sección 0, fila de la 08-01, cinco filas abiertas, «Estados anteriores» y «Diciembre 2026»).
 - En la carpeta temporal del agente (fuera del repositorio): el script de solo lectura que cuenta zonas y fecha base. **Sin cambios** en código, pruebas, plantillas, estáticos, `settings.py`, migraciones, dependencias, `AGENTS.md`, `DESIGN.md` ni los README.
+
+---
+
+# Pasada 2B-0 (2026-12-17): corregir el método con lo que mostró el sondeo y adaptar el resumidor
+
+- **Estado final de esta pasada:** **En ejecución.** Método ajustado y resumidor adaptado; **el paso 7 (congelar) espera la aprobación del desarrollador**. **No se midió nada ni se llenó ninguna tabla.**
+- **Agente:** Claude Code (Sonnet 5.5).
+- **Base de las lecturas:** `main`, commit `fd54462` (la pasada 2A), árbol limpio al empezar.
+
+## Decisiones del desarrollador que se aplicaron (2026-12-17)
+
+1. **Formato.** El desarrollador probó que `browser_evaluate` guarda un texto como el JSON de una cadena (doble codificación). **M8 devuelve `JSON.stringify(objeto)`: es el único cambio de M8.** El lector del resumidor ya decodificaba dos veces: **no se cambió**, y G3 agrega casos con el formato exacto (pasaron sin tocar el lector).
+2. **Caché.** Playwright MCP no usa la caché [inferido, no verificado]. Se eliminó fría y tibia: **una sola serie por pantalla (R y V1 a V4) y modo, con 1 carga de calentamiento (n = 0, no cuenta) y 5 medidas, sin cerrar el navegador entre cargas**; sin reconstrucción por URL única; el peso y las peticiones salen de cada carga. Declarado en «Límites» (14): **la caché real la mide el desarrollador con F12**.
+3. **Conteo de peticiones.** Sale de `browser_network_requests` (`static: true`), una vez por pantalla y modo; tiempos y tamaños, de M8.
+4. **El resumidor lo corre el desarrollador** en su consola; el agente no lo ejecuta sobre `.playwright-mcp/` ni cambia el arnés. (Esta pasada no lo ejecutó sobre esa carpeta.)
+5. **Los `page-*.yml` y `console-*.log` no se borran:** los borra el desarrollador al final.
+
+## Lo que se comprobó en el navegador (parte c de la tarea)
+
+Servidor 8001 con `manzagrafica_e2e`, ventana de 1280 × 800, ingreso por `?next=` (sin abrir el panel), fecha base de la siembra igual a hoy en Chile (2026-12-17) y zonas 5, 27 y 2. Servidor apagado y navegador cerrado al terminar.
+
+| Prueba | Resultado |
+| :----- | :-------- |
+| **`browser_network_requests` acepta `filename`** y qué formato guarda | **Sí.** Guarda **texto plano**, una línea por petición: `N. [GET] URL => [estado] motivo` (por ejemplo `6. [GET] https://cdn.tailwindcss.com/?plugins=forms,typography => [302] `). 12 líneas en el acceso, igual a la cuenta de Playwright del sondeo. **Sirve para el resumidor**: se agregó un lector de ese formato (`leer_peticiones`) y no hizo falta el «archivo pequeño» que se propuso como alternativa |
+| **M8 nuevo en el acceso**, guardado con `filename` | El archivo es el JSON de una cadena (empieza con `"{\"agente\":\"Mozilla…` y **termina con `…\"fin\":1083}]}"`**, comprobado con `Read`): **completo, sin cortes**, 7 recursos. `quietud` verdadera en 102,4 ms |
+| **M8 nuevo en «Nuevo pedido»**, guardado con `filename` | Igual: termina en `…\"fin\":553.7}]}"`, completo, 12 recursos; `quietud` verdadera en 101 ms; documento de 117.170 B |
+| **Observación sobre «listo»** | «Listo» supera a «carga» solo en 21 a 62 ms en estas pruebas (acceso: 1083 contra 1021,3; «Nuevo pedido»: 553,7 contra 532,8) porque el favicon llega después de `load`. **La definición de «listo» no cambió** |
+
+Estas cifras son de comprobación del formato, no resultados. Los archivos de sondeo quedan en `.playwright-mcp/` con nombres que el resumidor ignora (`sonda-peticiones.txt`, `sonda-m8json-R.json`, `sonda-m8json-V4.json`; los dos de la prueba de formato del desarrollador, `sonda-formato.json` y `.txt`, y los del sondeo anterior no se tocaron).
+
+## El resumidor, con las pruebas primero
+
+- **G3 reescrita antes que el script:** 53 pruebas; con el script anterior, **40 fallaron (7 fallos y 33 errores)**. Las 13 que pasaron son las que no cambian, **entre ellas las dos del formato exacto de `JSON.stringify`**: el lector no necesitó tocarse.
+- **Cambios del resumidor** (`scripts/diagnostico/resumir_medicion_navegador.py`):
+  - Nombres: `m-<vista>-<modo>-<n>.json` (n = 0 es el calentamiento; sufijo `-rN` para la segunda tanda de una celda) y `p-<vista>-<modo>.txt` para la lista de peticiones. Los nombres con `tibia` o `fria` ya no son cargas.
+  - **Tabla A:** una sola serie por pantalla y modo, con el acceso (R) incluido.
+  - **Tabla B (nueva):** una fila por pantalla y modo, con el peso de **cada carga** (el documento y cada recurso suman, sin deduplicar), el conteo de la lista de Playwright **y el de la API al lado**, externas, hosts externos, y los recursos «sin tamaño» y «a mano».
+  - **Tabla C:** reparto por host (peticiones de la lista; bytes de M8 más lo medido a mano).
+  - **Lo medido a mano completa y agrega:** un recurso de otro dominio que la API vio con los tres tamaños en cero se completa con la tabla E; y lo que **la lista de Playwright ve y la API no registró** (las fuentes de `fonts.gstatic.com` y la segunda petición de Tailwind) se **agrega** si está en la tabla E. Lo que no está medido a mano cuenta como «sin tamaño» y no aporta bytes. Sin lista de Playwright, solo se completa lo que la API vio en cero.
+  - **Avisos nuevos:** pantallas sin lista de peticiones (el conteo cae a la API) y listas ilegibles (solo el nombre).
+  - Se eliminaron `reconstruir_frio`, las sesiones y las series fría y tibia.
+- **Mutaciones:** mediana cambiada por promedio, lista de Playwright ignorada y no agregar lo medido a mano → **10 fallos y 3 errores**; restauradas sin rastro (`grep MUTACION` → 0).
+- **Pruebas:** `python manage.py test pedidos` → `Ran 1173 tests in 1073.244s … OK (skipped=2)` (1.154 anteriores − 34 de la G3 vieja + 53 de la nueva). `makemigrations --check --dry-run` → `No changes detected`; `check` → sin problemas. `git status`: solo los 2 scripts/pruebas modificados y los 3 documentos.
+
+## Decisiones tomadas por el agente (revisables)
+
+- **La tabla E pasa a llevar el estado de cada petición** (302 y 200 de Tailwind). Para el resumidor basta con `host`, `ruta`, `transferido_kb` y `tamano_kb`.
+- **Sin lista de Playwright, el conteo cae a la API y se avisa** (no se inventa). El conteo de la API se imprime siempre al lado.
+- **Letras de las tablas:** A tiempos, B peso y peticiones, C reparto por host, D hoja de la sesión, E recursos a mano (antes A a F). Se actualizaron la iteración y el registro; **las bitácoras anteriores quedan con las letras de entonces** (no se editan).
+- **Costo estimado de la medición:** unas 130 llamadas (10 celdas × (6 cargas × 2 llamadas + 1 lista)), contra las ~180 de antes.
+
+## Pendientes y no verificado
+
+- **Paso 7:** congelar el método cuando el desarrollador lo apruebe (script con `JSON.stringify`, secuencia de M6, hoja de la sesión).
+- **M13:** el desarrollador mide a mano `cdn.tailwindcss.com` (302 y 200), `code.jquery.com` y `fonts.gstatic.com` (pasos en «Pasada 2A»); su tabla se pasa al resumidor con `--a-mano recursos.json`.
+- **El resumidor sobre archivos reales no se probó:** solo con archivos que escribe la prueba, en el formato que se vio. **El desarrollador lo corre sobre `.playwright-mcp/` en su consola** y pega la salida. Si la salida real difiere, se ajusta con una prueba nueva.
+- **No verificado:** que Playwright MCP desactive la caché (inferido); la versión de `@playwright/mcp`; si la lista de peticiones sigue siendo de 12 líneas en las demás pantallas; el criterio de ruido (solo FCP, LCP, carga y «listo») sigue siendo un supuesto del resumidor.
+- **Archivos auxiliares:** las instantáneas y los registros de consola de esta pasada se suman a los anteriores; los borra el desarrollador al final.
+
+## Archivos tocados en esta pasada
+
+| Archivo | Cambio |
+| :------ | :----- |
+| `scripts/diagnostico/resumir_medicion_navegador.py` | Reescrito para una sola serie, peso por carga, conteo desde la lista de Playwright y tabla E |
+| `pedidos/tests/test_script_resumir_medicion.py` | G3 reescrita (53 pruebas), con los casos del formato exacto de Playwright |
+| `_planificacion/10_epicas/epica-08-frontend/iteracion-08-01-medicion-inicial-del-navegador.md` | «Ajustes tras el sondeo», M5 a M13, tablas A a E, pasos, G3, criterios, riesgos, D4, D6 y límites 14 a 16 |
+| `_planificacion/99_bitacora/epica-08-frontend/bitacora-08-01-ejecucion.md` | Esta sección |
+| `_planificacion/00_producto/registro-pendientes.md` | Sección 0, «Última actualización», filas abiertas y «Diciembre 2026» |

@@ -1,6 +1,6 @@
 # Iteración 08-01 · Medición inicial del navegador
 
-- **Estado:** **En ejecución (pasadas 1 y 2A hechas el 2026-12-17: pasos 0 a 6; el método (paso 7) NO está congelado; faltan la medición y el cierre).** El sondeo del paso 6 encontró problemas que decide el desarrollador antes de medir (el archivo de `browser_evaluate` no es JSON, la caché «tibia» no existe, Playwright y la API de rendimiento no cuentan lo mismo y tres hosts no informan tamaño); ver «Resultado de la ejecución, Pasada 2A» y la [bitácora](../../99_bitacora/epica-08-frontend/bitacora-08-01-ejecucion.md). ~~**En ejecución (pasada 1 hecha el 2026-12-17: pasos 0 a 5; faltan el sondeo, la medición y el cierre).**~~ El desarrollador aprobó el inicio y resolvió S8 el 2026-12-17; sin cifras nuevas de D3 se sembró lo acordado. Las guardias G1 a G3 se escribieron primero y se vieron fallar; los dos scripts existen, `manzagrafica_e2e` está sembrada (el selector clasifica 5, 27 y 2) y la suite está en verde (1.154 pruebas, 2 omitidas) ([bitácora de ejecución](../../99_bitacora/epica-08-frontend/bitacora-08-01-ejecucion.md)). **Todavía no se midió nada en el navegador ni se levantó ningún servidor.** ~~**Pendiente (redactada el 2026-12-17 y corregida el mismo día; solo documentos, sin ejecutar).**~~ Las decisiones **D1 a D8 están resueltas** (dichas por el desarrollador el 2026-12-17; ver «Decisiones»). ~~La iteración sigue `Pendiente` hasta que el desarrollador apruebe el inicio. No se midió nada en el navegador, no se sembró ninguna base, no se tocó código, pruebas ni configuración, y no se levantó ningún servidor.~~ (Superado por la pasada 1: inicio aprobado, base sembrada y código nuevo solo en `scripts/diagnostico/` y en las pruebas; sigue sin medirse nada ni levantarse servidor.) Lo que queda abierto no es una decisión sino **cifras que faltan** (`PENDIENTE_DESARROLLADOR`, ver D3) y **comprobaciones previas** que solo se pueden hacer ejecutando (paso 6).
+- **Estado:** **En ejecución (pasadas 1, 2A y 2B-0 hechas el 2026-12-17: pasos 0 a 6 y el método ajustado con los resultados del sondeo; el paso 7 (congelar) espera la aprobación del desarrollador; faltan la medición y el cierre).** En la 2B-0 el desarrollador decidió cinco ajustes (formato con `JSON.stringify`, una sola serie sin caché, conteo desde la lista de Playwright, el resumidor lo corre él y los `page-*.yml` los borra él); ver «Ajustes tras el sondeo». ~~**En ejecución (pasadas 1 y 2A hechas el 2026-12-17: pasos 0 a 6; el método (paso 7) NO está congelado; faltan la medición y el cierre).**~~ El sondeo del paso 6 encontró problemas que decide el desarrollador antes de medir (el archivo de `browser_evaluate` no es JSON, la caché «tibia» no existe, Playwright y la API de rendimiento no cuentan lo mismo y tres hosts no informan tamaño); ver «Resultado de la ejecución, Pasada 2A» y la [bitácora](../../99_bitacora/epica-08-frontend/bitacora-08-01-ejecucion.md). ~~**En ejecución (pasada 1 hecha el 2026-12-17: pasos 0 a 5; faltan el sondeo, la medición y el cierre).**~~ El desarrollador aprobó el inicio y resolvió S8 el 2026-12-17; sin cifras nuevas de D3 se sembró lo acordado. Las guardias G1 a G3 se escribieron primero y se vieron fallar; los dos scripts existen, `manzagrafica_e2e` está sembrada (el selector clasifica 5, 27 y 2) y la suite está en verde (1.154 pruebas, 2 omitidas) ([bitácora de ejecución](../../99_bitacora/epica-08-frontend/bitacora-08-01-ejecucion.md)). **Todavía no se midió nada en el navegador ni se levantó ningún servidor.** ~~**Pendiente (redactada el 2026-12-17 y corregida el mismo día; solo documentos, sin ejecutar).**~~ Las decisiones **D1 a D8 están resueltas** (dichas por el desarrollador el 2026-12-17; ver «Decisiones»). ~~La iteración sigue `Pendiente` hasta que el desarrollador apruebe el inicio. No se midió nada en el navegador, no se sembró ninguna base, no se tocó código, pruebas ni configuración, y no se levantó ningún servidor.~~ (Superado por la pasada 1: inicio aprobado, base sembrada y código nuevo solo en `scripts/diagnostico/` y en las pruebas; sigue sin medirse nada ni levantarse servidor.) Lo que queda abierto no es una decisión sino **cifras que faltan** (`PENDIENTE_DESARROLLADOR`, ver D3) y **comprobaciones previas** que solo se pueden hacer ejecutando (paso 6).
 - **Épica:** 08 · Frontend ([definición](definicion-epica-08.md)). Es la **primera** iteración de la épica y fija la línea base con la que la 08-09 se compara.
 - **Fase del plan:** 5, subfase 5.6 (métricas del navegador; RDA-014, antes parte de la 05-06).
 - **Hallazgos que avanza, sin cerrar:** AUD-04-005 (la parte del navegador de «se demora unos 10 s en cargar»), AUD-01-010 (el compilador de Tailwind en el navegador) y AUD-03-005 (librerías sin `integrity`): esta iteración solo les pone **número de partida**; las cierran la 08-05 y la 08-07.
@@ -20,6 +20,20 @@ La primera versión tenía cuatro errores que el desarrollador pidió corregir. 
 | 2 | «Listo» = 2 s sin peticiones nuevas, pero el script esperaba **2 s fijos** con un `setTimeout` | Un `setTimeout` de 2.000 ms no detecta quietud: espera lo mismo si la página sigue pidiendo archivos o si ya terminó | M8 (el script vigila de verdad la quietud, con un tope de 15 s), D7, M9 (qué se anota si se alcanza el tope) y la tabla A |
 | 3 | «La orden de siembra no está en la sección 4» (E8, aviso 3) | **Sí está**: sección 4, «Propuestas, notas y riesgos registrados», fila «Orden de gestión que siembre la base `manzagrafica_e2e`…» (2026-11-28; «candidata: Épica 14 o la 08-01»). Mi búsqueda falló porque la fila dice «orden de **gestión**» y no «siembra» seguida de «orden» | E8, el aviso 3 (que ahora explica script frente a orden de gestión) y D3 enlazada con esa fila |
 | 4 | Las salidas crudas iban a la bitácora | El esquema de `browser_evaluate` tiene `filename` («Relative file names are resolved against the workspace root»); `AGENTS.md`, sección 5, paso 6, y la RDA-025 limitan lo que escribe Playwright a `.playwright-mcp/` | M8 y M10: cada carga se guarda como un archivo en `.playwright-mcp/`; a la bitácora pasan **cifras**, y las medianas las calcula un script (S8). Que el hook deje guardar el resultado de `browser_evaluate` ahí **no se verificó**: es parte del sondeo del paso 6 |
+
+## Ajustes tras el sondeo (2026-12-17, pasada 2B-0)
+
+El sondeo de la pasada 2A ([bitácora de ejecución](../../99_bitacora/epica-08-frontend/bitacora-08-01-ejecucion.md), «Pasada 2A») mostró que partes del método descansaban en supuestos que Playwright MCP no cumple. El desarrollador decidió los ajustes el 2026-12-17. **El resto de este documento ya está corregido**; lo anterior queda tachado donde convenía conservarlo y marcado «ajustado tras el sondeo». M1 a M5, D1 a D3, D5, D7 y D8 no cambian.
+
+| # | Lo que decía | Lo que mostró el sondeo [verificado en el navegador, 2026-12-17] | Cómo queda |
+| :- | :----------- | :------------------------------------------------------------- | :--------- |
+| 1 | M8 devolvía el objeto y el resumidor leería un archivo JSON | `browser_evaluate` guarda el objeto como **literal de JavaScript**, no como JSON. Una sonda con `JSON.stringify` mostró que un texto se guarda como el **JSON de una cadena** (doble codificación) y el M8 nuevo, corrido en el acceso y en «Nuevo pedido», dejó archivos completos | **M8 devuelve `JSON.stringify(objeto)`: es el único cambio de M8.** El lector del resumidor ya decodificaba dos veces y **no cambió**; G3 agrega casos con el formato exacto |
+| 2 | Caché fría y tibia por separado (D4); 3 sesiones frías y 5 + 1 tibias (D6); peso en frío reconstruido por URL única (M6) | Una segunda navegación **vuelve a descargar todo**: no hay caché [inferido: Playwright MCP la desactiva; no verificado] | **Una sola serie por pantalla y modo** (R y V1 a V4): 1 carga de calentamiento (no cuenta) y 5 medidas, **sin cerrar el navegador entre cargas**. Sin reconstrucción: el peso y las peticiones salen de cada carga. D4, D6, M6 y M7 quedan «ajustadas tras el sondeo». **La caché real la mide el desarrollador con F12** (límite 14) |
+| 3 | El conteo de peticiones era `recursos.length + 1` | Playwright ve 12 peticiones en el acceso y la API de rendimiento 8: faltan 3 fuentes de `fonts.gstatic.com` y la redirección 302 de Tailwind cuenta como una sola | **El conteo sale de `browser_network_requests` con `static: true`, una vez por pantalla y modo**, guardado con `filename` como `p-<vista>-<modo>.txt` (texto plano, una línea por petición: `N. [GET] URL => [estado] motivo`). **Los tiempos y los tamaños siguen saliendo de M8.** El resumidor lee los dos archivos |
+| 4 | El agente corría el resumidor sobre `.playwright-mcp/` | El desarrollador rechazó comandos que leían o listaban esa carpeta | **El desarrollador corre el resumidor en su consola** y pega las tablas; el agente no lo ejecuta sobre `.playwright-mcp/` ni cambia el arnés |
+| 5 | Archivos `m-<vista>-<modo>-<estado>-<n>.json` y tablas A a F | — | `m-<vista>-<modo>-<n>.json` (n = 0 es el calentamiento). Tablas: **A** tiempos, **B** peso y peticiones por pantalla y modo, **C** reparto por host, **D** hoja de la sesión y **E** recursos medidos a mano (antes A a F) |
+
+**Observación del desarrollador, sin cambio de definición:** «listo» coincide casi con «carga» (en el sondeo, entre 20 y 60 ms después) porque el favicon llega después de `load`. **La definición de «listo» no cambia** (D7).
 
 ## Objetivo
 
@@ -48,7 +62,7 @@ Cinco ideas bastan para leer todo lo demás.
    - *Peso transferido* (`transferSize`): los bytes que **viajaron por la red** (ya comprimidos y con las cabeceras). Es lo que cuesta en una conexión lenta.
    - *Peso descomprimido* (`decodedBodySize`): lo que el navegador debe **leer y ejecutar** después de descomprimir. Es lo que cuesta en el procesador. La definición de la épica dice «unos 400 KB de JavaScript» para Tailwind; no aclara si es uno o el otro [inferido: es el descomprimido, porque comprimido pesa bastante menos]. Se miden **los dos** para no discutirlo.
    - *Peticiones*: cuántos archivos pide la página (el HTML, cada hoja de estilos, cada script, cada fuente, cada ícono). Cada petición a un dominio nuevo suma una resolución de nombre y una conexión; por eso cinco dominios externos pesan más que el mismo contenido en uno solo.
-4. **Caché fría y caché tibia.** El navegador guarda los archivos que ya bajó. **Fría:** navegador recién abierto, no guarda nada; es la primera visita del día. **Tibia:** ya visitó la página y reutiliza lo guardado; es lo que vive el equipo el resto de la jornada. Las dos importan, pero **no se pueden mezclar en un promedio** (D4): la fría muestra el costo de los archivos grandes (Tailwind, librerías) y la tibia muestra el costo de la página en sí.
+4. **Caché.** El navegador guarda los archivos que ya bajó. **Fría:** navegador recién abierto, no guarda nada; es la primera visita del día. **Tibia:** ya visitó la página y reutiliza lo guardado; es lo que vive el equipo el resto de la jornada. Las dos importan y no se pueden mezclar en un promedio. ~~Esta medición iba a tomar las dos por separado (D4).~~ **Ajustado tras el sondeo: con Playwright MCP no existe ninguna de las dos**, porque cada carga vuelve a descargar todo. Por eso esta medición es **una sola serie «sin caché»** y no dice nada sobre lo que vive el equipo con la caché tibia. **La caché real la mide el desarrollador con F12** (límite 14).
 5. **Mediana y rango.** Cada medición varía (la red, el procesador, lo que esté haciendo el equipo). Se repite varias veces, se informa la **mediana** (el valor del medio: no se deja arrastrar por una corrida rara, como pasa con el promedio) y el **rango** (mínimo y máximo) para que se vea cuánto ruido hay. Con pocas repeticiones no se calcula el p95: es la misma regla que fijó la 05-06 (D4). **Las medianas no se calculan a ojo ni a mano: las calcula un script** (S8), para que la 08-09 haga exactamente la misma cuenta.
 
 **«Listo para usar»** es el término de AUD-04-005 («tiempo total hasta que la página es usable»). Aquí tiene una definición operativa (D7): el mayor entre el fin del evento `load` y el fin de la última respuesta de cualquier recurso, **una vez que el script detectó de verdad 2 s sin recursos nuevos** (con un tope de 15 s: M8 y M9).
@@ -139,9 +153,19 @@ Conteo de `access.log` del 2026-10-28 al 2026-11-30, **sin estáticos**, 3.518 p
 - **Consecuencia para la medición:** el peso y el tiempo de V3 dependen de cuántos pedidos activos hay **en cada zona**, no de «la semana». Producción hoy [dicho, 2026-12-17]: **5 críticos, 27 urgentes y 2 futuros**. La siembra debe reproducir las tres zonas (D3).
 - **Filtrar Trabajo Semanal** (mostrar solo la semana) **es de una épica futura** [dicho]; **no se hace aquí** y la 08-09 mide la pantalla tal como esté. Si esa épica llegara antes de la 08-09, la medición dejaría de ser comparable y habría que avisarlo.
 
+### E10. Lo que mostró el sondeo de la pasada 2A [verificado en el navegador, 2026-12-17]
+
+- **Sin caché:** una segunda navegación a la misma dirección descarga todo otra vez (el CSS local pesa 9.878 B de red, sus 9.578 B más cabeceras; sin 304; igual en las librerías externas). Tras `browser_close` pasa lo mismo, y la ventana vuelve a 360 × 800 y al esquema claro.
+- **La API de rendimiento no ve todo:** Playwright ve 12 peticiones en el acceso y la API 8; faltan 3 fuentes de `fonts.gstatic.com` y el 302 de Tailwind aparece como una sola entrada.
+- **Hosts que no informan tamaño:** `cdn.tailwindcss.com` (2 peticiones: 302 y 200), `code.jquery.com` (1) y `fonts.gstatic.com` (3 archivos, que la API ni registra). **Sí informan:** `fonts.googleapis.com` y `cdn.jsdelivr.net`.
+- **Formato de las salidas:** `browser_evaluate` con `filename` guarda un texto como el JSON de una cadena; `browser_network_requests` con `filename` guarda texto plano, una línea por petición.
+- **Hooks:** el script de M8 corre sin pedir permiso; el hook del navegador rechaza una función que contenga `http://127.0.0.1` sin el puerto o que use `location`.
+- **Quietud:** el script la da por cumplida en unos 100 ms porque corre varios segundos después de `load`; el tope de 15 s no se ejerció.
+- **Archivos extra:** cada navegación deja un `page-*.yml` y un `console-*.log` en `.playwright-mcp/`; el desarrollador los borra al final.
+
 ## Las vistas a medir
 
-Las **tres vistas más usadas** son las que la 05-00 fijó el 2026-11-30 con el conteo de la sección E7, más «Nuevo pedido» (alcance 10 de la definición). La referencia fría es el acceso (D2, resuelta).
+Las **tres vistas más usadas** son las que la 05-00 fijó el 2026-11-30 con el conteo de la sección E7, más «Nuevo pedido» (alcance 10 de la definición). La referencia es el acceso (D2, resuelta; ~~«referencia fría»~~: tras el sondeo no hay caché fría, es la pantalla sin datos).
 
 | Clave | Vista | Dirección (con `next` al entrar) | Por qué | Lo que influye en su peso |
 | :---- | :---- | :------------------------------- | :------ | :------------------------ |
@@ -149,7 +173,7 @@ Las **tres vistas más usadas** son las que la 05-00 fijó el 2026-11-30 con el 
 | V2 | Listado de pedidos | `/pedidos/lista/` | 893 peticiones | Diez filas por página (paginado de a 10, `views/pedidos.py:227`) |
 | V3 | Trabajo Semanal | `/pedidos/trabajo-semanal/` | 146 peticiones | **Todos** los pedidos no terminados, en tres zonas: 5 críticos, 27 urgentes y 2 futuros en producción [dicho] (E9) |
 | V4 | Nuevo pedido | `/pedidos/nuevo/` | AUD-04-005; sin conteo de uso | Clientes y productos de la base; Select2 y Summernote |
-| R | Acceso (referencia) | `/accounts/login/` | Entrada de todo usuario; da la fría pura | Nada (sin datos) |
+| R | Acceso (referencia) | `/accounts/login/` | Entrada de todo usuario; la referencia sin datos | Nada (sin datos) |
 
 **¿Alcanzan los datos para decir «estas son las tres»?** Parcialmente, y conviene decirlo con claridad [derivado]:
 
@@ -162,7 +186,7 @@ Las **tres vistas más usadas** son las que la 05-00 fijó el 2026-11-30 con el 
 
 ## Método (se repite tal cual en la 08-09)
 
-> Escrito con las decisiones resueltas el 2026-12-17 (D1 a D8). **Lo que cambie entre la 08-01 y la 08-09 se anota; si cambia la herramienta, las cifras no se comparan** (definición, nota del 2026-11-28). Una vez aprobado el inicio y hecho el sondeo del paso 6, el método **se congela** (paso 7).
+> Escrito con las decisiones resueltas el 2026-12-17 (D1 a D8). **Lo que cambie entre la 08-01 y la 08-09 se anota; si cambia la herramienta, las cifras no se comparan** (definición, nota del 2026-11-28). Hecho el sondeo del paso 6 y **ajustado el método con sus resultados (M6 a M10, M12 y M13; ver «Ajustes tras el sondeo»)**, el método **se congela** (paso 7) cuando el desarrollador lo apruebe.
 
 **M1. Herramienta (D1).** Playwright MCP, Edge sin ventana, perfil en memoria. **Solo para los recursos que Playwright no pueda medir** (los de otro dominio que no informen su tamaño, Límite 4), el desarrollador los mide **a mano** con las herramientas del navegador (M13). Se anotan en la hoja de la sesión: versión de `@playwright/mcp` (hoy `0.0.86`, `pruebas.md` 11.2), versión de Edge (`navigator.userAgent`) y la fecha. Edge se actualiza solo: si cambia de versión mayor entre la 08-01 y la 08-09, se anota.
 
@@ -172,16 +196,19 @@ Las **tres vistas más usadas** son las que la 05-00 fijó el 2026-11-30 con el 
 
 **M4. Ancho (D5).** `browser_resize` a **1280 × 800**.
 
-**M5. Modo (D5).** **Claro y oscuro, por separado y sin mezclarlos.** `browser_emulate_media` con `colorScheme` y **volver a cargar la pantalla** antes de medir (`pruebas.md`, 11.8). El FCP del modo claro se lee con la cautela de E3.
+**M5. Modo (D5).** **Claro y oscuro, por separado y sin mezclarlos.** `browser_emulate_media` con `colorScheme` y **volver a cargar la pantalla** antes de medir (`pruebas.md`, 11.8). El FCP del modo claro se lee con la cautela de E3. Tras `browser_close` la ventana vuelve a 360 × 800 y al esquema claro: como M6 pide no cerrar el navegador entre cargas, esto solo importa al abrir la sesión (se repiten `browser_resize` y `browser_emulate_media`).
 
-**M6. Estados de la caché (D4: fría y tibia, por separado).**
+**M6. Una sola serie, sin caché (D4 ajustada tras el sondeo).** ~~Caché fría y tibia por separado, con reconstrucción en frío por URL única.~~ Con Playwright MCP **no hay caché** (E10): cada carga vuelve a descargar todo, así que no existe la diferencia entre fría y tibia. Para cada pantalla (R, V1, V2, V3 y V4) y cada modo:
 
-- **Fría.** Se cierra el navegador (`browser_close`), se vuelve a abrir en la entrada y se mide el **acceso** (R) como primera carga. Después de ingresar, se visita **cada vista una vez**, en el orden fijo V1, V2, V3, V4. El peso y las peticiones de cada vista **en frío** se **reconstruyen**: suma de las URL únicas que la vista pide, con el tamaño que cada una tuvo la primera vez que viajó por la red en esa sesión. Así no importa que el acceso ya haya guardado en la caché lo compartido (Tailwind, fuentes, jQuery, `index.css` e `index.js`): cada archivo se cuenta una vez, como si la vista hubiera sido la primera. Los tiempos de esas visitas se guardan pero **no son fríos** (el acceso ya dejó cosas en caché): solo el acceso tiene tiempos fríos (Límite 6).
-- **Tibia.** En la misma sesión, tras iniciar sesión, se visita la vista **una vez sin contarla** (calentamiento) y luego se miden las repeticiones, cada una con una navegación **normal** (`browser_navigate` a la misma dirección), nunca con recarga forzada.
+1. Se entra por el acceso (`?next=`) con `E2E_USUARIO` y `E2E_CLAVE` **una sola vez por sesión** y **no se cierra el navegador entre cargas**. El acceso (R) se mide **antes** de ingresar.
+2. Se navega a la pantalla (`browser_navigate`, una navegación normal, nunca recarga forzada) y se corre M8 **sin contar**: es la carga de **calentamiento** (n = 0). Sirve para que arranque lo que arranca la primera vez (conexiones, compilación de Tailwind) y se guarda con su archivo, pero no entra a ninguna mediana.
+3. Se miden **5 cargas** (n = 1 a 5), cada una con su propia navegación a la misma dirección, y M8 después de cada una.
+4. **Una sola vez por pantalla y modo**, justo después de la última carga, se llama a `browser_network_requests` con `static: true` y `filename` (`p-<vista>-<modo>.txt`). De esa lista sale el **conteo de peticiones** (M9, M12).
+5. El **peso y las peticiones se toman de cada carga**: no se reconstruye nada por URL única. La caché real no se mide aquí.
 
-**M7. Repeticiones y estadístico (D6).** Tibia: **5 cargas** por vista y por modo (más 1 de calentamiento). Fría: **3 sesiones** por modo. Se informa **mediana y rango (mín–máx)**, calculados por script (M12). **Criterio de ruido:** si en una celda `(máx − mín) / mediana > 0,5`, se repite la celda **una vez**; se informan las dos tandas y no se promedian.
+**M7. Repeticiones y estadístico (D6 ajustada tras el sondeo).** ~~5 cargas tibias (más 1 de calentamiento) y 3 frías.~~ **Por pantalla y modo: 1 carga de calentamiento (no cuenta) y 5 cargas medidas**, sin sesiones frías. Se informa **mediana y rango (mín–máx)**, calculados por script (M12). **Criterio de ruido:** si en una celda `(máx − mín) / mediana > 0,5` en FCP, LCP, carga o «listo» (el resumidor lo avisa), se repite la celda **una vez** (tanda 2, sufijo `-r2` en los nombres); se informan las dos tandas y no se promedian.
 
-**M8. Qué se toma en cada carga (D7) y dónde se guarda.** Un solo `browser_evaluate` de solo lectura, **después** de cargar, con `filename` apuntando a `.playwright-mcp/` (por ejemplo `.playwright-mcp/m-V1-oscuro-tibia-3.json`: vista, modo, estado y número). **Cada carga es un archivo**; la salida cruda **no** pasa por la conversación ni por la bitácora. El script **detecta la quietud de verdad**: vigila cada 100 ms cuántos recursos tiene la página y si el documento y las fuentes ya terminaron; considera «quieta» la página cuando pasan **2.000 ms** sin recursos nuevos, con `readyState` en `complete` y `document.fonts.status` en `loaded`; y **se rinde a los 15.000 ms** (el tope). **Propuesta de script** (se fija al ejecutar y se copia a la bitácora tal cual lo corrió el agente; la 08-09 usa el mismo):
+**M8. Qué se toma en cada carga (D7) y dónde se guarda.** Un solo `browser_evaluate` de solo lectura, **después** de cargar, con `filename` apuntando a `.playwright-mcp/` (por ejemplo `.playwright-mcp/m-V1-oscuro-3.json`: vista, modo y número de carga; `0` es el calentamiento). **Cada carga es un archivo**; la salida cruda **no** pasa por la conversación ni por la bitácora. El script **detecta la quietud de verdad**: vigila cada 100 ms cuántos recursos tiene la página y si el documento y las fuentes ya terminaron; considera «quieta» la página cuando pasan **2.000 ms** sin recursos nuevos, con `readyState` en `complete` y `document.fonts.status` en `loaded`; y **se rinde a los 15.000 ms** (el tope). **Script** (se copia a la bitácora tal cual lo corrió el agente al congelar el método; la 08-09 usa el mismo). **Único cambio tras el sondeo: devuelve `JSON.stringify(objeto)`** (últimas líneas del script), porque así `browser_evaluate` guarda un JSON que el resumidor lee (el objeto sin convertir se guarda como literal de JavaScript, que no es JSON). Probado el 2026-12-17 en el acceso y en «Nuevo pedido»: los dos archivos terminan bien, sin cortes:
 
 ```javascript
 async () => {
@@ -222,7 +249,7 @@ async () => {
   }));
   const carga = r1(nav.loadEventEnd);
   const ultimo = recursos.reduce((m, r) => Math.max(m, r.fin), 0);
-  return {
+  return JSON.stringify({
     agente: navigator.userAgent, ancho: innerWidth,
     esquema: matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro',
     claseDark: document.documentElement.classList.contains('dark'),
@@ -233,7 +260,7 @@ async () => {
     pintura, lcp: medidas.lcp ? r1(medidas.lcp.startTime) : null, cls: Math.round(medidas.cls * 1000) / 1000,
     listo: Math.max(carga, ultimo), ultimoRecurso: recursos.reduce((a, r) => (r.fin >= (a ? a.fin : 0) ? r : a), null),
     recursos,
-  };
+  });
 }
 ```
 
@@ -241,26 +268,30 @@ async () => {
 - **«Listo para usar»:** `listo` = el mayor entre `carga` y el `fin` del último recurso, **solo si `quietud` es `true`**.
 - **Qué se anota si se alcanza el tope** (`quietud: false`, `esperaMs` ≥ 15.000): la carga **no se descarta** (una página que nunca se calma es un hallazgo), pero **no entra en la mediana de «listo»**; se anotan su `ultimoRecurso` (host y ruta de lo que seguía llegando) y `esperaMs`; el valor de `listo` de esa carga se informa solo como «al menos». La celda muestra **«n con quietud / n total»**; si más de una de las cinco cargas de una celda alcanzó el tope, la celda se marca **«no estable»** y se consulta antes de seguir. Los demás tiempos (FCP, LCP, `dcl`, `carga`) **sí** entran en sus medianas.
 - **Límite de la quietud** [inferido]: la API de rendimiento solo registra un recurso **cuando termina**. Una petición que sigue en curso al cumplirse los 2 s no la ve; por eso se exige además `readyState` completo y fuentes cargadas, y se contrasta con `browser_network_requests` (M9). Una petición lanzada por JavaScript mucho después (un `fetch` posterior) queda fuera por definición: «listo» es el de la **carga**, no el de una interacción.
-- **Peso y peticiones:** de `recursos` (más el documento): total de peticiones, peticiones por host, bytes `red`, `comprimido` y `descomprimido` por host y en total.
+- **Peso:** de `recursos` (más el documento) **de cada carga**: bytes `red`, `comprimido` y `descomprimido` por host y en total. **El conteo de peticiones ya no sale de aquí** (ajustado tras el sondeo): la API de rendimiento no registra las fuentes de `fonts.gstatic.com` y cuenta como una sola la redirección de Tailwind; el conteo sale de la lista de Playwright (M6, M9). El de la API se informa al lado, como «Peticiones (API)».
 - **`T_tailwind`** [derivado]: `fin` del recurso de `cdn.tailwindcss.com`; es una **cota inferior** de cuándo pueden existir los estilos, porque el script debe además ejecutarse. Se informa para contrastar con el FCP (si el FCP es menor, la página se pintó sin los estilos de Tailwind; contradice o confirma «aparece sin estilos» de la definición). **En la 08-09 no existirá y se informa «no aplica».**
 - **CLS** (desplazamiento acumulado del diseño): informativo, sin criterio de aceptación.
 
-**M9. Validez de una carga.** Se descarta y se repite si: el documento no responde 200; algún recurso responde ≥ 400 o aparece bloqueado por la lista blanca; una petición externa falla por red (los CDN dependen de internet, ver «Límites»); o el desarrollador toca el equipo durante la medición. **Nunca se descarta una carga solo porque salió lenta ni porque alcanzó el tope de quietud** (M8). Tras la **primera** carga de cada celda se llama a `browser_network_requests` con `static: true` y se compara el total con `recursos.length + 1`; si difieren (por ejemplo, un recurso que Playwright bloqueó y la API de rendimiento no registra), se anota y manda el listado de Playwright. Las descartadas se cuentan y se informan.
+**M9. Validez de una carga.** Se descarta y se repite si: el documento no responde 200; algún recurso responde ≥ 400 o aparece bloqueado por la lista blanca; una petición externa falla por red (los CDN dependen de internet, ver «Límites»); o el desarrollador toca el equipo durante la medición. **Nunca se descarta una carga solo porque salió lenta ni porque alcanzó el tope de quietud** (M8). ~~Tras la primera carga de cada celda se compara `browser_network_requests` con `recursos.length + 1`.~~ **Ajustado tras el sondeo:** esas dos cuentas **no coinciden** (12 contra 8 en el acceso), así que no se usan para validar una carga: **manda la lista de Playwright** (una vez por pantalla y modo, M6) y la de la API se informa al lado. Una lista con una petición que responde ≥ 400 o con un host fuera de la lista blanca descarta la celda. Las descartadas se cuentan y se informan.
 
-**M10. Qué se guarda y dónde.** Las **salidas crudas** son archivos en `.playwright-mcp/` (uno por carga; la carpeta no entra a Git). **A la bitácora pasan cifras, no archivos**: las tablas que imprime el resumidor (M12), con la fila por carga (para poder rehacer cualquier mediana). Sin capturas, sin contenido de pantallas y sin números de pedido: solo hosts y rutas de librerías (`AGENTS.md`, sección 7.4). Como `.playwright-mcp/` no se versiona, **la bitácora es el registro durable**: lo que no esté ahí se pierde al limpiar la carpeta.
+**M10. Qué se guarda y dónde.** Las **salidas crudas** son archivos en `.playwright-mcp/` (uno por carga, `m-<vista>-<modo>-<n>.json`, y uno por pantalla y modo con la lista de peticiones, `p-<vista>-<modo>.txt`; la carpeta no entra a Git). Cada navegación deja además un `page-*.yml` y un `console-*.log`: **no se borran, los borra el desarrollador al final**. **A la bitácora pasan cifras, no archivos**: las tablas que imprime el resumidor (M12), con la fila por carga (para poder rehacer cualquier mediana). Sin capturas, sin contenido de pantallas y sin números de pedido: solo hosts y rutas de librerías (`AGENTS.md`, sección 7.4). Como `.playwright-mcp/` no se versiona, **la bitácora es el registro durable**: lo que no esté ahí se pierde al limpiar la carpeta.
 
 **M11. Hoja de la sesión** (una por tanda, se llena al medir): fecha y hora; commit de `main`; versión de `@playwright/mcp` y de Edge; valor de `navigator.connection` (tipo, `rtt`, `bajada`); **fecha base de la siembra** (debe ser la de la medición) y volumen sembrado por tabla y por zona de Trabajo Semanal; si el `.env` activó `CSP_OBSERVACION` (por defecto sí); y los avisos que hubo.
 
-**M12. Cómo se calculan las medianas.** Un script **de solo lectura** (`scripts/diagnostico/resumir_medicion_navegador.py`, nombre propuesto; S8) lee los archivos de `.playwright-mcp/` de la tanda y **calcula**: mediana y rango por celda, el conteo «n con quietud / n total», el peso y las peticiones por host y en total, y la **reconstrucción en frío** por URL única (M6). Imprime las tablas A a D ya armadas y la fila por carga. Sin dependencias (biblioteca estándar: `json`, `statistics`, `pathlib`). Lo copia el agente a la bitácora. **La 08-09 usa el mismo script, sin cambios**: si hubiera que cambiarlo, se anota y se vuelve a calcular la 08-01 con la versión nueva.
+**M12. Cómo se calculan las medianas.** Un script **de solo lectura** (`scripts/diagnostico/resumir_medicion_navegador.py`; S8) lee los `m-*.json` y los `p-*.txt` de `.playwright-mcp/` de la tanda y **calcula**: mediana y rango por celda, el conteo «n con quietud / n total», y el peso y las peticiones por pantalla, por modo y por host (el peso, de cada carga; las peticiones, de la lista de Playwright, con la de la API al lado). ~~La reconstrucción en frío por URL única.~~ Imprime las tablas A a C ya armadas, las celdas con ruido, las cargas con tope o descartadas, las pantallas sin lista de peticiones y la fila por carga. Sin dependencias (biblioteca estándar). **Lo corre el desarrollador en su consola** (`python scripts/diagnostico/resumir_medicion_navegador.py [--a-mano recursos.json]`) y pega las tablas al agente, que las copia a la bitácora; **el agente no lo ejecuta sobre `.playwright-mcp/`** (decisión del 2026-12-17). **La 08-09 usa el mismo script, sin cambios**: si hubiera que cambiarlo, se anota y se vuelve a calcular la 08-01 con la versión nueva.
 
-**M13. Recursos sin tamaño, a mano (D1).** Si el sondeo (paso 6) o una medición muestran recursos de otro dominio con `red`, `comprimido` y `descomprimido` **en cero**, el desarrollador los mide **una sola vez** con las herramientas del navegador, contra `http://127.0.0.1:8001`: pestaña **Red**, «Desactivar caché» activado, cargar «Nuevo pedido» (carga todas las librerías) con la sesión iniciada, y anotar por cada recurso **sin tamaño** su host, su ruta, **Transferido** y **Tamaño** (descomprimido). Entrega solo esa tabla. Los valores entran a la tabla C marcados «(a mano)» y a la tabla F; **la 08-09 repite este paso para cualquier recurso que siga sin tamaño** (se espera que ninguno, porque todo será del propio dominio).
+**M13. Recursos sin tamaño, a mano (D1).** El sondeo mostró **tres hosts** que no informan tamaño: `cdn.tailwindcss.com` (2 peticiones: la redirección 302 y la 200), `code.jquery.com` (1) y `fonts.gstatic.com` (3 archivos, que además la API de rendimiento no registra). El desarrollador los mide **una sola vez** con las herramientas del navegador, contra `http://127.0.0.1:8001`: pestaña **Red**, «Deshabilitar caché» activado, cargar «Nuevo pedido» (carga todas las librerías) con la sesión iniciada, y anotar por cada petición **sin tamaño** su host, su ruta, su estado, **Transferido** y **Tamaño** (descomprimido). Los pasos exactos están en la bitácora de ejecución. Entrega solo esa tabla, en un archivo `recursos.json` o pegada en el chat (el agente la escribe como `{"host", "ruta", "transferido_kb", "tamano_kb"}`). Los valores **completan los recursos que la API vio en cero y agregan los que la lista de Playwright ve y la API no registró**, siempre que la pantalla haya pedido esa URL; entran a las tablas B y C marcados «a mano» y a la tabla E. **La 08-09 repite este paso para cualquier recurso que siga sin tamaño** (se espera que ninguno, porque todo será del propio dominio).
 
 ### Tablas de resultados (vacías; se llenan en la ejecución con la salida del resumidor y se repiten igual en la 08-09)
 
-**Tabla A · Tiempos, caché tibia, 1280 × 800** (ms; mediana y, entre paréntesis, mín–máx de 5 cargas; «Q» = cargas con quietud / cargas totales)
+*(Letras de las tablas cambiadas tras el sondeo: antes A a F, ahora A a E. Con Playwright MCP no hay caché: una sola serie «sin caché».)*
+
+**Tabla A · Tiempos, sin caché, 1280 × 800** (ms; mediana y, entre paréntesis, mín–máx de 5 cargas; «Q» = cargas con quietud / cargas totales)
 
 | Vista | Modo | TTFB | FCP | LCP | DCL | Carga | Listo | Q | T_tailwind | CLS |
 | :---- | :--- | :--: | :-: | :-: | :-: | :---: | :---: | :-: | :--------: | :-: |
+| R Acceso | claro | | | | | | | | | |
+| R Acceso | oscuro | | | | | | | | | |
 | V1 Detalle de pedido | claro | | | | | | | | | |
 | V1 Detalle de pedido | oscuro | | | | | | | | | |
 | V2 Listado de pedidos | claro | | | | | | | | | |
@@ -270,34 +301,30 @@ async () => {
 | V4 Nuevo pedido | claro | | | | | | | | | |
 | V4 Nuevo pedido | oscuro | | | | | | | | | |
 
-**Tabla B · Tiempos, caché fría, 1280 × 800** (ms; mediana y mín–máx de 3 sesiones). Solo el acceso (R) es frío de verdad; las vistas (†) son la **primera visita tras ingresar**, con lo compartido ya en caché: se informan para comparar con la 08-09, **no** como frías.
+~~**Tabla B · Tiempos, caché fría** y **Tabla C · Peso y peticiones en frío, reconstruidos por vista**~~ (eliminadas tras el sondeo: no hay caché fría ni reconstrucción).
 
-| Vista | Modo | TTFB | FCP | LCP | DCL | Carga | Listo | Q | T_tailwind | CLS |
-| :---- | :--- | :--: | :-: | :-: | :-: | :---: | :---: | :-: | :--------: | :-: |
+**Tabla B · Peso y peticiones por pantalla y modo, sin caché** (mediana de las 5 cargas; el peso sale de cada carga y el conteo, de la lista de Playwright; «Peticiones (API)» es lo que ve la API de rendimiento, al lado para comparar)
+
+| Vista | Modo | Peticiones (lista de Playwright) | Peticiones (API) | Externas | Hosts externos | Transferido (KB) | Comprimido (KB) | Descomprimido (KB) | Recursos sin tamaño (n) | De ellos, medidos a mano |
+| :---- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | R Acceso | claro | | | | | | | | | |
 | R Acceso | oscuro | | | | | | | | | |
-| V1 † | claro · oscuro | | | | | | | | | |
-| V2 † | claro · oscuro | | | | | | | | | |
-| V3 † | claro · oscuro | | | | | | | | | |
-| V4 † | claro · oscuro | | | | | | | | | |
+| V1 Detalle de pedido | claro | | | | | | | | | |
+| V1 Detalle de pedido | oscuro | | | | | | | | | |
+| V2 Listado de pedidos | claro | | | | | | | | | |
+| V2 Listado de pedidos | oscuro | | | | | | | | | |
+| V3 Trabajo Semanal | claro | | | | | | | | | |
+| V3 Trabajo Semanal | oscuro | | | | | | | | | |
+| V4 Nuevo pedido | claro | | | | | | | | | |
+| V4 Nuevo pedido | oscuro | | | | | | | | | |
 
-**Tabla C · Peso y peticiones en frío, reconstruidos por vista** (suma de URL únicas con el tamaño de su primera transferencia; mediana de 3 sesiones)
+**Tabla C · Reparto por host** (una fila por pantalla, modo y host; las peticiones, de la lista de Playwright; los bytes, de M8 más lo medido a mano)
 
-| Vista | Peticiones totales | Externas | Hosts externos | Transferido (KB) | Comprimido (KB) | Descomprimido (KB) | Recursos sin tamaño (n) | De ellos, medidos a mano |
-| :---- | :----------------: | :------: | :------------: | :--------------: | :-------------: | :----------------: | :---------------------: | :----------------------: |
-| R Acceso | | | | | | | | |
-| V1 Detalle de pedido | | | | | | | | |
-| V2 Listado de pedidos | | | | | | | | |
-| V3 Trabajo Semanal | | | | | | | | |
-| V4 Nuevo pedido | | | | | | | | |
+| Vista | Modo | Host | Peticiones | Transferido (KB) | Descomprimido (KB) |
+| :---- | :--- | :--- | :--------: | :--------------: | :----------------: |
+| | | | | | |
 
-**Tabla D · Reparto por host** (una fila por vista y host; la arma el resumidor desde `recursos`)
-
-| Vista | Host | Peticiones | Transferido (KB) | Descomprimido (KB) |
-| :---- | :--- | :--------: | :--------------: | :----------------: |
-| | | | | |
-
-**Tabla E · Hoja de la sesión** (M11)
+**Tabla D · Hoja de la sesión** (M11)
 
 | Dato | Valor |
 | :--- | :---- |
@@ -310,7 +337,7 @@ async () => {
 | Ítems y pagos del pedido de detalle | |
 | Cargas descartadas (n y motivo) · cargas que alcanzaron el tope de quietud (n y qué recurso seguía llegando) | |
 
-**Tabla F · Recursos medidos a mano** (M13; solo los que no informaron tamaño)
+**Tabla E · Recursos medidos a mano** (M13; hasta ahora `cdn.tailwindcss.com` ×2, `code.jquery.com` ×1 y `fonts.gstatic.com` ×3; antes «tabla F»; lleva también el estado de cada petición)
 
 | Host | Ruta | Transferido (KB) | Tamaño (KB) |
 | :--- | :--- | :--------------: | :---------: |
@@ -334,26 +361,29 @@ Lo que esta medición **no** puede decir, y que se repite en la bitácora y en l
 1. **Medir en local no es medir producción.** El servidor de desarrollo no comprime, sirve los estáticos de otra forma, usa HTTP/1.1 sin HTTPS, y corre con una base diminuta frente a una de cientos o miles de filas (E5). Las cifras son **comparables entre sí** (08-01 contra 08-09) y **no** son las que ve el cliente.
 2. **No reproduce el «unos 10 s» de AUD-04-005.** Esa espera se explica en el servidor tras una recarga o una hibernación (arranque en frío de 5,00 a 7,97 s, mediana 5,66 s [consola], `auditoria-tecnica.md`, AUD-05-032) y en la red real del equipo del cliente. Ninguna de las dos aparece aquí. La 08-01 **avanza** AUD-04-005 con la parte del navegador; **no la cierra**. El contraste de D8 ayuda a acercarse, no a cerrarlo.
 3. **Los CDN dependen de internet.** Las cifras de Tailwind, Google Fonts, jsDelivr y jQuery incluyen la red del desarrollador el día de la medición, que cambia entre el 2026-12 y la fecha de la 08-09. Se anota `navigator.connection` y se repite; no hay manera de fijarla. **La 08-09 no tendrá este ruido** (todo sale del propio servidor): una parte de la mejora medida será, precisamente, haber quitado la dependencia de internet. Es un efecto real y también un sesgo a favor de la 08-09 si no se lee con cuidado.
-4. **Los CDN pueden no informar su tamaño.** Para un recurso de otro dominio, el navegador entrega `transferSize`, `encodedBodySize` y `decodedBodySize` en **cero** si el servidor no envía `Timing-Allow-Origin` [inferido de la especificación de *Resource Timing*; **no verificado** para ninguno de los cinco hosts]. Si pasa, los bytes de ese host **no se pueden medir con Playwright**: se miden **a mano** (M13, D1). Sin ese paso, la suma quedaría como «al menos» y sesgaría la comparación contra la 08-09, donde todo es del propio dominio y sí se mide.
+4. **Los CDN pueden no informar su tamaño.** Para un recurso de otro dominio, el navegador entrega `transferSize`, `encodedBodySize` y `decodedBodySize` en **cero** si el servidor no envía `Timing-Allow-Origin` [inferido de la especificación de *Resource Timing*]. **Verificado en el sondeo del 2026-12-17:** `cdn.tailwindcss.com` y `code.jquery.com` entregan los tres tamaños en cero; `fonts.googleapis.com` y `cdn.jsdelivr.net` sí informan; `fonts.gstatic.com` ni siquiera aparece en la API (límite 15). Si pasa, los bytes de ese host **no se pueden medir con Playwright**: se miden **a mano** (M13, D1). Sin ese paso, la suma quedaría como «al menos» y sesgaría la comparación contra la 08-09, donde todo es del propio dominio y sí se mide.
 5. **Sin limitación de red ni de procesador.** Playwright MCP no expone esa herramienta: se mide en un PC con buena conexión. Lo que en un celular o con red lenta tarda varias veces más (descargar y ejecutar 400 KB de JavaScript) **no se ve**. Los cambios en proporción (08-01 contra 08-09) son más confiables que los valores absolutos.
-6. **Caché fría reconstruida, no medida de verdad por vista** (M6): el acceso deja en caché lo compartido. La reconstrucción cuenta bytes y peticiones, **no tiempos** de cada vista en frío; los tiempos fríos solo existen para el acceso.
+6. ~~**Caché fría reconstruida, no medida de verdad por vista** (M6): el acceso deja en caché lo compartido.~~ **Ajustado tras el sondeo:** ya no hay caché fría ni reconstrucción (ver el límite 14); todas las cargas son «sin caché» y el peso y las peticiones salen de cada carga.
 7. **Una sola máquina, un solo navegador, una sola jornada.** Edge sin ventana, 1280 × 800 (D5), un solo equipo. No se sabe desde qué dispositivos entra el equipo del cliente: el `access.log` lo diría (agente de usuario) y **no se midió**. A 360 px no se mide (D5).
 8. **No se mide el panel** (primera pantalla tras ingresar) ni las pantallas de `/base_datos/`.
-9. **Estáticos locales con peticiones condicionales:** `runserver` entrega `Last-Modified` pero no `Cache-Control`; en caché tibia el navegador puede revalidar (304) en vez de reutilizar sin preguntar, y eso cuenta como petición con muy poco peso [inferido]. En producción las cabeceras pueden ser otras.
-10. **La API de rendimiento no ve lo que Playwright bloquea, ni una petición que sigue en curso** (solo registra un recurso al terminar), ni el trabajo de Tailwind después de `load` (regenera CSS cuando el DOM cambia, por ejemplo cuando Select2 inserta nodos). Por eso la quietud se exige además con `readyState` y fuentes, y se contrasta con `browser_network_requests` (M8, M9).
+9. ~~**Estáticos locales con peticiones condicionales:** `runserver` entrega `Last-Modified` pero no `Cache-Control`; en caché tibia el navegador puede revalidar (304).~~ **Ajustado tras el sondeo:** con Playwright MCP no hay 304 ni caché (los estáticos locales se descargan completos en cada carga, E10). En producción las cabeceras pueden ser otras y la caché sí funciona: eso lo mide el desarrollador con F12 (límite 14).
+10. **La API de rendimiento no ve lo que Playwright bloquea, ni una petición que sigue en curso** (solo registra un recurso al terminar), ni el trabajo de Tailwind después de `load` (regenera CSS cuando el DOM cambia, por ejemplo cuando Select2 inserta nodos). Por eso la quietud se exige además con `readyState` y fuentes, y el conteo de peticiones sale de `browser_network_requests` (M6, M9; límite 15).
 11. **Las filas de «Nuevo pedido» y de Trabajo Semanal dependen de D3:** con pocos clientes el HTML de V4 pesa menos que en producción (E4), y con otras zonas V3 cambia (E9). Las cifras de producción de las zonas son del 2026-12-17 [dicho] y **envejecen**: si al ejecutar son otras, se anota la diferencia, pero **se siembra lo acordado** para que la 08-09 sea comparable.
 12. **Trabajo Semanal muestra hoy todos los pedidos activos** (E9). Si una épica futura lo filtra, la 08-09 no será comparable en V3 y se avisa.
-13. **El detector de quietud solo ve recursos ya terminados** (agregado el 2026-12-17, pasada 1, por indicación del desarrollador). Se apoya en la API de rendimiento (*Resource Timing*), que registra un recurso **cuando termina**: una petición que todavía está en vuelo no figura en `performance.getEntriesByType('resource')`, así que el script de M8 no la ve. Por eso puede dar por quieta una página que aún espera una petición lenta, y esa petición queda fuera de «listo» y del peso. El script de M8 **no se cambia** (decisión del desarrollador); la defensa es la que ya describen M8 y M9: exigir además `readyState` completo y fuentes cargadas, y contrastar el total con `browser_network_requests`. La 08-09 repite el mismo script, así que el sesgo, si existe, es el mismo en las dos mediciones [inferido: no se midió]. Es el mismo hecho que la segunda mitad del límite 10, dicho aquí con su consecuencia para «listo».
+13. **El detector de quietud solo ve recursos ya terminados** (agregado el 2026-12-17, pasada 1, por indicación del desarrollador). Se apoya en la API de rendimiento (*Resource Timing*), que registra un recurso **cuando termina**: una petición que todavía está en vuelo no figura en `performance.getEntriesByType('resource')`, así que el script de M8 no la ve. Por eso puede dar por quieta una página que aún espera una petición lenta, y esa petición queda fuera de «listo» y del peso. El script de M8 **no se cambia por esto** (decisión del desarrollador; su único cambio es el `JSON.stringify` del final, ver «Ajustes tras el sondeo»); la defensa es la que describe M8: exigir además `readyState` completo y fuentes cargadas, y tener el conteo de la lista de Playwright al lado. La 08-09 repite el mismo script, así que el sesgo, si existe, es el mismo en las dos mediciones [inferido: no se midió]. Es el mismo hecho que la segunda mitad del límite 10, dicho aquí con su consecuencia para «listo».
+14. **La caché real no se mide aquí** (agregado el 2026-12-17, tras el sondeo, por decisión del desarrollador). Playwright MCP no usa la caché del navegador [inferido: la desactiva; **no verificado**]: cada carga vuelve a descargar todo, así que esta medición es una **sola serie «sin caché»**. No dice cuánto tarda una visita repetida ni cuánto ahorra la caché de Tailwind, de las librerías o de las fuentes: **eso lo mide el desarrollador con F12** (pestaña Red, con y sin «Deshabilitar caché»). Es la parte de la ganancia de la Épica 08 que más se parecería a lo que vive el equipo con la caché tibia, y queda fuera de esta cifra.
+15. **La API de rendimiento no ve todas las peticiones** (agregado el 2026-12-17, tras el sondeo). En el acceso, Playwright ve 12 peticiones y la API 8: faltan las tres fuentes de `fonts.gstatic.com` [causa no verificada] y la redirección 302 de Tailwind cuenta como una sola entrada. Por eso **el conteo de peticiones sale de la lista de Playwright** y los bytes de lo que la API no registra (las fuentes) y de lo que registra en cero (Tailwind, jQuery) salen de la medición a mano (M13). Si esa medición a mano falta, el peso de la tabla B queda como «al menos». La 08-09, con todo propio, no tendrá este hueco; debe usar la misma fuente del conteo.
+16. **Cientos de archivos auxiliares en `.playwright-mcp/`** (agregado el 2026-12-17). Cada navegación deja un `page-*.yml` y un `console-*.log` (texto de la pantalla y mensajes de la consola, con datos inventados); no se pueden apagar sin tocar la configuración de Playwright, que edita el desarrollador, y **los borra él al final**.
 
 ## Alcance
 
 1. **Decisiones D1 a D8** resueltas (hecho el 2026-12-17) y el método (sección anterior) escrito con ellas.
 2. **Siembra reproducible de `manzagrafica_e2e`** (D3): el script, con las tres zonas de Trabajo Semanal, y su guardia.
-3. **Sondeos previos** de herramienta, de archivos de salida y de datos (paso 6): lo que decide si el método sirve.
-4. **Resumidor** (S8): el script que calcula medianas, rangos y reconstrucción en frío.
-5. **Medición** de las vistas de D2 en los estados, anchos y modos de D4 y D5, con las repeticiones de D6.
-6. **Medición a mano** de los recursos que no informen su tamaño (D1, M13), si los hay.
-7. **Tablas A a F llenas** y una lectura honesta de las hipótesis H1 a H6.
+3. **Sondeos previos** de herramienta, de archivos de salida y de datos (paso 6, hecho en la pasada 2A): lo que decide si el método sirve.
+4. **Resumidor** (S8): el script que calcula medianas y rangos de una sola serie, el peso de cada carga y el conteo de peticiones de la lista de Playwright (~~y la reconstrucción en frío~~).
+5. **Medición** de las vistas de D2 en una sola serie «sin caché» por pantalla y modo, al ancho de D5, con las repeticiones de D6 ajustada.
+6. **Medición a mano** de los recursos que no informen su tamaño (D1, M13): `cdn.tailwindcss.com`, `code.jquery.com` y `fonts.gstatic.com`.
+7. **Tablas A a E llenas** (~~A a F~~) y una lectura honesta de las hipótesis H1 a H6.
 8. **Notas de estado** (sin cerrar) en AUD-04-005, AUD-01-010 y AUD-03-005 de `auditoria-tecnica.md`.
 9. **Entrega** de los pasos exactos al desarrollador para el contraste de producción (D8).
 10. **Documentos vivos:** bitácora de ejecución, registro y la sección 11.3 de `pruebas.md`.
@@ -377,7 +407,10 @@ Lo que esta medición **no** puede decir, y que se repite en la bitácora y en l
 | Dar las cifras que faltan (D3) | No | Sí |
 | Docker y MySQL local encendidos, `manzagrafica_e2e` migrada | No | Sí (el agente no ejecuta `docker`, `mysql` ni `mysqldump`) |
 | Escribir y correr el script de siembra en la base `manzagrafica_e2e` | Sí | Revisa el script |
-| Escribir y correr el resumidor (S8) | Sí | Revisa |
+| Escribir el resumidor (S8) | Sí | Revisa |
+| **Correr el resumidor sobre `.playwright-mcp/`** (decisión del 2026-12-17) | **No** (no lo ejecuta ni cambia el arnés) | **Sí**, en su consola; pega las tablas al agente |
+| Borrar los `page-*.yml` y `console-*.log` de `.playwright-mcp/` | **No** | Sí, al final |
+| Medir la **caché real** con F12 (límite 14) | No | Sí |
 | Servidor 8001 y medición con Playwright MCP | Sí, si el MCP está conectado | Si no, se consulta antes de cambiar de herramienta (S7) |
 | Medir **a mano** los recursos sin tamaño (M13) | **No** (usa las herramientas del navegador del desarrollador) | Sí, una vez |
 | Aplicar `migrate` en la base inventada si hiciera falta | **No sin consulta** (`AGENTS.md`, sección 6) | Aprueba o lo hace él |
@@ -450,17 +483,19 @@ Si más adelante se prefiere la orden de gestión, mover el script es un cambio 
 
 **Opciones consideradas:** *A (elegida)*, el script, con los pros y contras de la tabla. *B:* carga manual por la interfaz (no es realista con 872 clientes; subestima «Nuevo pedido»; no es idéntica en la 08-09). *C:* medir el desarrollador en la réplica con las herramientas del navegador (el agente no puede abrirla, RDA-025; la réplica no es producción).
 
-### D4. Estado de la caché · **Resuelta: A (fría y tibia, por separado)**
+### D4. Estado de la caché · **Resuelta: A (fría y tibia, por separado) · ajustada tras el sondeo (2026-12-17): una sola serie «sin caché»**
 
-**Dicho:** caché fría y tibia, por separado. Son dos estados que **no se mezclan** ni se promedian (M6). *Opciones consideradas:* B solo tibia (oculta el mayor costo de Tailwind, que se descarga solo la primera vez); C fría en cada repetición (el acceso ya guardó lo compartido: no es fría por vista).
+**Ajustado tras el sondeo [dicho, 2026-12-17]:** Playwright MCP no usa la caché del navegador [inferido, no verificado]: cada carga vuelve a descargar todo (E10). Por eso **se elimina la distinción fría/tibia**: una sola serie por pantalla y modo, todas «sin caché», sin reconstrucción por URL única (M6). **La caché real la mide el desarrollador con F12** (límite 14). ~~**Dicho:** caché fría y tibia, por separado. Son dos estados que no se mezclan ni se promedian (M6).~~ Lo que sigue es el registro de lo que se decidió antes del sondeo:
+
+**Dicho (antes del sondeo):** caché fría y tibia, por separado. Son dos estados que **no se mezclan** ni se promedian (M6). *Opciones consideradas:* B solo tibia (oculta el mayor costo de Tailwind, que se descarga solo la primera vez); C fría en cada repetición (el acceso ya guardó lo compartido: no es fría por vista).
 
 ### D5. Ancho y modo · **Resuelta: B (1280 × 800, claro y oscuro)**
 
 **Dicho:** 1280 × 800, claro y oscuro. *Opciones consideradas:* A también 360 × 800 (duplica el trabajo y a 360 px el menú lateral no se oculta, defecto registrado el 2026-11-28); C solo oscuro (no mide el modo claro). No se sabe si el equipo usa escritorio o celular: queda como límite 7.
 
-### D6. Repeticiones y estadístico · **Resuelta: A**
+### D6. Repeticiones y estadístico · **Resuelta: A · ajustada tras el sondeo (2026-12-17)**
 
-**Dicho:** 5 cargas tibias (más 1 de calentamiento) y 3 frías; mediana y rango. Con el criterio de ruido de M7 y sin p95 (regla de la 05-06). *Costo estimado* [derivado]: 8 celdas tibias × 6 cargas × 2 llamadas (navegar y medir) ≈ 96; 6 sesiones frías × 5 cargas × 2 llamadas ≈ 60, más el ingreso de cada sesión. Del orden de 180 llamadas. *Opciones consideradas:* B 3 y 3 (medianas frágiles); C 10 y 5 (el doble de llamadas).
+**Ajustado tras el sondeo [dicho]:** por pantalla (R y V1 a V4) y modo, **1 carga de calentamiento (no cuenta) y 5 medidas**, sin sesiones frías y sin cerrar el navegador entre cargas; mediana y rango, criterio de ruido de M7. *Costo estimado* [derivado]: 10 celdas × (6 cargas × 2 llamadas, navegar y medir, más 1 lista de peticiones) = 130 llamadas, más el ingreso. **Dicho (antes del sondeo):** 5 cargas tibias (más 1 de calentamiento) y 3 frías; mediana y rango. Con el criterio de ruido de M7 y sin p95 (regla de la 05-06). *Costo estimado* [derivado]: 8 celdas tibias × 6 cargas × 2 llamadas (navegar y medir) ≈ 96; 6 sesiones frías × 5 cargas × 2 llamadas ≈ 60, más el ingreso de cada sesión. Del orden de 180 llamadas. *Opciones consideradas:* B 3 y 3 (medianas frágiles); C 10 y 5 (el doble de llamadas).
 
 ### D7. Qué es «listo para usar» y qué métricas se toman · **Resuelta: A, con «listo» corregido**
 
@@ -474,7 +509,7 @@ Si más adelante se prefiere la orden de gestión, mover el script es un cambio 
 
 - **S1 · Entorno:** Docker y MySQL local están encendidos, `manzagrafica_e2e` existe y está migrada. Si faltara `migrate`, **se consulta** (regla de `AGENTS.md`, sección 6); el agente no lo aplica por su cuenta.
 - **S2 · Nombres:** `sembrar_base_e2e.py` y `resumir_medicion_navegador.py` (en `scripts/diagnostico/`) y la bitácora `bitacora-08-01-ejecucion.md` son propuestas.
-- **S3 · Dónde van las cifras:** las tablas A a F se llenan en la sección «Resultado de la ejecución» de este archivo y las cifras por carga en la bitácora de ejecución; las salidas crudas viven solo en `.playwright-mcp/` (M10).
+- **S3 · Dónde van las cifras:** las tablas A a E (ajustado tras el sondeo; antes A a F) se llenan en la sección «Resultado de la ejecución» de este archivo y las cifras por carga en la bitácora de ejecución; las salidas crudas viven solo en `.playwright-mcp/` (M10).
 - **S4 · Sin despliegue propio:** la iteración no cambia el comportamiento de la aplicación; los scripts viajan con el siguiente despliegue sin efecto. No hay etiqueta propuesta.
 - **S5 · No se toca nada de lo medido:** ni plantillas ni `index.js`. Si el agente ve algo roto, lo anota como propuesta.
 - **S6 · Una sola versión de la aplicación:** se mide `main` en el commit que haya al iniciar (se anota); si cambia a mitad de la medición, se vuelve a empezar la tanda.
@@ -485,7 +520,7 @@ Si más adelante se prefiere la orden de gestión, mover el script es un cambio 
 
 Cada paso se anota en la bitácora de ejecución. **Qué bloquea qué:** las decisiones están resueltas; lo que falta para empezar es **la aprobación de inicio** y **las cifras de hoy** de D3 (clientes, productos y pedidos sin fecha), que **no bloquean** el script: si no llegan, se siembra lo acordado y se anota. El paso 6 decide si el método sirve.
 
-**Por qué este orden:** (1) se comprueba que nada cambió desde la redacción; (2) se siembran los datos **antes** de medir, porque cambian el resultado (E4, E9); (3) se hace un **sondeo** de lo que no pude verificar (tamaños de otros dominios, caché al cerrar, hook de `browser_evaluate` y de su `filename`, quietud) antes de gastar las ~180 llamadas de la medición; (4) se escribe el resumidor y se prueba con datos de ejemplo **antes** de medir, para que el cálculo no dependa de la medición; (5) se mide primero lo más barato y lo más informativo (la fría del acceso); (6) se llena la tabla con lo que salió, sin interpretar de más; (7) se apaga todo y se escribe.
+**Por qué este orden:** (1) se comprueba que nada cambió desde la redacción; (2) se siembran los datos **antes** de medir, porque cambian el resultado (E4, E9); (3) se hace un **sondeo** de lo que no pude verificar (tamaños de otros dominios, caché al cerrar, hook de `browser_evaluate` y de su `filename`, quietud) antes de gastar las ~180 llamadas de la medición; (4) se escribe el resumidor y se prueba con datos de ejemplo **antes** de medir, para que el cálculo no dependa de la medición; (5) se mide primero lo más barato (el acceso, antes de ingresar); (6) se llena la tabla con lo que salió, sin interpretar de más; (7) se apaga todo y se escribe.
 
 ### Bloque A · Antes de tocar nada
 
@@ -497,11 +532,11 @@ Cada paso se anota en la bitácora de ejecución. **Qué bloquea qué:** las dec
 
 3. **Siembra (D3).** Escribir primero las guardias que fallan (G1 y G2) y luego `scripts/diagnostico/sembrar_base_e2e.py`, con el volumen y el reparto de zonas de D3. Se corre **solo** con `DATABASE_URL= DB_NAME=manzagrafica_e2e`, el mismo día de la medición. No se ejecuta contra la réplica ni contra ninguna otra base.
 4. **Recuento y datos de cada vista.** Anotar clientes, productos, pedidos totales, **críticos, urgentes y futuros según `tablero_semanal`**, terminados, la fecha base y los ítems y pagos del pedido de detalle. Anotar **qué pedido** es el del detalle sin dejar su número en un documento («el pedido sembrado de detalle»).
-5. **Resumidor (S8).** Escribir primero la guardia G3 (mediana, rango, conteo de quietud y reconstrucción en frío sobre archivos de ejemplo escritos por la prueba) y luego `resumir_medicion_navegador.py`. Sin dependencias.
+5. **Resumidor (S8).** Escribir primero la guardia G3 (mediana, rango, conteo de quietud ~~y reconstrucción en frío~~, peso por carga y conteo desde la lista de Playwright, sobre archivos de ejemplo escritos por la prueba) y luego `resumir_medicion_navegador.py`. Sin dependencias. **Adaptado tras el sondeo (pasada 2B-0)** con las pruebas primero, en rojo.
 
 ### Bloque C · Sondeos (no son mediciones)
 
-6. **Sondeo del método.** Levantar el servidor 8001 en segundo plano; entrar por `…/accounts/login/?next=/pedidos/lista/` con `E2E_USUARIO` y `E2E_CLAVE`; y comprobar, sin anotar cifras como resultado:
+6. **Sondeo del método. Hecho en la pasada 2A (2026-12-17):** Sí en (a), (b), (h), (i) y (j); No en (c), (d), (e), (f) y (g), que originaron los ajustes (ver «Ajustes tras el sondeo» y «Resultado de la ejecución»). El texto siguiente es lo que se comprobó. Levantar el servidor 8001 en segundo plano; entrar por `…/accounts/login/?next=/pedidos/lista/` con `E2E_USUARIO` y `E2E_CLAVE`; y comprobar, sin anotar cifras como resultado:
    - (a) `index.css` e `index.js` responden 200 (E5);
    - (b) el script de M8 corre sin pedir permiso y devuelve todos los campos (incluido `responseStatus`, `transferSize`, `navigator.connection` y la pintura): si Edge sin ventana no entrega FCP o LCP, se anota y se consulta;
    - (c) **`filename` en `browser_evaluate`:** guardar el resultado en `.playwright-mcp/` funciona (el hook lo deja pasar), el archivo es **JSON válido** y el resumidor lo lee. Si el hook lo bloquea o el formato no sirve, **se detiene y se consulta** (S7): la alternativa (que el agente reciba el resultado y lo escriba él en `.playwright-mcp/`) pasa las salidas crudas por la conversación y no está aprobada;
@@ -512,20 +547,20 @@ Cada paso se anota en la bitácora de ejecución. **Qué bloquea qué:** las dec
    - (h) el valor del mismo script en modo claro (`esquema`, `claseDark`) tras `browser_emulate_media` y recarga (E3);
    - (i) **la quietud:** en el acceso y en «Nuevo pedido», `quietud` sale `true` y `esperaMs` es un valor razonable (el primer cálculo ya parte de lo que pasó antes de ejecutar el script, así que puede ser menor que 2.000); si sale `false` en una página normal, se consulta antes de seguir (el tope no se debe alcanzar en una carga sana);
    - (j) el resultado de **Trabajo Semanal** muestra las tres zonas con 5, 27 y 2 pedidos (se cuenta en la página con un `browser_evaluate` de solo lectura).
-7. **Congelar el método.** Si el sondeo pasó, copiar a la bitácora el script exacto, la secuencia de pasos de M6 y la hoja de la sesión (M11). **Desde aquí no se cambia nada del método** (S7).
+7. **Congelar el método.** ~~Si el sondeo pasó,~~ **Con el método ya ajustado (pasada 2B-0)** y cuando el desarrollador lo apruebe, copiar a la bitácora el script exacto (con el `JSON.stringify`), la secuencia de pasos de M6 y la hoja de la sesión (M11). **Desde aquí no se cambia nada del método** (S7).
 
 ### Bloque D · Medición
 
-8. **Hoja de la sesión** (tabla E).
-9. **Fría.** Por cada modo (claro y oscuro) y por cada una de las 3 sesiones: `browser_close` → acceso (R) con M8 → ingreso → V1, V2, V3 y V4, una vez cada una y **en ese orden**, con M8. Cada carga es un archivo en `.playwright-mcp/`. Entrada para las tablas B y C.
-10. **Tibia, cada vista y cada modo.** En una sesión ya iniciada: 1 carga de calentamiento y 5 cargas medidas por celda (8 celdas); entre un modo y otro, `browser_emulate_media` y recarga. Si una celda supera el criterio de ruido, se repite una vez (M7). Entrada para la tabla A.
+8. **Hoja de la sesión** (tabla D).
+9. **Una serie por pantalla y modo (M6).** Sembrar de nuevo si cambió el día de Chile. El acceso (R) se mide **antes** de ingresar; después se ingresa una vez y se recorren V1, V2, V3 y V4. Para cada pantalla y cada modo (`browser_emulate_media` y recarga entre un modo y otro): una navegación y M8 de **calentamiento** (n = 0, no cuenta) y **5 navegaciones con M8** (n = 1 a 5), cada carga en un archivo `m-<vista>-<modo>-<n>.json`; sin cerrar el navegador entre cargas. Después de la última carga, **una** llamada a `browser_network_requests` (`static: true`) guardada en `p-<vista>-<modo>.txt`. Entrada para las tablas A, B y C.
+10. **Ruido.** Si el desarrollador, al correr el resumidor, ve una celda con ruido (M7), se repite **una vez** esa celda (tanda 2, sufijo `-r2`) y se informan las dos.
 11. **Cargas descartadas y topes** (M9): contarlas y anotar el motivo y, en los topes, el recurso que seguía llegando.
 12. **Apagar.** Detener el servidor y comprobar que quedó apagado: `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8001/accounts/login/` debe responder `000`. Cerrar el navegador.
-13. **Recursos sin tamaño a mano** (M13), si el paso 6(d) los encontró: el agente entrega al desarrollador los pasos exactos (qué página abrir y qué anotar) y recibe la tabla F.
+13. **Recursos sin tamaño a mano** (M13): el agente ya entregó los pasos exactos (bitácora de ejecución, «Pasada 2A»); el desarrollador mide `cdn.tailwindcss.com`, `code.jquery.com` y `fonts.gstatic.com` y entrega la tabla E, que el agente guarda como `recursos.json` fuera de `.playwright-mcp/` o que el desarrollador pasa directamente al resumidor con `--a-mano`.
 
 ### Bloque E · Cierre
 
-14. **Resumen por código.** Correr el resumidor sobre `.playwright-mcp/` (y la tabla F), y copiar a la bitácora **las tablas A a D y la fila por carga**. Ninguna cifra se calcula a mano.
+14. **Resumen por código.** **El desarrollador corre el resumidor** sobre `.playwright-mcp/` (con `--a-mano` si hay tabla E) y pega la salida; el agente copia a la bitácora **las tablas A a C y la fila por carga**. Ninguna cifra se calcula a mano y el agente no ejecuta el resumidor sobre esa carpeta.
 15. **Lectura de resultados.** Para cada hipótesis H1 a H6: confirmada, contradicha o no concluyente, con la cifra al lado. Sin causas inventadas: lo que solo se pueda inferir, se marca [inferido].
 16. **Notas de estado, sin cerrar:** AUD-04-005 (la parte del navegador tiene línea base; sigue abierta), AUD-01-010 y AUD-03-005 en `auditoria-tecnica.md`. Actualizar `pruebas.md`, 11.3, paso 4 (la orden de siembra deja de estar «sin destino») y mover la fila de la sección 4 del registro a «Resuelto».
 17. **Entrega al desarrollador:** resumen, archivos modificados, los pasos del contraste de producción (D8) y el mensaje de commit sugerido (`AGENTS.md`, sección 10, paso 8). Estado `En revisión`.
@@ -537,15 +572,15 @@ Cada paso se anota en la bitácora de ejecución. **Qué bloquea qué:** las dec
 | :--------------- | :------- |
 | **G1** (nueva, en rojo primero) | El script de siembra **se niega** a correr si `DB_NAME` no es `manzagrafica_e2e`, si el servidor de la base no es local o si falta el nombre. Sale con código distinto de cero **sin tocar ninguna fila** |
 | **G2** | Con la base de pruebas de Django (efímera, MySQL), el script crea el volumen declarado, es repetible (dos corridas dejan los mismos recuentos) y **`tablero_semanal(hoy)` clasifica exactamente 5 críticos, 27 urgentes y 2 futuros**, sin ningún `TERMINADO` en ellos |
-| **G3** | El resumidor, con archivos de ejemplo escritos por la prueba: calcula bien la mediana y el rango (cinco valores, y también con un número par), cuenta «n con quietud / n total», deja fuera del «listo» las cargas con tope y reconstruye el peso en frío contando cada URL una vez |
+| **G3** (ajustada tras el sondeo) | El resumidor, con archivos de ejemplo escritos por la prueba: calcula bien la mediana y el rango (cinco valores, y también con un número par), cuenta «n con quietud / n total», deja fuera del «listo» las cargas con tope, ~~y reconstruye el peso en frío contando cada URL una vez~~ **toma el peso de cada carga (sin deduplicar), el conteo de peticiones de la lista de Playwright (con el de la API al lado), completa y agrega lo medido a mano y lee los archivos en el formato exacto que guarda Playwright (JSON de una cadena y lista de texto plano)**; no hay series fría ni tibia |
 
 No se agregan pruebas de comportamiento de la aplicación: la iteración no la cambia. La suite completa no es criterio (no se toca `pedidos/` salvo las pruebas nuevas), pero se corre antes de entregar (`python manage.py test pedidos`) para comprobar que los scripts nuevos no la rompen.
 
 ## Cómo se demuestra cada cosa
 
 1. **Que el método es repetible:** la hoja de la sesión, el script exacto, el orden y el resumidor quedan en la bitácora; la 08-09 los reutiliza sin cambios. **Prueba de repetibilidad:** la celda más ruidosa se corre dos veces (M7); si el rango es mayor que el 50 % de la mediana, se informa.
-2. **Que la tabla refleja lo medido:** cada cifra de las tablas A a D sale del resumidor sobre los archivos crudos; la bitácora conserva la fila por carga.
-3. **Que los datos son los mismos en la 08-09:** el recuento sembrado (tabla E), por zona y con la fecha base, coincide.
+2. **Que la tabla refleja lo medido:** cada cifra de las tablas A a C sale del resumidor (que corre el desarrollador) sobre los archivos crudos; la bitácora conserva la fila por carga.
+3. **Que los datos son los mismos en la 08-09:** el recuento sembrado (tabla D), por zona y con la fecha base, coincide.
 4. **Que la quietud es real:** el sondeo 6(i) y los topes contados.
 5. **Que no se tocó la aplicación:** `git diff --stat` solo muestra documentos y los scripts nuevos con sus pruebas; `makemigrations --check --dry-run` sin cambios.
 
@@ -553,12 +588,12 @@ No se agregan pruebas de comportamiento de la aplicación: la iteración no la c
 
 - [x] Aprobación de inicio del desarrollador y S8 resuelta; D1 a D8 resueltas (hecho el 2026-12-17) y «Método» sin cambios respecto de lo aprobado (aprobación y S8 dichas el 2026-12-17; el script de M8 y los pasos M1 a M13 no se tocaron en la pasada 1).
 - [ ] La siembra existe y `manzagrafica_e2e` tiene el volumen declarado; **Trabajo Semanal muestra 5 críticos, 27 urgentes y 2 futuros**; el recuento queda en la bitácora; G1 se vio en rojo antes de escribir el script.
-- [ ] El resumidor existe, G3 pasa y las medianas de la bitácora salen de él.
-- [ ] El sondeo del paso 6 hecho (a a j) y sus resultados anotados; si el hook no deja guardar el `filename` o algún host externo no informa tamaño, se consultó o se pidió M13.
-- [ ] Método congelado en la bitácora: script exacto, secuencia, orden de las vistas y hoja de la sesión.
-- [ ] Tablas A a F llenas para las vistas de D2, con mediana y rango, con la columna Q y con las cargas descartadas y los topes contados; ninguna casilla inventada: lo que no se pudo medir dice «no medible» y por qué.
+- [ ] El resumidor existe, G3 pasa y las medianas de la bitácora salen de él (**lo corre el desarrollador** y pega las tablas; el agente no lo ejecuta sobre `.playwright-mcp/`). *Existe y G3 pasa (53 pruebas, adaptado tras el sondeo en la pasada 2B-0); faltan las medianas de la bitácora.*
+- [x] El sondeo del paso 6 hecho (a a j) y sus resultados anotados; el `filename` guarda pero no en JSON y cinco apartados fallaron: se consultó (S7), el desarrollador decidió los ajustes el 2026-12-17 y se pidió M13 (pasada 2A y 2B-0).
+- [ ] Método congelado en la bitácora: script exacto (con `JSON.stringify`), secuencia de M6, orden de las vistas y hoja de la sesión. *Ajustado en la pasada 2B-0; falta la aprobación del desarrollador y la copia a la bitácora.*
+- [ ] Tablas A a E (~~A a F~~) llenas para las vistas de D2, con mediana y rango, con la columna Q y con las cargas descartadas y los topes contados; ninguna casilla inventada: lo que no se pudo medir dice «no medible» y por qué.
 - [ ] Las seis hipótesis H1 a H6 tienen su veredicto.
-- [ ] Los límites 1 a 13 aparecen en la bitácora de ejecución, con los que hayan cambiado.
+- [ ] Los límites 1 a 16 aparecen en la bitácora de ejecución, con los que hayan cambiado.
 - [ ] El servidor 8001 quedó apagado (`000`), el navegador cerrado y `.playwright-mcp/` sin capturas de pantallas (solo salidas de cifras).
 - [ ] Notas de estado en AUD-04-005, AUD-01-010 y AUD-03-005, **sin cerrar ninguno**; la fila de siembra de la sección 4 marcada resuelta.
 - [ ] Los pasos del contraste de producción entregados.
@@ -569,16 +604,18 @@ No se agregan pruebas de comportamiento de la aplicación: la iteración no la c
 
 | Riesgo | Efecto | Mitigación |
 | :----- | :----- | :--------- |
-| **Los CDN no informan su tamaño** (Límite 4) | El peso de la 08-01 queda subestimado y la mejora de la 08-09 parece mayor de lo que fue | Sondeo 6(d); medición a mano de esos recursos (M13, D1); columnas «sin tamaño» y «a mano» en la tabla C |
+| **Los CDN no informan su tamaño** (Límite 4) | El peso de la 08-01 queda subestimado y la mejora de la 08-09 parece mayor de lo que fue | Sondeo 6(d) (hecho: Tailwind, jQuery y las fuentes de `fonts.gstatic.com`); medición a mano de esos recursos (M13, D1); columnas «sin tamaño» y «a mano» en la tabla B |
 | **La red del día** cambia las cifras de los CDN | Una medición mala del «antes» exagera o esconde la mejora | `navigator.connection` en la hoja; 5 repeticiones; criterio de ruido; descarte de cargas con fallos de red; repetir una tanda si cambió la conexión |
 | **Poco volumen en «Nuevo pedido»** | Se subestima la pantalla que más preocupa | D3 con 872 clientes; las cifras de hoy `PENDIENTE_DESARROLLADOR` quedan anotadas |
 | **Las zonas de Trabajo Semanal no son las de producción** o cambian de día | V3 mide otra pantalla | Reparto determinista por fecha relativa; guardia G2 con el selector real; sembrar el mismo día; fecha base en la hoja |
 | **La siembra y la medición cruzan la medianoche de Chile** | Un urgente pasa a crítico y las zonas se corren | Se siembra el mismo día; si se cruza, se vuelve a sembrar y se repite la tanda |
 | **Las cifras de zonas envejecen** (5, 27 y 2 son del 2026-12-17) | La 08-09 compara contra una pantalla que ya no se parece a producción | Se siembra lo acordado en ambas; se anota la diferencia con producción |
 | **Una épica futura filtra Trabajo Semanal** antes de la 08-09 | V3 deja de ser comparable | Aviso en el registro (paso 18); la 08-09 lo declara |
-| **La caché fría no es fría por vista** (Límite 6) | Se creen tiempos fríos que no lo son | Solo el acceso tiene tiempos fríos; las vistas (†), bytes y peticiones reconstruidos; se dice |
-| **`browser_close` no vacía la caché** | La «fría» sería tibia | Sondeo 6(e); si falla, se consulta (S7) |
-| **El hook bloquea el `filename` de `browser_evaluate`** o el archivo no es JSON limpio | No se pueden guardar las salidas crudas fuera de la conversación | Sondeo 6(c); si falla, se detiene y se consulta; **no** se pasan salidas crudas a la bitácora |
+| ~~**La caché fría no es fría por vista** (Límite 6)~~ ~~**`browser_close` no vacía la caché**~~ | ~~Se creen tiempos fríos que no lo son~~ | **Superados por el sondeo:** no hay caché con Playwright MCP; una sola serie «sin caché» |
+| **Se crea que la medición dice algo sobre la caché real** (Límite 14) | Se atribuye a la Épica 08 una ganancia de caché que no se midió | Se dice «sin caché» en cada tabla; la caché real la mide el desarrollador con F12 |
+| **La API de rendimiento no ve todas las peticiones** (Límite 15) | Peticiones y peso quedan subestimados, y distintos en la 08-09 | El conteo sale de la lista de Playwright, con el de la API al lado; lo que la API no ve se mide a mano (M13); la 08-09 usa la misma fuente |
+| ~~**El hook bloquea el `filename` de `browser_evaluate`** o el archivo no es JSON limpio~~ | No se pueden guardar las salidas crudas fuera de la conversación | **Resuelto en el sondeo:** el hook deja pasar, y con `JSON.stringify` en M8 el archivo es el JSON de una cadena que el lector ya decodifica (se comprobó con Read que termina bien, sin cortes) |
+| **El hook rechaza una función de `browser_evaluate`** que contenga `http://127.0.0.1` o use `location` | Se interrumpe la medición | M8 no usa ninguna de las dos cosas; cualquier función de apoyo debe evitarlas |
 | **El hook de `browser_evaluate` pregunta o bloquea el script** | Se interrumpe la medición | Sondeo 6(b) antes de gastar las llamadas; el script es de solo lectura; si el hook lo bloquea, se consulta y se ajusta el script **antes** de congelarlo |
 | **La página nunca alcanza la quietud** (el tope de 15 s) | «Listo» sin valor | La carga no se descarta; se anota el recurso que seguía llegando; la celda se marca «no estable» si pasa más de una vez |
 | **Una petición en curso que la API no ve** | «Listo» demasiado optimista | `readyState`, fuentes cargadas y contraste con `browser_network_requests` (Límite 10) |
@@ -592,7 +629,9 @@ No se agregan pruebas de comportamiento de la aplicación: la iteración no la c
 | **La mantención diaria corre si se abre el panel** | Un respaldo real fuera de lugar | Entrar siempre con `next`; no abrir `/` (E6) |
 | **El agente mide contra la base equivocada** | Datos reales hacia el modelo | `DATABASE_URL=` vacía y `DB_NAME=manzagrafica_e2e` (el hook lo exige); la guardia G1 del script |
 | **Esperar demasiado de la medición** | Se la usa para afirmar algo sobre producción | Límites 1 y 2; el informe final los repite |
-| **Más de 180 llamadas al navegador** | Sesión larga y errores | Un solo `browser_evaluate` por carga con salida a archivo; D6 ya acotada |
+| **Unas 130 llamadas al navegador** (antes ~180) | Sesión larga y errores | Un solo `browser_evaluate` por carga con salida a archivo y una sola lista de peticiones por pantalla y modo; D6 acotada |
+| **Cientos de `page-*.yml` y `console-*.log` en `.playwright-mcp/`** (Límite 16) | Ruido y texto de pantallas en la carpeta | No se borran: los borra el desarrollador al final |
+| **El resumidor no lo corre el agente** | La medición espera al desarrollador para pasar de las cargas a las tablas | Los archivos quedan en `.playwright-mcp/` y el desarrollador pega la salida; la bitácora conserva la fila por carga |
 
 ## Contradicciones y avisos
 
@@ -644,4 +683,6 @@ Detalle y cifras en la [bitácora de ejecución](../../99_bitacora/epica-08-fron
 | 6(i) quietud | **Sí** (con la salvedad de que el tope de 15 s no se ejerció) |
 | 6(j) Trabajo Semanal | **Sí:** 5, 27 y 2 en pantalla |
 
-**Paso 7 (congelar el método): no se hizo.** Por S7 se detiene la iteración hasta que el desarrollador decida: formato del archivo, caché «tibia» (afecta D4, M6 y D6), fuente del conteo de peticiones y permiso para correr el resumidor sobre `.playwright-mcp/`; la medición a mano de M13 la hace el desarrollador (pasos en la bitácora).
+**Pasada 2B-0 (2026-12-17): el método se ajustó con esos resultados** (ver «Ajustes tras el sondeo»): M8 con `JSON.stringify` (probado en el acceso y en «Nuevo pedido»: los archivos terminan bien), una sola serie sin caché, conteo de peticiones desde `browser_network_requests` (guarda texto plano con `filename`), resumidor adaptado con las pruebas primero (G3: 53 pruebas; 40 fallaron antes) y suite de 1.173 pruebas `OK`. **El paso 7 espera la aprobación del desarrollador.** Tablas A a E siguen vacías.
+
+**Paso 7 (congelar el método), pasada 2A: no se hizo.** Por S7 se detiene la iteración hasta que el desarrollador decida: formato del archivo, caché «tibia» (afecta D4, M6 y D6), fuente del conteo de peticiones y permiso para correr el resumidor sobre `.playwright-mcp/`; la medición a mano de M13 la hace el desarrollador (pasos en la bitácora).
