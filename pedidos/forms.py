@@ -99,7 +99,10 @@ class PedidoForm(ErroresAccesiblesMixin, forms.ModelForm):
 
     class Meta:
         model = Pedido
-        exclude = ['fecha_solicitud', 'creado_por', 'estado_pago', 'estado', 'prioridad']
+        # 07-04 (D8): `fields` y no `exclude`: un campo nuevo del modelo no entra al formulario sin una decisión.
+        # Quedan fuera `fecha_solicitud`, `creado_por`, `estado_pago`, `estado` y `prioridad`.
+        fields = ['cliente', 'resumen_pedido', 'detalles_pedido', 'imagen_referencia', 'fecha_entrega',
+                  'valor_venta']
 
         widgets = {
             'cliente': forms.Select(attrs={'class': 'form-select select2'}),
@@ -175,8 +178,9 @@ class PagoForm(ErroresAccesiblesMixin, forms.ModelForm):
 class ConversionCotizacionForm(forms.Form):
     """Datos de la conversión de una cotización en pedido (03-03, AUD-02-005 y AUD-02-027).
 
-    Valida la fecha de entrega y el abono inicial. El estado de la cotización lo comprueba la
-    vista, dentro de la transacción. El método de pago se sigue leyendo de la petición, como antes.
+    Valida la fecha de entrega y el abono inicial. El estado de la cotización lo comprueba el servicio
+    `convertir_cotizacion` (`services/cotizaciones.py`), dentro de la transacción. El método de pago se sigue
+    leyendo de la petición, como antes.
     """
     fecha_entrega = forms.DateField(
         label="Fecha de entrega",

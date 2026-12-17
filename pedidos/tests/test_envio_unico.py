@@ -73,8 +73,8 @@ class EnvioRepetidoTests(EnvioBase):
         segundo = self.client.post('/pedidos/nuevo/', datos)
 
         creado = Pedido.objects.exclude(pk=self.pedido.pk).get()
-        self.assertRedirects(primero, f'/{creado.pk}/', fetch_redirect_response=False)
-        self.assertRedirects(segundo, f'/{creado.pk}/', fetch_redirect_response=False)
+        self.assertRedirects(primero, ayudas.ruta_del_detalle(creado.pk), fetch_redirect_response=False)
+        self.assertRedirects(segundo, ayudas.ruta_del_detalle(creado.pk), fetch_redirect_response=False)
         self.assertEqual(ItemPedido.objects.filter(pedido=creado).count(), 1)
 
     def test_cotizacion_repetida_crea_una_sola(self):

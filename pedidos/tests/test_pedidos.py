@@ -62,7 +62,7 @@ class AyudasTests(FlujoBase):
 
         respuesta = ayudas.cambiar_estado(self.client, pedido, 'EN_PROCESO')
 
-        self.assertRedirects(respuesta, f'/{pedido.pk}/', fetch_redirect_response=False)
+        self.assertRedirects(respuesta, ayudas.ruta_del_detalle(pedido.pk), fetch_redirect_response=False)
         pedido.refresh_from_db()
         self.assertEqual(pedido.estado, 'EN_PROCESO')
 
@@ -105,7 +105,7 @@ class CrearPedidoTests(FlujoBase):
         respuesta = self.ejecutar('post', '/pedidos/nuevo/', self.datos())
 
         pedido = Pedido.objects.get()
-        self.assertRedirects(respuesta, f'/{pedido.pk}/', fetch_redirect_response=False)
+        self.assertRedirects(respuesta, ayudas.ruta_del_detalle(pedido.pk), fetch_redirect_response=False)
         self.assertEqual((pedido.creado_por, pedido.estado, pedido.valor_venta),
                          (self.usuario, 'PENDIENTE', 31_800))
         items = {i.producto_id: i for i in pedido.items.all()}
@@ -265,7 +265,7 @@ class EditarPedidoTests(FlujoBase):
     def test_cambia_campos_y_valor_venta(self):
         respuesta = self.ejecutar('post', f'/pedido/editar/{self.pedido.pk}/', self.datos())
 
-        self.assertRedirects(respuesta, f'/{self.pedido.pk}/', fetch_redirect_response=False)
+        self.assertRedirects(respuesta, ayudas.ruta_del_detalle(self.pedido.pk), fetch_redirect_response=False)
         self.pedido.refresh_from_db()
         self.assertEqual((self.pedido.resumen_pedido, self.pedido.valor_venta),
                          ('Resumen editado', 15_000))
@@ -298,7 +298,7 @@ class CambiarEstadoTests(FlujoBase):
                 with self.subTest(origen=origen, destino=destino):
                     pedido = crear_pedido(estado=origen)
                     respuesta = ayudas.cambiar_estado(self.client, pedido, destino)
-                    self.assertRedirects(respuesta, f'/{pedido.pk}/', fetch_redirect_response=False)
+                    self.assertRedirects(respuesta, ayudas.ruta_del_detalle(pedido.pk), fetch_redirect_response=False)
                     pedido.refresh_from_db()
                     self.assertEqual(pedido.estado, destino)
 
@@ -309,7 +309,7 @@ class CambiarEstadoTests(FlujoBase):
             with self.subTest(estado=estado):
                 with self.captureOnCommitCallbacks(execute=True):
                     respuesta = ayudas.cambiar_estado(self.client, pedido, estado)
-                self.assertRedirects(respuesta, f'/{pedido.pk}/', fetch_redirect_response=False)
+                self.assertRedirects(respuesta, ayudas.ruta_del_detalle(pedido.pk), fetch_redirect_response=False)
                 pedido.refresh_from_db()
                 self.assertEqual(pedido.estado, 'EN_PROCESO')
         self.assertEqual(self.tipos_de_evento(), [])
@@ -355,7 +355,7 @@ class DuplicarPedidoTests(FlujoBase):
     def test_copia_cabecera_y_redirige_al_nuevo(self):
         respuesta, nuevo, _, _ = self.duplicar()
 
-        self.assertRedirects(respuesta, f'/{nuevo.pk}/', fetch_redirect_response=False)
+        self.assertRedirects(respuesta, ayudas.ruta_del_detalle(nuevo.pk), fetch_redirect_response=False)
         self.assertNotEqual(nuevo.pk, self.original.pk)
         copiados = ('cliente_id', 'resumen_pedido', 'detalles_pedido', 'valor_venta')
         for campo in copiados:
@@ -444,14 +444,14 @@ class DetallePedidoTests(FlujoBase):
         pedido = crear_pedido(valor_venta=10_000, items=[{}])
         crear_pago(pedido, monto=4_000)
 
-        respuesta = self.client.get(f'/{pedido.pk}/')
+        respuesta = self.client.get(ayudas.ruta_del_detalle(pedido.pk))
 
         self.assertEqual(respuesta.status_code, 200)
         self.assertEqual(respuesta.context['pedido'], pedido)
         self.assertEqual(self.tipos_de_evento(), [])
 
     def test_detalle_inexistente_responde_404(self):
-        self.assertEqual(self.client.get('/999999/').status_code, 404)
+        self.assertEqual(self.client.get(ayudas.ruta_del_detalle(999999)).status_code, 404)
 
 
 # ---------------------------------------------------------------------------
@@ -493,7 +493,7 @@ class PagosTests(FlujoBase):
         respuesta = self.ejecutar('post', f'/pagos/editar/{pago.pk}/', {
             'pedido': self.pedido.pk, 'monto': 3_000, 'metodo': 'EFECTIVO', 'nota': ''})
 
-        self.assertRedirects(respuesta, f'/{self.pedido.pk}/', fetch_redirect_response=False)
+        self.assertRedirects(respuesta, ayudas.ruta_del_detalle(self.pedido.pk), fetch_redirect_response=False)
         pago.refresh_from_db()
         self.pedido.refresh_from_db()
         self.assertEqual((pago.monto, self.pedido.estado_pago), (3_000, 'PARCIAL'))

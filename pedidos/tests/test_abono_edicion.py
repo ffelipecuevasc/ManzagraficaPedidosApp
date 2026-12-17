@@ -91,7 +91,7 @@ class ValoresInofensivosTests(EdicionBase):
             with self.subTest(abono_inicial=valor):
                 respuesta = self.enviar(abono_inicial=valor, resumen_pedido=f'Guardado {valor!r}')
 
-                self.assertRedirects(respuesta, f'/{self.pedido.pk}/', fetch_redirect_response=False)
+                self.assertRedirects(respuesta, ayudas.ruta_del_detalle(self.pedido.pk), fetch_redirect_response=False)
                 self.pedido.refresh_from_db()
                 self.assertEqual(self.pedido.resumen_pedido, f'Guardado {valor!r}')
                 self.assertEqual(Pago.objects.count(), 1)

@@ -154,6 +154,21 @@ Despliegue de `v7.4-modelos-dominio` (partida `v7.3-cantidades-decimal`), Reload
 - **`aplicacion_lista` 0,68 s y `ready_in` 2 s están en el borde alto del rango de siete arranques anteriores (0,28 a 0,69 s):** el rango no cambia. **Una sola muestra, sin causa atribuida.** Los modelos no la explican por tamaño: el aumento medido es de 2,5 ms y la distancia con los 0,48 s de la `v7.3` es de 0,20 s, unas 80 veces mayor [derivado]. Qué la explica no se sabe; caché fría o hibernación son hipótesis [inferido]. Se vuelve a mirar en el siguiente arranque en frío (fila abierta del registro).
 - **Cuenta para los 100 s diarios de CPU de las consolas:** tres corridas de `importtime` y siete de `import_models`, antes y después. El contador de CPU de la consola **no se informó** este día.
 
+### 2.8 La 07-04 (deuda técnica menor): medido en local; el servidor, el día 0 [local]
+
+La 07-04 agrega **un módulo** (`pedidos/selectors/clientes.py`, la consulta de la lista de clientes) y cambia `urls.py`, `admin.py`, `forms.py` y `views/clientes.py`. **Los modelos no cambian**, así que no se mide `import_models` (S1 de la iteración). Como en la 07-02, vistas y selectores se importan en la primera petición y no deberían mover `aplicacion_lista`. Criterio relativo, sin tope; se avisa y no bloquea.
+
+| Medida (local, 2026-12-17) | Antes (`v7.4`) | Después (`v7.5`) |
+| :------------------------- | :------------- | :--------------- |
+| `importtime`, `pedidos.views` acumulado, 3 corridas | 33,0 · 32,7 · 32,0 ms; mediana **32,7** | 30,8 · 27,2 · 27,6 ms; mediana **27,6** |
+| `importtime`, `pedidos.forms` (control), 3 corridas | 7,8 · 9,8 · 7,9 ms; mediana 7,9 | 7,5 · 7,0 · 7,2 ms; mediana 7,2 |
+| `pedidos.selectors.clientes` | no existe | ≈ 1,2 ms acumulado (incluye la primera importación de `pedidos.selectors`, ≈ 0,6 ms) |
+| Definir un `@dataclass`, un `NamedTuple` y una clase simple (microprueba, mediana de 7 series de 300) | — | 0,46 · 0,16 · 0,006 ms (la de la 07-02 dio 0,42 · 0,12 · 0,006) |
+
+- **El arranque no sube en local:** las medianas de `pedidos.views` y `pedidos.forms` cambian dentro del ruido (la corrida de «antes» tomó la primera, fría). El módulo nuevo cuesta ≈ 0,6 ms propios.
+- **Los tres `@dataclass`** (`ResultadoConversion`, `ResultadoEliminacionPedido` y `TableroSemanal`) suman ≈ 1,4 ms [derivado]; se conservan (P5 A).
+- **En el servidor** se mide el día 0 (`despliegue.md`, 3.24): tres corridas de `importtime` antes y después, `aplicacion_lista` y `ready_in`. Referencia: 0,28 a 0,69 s; la `v7.4` dio **0,68 s** sin causa atribuida. *(Este apartado se completa con las cifras del servidor al hacer el día 0.)*
+
 ## 3. Reparto medido en local (05-01) [local]
 
 Equipo del desarrollador (Windows, Python 3.13.0), 2026-12-01. Cada repetición es un proceso nuevo que importa `PedidosApp/wsgi.py` como lo hace uWSGI y después `PedidosApp.urls` como en la primera petición; 1 calentamiento que no cuenta y 10 repeticiones. **Son cifras de otro equipo:** sirven para el orden de magnitud y para comparar antes y después, no como cifra del servidor. **Aclaración (2026-12-06):** «archivo WSGI completo», en esta sección, es el **`PedidosApp/wsgi.py` del repositorio**, no el archivo WSGI del servidor, que es otro y no importa al primero (lo dijo el desarrollador, que lo vio en producción; ver [archivo-wsgi-servidor.md](archivo-wsgi-servidor.md)). El del servidor agrega un `sys.path.append` y una carga del `.env`: la diferencia es pequeña [inferido, no medido].

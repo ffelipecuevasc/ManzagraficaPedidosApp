@@ -83,7 +83,8 @@ class InventarioRutasTests(TestCase):
     def test_el_inventario_sale_del_resolvedor(self):
         nombres = [nombre for nombre, _ in rutas_de_pedidos()]
 
-        self.assertEqual(len(nombres), 41)  # 06-04, bloque C: + descargar_respaldo_bd
+        # 06-04, bloque C: + descargar_respaldo_bd; 07-04 (P1 A): + detalle_pedido_antiguo (la redirección).
+        self.assertEqual(len(nombres), 42)
         self.assertEqual(len(set(nombres)), len(nombres))
 
     def test_anonimo_es_redirigido_al_acceso_salvo_rutas_publicas(self):
@@ -301,7 +302,7 @@ class PuntosJsonTests(TestCase):
 class PkInexistenteTests(TestCase):
     # Vistas que nunca tuvieron @transaccion_segura: el Http404 de get_object_or_404 llega como 404.
     CON_404 = (
-        f'/{PK_INEXISTENTE}/', f'/cotizaciones/detalle/{PK_INEXISTENTE}/',
+        ayudas.ruta_del_detalle(PK_INEXISTENTE), f'/cotizaciones/detalle/{PK_INEXISTENTE}/',
         f'/productos/{PK_INEXISTENTE}/', f'/pagos/detalle/{PK_INEXISTENTE}/',
         f'/cotizaciones/{PK_INEXISTENTE}/pdf/',
         # Desde la 14-02 (D4) el GET de duplicar muestra la página de la fecha: responde 404 con GET.
@@ -345,7 +346,9 @@ class PkInexistenteTests(TestCase):
                 self.assertEqual(self.client.post(ruta).status_code, 404)
 
     def test_cubre_todas_las_rutas_con_pk(self):
-        con_pk = {ruta for _, ruta in rutas_de_pedidos() if '/1/' in ruta}
+        # La redirección antigua `/<n>/` responde 301, no 404: la prueban `test_rutas.py` y el acceso (07-04).
+        con_pk = {ruta for nombre, ruta in rutas_de_pedidos()
+                  if '/1/' in ruta and nombre != 'detalle_pedido_antiguo'}
         probadas = {r.replace(str(PK_INEXISTENTE), '1')
                     for r in self.CON_404 + self.SOLO_POST_404 + self.DECORADOR_RETIRADO}
 

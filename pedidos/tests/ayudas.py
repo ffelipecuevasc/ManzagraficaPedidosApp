@@ -9,6 +9,8 @@
   Es la única definición: `test_dinero.py` la importa desde aquí (tarea 0 de la 02-04).
 - `cerrar_respuesta`: cierra un `FileResponse` sin romper la transacción de la prueba (02-05).
 - `estado_pago_esperado`: oráculo de `estado_pago` para las regresiones R10 a R12 (02-04).
+- `ruta_del_detalle`: la dirección del detalle de un pedido, por su nombre (07-04, S3): así un cambio de
+  la ruta no obliga a editar las pruebas. El literal `pedidos/<n>/` lo fija solo `test_rutas.py`.
 """
 import json
 import re
@@ -18,6 +20,7 @@ from unittest import mock
 
 from django.core.signals import request_finished
 from django.db import close_old_connections
+from django.urls import reverse
 
 from .factorias import momento_chile
 
@@ -101,6 +104,11 @@ def congelar_hora(momento=MEDIODIA):
     original al cargar la clase): esas fechas se pasan explícitas o se acotan con el reloj.
     """
     return mock.patch('django.utils.timezone.now', return_value=momento)
+
+
+def ruta_del_detalle(pk):
+    """La dirección del detalle del pedido `pk`, resuelta por el nombre de la ruta (07-04, S3)."""
+    return reverse('detalle_pedido', args=[pk])
 
 
 def estado_pago_esperado(pedido):

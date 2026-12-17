@@ -81,7 +81,7 @@ class CopiaTests(ReabrirBase):
         respuesta = self.reabrir(MANANA_CHILE)
 
         nuevo = self.nuevos().get()
-        self.assertRedirects(respuesta, f'/{nuevo.pk}/', fetch_redirect_response=False)
+        self.assertRedirects(respuesta, ayudas.ruta_del_detalle(nuevo.pk), fetch_redirect_response=False)
         self.assertEqual(nuevo.valor_venta, 25_000)
         self.assertEqual(nuevo.fecha_entrega, MANANA_CHILE)
 
@@ -162,7 +162,7 @@ class PaginaTests(ReabrirBase):
                 self.assertEqual(getattr(self.client, metodo)(ruta(999_999)).status_code, 404)
 
     def test_detalle_enlaza_a_la_pagina(self):
-        html = self.client.get(f'/{self.original.pk}/').content.decode()
+        html = self.client.get(ayudas.ruta_del_detalle(self.original.pk)).content.decode()
         self.assertIn(f'href="{ruta(self.original)}"', html)
         self.assertNotIn(f'action="{ruta(self.original)}"', html)
 

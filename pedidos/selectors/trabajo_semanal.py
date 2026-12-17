@@ -3,6 +3,9 @@
 Salieron de la vista `trabajo_semanal` sin cambios en las consultas. Devuelven **querysets sin evaluar**:
 la vista llama `len()` sobre cada uno (una consulta por grupo, que la plantilla reutiliza al recorrerlos),
 como antes; evaluar de más o de menos cambiaría el número de consultas de la pantalla.
+
+`TableroSemanal` es un `@dataclass`: la regla de la 07-02 («`dataclass` solo para un resultado compuesto»)
+cubre un resultado compuesto de un **servicio o de un selector** (07-04, P5 A; RDA-015, punto 5).
 """
 from dataclasses import dataclass
 from datetime import timedelta

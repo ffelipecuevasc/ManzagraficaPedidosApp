@@ -359,15 +359,15 @@ def medir_etapa_fabrica(usuario, producto, n):
     pago_de_n = con_n.pagos.order_by('pk').first()
     try:
         guardar(medir_caso(usuario, 'Detalle de pedido', 'sin pagos ni ítems', 'detalle_0',
-                           f'/{sin_pagos.pk}/', 'pagos e ítems', 0))
+                           f'/pedidos/{sin_pagos.pk}/', 'pagos e ítems', 0))
         guardar(medir_caso(usuario, 'Detalle de pedido', '3 pagos y 3 ítems', 'detalle_3',
-                           f'/{con_tres.pk}/', 'pagos e ítems', 3))
+                           f'/pedidos/{con_tres.pk}/', 'pagos e ítems', 3))
         guardar(medir_caso(usuario, 'Detalle de pedido', 'N pagos y N ítems', 'detalle_n',
-                           f'/{con_n.pk}/', 'pagos e ítems', n))
+                           f'/pedidos/{con_n.pk}/', 'pagos e ítems', n))
         guardar(medir_caso(usuario, 'Detalle de pedido', 'N ítems y 0 pagos', 'detalle_items',
-                           f'/{solo_items.pk}/', 'ítems', n))
+                           f'/pedidos/{solo_items.pk}/', 'ítems', n))
         guardar(medir_caso(usuario, 'Detalle de pedido', 'N pagos y 0 ítems', 'detalle_solo_pagos',
-                           f'/{solo_pagos.pk}/', 'pagos', n))
+                           f'/pedidos/{solo_pagos.pk}/', 'pagos', n))
         guardar(medir_caso(usuario, 'Detalle de pago', 'de un pedido con N pagos', 'pago_detalle',
                            f'/pagos/detalle/{pago_de_n.pk}/', 'pagos del pedido', n))
         guardar(medir_caso(usuario, 'Formulario de pago', 'con pedido (N pagos)', 'pago_con_pedido',
@@ -516,12 +516,12 @@ def medir_replica(usuario, repeticiones):
     ]
     if sin is not None:
         mediciones.append(medir_caso(usuario, 'Detalle de pedido', 'sin pagos', 'detalle_0',
-                                     f'/{sin.pk}/', 'pagos', 0, repeticiones))
+                                     f'/pedidos/{sin.pk}/', 'pagos', 0, repeticiones))
     mediciones.append(medir_caso(usuario, 'Detalle de pedido', 'con más pagos', 'detalle_max',
-                                 f'/{mas.pk}/', 'pagos', mas.n_pagos, repeticiones))
+                                 f'/pedidos/{mas.pk}/', 'pagos', mas.n_pagos, repeticiones))
     items = filas['mas_items']
     mediciones.append(medir_caso(usuario, 'Detalle de pedido', 'con más ítems', 'detalle_max_items',
-                                 f'/{items.pk}/', 'ítems', items.n_items, repeticiones))
+                                 f'/pedidos/{items.pk}/', 'ítems', items.n_items, repeticiones))
     pago = Pago.objects.filter(pedido=mas).order_by('pk').first()
     if pago is not None:
         mediciones.append(medir_caso(usuario, 'Detalle de pago', 'del pedido con más pagos', 'pago_detalle',

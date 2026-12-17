@@ -1,6 +1,7 @@
 """Vistas de clientes, con la creación rápida desde los formularios (07-01)."""
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count, ProtectedError, Q
+from django.core.paginator import Paginator
+from django.db.models import ProtectedError
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -8,6 +9,7 @@ from django.views.decorators.http import require_POST
 from ..eventos import registrar_evento
 from ..forms import ClienteForm
 from ..models import Cliente
+from ..selectors.clientes import clientes_de_la_lista, totales_de_clientes
 
 
 # ==========================================
@@ -15,30 +17,21 @@ from ..models import Cliente
 # ==========================================
 @login_required
 def lista_clientes(request):
-    # Anotar clientes con el total de pedidos
-    clientes = Cliente.objects.annotate(total_pedidos=Count('pedido'))
-
-    # Búsqueda
+    # La consulta (búsqueda, total de pedidos y orden) y los totales viven en el selector (07-04, P3 A).
     busqueda = request.GET.get('busqueda')
-    if busqueda:
-        clientes = clientes.filter(
-            Q(nombre__icontains=busqueda) |
-            Q(email__icontains=busqueda) |
-            Q(telefono__icontains=busqueda)
-        )
+    clientes = clientes_de_la_lista(busqueda)
+    clientes_activos, top_cliente = totales_de_clientes(clientes)
 
-    # Calcular clientes activos (aquellos con más de 0 pedidos)
-    # Nota: Usamos la lista anotada para filtrar en Python o hacemos otra query.
-    # Para eficiencia, podemos contar sobre el QuerySet anotado:
-    clientes_activos = clientes.filter(total_pedidos__gt=0).count()
-
-    # Obtener el cliente top (con más pedidos)
-    top_cliente = clientes.order_by('-total_pedidos').first()
+    # Paginación (D2): de a 10, como las otras listas. Los totales son los de todo el filtro.
+    paginator = Paginator(clientes, 10)
+    page_obj = paginator.get_page(request.GET.get('page'))
 
     context = {
-        'clientes': clientes,
+        'clientes': page_obj,
+        'page_obj': page_obj,
+        'is_paginated': page_obj.has_other_pages(),
+        'total_clientes': paginator.count,
         'clientes_activos': clientes_activos,
-        'clientes_nuevos': 0,  # Placeholder
         'top_cliente': top_cliente,
         'busqueda': busqueda,
     }

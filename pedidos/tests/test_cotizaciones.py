@@ -126,7 +126,7 @@ class ConvertirCotizacionTests(CotizacionBase):
     def test_copia_cabecera_items_y_cierra_la_cotizacion(self):
         respuesta, pedido = self.convertir()
 
-        self.assertRedirects(respuesta, f'/{pedido.pk}/', fetch_redirect_response=False)
+        self.assertRedirects(respuesta, ayudas.ruta_del_detalle(pedido.pk), fetch_redirect_response=False)
         self.assertEqual(
             (pedido.cliente, pedido.resumen_pedido, pedido.detalles_pedido, pedido.fecha_entrega,
              pedido.estado, pedido.creado_por),

@@ -70,7 +70,7 @@ class FechaDeEntregaAlEditarTests(BaseDeFechas):
         pedido = pedido or self.pedido
         enviado = ayudas.valor_que_envia_un_input_date(self.pintado(pedido))
         respuesta = self.ejecutar_post(f'/pedido/editar/{pedido.pk}/', self.datos(enviado))
-        self.assertRedirects(respuesta, f'/{pedido.pk}/', fetch_redirect_response=False)
+        self.assertRedirects(respuesta, ayudas.ruta_del_detalle(pedido.pk), fetch_redirect_response=False)
         pedido.refresh_from_db()
 
     def test_editar_pinta_la_fecha_de_entrega_en_iso(self):

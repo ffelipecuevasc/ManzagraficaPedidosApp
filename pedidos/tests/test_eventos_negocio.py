@@ -228,7 +228,7 @@ class LecturasSinEventosTests(EventosNegocioBase):
         cotizacion = factorias.crear_cotizacion(items=[{}])
         producto = factorias.crear_producto()
         rutas = [
-            '/', '/pedidos/lista/', f'/{pedido.pk}/', '/pedidos/trabajo-semanal/',
+            '/', '/pedidos/lista/', ayudas.ruta_del_detalle(pedido.pk), '/pedidos/trabajo-semanal/',
             '/pedidos/estadisticas/', '/clientes/lista/', '/cotizaciones/lista/',
             f'/cotizaciones/detalle/{cotizacion.pk}/', '/productos/lista/', f'/productos/{producto.pk}/',
             '/pagos/lista/', f'/pagos/detalle/{pago.pk}/', '/pagos/estadisticas/',

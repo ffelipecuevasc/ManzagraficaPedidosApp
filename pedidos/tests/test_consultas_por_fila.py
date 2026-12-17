@@ -17,6 +17,7 @@ from django.db import connection
 from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
 
+from . import ayudas
 from .factorias import crear_pago, crear_pedido, crear_usuario
 
 # Consultas fijas tras la 05-02, medidas en fábrica (bitácora 05-02). Si una cambia, la bitácora
@@ -73,8 +74,8 @@ class DetallePedidoConsultasTests(TestCase):
         self.client.force_login(crear_usuario())
 
     def _consultas(self, pedido):
-        self.client.get(f'/{pedido.pk}/')
-        return contar(self.client, f'/{pedido.pk}/')
+        self.client.get(ayudas.ruta_del_detalle(pedido.pk))
+        return contar(self.client, ayudas.ruta_del_detalle(pedido.pk))
 
     def test_consultas_fijas_sin_pagos(self):
         _, n = self._consultas(crear_pedido(valor_venta=10_000))
@@ -98,7 +99,7 @@ class DetallePedidoConsultasTests(TestCase):
                 pedido = crear_pedido(valor_venta=valor)
                 for monto in montos:
                     crear_pago(pedido, monto=monto)
-                respuesta = self.client.get(f'/{pedido.pk}/')
+                respuesta = self.client.get(ayudas.ruta_del_detalle(pedido.pk))
                 self.assertContains(respuesta, pesos(saldo))
                 self.assertContains(respuesta, pesos(pagado))
 

@@ -75,6 +75,7 @@ SELECTORES_PERMITIDOS_A_SERVICIOS = {'pedidos'}
 DEPENDENCIAS_DE_SELECTORES = {
     'pedidos': set(), 'panel': set(), 'trabajo_semanal': set(), 'respaldos': set(),
     'estadisticas': {'pedidos'},
+    'clientes': set(),   # 07-04 (P3 A): la lista de clientes
 }
 
 ESCRITURAS_DEL_ORM = {'save', 'create', 'delete', 'update', 'bulk_create', 'bulk_update',
@@ -322,6 +323,15 @@ class LecturasTests(SimpleTestCase):
         for texto in ('.aggregate(', '.annotate(', '.filter(', '.order_by(', 'select_related'):
             with self.subTest(texto=texto):
                 self.assertNotIn(texto, fuente)
+
+    def test_lista_clientes_no_arma_su_consulta(self):
+        # 07-04, P3 A: la consulta de la lista de clientes vive en `selectors/clientes.py`.
+        fuente = inspect.getsource(importlib.import_module('pedidos.views.clientes').lista_clientes)
+        for texto in ('.aggregate(', '.annotate(', '.filter(', '.order_by(', 'select_related', 'Count(', 'Q('):
+            with self.subTest(texto=texto):
+                self.assertNotIn(texto, fuente)
+        selector = importlib.import_module('pedidos.selectors.clientes')
+        self.assertEqual(selector.clientes_de_la_lista.__module__, 'pedidos.selectors.clientes')
 
     def test_la_lista_de_respaldos_vive_en_el_selector_y_la_vista_conserva_lo_que_las_pruebas_parchan(self):
         from pedidos.selectors import respaldos as selector

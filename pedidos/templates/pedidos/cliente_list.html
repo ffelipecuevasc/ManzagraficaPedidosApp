@@ -17,7 +17,7 @@
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <div class="bg-white dark:bg-card-dark p-6 border border-slate-200 dark:border-neutral-800 rounded-xl shadow-sm">
             <div class="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">Total Clientes</div>
-            <div class="text-3xl font-bold text-slate-900 dark:text-white">{{ clientes|length }}</div>
+            <div class="text-3xl font-bold text-slate-900 dark:text-white">{{ total_clientes }}</div>
         </div>
 
         <div class="bg-white dark:bg-card-dark p-6 border border-slate-200 dark:border-neutral-800 rounded-xl shadow-sm">
@@ -139,10 +139,28 @@
             </table>
         </div>
 
+        {% if is_paginated %}
+        <div class="p-4 border-t border-slate-200 dark:border-neutral-800 flex items-center justify-between bg-slate-50 dark:bg-card-dark">
+            <span class="text-xs text-slate-600 dark:text-slate-400">
+                Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+                · {{ page_obj.start_index }} a {{ page_obj.end_index }} de {{ page_obj.paginator.count }} clientes
+            </span>
+            <div class="flex gap-2">
+                {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}{% if busqueda %}&amp;busqueda={{ busqueda|urlencode }}{% endif %}" class="px-3 py-1 text-xs border rounded hover:bg-white dark:hover:bg-neutral-800 dark:border-neutral-700 dark:text-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Anterior</a>
+                {% endif %}
+
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if busqueda %}&amp;busqueda={{ busqueda|urlencode }}{% endif %}" class="px-3 py-1 text-xs border rounded hover:bg-white dark:hover:bg-neutral-800 dark:border-neutral-700 dark:text-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Siguiente</a>
+                {% endif %}
+            </div>
+        </div>
+        {% elif total_clientes %}
         <div class="p-4 border-t border-slate-200 dark:border-neutral-800 flex flex-col md:flex-row gap-4 items-center justify-between bg-slate-50 dark:bg-card-dark">
-            <div class="text-sm text-slate-500 dark:text-slate-400">
+            <div class="text-sm text-slate-600 dark:text-slate-400">
                 Mostrando todos los registros
             </div>
-            </div>
+        </div>
+        {% endif %}
     </div>
 {% endblock %}

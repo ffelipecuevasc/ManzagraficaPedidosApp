@@ -1,6 +1,6 @@
 # Iteración 07-04 · Deuda técnica menor
 
-- **Estado:** **Pendiente (redactada el 2026-12-17; solo documentos).** Las decisiones **D1 a D8 están resueltas** (dichas por el desarrollador el 2026-12-17) y las **P1 a P6 están abiertas** (`PENDIENTE_DESARROLLADOR`, ver «Decisiones nuevas»): **P1, P2 y P3 hay que resolverlas antes de ejecutar los pasos 3, 6 y 7**. No se ha ejecutado nada: ni código, ni pruebas, ni migraciones, ni commit, etiqueta o despliegue. Espera la aprobación de inicio del desarrollador.
+- **Estado:** **En revisión (2026-12-17): ejecutada en local, pasos 0 a 18; sin commit, etiqueta ni despliegue.** Faltan el despliegue, el día 0 y el cierre de la Épica 07 (del desarrollador); no está `Terminada`. Resultado en «Resultado de la ejecución», al final. ~~**En curso (2026-12-17): inicio aprobado por el desarrollador, supuestos S1 a S6 aprobados y P1 a P6 resueltas (todas las recomendadas; D7 corregida); ejecución en local, sin commit, etiqueta ni despliegue.**~~ Dos correcciones documentales previas al paso 0: D7 (destinos) y la cifra de clientes (872, no 722). Detalle en «Resultado de la ejecución» (se escribe al cerrar) y en la [bitácora de ejecución](../../99_bitacora/epica-07-arquitectura-codigo/bitacora-07-04-ejecucion.md). ~~**Pendiente (redactada el 2026-12-17; solo documentos).** Las decisiones **D1 a D8 están resueltas** (dichas por el desarrollador el 2026-12-17) y las **P1 a P6 están abiertas** (`PENDIENTE_DESARROLLADOR`, ver «Decisiones nuevas»): **P1, P2 y P3 hay que resolverlas antes de ejecutar los pasos 3, 6 y 7**. No se ha ejecutado nada: ni código, ni pruebas, ni migraciones, ni commit, etiqueta o despliegue. Espera la aprobación de inicio del desarrollador.~~
 - **Épica:** 07 · Arquitectura del código ([definición](definicion-epica-07.md)). **Es la última iteración de la épica:** al terminarla (despliegue y día 0 hechos) la Épica 07 pasa a `Terminada` y el trabajo sigue en la Épica 08 (ver «Cierre de la Épica 07»).
 - **Fase del plan:** 6, subfase 6.6 (RDA-014; antes 06-06)
 - **Hallazgos que cierra:** AUD-01-017 (clientes sin paginación) y AUD-02-012 (admin de los modelos de negocio). **Avanza, sin cerrar:** AUD-01-024 (solo la ruta numérica de la raíz; el resto de la nomenclatura queda como está, D3) y AUD-01-026 (la sincronía de `estado_pago` queda fijada con una prueba; la doble fuente de verdad sigue diferida en la 13-05). **No cierra AUD-02-013** (sale de la 07-04, D7) ni toca AUD-02-004 (ya `Resuelto` en el código por la 03-03; esta iteración solo agrega una prueba).
@@ -13,7 +13,7 @@
 
 ## Objetivo
 
-Cerrar la Épica 07 con la deuda técnica menor que la definición reunió en esta iteración, **en un solo despliegue** (D1): paginar la lista de clientes (hoy trae los 722 de una vez), mover el detalle del pedido de `/<n>/` a `pedidos/<n>/` con una redirección permanente para los enlaces antiguos, fijar con una prueba que `estado_pago` sigue a los pagos, dejar el admin de los modelos de negocio sin atajos y en solo lectura, fijar el criterio de idioma del código y limpiar cuatro asuntos menores (`PedidoForm` con `fields`, un docstring desactualizado, los tres `@dataclass` y una fila de ideas ya resuelta).
+Cerrar la Épica 07 con la deuda técnica menor que la definición reunió en esta iteración, **en un solo despliegue** (D1): paginar la lista de clientes (hoy trae los 872 de una vez), mover el detalle del pedido de `/<n>/` a `pedidos/<n>/` con una redirección permanente para los enlaces antiguos, fijar con una prueba que `estado_pago` sigue a los pagos, dejar el admin de los modelos de negocio sin atajos y en solo lectura, fijar el criterio de idioma del código y limpiar cuatro asuntos menores (`PedidoForm` con `fields`, un docstring desactualizado, los tres `@dataclass` y una fila de ideas ya resuelta).
 
 A diferencia de la 07-01, 07-02 y 07-03, **esta iteración no es una refactorización pura**: tres de sus cambios se ven (la lista de clientes, la dirección del detalle del pedido y el admin). El criterio de «cero cambios» vale solo para lo invisible (D8, D4); para lo visible, el criterio es el comportamiento descrito en cada paso.
 
@@ -32,9 +32,9 @@ A diferencia de la 07-01, 07-02 y 07-03, **esta iteración no es una refactoriza
 ### E1. La lista de clientes no tiene paginación (AUD-01-017) [verificado y medido]
 
 - `lista_clientes` (`pedidos/views/clientes.py:17-45`) anota cada cliente con `Count('pedido')`, aplica la búsqueda (`nombre`, `email` o `teléfono` con `icontains`) y entrega **todos** los clientes a la plantilla. Hace además dos consultas más: los clientes activos (`filter(total_pedidos__gt=0).count()`) y el «principal» (`order_by('-total_pedidos').first()`).
-- **Tamaño real:** 722 clientes al 2026-10-20 [documento: `linea-base-produccion.md`, guion SQL, medición de producción de esa fecha] → **73 páginas de 10** [derivado].
-- **Medida local** (722 clientes y 430 pedidos inventados, cliente de pruebas de Django, mediana de 3 peticiones): **5 consultas** (la sesión, el usuario, la lista, los activos y el principal), **2.080.440 bytes de HTML (≈ 2,08 MB)** y **≈ 146 ms**. Con `?busqueda=a` el resultado es el mismo: 5 consultas y 722 filas, porque la búsqueda inventada coincide con todos [medido].
-- **No hay orden.** `Cliente` no declara `Meta.ordering` (`models/clientes.py`) y la vista no llama a `order_by` salvo para el principal. Las 722 filas llegaron en **id ascendente** en el MySQL local [medido], pero MySQL no lo garantiza con un `GROUP BY` ([inferido]). **Paginar sin orden da páginas inestables** (una fila puede repetirse o faltar entre páginas) y Django lo avisa con `UnorderedObjectListWarning` [derivado de la documentación de Django 6.0; se comprueba en el paso 2]. Hay que fijar un orden: es P2.
+- **Tamaño real:** ~~722 clientes al 2026-10-20 [documento: `linea-base-produccion.md`] → 73 páginas de 10~~ **(corregido el 2026-12-17, al iniciar la ejecución) 872 clientes en producción** [consola, 2026-11-27: `evidencia-14-04.md`, fila «Producción: clientes y cotizaciones» y paso C.11, «872 de 872»; verificado en documentos] → **88 páginas de 10** (872 ÷ 10, hacia arriba) [derivado]. El 722 es de la línea base del 2026-10-20 (`linea-base-produccion.md`) y quedó atrasado: la redacción lo usó sin buscar una cifra más reciente.
+- **Medida local de la redacción, con 722 inventados** (la cifra vieja; la medida con 872 inventados está en «Resultado de la ejecución») (722 clientes y 430 pedidos inventados, cliente de pruebas de Django, mediana de 3 peticiones): **5 consultas** (la sesión, el usuario, la lista, los activos y el principal), **2.080.440 bytes de HTML (≈ 2,08 MB)** y **≈ 146 ms**. Con `?busqueda=a` el resultado es el mismo: 5 consultas y 722 filas, porque la búsqueda inventada coincide con todos [medido].
+- **No hay orden.** `Cliente` no declara `Meta.ordering` (`models/clientes.py`) y la vista no llama a `order_by` salvo para el principal. Las 722 filas de esa medida llegaron en **id ascendente** en el MySQL local [medido], pero MySQL no lo garantiza con un `GROUP BY` ([inferido]). **Paginar sin orden da páginas inestables** (una fila puede repetirse o faltar entre páginas) y Django lo avisa con `UnorderedObjectListWarning` [derivado de la documentación de Django 6.0; se comprueba en el paso 2]. Hay que fijar un orden: es P2.
 - **El `top_cliente` también carece de desempate:** con dos clientes empatados en pedidos, el «principal» queda a elección de MySQL (en la medida local el principal tenía 6 pedidos y era único) [inferido].
 - **Plantilla (`cliente_list.html`, 147 líneas):** la tarjeta de total usa `{{ clientes|length }}` (línea 20), la de activos `{{ clientes_activos }}` (25) y la del principal `top_cliente.nombre` y `top_cliente.total_pedidos` (30-35); las filas arrancan en la 77; el formulario de búsqueda usa `name="busqueda"` (≈ 50). **Con paginación, `clientes|length` pasaría a contar solo la página:** la tarjeta debe leer el total del paginador (D2: los totales cubren todos los clientes filtrados).
 - **`clientes_nuevos: 0  # Placeholder`** (`views/clientes.py:41`) **no se lee en la plantilla ni en ninguna parte** (`git grep`: solo aparece en la vista) [verificado]: es contexto muerto (supuesto S5).
@@ -95,17 +95,17 @@ A diferencia de la 07-01, 07-02 y 07-03, **esta iteración no es una refactoriza
 
 - Sección 12 («Mapa de destinos»), línea 465: `| **07** | **Cantidad con tres decimales redondeada en silencio** | ITM-05 | AUD-02-015, 07-02 |`. **AUD-02-015 ya está resuelta** en la `v7.3-cantidades-decimal` (la línea 47 del mismo documento lo dice). La fila se marca resuelta; **no se amplía ITM-05 ni se toca el cotizador.**
 
-### E9. AUD-02-013 sale de la 07-04, y los documentos dicen otra cosa (D7) [verificado]
+### E9. AUD-02-013 sale de la 07-04, con los destinos que dicen los documentos (D7, corregida el 2026-12-17) [verificado]
 
-D7 dice: `ENTREGADO` fuera del tablero y del panel va a la **Épica 14**; la zona sin fecha y la fecha obligatoria van a la **Épica 10**. Los documentos vigentes dicen:
+~~D7, como se redactó: `ENTREGADO` fuera del tablero y del panel va a la Épica 14; la zona sin fecha y la fecha obligatoria van a la Épica 10.~~ **Corrección del desarrollador (2026-12-17, al aprobar el inicio): AUD-02-013 sale de la 07-04, pero los destinos son los de los documentos vigentes, sin cambiarlos:** `ENTREGADO`, TAB-02 cancelada (**sin destino**); zona sin fecha, **15-06**; fecha obligatoria, **Épica 14**. Esta iteración **no toca** esos destinos. Lo que dicen los documentos:
 
-| Tema | Lo que dice D7 [dicho, 2026-12-17] | Lo que dicen los documentos [verificado] |
-| :--- | :--------------------------------- | :--------------------------------------- |
+| Tema | Lo que dijo la redacción de D7 [superado] | Destino vigente [verificado en documentos] |
+| :--- | :---------------------------------------- | :----------------------------------------- |
 | `ENTREGADO` fuera del tablero y del panel | Épica 14 | **TAB-02 está cancelada desde el 2026-12-07**: el dueño usa «Terminado» como entregado y `ENTREGADO` no se usa; «no se hace la iteración "sacar ENTREGADO del tablero"» (`logica-de-negocio.md`, TAB-02; registro, sección 2) |
 | Zona sin fecha («Por Agendar») | Épica 10 | **Épica 15, iteración 15-06** desde el 2026-12-15 (RDA-032): TAB-03, `iteracion-15-06-zona-por-agendar.md` y `auditoria-tecnica.md` («AUD-02-013, la parte de los pedidos sin fecha: 15-06») |
 | Fecha de entrega obligatoria | Épica 10 | Fila de la **Épica 14** en el mapa de destinos (PED-02 y COT-05: «obligatoria, vacía y desde mañana al crear y convertir») |
 
-**Esta redacción registra D7 tal como se dijo** y no reescribe los documentos de destino (no son archivos de esta tarea). La reconciliación es **P6**.
+No hay nada que reconciliar: **P6 se resolvió** corrigiendo D7 (ver «Decisiones nuevas»). La nota fechada de la definición, el registro y esta iteración dicen ahora lo mismo que los documentos de destino.
 
 ### E10. Lo que esta iteración no toca [verificado en documentos]
 
@@ -163,47 +163,47 @@ Ninguna contradice una RDA aceptada: D1 aplica la regla de «un despliegue» de 
 - **D4 · `estado_pago`: solo una prueba** que recorra crear con abono, editar el pedido, crear, editar y eliminar un pago, convertir y duplicar, y compruebe que coincide con los pagos. **Sin reparar filas históricas (6-A).**
 - **D5 · Admin (AUD-02-012).** Quitar de `PedidoAdmin` el `list_editable` de `estado` y el saldo por fila; registrar `Pago`, `ItemPedido`, `Cotizacion`, `ItemCotizacion` y `HistorialBD` en solo lectura y solo superusuario, como `RegistroEventoAdmin`.
 - **D6 · Idioma.** Castellano para el dominio; inglés solo donde lo imponga Django o Python; rige para código nuevo y tocado, sin renombrar modelos. El texto propuesto para `AGENTS.md` queda en esta iteración.
-- **D7 · AUD-02-013 sale de la 07-04.** `ENTREGADO` fuera del tablero y del panel va a la Épica 14; la zona sin fecha y la fecha obligatoria, a la Épica 10. Se corrige el alcance 4 de la definición con una nota fechada (hecha en esta redacción). **Aviso:** E9 y P6.
+- **D7 · AUD-02-013 sale de la 07-04.** ~~`ENTREGADO` fuera del tablero y del panel va a la Épica 14; la zona sin fecha y la fecha obligatoria, a la Épica 10.~~ **Corregida el 2026-12-17: los destinos son los de los documentos vigentes:** `ENTREGADO` (TAB-02 cancelada, sin destino), zona sin fecha en la 15-06 y fecha obligatoria en la Épica 14; no se cambian. Se corrige el alcance 4 de la definición con una nota fechada. Ver E9.
 - **D8 · Entran:** `PedidoForm` con `fields` en vez de `exclude` (revisando creación, duplicación y conversión), el docstring de `ConversionCotizacionForm`, evaluar los tres `@dataclass` (regla de la 07-02) y la fila de ideas de `logica-de-negocio.md` que cita AUD-02-015, ya resuelta.
 
-## Decisiones nuevas (P1 a P6, `PENDIENTE_DESARROLLADOR`)
+## Decisiones nuevas (P1 a P6, resueltas el 2026-12-17)
 
-Cada una trae una recomendación mía. Mientras no se resuelvan, **no se ejecuta el paso que dependen de ella** (entre paréntesis).
+**Resueltas por el desarrollador el 2026-12-17, al aprobar el inicio (dichas): P1 A, P2 A, P3 A, P4 A y P5 A (todas las recomendadas) y P6 corregida (D7 con los destinos de los documentos).** Pasadas a «Cerradas» en el registro. Abajo se conservan las opciones como registro.
 
-### P1. Nombre y protección de la ruta antigua `<int:pk>/` (paso 3)
+### P1. Nombre y protección de la ruta antigua `<int:pk>/` (paso 3) · **Resuelta: A**
 
 D3 dice «los nombres de ruta no cambian», pero la ruta que redirige necesita decidir si lleva nombre, porque `rutas_de_pedidos()` (E2) llama a `reverse(patron.name)` en cada patrón.
 
 - **A (recomendada):** nombre nuevo **`detalle_pedido_antiguo`**, envuelta en `login_required` y con `RedirectView(pattern_name='detalle_pedido', permanent=True)`. Un anónimo que abra `/<n>/` va al acceso con `?next=/<n>/`, igual que en el resto de la aplicación, y la regla «toda ruta exige usuario autenticado» no tiene excepción. En `test_acceso.py` el inventario pasa de 41 a 42 nombres y `test_cubre_todas_las_rutas_con_pk` incluye la ruta nueva. Costo: un nombre que se queda hasta que se retire la redirección.
 - **B:** sin nombre y sin `login_required`: el ayudante `rutas_de_pedidos()` omite las rutas sin nombre y un anónimo llega al acceso en dos saltos (primero a `pedidos/<n>/`, luego al acceso). Costo: se toca el ayudante y la regla de acceso tiene una excepción.
 
-### P2. Orden de la lista de clientes (paso 6)
+### P2. Orden de la lista de clientes (paso 6) · **Resuelta: A (`-id`)**
 
 Hoy no hay orden (E1). Hay que fijar uno para que las páginas sean estables, y un desempate para el «principal».
 
 - **A (recomendada):** `-id` (el más nuevo primero), como pedidos (`-fecha_solicitud`), pagos (`-id`), cotizaciones y productos; el cliente recién creado cae en la página 1 (el formulario de «Nuevo cliente» vuelve a la lista). Desempate del principal: el de menor `id`.
-- **B:** `nombre` alfabético (y `id` como desempate): más cómodo para buscar entre 722, pero cambia el orden que se ve hoy (id ascendente en la medida local).
-- **C:** `id` ascendente, lo más parecido a lo de hoy; los clientes nuevos quedan en la última página (hoy 73).
+- **B:** `nombre` alfabético (y `id` como desempate): más cómodo para buscar entre 872, pero cambia el orden que se ve hoy (id ascendente en la medida local).
+- **C:** `id` ascendente, lo más parecido a lo de hoy; los clientes nuevos quedan en la última página (hoy la 88).
 
-### P3. Dónde vive la consulta de la lista de clientes (paso 6)
+### P3. Dónde vive la consulta de la lista de clientes (paso 6) · **Resuelta: A (selector nuevo)**
 
 - **A (recomendada):** un selector nuevo `pedidos/selectors/clientes.py` con la consulta anotada, la búsqueda, el orden y los dos totales, y una guardia como la de `lista_pedidos` (`test_lista_pedidos_no_arma_su_consulta`): la 07-02 dejó las lecturas con lógica en selectores. Costo: un módulo nuevo (≈ 0,4 ms por existir en la medida local de la 07-02 [documento]).
 - **B:** se queda en la vista. Sin módulo nuevo, pero la vista de clientes sigue siendo la única de las listas con lógica de lectura propia.
 
-### P4. Si la prueba de `estado_pago` encuentra una desincronía en el código (paso 13)
+### P4. Si la prueba de `estado_pago` encuentra una desincronía en el código (paso 13) · **Resuelta: A (detenerse y consultar)**
 
 La prueba es de caracterización: **se espera que pase** con valores mayores que cero (E3). Si falla en un camino con valores válidos, es un defecto de otro propósito.
 
 - **A (recomendada):** detenerse y consultar (`AGENTS.md`, sección 11; un despliegue, un propósito). La prueba queda como regresión declarada a propósito (`expectedFailure`) y el defecto se anota en el registro para su iteración.
 - **B:** corregirlo en esta misma iteración, con la prueba que falla primero (regla 8.15) y una nota propia en la bitácora y en `auditoria-tecnica.md`. Mezcla un cuarto propósito en el despliegue.
 
-### P5. Criterio para los tres `@dataclass` (paso 14)
+### P5. Criterio para los tres `@dataclass` (paso 14) · **Resuelta: A (conservar los tres y ajustar la regla)**
 
 - **A (recomendada):** conservar los tres y ajustar la **redacción** de la regla para que diga «resultado compuesto de un servicio o de un selector». El costo de importación medido (≈ 0,42 ms cada uno) no se pudo atribuir en producción y el cambio no aporta nada visible.
 - **B:** conservar los dos de servicios y cambiar `TableroSemanal` a `NamedTuple` (≈ 0,12 ms: ahorra ≈ 0,3 ms, indetectable); toca `selectors/trabajo_semanal.py` y quizá su prueba.
 - **C:** eliminar los tres y devolver tuplas o diccionarios: pierde claridad y descarta lo que el punto 5 de la RDA-015 prevé para los resultados compuestos («`dataclasses` solo para resultados compuestos de un servicio»).
 
-### P6. Destinos de lo que sale de la 07-04 (no bloquea ningún paso)
+### P6. Destinos de lo que sale de la 07-04 (no bloquea ningún paso) · **Resuelta: se corrige D7; los destinos son los de los documentos, sin cambiarlos** (ver E9)
 
 D7 dice Épica 14 (`ENTREGADO`) y Épica 10 (zona sin fecha y fecha obligatoria); los documentos dicen otra cosa (E9).
 
@@ -232,7 +232,7 @@ Cada paso termina con las pruebas dirigidas del dominio tocado (`python manage.p
 0. **Deriva.** `git log --oneline a282323..HEAD -- pedidos/ PedidosApp/ scripts/` y `git status --short`. Si cambiaron `pedidos/urls.py`, `admin.py`, `forms.py`, `views/clientes.py`, `cliente_list.html`, `pedidos/models/` o llegó una migración (por ejemplo, una iteración de la Épica 14), **se vuelven a medir E1 a E7 y se avisa** antes de seguir: los números de este documento valen para `a282323`.
 1. **Línea base.** En la carpeta temporal del agente, **fuera del repositorio**, con la base de pruebas y **datos inventados** (nunca la réplica ni producción):
    - `python manage.py test pedidos` (cifra, `OK`, omitidas), `check`, `makemigrations --check --dry-run` (`No changes detected`) y `showmigrations pedidos` (la base local marca 6 de 12; es una fila abierta del registro y no se toca);
-   - **la lista de clientes:** consultas, bytes y tiempo con 722 clientes y con 25 (script como el de esta redacción, tres peticiones, mediana), y el orden de las filas;
+   - **la lista de clientes:** consultas, bytes y tiempo con 872 clientes (la cifra de producción), con 722 (la de la redacción, para comparar) y con 25 (script como el de esta redacción, tres peticiones, mediana), y el orden de las filas;
    - **el listado de pedidos del admin** con 25 pedidos: consultas (referencia de esta redacción: 25);
    - **`importtime`** de `pedidos.views`, `pedidos.selectors` y `pedidos.forms` (tres corridas, S1);
    - `list(PedidoForm().fields)` y `list(PedidoEdicionForm().fields)` guardados para compararlos en el paso 11, y `git grep` de las 34 líneas con ruta a mano (26 de pruebas y 8 del script);
@@ -271,7 +271,7 @@ Cada paso termina con las pruebas dirigidas del dominio tocado (`python manage.p
     - `check` y `makemigrations --check --dry-run` sin cambios; `showmigrations pedidos` igual;
     - `git diff --stat a282323 -- pedidos/` solo en los archivos previstos (`urls.py`, `admin.py`, `forms.py`, `views/clientes.py`, `selectors/clientes.py` si P3 = A, `cliente_list.html`, pruebas y, según P5, `selectors/trabajo_semanal.py`); **ninguna** migración, ningún archivo de `pedidos/models/` ni de `pedidos/static/`, ni `requirements.txt` ni `settings.py`;
     - las 34 líneas con ruta a mano ya no existen (paso 4);
-    - consultas antes y después de la lista de clientes (722 y 25) y del listado de pedidos del admin, con los bytes de la lista;
+    - consultas antes y después de la lista de clientes (872, 722 y 25) y del listado de pedidos del admin, con los bytes de la lista;
     - arranque local (S1): `importtime` de `pedidos.views`, `pedidos.selectors` y `pedidos.forms`, tres corridas antes y después, con la mediana de cada serie;
     - Playwright MCP en el 8001, 360 × 800 y 1280 × 800, claro y oscuro: la lista de clientes (páginas 1 y 2, búsqueda), el detalle de un pedido abierto desde la lista y desde un pago, `/<n>/` redirigido, y los flujos de escritura de siempre (crear pedido con abono, crear y convertir una cotización, ingresar y eliminar un pago, crear cliente y producto desde el formulario). Servidor apagado al terminar (`curl … /accounts/login/` responde `000`).
 17. **Documentos vivos.** `despliegue.md`, sección 3.24 y la fila de la sección 5 (etiqueta, día 0 y retroceso; el archivo usa **CRLF**, se conservan); `arranque-en-frio.md` (cifras locales y, tras el día 0, las del servidor); `pruebas.md` (el conteo y las pruebas nuevas, si lo lleva); `auditoria-tecnica.md` (AUD-01-017 y AUD-02-012 `Resueltos`, AUD-01-024 y AUD-01-026 con su nota, AUD-02-013 con la nota de que sale de la 07-04); `logica-de-negocio.md` (la fila de ideas de E8 resuelta, y las citas que mencionen `/<n>/` si las hay); bitácora de ejecución y registro (incluida la fila de la sección 4 de las propuestas nuevas).
@@ -372,22 +372,22 @@ Según `docs/operacion/despliegue.md`: etiqueta anotada **`v7.5-deuda-tecnica-me
 
 ## Criterios de aceptación
 
-- [ ] La lista de clientes pagina de a 10; el orden es el de P2 y las páginas no repiten ni pierden filas; la búsqueda se conserva (con `&` y espacios) en «Anterior» y «Siguiente»; el total, los activos y el principal cubren todos los clientes filtrados.
-- [ ] Consultas y bytes de la lista de clientes antes y después registrados (722 y 25 clientes); el número de consultas no crece con los clientes; la respuesta con 722 clientes baja de ≈ 2,08 MB a una fracción [medido; se mide en el paso 16].
-- [ ] `reverse('detalle_pedido', args=[pk])` es `/pedidos/<pk>/`; `/<n>/` redirige de forma permanente; ningún patrón de `pedidos/urls.py` empieza con un conversor salvo la redirección; los nombres de ruta existentes no cambiaron.
-- [ ] Las 26 líneas de pruebas y las 8 del script con la ruta a mano están ajustadas (S3); `test_acceso.py` ajustado según P1.
-- [ ] La prueba del ciclo de `estado_pago` existe y pasa (o P4 está resuelta); R10 a R12 siguen en verde; no se repara ninguna fila histórica.
-- [ ] `PedidoAdmin` sin `list_editable` ni saldo por fila; `Pago`, `ItemPedido`, `Cotizacion`, `ItemCotizacion` y `HistorialBD` registrados en solo lectura y solo superusuario; consultas de cada listado constantes; `test_admin_eventos.py` sin editar y en verde.
-- [ ] `PedidoForm` usa `fields`; los campos de `PedidoForm` y `PedidoEdicionForm` son los mismos que antes; la guardia lo fija.
-- [ ] El docstring de `ConversionCotizacionForm` ya no dice que la vista comprueba el estado de la cotización.
-- [ ] Los tres `@dataclass` evaluados con la medición del paso 14 y la opción de P5 aplicada.
-- [ ] La fila de ideas de `logica-de-negocio.md` (E8) está marcada resuelta; ITM-05 y el cotizador, intactos.
-- [ ] Texto propuesto para `AGENTS.md` entregado al desarrollador (D6); `AGENTS.md`, `DESIGN.md`, `README.md` y `_planificacion/README.md` sin editar.
-- [ ] Sin migraciones nuevas ni editadas; `makemigrations --check --dry-run` sin cambios; sin cambios en `pedidos/models/`, `pedidos/static/`, `requirements.txt` ni `settings.py`.
-- [ ] Mutaciones M1 a M10 vistas en rojo y deshechas; suite completa en verde (1.063 y las nuevas, 2 omitidas); `check` sin problemas.
-- [ ] `importtime` (tres corridas) antes y después registrado en local y, en el día 0, en el servidor (S1); el aumento, si lo hay, se avisa.
-- [ ] Revisión de pantallas con Playwright MCP, o revisión manual del desarrollador; el admin, revisado por el desarrollador.
-- [ ] Documentos vivos (sección 3.24 de `despliegue.md`, `arranque-en-frio.md`, `auditoria-tecnica.md`, `logica-de-negocio.md`), bitácora de ejecución y registro al día; estado `En revisión`.
+- [x] La lista de clientes pagina de a 10; el orden es el de P2 y las páginas no repiten ni pierden filas; la búsqueda se conserva (con `&` y espacios) en «Anterior» y «Siguiente»; el total, los activos y el principal cubren todos los clientes filtrados.
+- [x] Consultas y bytes de la lista de clientes antes y después registrados (872 y 25 clientes); el número de consultas no crece con los clientes; la respuesta con 872 clientes baja de ≈ 2,08 MB a una fracción [medido; se mide en el paso 16].
+- [x] `reverse('detalle_pedido', args=[pk])` es `/pedidos/<pk>/`; `/<n>/` redirige de forma permanente; ningún patrón de `pedidos/urls.py` empieza con un conversor salvo la redirección; los nombres de ruta existentes no cambiaron.
+- [x] Las 26 líneas de pruebas y las 8 del script con la ruta a mano están ajustadas (S3); `test_acceso.py` ajustado según P1.
+- [x] La prueba del ciclo de `estado_pago` existe y pasa (o P4 está resuelta); R10 a R12 siguen en verde; no se repara ninguna fila histórica.
+- [x] `PedidoAdmin` sin `list_editable` ni saldo por fila; `Pago`, `ItemPedido`, `Cotizacion`, `ItemCotizacion` y `HistorialBD` registrados en solo lectura y solo superusuario; consultas de cada listado constantes; `test_admin_eventos.py` sin editar y en verde.
+- [x] `PedidoForm` usa `fields`; los campos de `PedidoForm` y `PedidoEdicionForm` son los mismos que antes; la guardia lo fija.
+- [x] El docstring de `ConversionCotizacionForm` ya no dice que la vista comprueba el estado de la cotización.
+- [x] Los tres `@dataclass` evaluados con la medición del paso 14 y la opción de P5 aplicada.
+- [x] La fila de ideas de `logica-de-negocio.md` (E8) está marcada resuelta; ITM-05 y el cotizador, intactos.
+- [x] Texto propuesto para `AGENTS.md` entregado al desarrollador (D6); `AGENTS.md`, `DESIGN.md`, `README.md` y `_planificacion/README.md` sin editar.
+- [x] Sin migraciones nuevas ni editadas; `makemigrations --check --dry-run` sin cambios; sin cambios en `pedidos/models/`, `pedidos/static/`, `requirements.txt` ni `settings.py`.
+- [x] Mutaciones M1 a M10 vistas en rojo y deshechas; suite completa en verde (1.063 y las nuevas, 2 omitidas); `check` sin problemas. *(1.097 pruebas, `OK`, 2 omitidas, 979,5 s; M8 hubo que reforzarla.)*
+- [ ] *(local hecho: `pedidos.views` 32,7 → 27,6 ms; falta el servidor, día 0)* `importtime` (tres corridas) antes y después registrado en local y, en el día 0, en el servidor (S1); el aumento, si lo hay, se avisa.
+- [ ] *(Playwright MCP hecho en la lista de clientes, el detalle y la redirección; falta el admin y la creación de un pedido por la interfaz, del desarrollador)* Revisión de pantallas con Playwright MCP, o revisión manual del desarrollador; el admin, revisado por el desarrollador.
+- [x] Documentos vivos (sección 3.24 de `despliegue.md`, `arranque-en-frio.md`, `auditoria-tecnica.md`, `logica-de-negocio.md`), bitácora de ejecución y registro al día; estado `En revisión`.
 - [ ] **Día 0 (el desarrollador):** un solo `Starting uWSGI`; `makemigrations --check --dry-run` en el servidor sin cambios; la lista de clientes (páginas 1 y 2 y una búsqueda) y un enlace antiguo `/<n>/` funcionan; el admin se ve en solo lectura; sin `nivel=ERROR` nuevo; la primera operación real anotada.
 - [ ] **Cierre de la Épica 07** hecho según su sección (criterios de la épica marcados y traspaso a la 08).
 
@@ -415,7 +415,7 @@ Según `docs/operacion/despliegue.md`: etiqueta anotada **`v7.5-deuda-tecnica-me
 
 ## Contradicciones y avisos
 
-1. **D7 contradice los documentos vigentes** (E9): `ENTREGADO` (TAB-02 cancelada el 2026-12-07), la zona sin fecha (15-06 desde el 2026-12-15) y la fecha obligatoria (Épica 14, PED-02). Se registra D7 tal como se dijo; la reconciliación es **P6** y no bloquea la ejecución.
+1. ~~**D7 contradice los documentos vigentes** (E9): `ENTREGADO` (TAB-02 cancelada el 2026-12-07), la zona sin fecha (15-06 desde el 2026-12-15) y la fecha obligatoria (Épica 14, PED-02). Se registra D7 tal como se dijo; la reconciliación es **P6** y no bloquea la ejecución.~~ **Resuelto el 2026-12-17:** D7 se corrigió; los destinos son los de los documentos (`ENTREGADO`, TAB-02 cancelada, sin destino; zona sin fecha, 15-06; fecha obligatoria, Épica 14).
 2. **D1 contradice, en la letra, la regla de la épica** («cada iteración de esta épica es un despliegue propio, sin mezclar cambios funcionales», `definicion-epica-07.md`, «Decisiones de la épica») y la de `AGENTS.md`, sección 10, punto 3 («un despliegue, un propósito»). Es una decisión del desarrollador y el propósito es uno solo, la deuda técnica menor de la fase 6.6; el riesgo queda anotado arriba. La nota fechada de la definición lo dice.
 3. **La definición dice «nomenclatura de rutas» y «captura de rutas numéricas en la raíz» como dos temas;** D3 los reduce a uno (solo la raíz). AUD-01-024 **avanza y no se cierra**: queda la inconsistencia entre secciones de E2 (puntos a a d), que se anota como propuesta en el registro.
 4. **`rutas_de_pedidos()` exige un nombre por patrón** (E2): D3 dice «los nombres de ruta no cambian» y aquí hace falta uno nuevo para la redirección (P1).
@@ -427,4 +427,31 @@ Según `docs/operacion/despliegue.md`: etiqueta anotada **`v7.5-deuda-tecnica-me
 10. **Documentos protegidos.** `AGENTS.md`: el texto propuesto de D6 está más arriba y **no se edita**. `DESIGN.md`, el `README.md` de la raíz y `_planificacion/README.md`: **no los edito**; los he leído solo en lo que toca a esta iteración (`DESIGN.md`, búsqueda de «paginación»: sin resultados) y no encontré nada que contradiga este plan.
 11. **`despliegue.md` usa finales de línea CRLF** (07-03, aviso 8): la sección 3.24 y la fila de la sección 5 se escriben conservándolos. Los demás archivos de esta iteración y de su bitácora usan LF.
 12. **Sin etiqueta fijada.** `v7.5-deuda-tecnica-menor` es una propuesta (D1); el nombre lo confirma el desarrollador al etiquetar.
-13. **Marcas de producción.** Las cifras de producción de este documento (722 clientes, 610 de 870 pedidos desincronizados, 27 `nivel=ERROR`, `aplicacion_lista` 0,68 s, «Run until» 2027-01-15) vienen de otros documentos del repositorio y llevan su marca original; esta redacción no vio producción.
+13. **Marcas de producción.** Las cifras de producción de este documento (872 clientes [consola, 2026-11-27], 610 de 870 pedidos desincronizados, 27 `nivel=ERROR`, `aplicacion_lista` 0,68 s, «Run until» 2027-01-15) vienen de otros documentos del repositorio y llevan su marca original; esta redacción no vio producción.
+
+## Resultado de la ejecución (2026-12-17, en local; detalle en la [bitácora de ejecución](../../99_bitacora/epica-07-arquitectura-codigo/bitacora-07-04-ejecucion.md))
+
+Base: `main`, `bf6b3ef`; paso 0 sin deriva. Todo [verificado] o [medido] con la base de pruebas y datos inventados.
+
+| Qué | Resultado |
+| :-- | :-------- |
+| Suite | Antes 1.063 pruebas, `OK`, 2 omitidas, 963 s. Después **1.097** (las mismas más 34 nuevas), `OK`, 2 omitidas, 979,5 s. `check` sin problemas; `makemigrations --check --dry-run` → `No changes detected` |
+| Lista de clientes, 872 | 5 consultas, 2.507.655 B, 159 ms → **6 consultas, 54.226 B (−97,8 %), 17 ms**, 10 filas, orden `-id`, 88 páginas |
+| Listado de pedidos del admin (20 filas) | 25 → **5 consultas** |
+| Ruta | `pedidos/<n>/`; `/<n>/` → 301, con nombre `detalle_pedido_antiguo` y `login_required`; inventario de 41 a 42; 26 líneas de pruebas y 8 del script ajustadas |
+| `estado_pago` | El ciclo pasa en verde en la primera corrida; **P4 no se activó** |
+| `PedidoForm` | `fields`; campos idénticos a la línea base; guardia `ast` |
+| `@dataclass` | Se conservan (P5 A); microprueba 0,46 · 0,16 · 0,006 ms (`@dataclass`, `NamedTuple`, clase simple); docstring de `TableroSemanal` con la regla ampliada a selectores |
+| Arranque (local, 3 corridas) | `pedidos.views` 32,7 → 27,6 ms; `pedidos.forms` 7,9 → 7,2 ms; `pedidos.selectors.clientes` ≈ 1,2 ms acumulado. No sube |
+| Mutaciones | M1 a M10 vistas en rojo y deshechas. **M8 no cayó la primera vez** (el admin ya sigue las FK no nulas con `select_related()`; faltaba un pago con autor): prueba reforzada, luego `25 != 8` |
+| Playwright MCP (8001) | Lista de clientes (1280 y 360 px, claro y oscuro: sin desborde, contraste del pie 6,99:1 en oscuro), búsqueda con `&`, página 2, redirección `/13/` → `/pedidos/13/`, editar pedido; 0 errores de consola; servidor apagado. **No revisado por mí:** el admin y la creación de un pedido por la interfaz (`valor_venta` es de solo lectura, lo calcula el JavaScript de los ítems) |
+
+**Hallazgos de la ejecución:**
+
+1. **El admin ya hace `select_related()` sin argumentos** cuando el listado muestra FK: solo las FK que admiten nulo (`registrado_por`) necesitan `list_select_related`. La prueba de consultas constantes se reforzó con pagos con autor (M8).
+2. **`rutas_de_pedidos()` y la redirección:** el inventario pasa a 42 y `test_cubre_todas_las_rutas_con_pk` deja fuera la ruta que responde 301.
+3. **El hook de Playwright/entorno** bloqueó un script que poblaba la base `manzagrafica_e2e` (toca variables de entorno): no se reintentó; los clientes de prueba se crearon con el formulario (6, «Ana & Luis 01 a 06»).
+4. **Desviación de proceso:** la suite completa se corrió tras los bloques B a E juntos y al final, no al cierre de cada bloque.
+5. **Cantidad de clientes:** la medición con 872 inventados confirma el orden de magnitud de la de 722 de la redacción (el HTML crece ≈ 2,9 KB por fila).
+
+**No se pudo verificar:** el efecto en el servidor (`importtime`, `aplicacion_lista`, `ready_in`, `makemigrations` y `showmigrations` contra la base de producción, el orden real de los clientes); el admin en pantalla; el retroceso; nada con la réplica ni con datos reales.

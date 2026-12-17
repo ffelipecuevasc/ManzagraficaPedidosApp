@@ -66,8 +66,13 @@ Paquete `pedidos/tests/`, un archivo por dominio:
 | `test_envio_unico.py` | Token de envío único en la sesión (03-04): envío repetido, token ausente o vencido, token que no se gasta |
 | `test_bloqueo_envio.py` | Bloqueo del botón al enviar (03-04): cada formulario de escritura lo declara |
 | `test_fechas.py` | Fecha de entrega y de emisión (14-05): el formulario pinta `aaaa-mm-dd`, guardar sin tocar la fecha la conserva (con la regla del navegador emulada por `ayudas.valor_que_envia_un_input_date`), guardia de todo campo `type="date"` y regla de `index.css` para el ícono del calendario en modo oscuro |
+| `test_clientes_lista.py` | Lista de clientes paginada (07-04): de a 10, orden `-id`, páginas sin repetir ni perder filas, totales sobre todo el filtro, búsqueda conservada y codificada en los enlaces, consultas que no crecen |
+| `test_rutas.py` | Detalle del pedido en `pedidos/<n>/`, redirección permanente de `/<n>/` y guardia de la raíz: ningún patrón de `pedidos/urls.py` empieza con un conversor salvo la redirección (07-04) |
+| `test_admin_negocio.py` | Admin de los modelos de negocio (07-04): `PedidoAdmin` sin `list_editable` ni saldo por fila; `Pago`, `ItemPedido`, `Cotizacion`, `ItemCotizacion` y `HistorialBD` en solo lectura y solo superusuario, con consultas constantes |
+| `test_formularios_de_pedido.py` | Campos de `PedidoForm` y `PedidoEdicionForm` (07-04): `fields` y no `exclude`, lista exacta |
+| `test_estado_pago.py` | `estado_pago` sigue a los pagos en todo el ciclo de un pedido (07-04, D4): una sola prueba contra el oráculo `ayudas.estado_pago_esperado` |
 
-Las iteraciones siguientes agregan los archivos que necesiten (por ejemplo `test_regresiones.py`, `test_acceso.py`). No se crean archivos vacíos.
+Las iteraciones siguientes agregan los archivos que necesiten (por ejemplo `test_regresiones.py`, `test_acceso.py`). No se crean archivos vacíos. **En las pruebas, la dirección del detalle de un pedido se pide por su nombre** (`ayudas.ruta_del_detalle(pk)`, 07-04): solo `test_rutas.py` escribe el literal `pedidos/<n>/`.
 
 ## 6. Datos de prueba
 
@@ -205,6 +210,7 @@ Pruebas de caracterización de la iteración 02-05, en `pedidos/tests/test_acces
 | Rutas con `pk` inexistente que tenían `@transaccion_segura` (12) | — | — | 404 desde la 03-01 (antes 500: el decorador capturaba el `Http404`, AUD-02-029; RDA-019) | — | `PkInexistenteTests.test_vistas_que_tenian_transaccion_segura_responden_404` |
 
 - `eliminar_pago` queda fuera de las pruebas de `pk` inexistente: su GET es la regresión R7.
+- **07-04:** el detalle del pedido vive en `pedidos/<n>/` y la dirección antigua `/<n>/` es una redirección permanente con nombre propio (`detalle_pedido_antiguo`) y `@login_required`: el inventario pasa a **42 rutas** y `test_cubre_todas_las_rutas_con_pk` la deja fuera (responde 301, no 404; la prueba `test_rutas.py`).
 - Las respuestas de archivo (`FileResponse`) se cierran con `ayudas.cerrar_respuesta`. `respuesta.close()` emite `request_finished`, que cierra la conexión dentro de la transacción de la prueba.
 - Fuera de `pedidos/urls.py`, sin sesión también responden: las cuatro rutas de recuperación de contraseña de `django.contrib.auth.urls` (200) y el acceso propio del panel de administración. No están en la lista pública ni dentro de las 40 rutas del inventario: son AUD-02-030, sin regresión, y se decide en la Épica 04 si se desactivan.
 

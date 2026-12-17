@@ -53,7 +53,7 @@ class ErroresSinMiddlewareTests(TestCase):
         self.assertIn('RuntimeError: fallo unico', linea)
 
     def test_pedido_inexistente_responde_404_con_su_plantilla(self):
-        respuesta = self.client.get('/999999/')
+        respuesta = self.client.get(ayudas.ruta_del_detalle(999999))
         self.assertEqual(respuesta.status_code, 404)
         self.assertTemplateUsed(respuesta, 'pedidos/errors/404.html')
 

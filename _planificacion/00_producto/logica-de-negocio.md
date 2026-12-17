@@ -462,7 +462,7 @@ Los números de iteración se fijan al redactar cada una (la Épica 14 llega has
 | **10** | **Tablero:** ~~zona «Por Agendar»,~~ **prioridad** (casilla, tablas por zona, tarjeta «Prioritarios atrasados») | PED-08, ~~TAB-03,~~ TAB-06 | Contar `prioridad` en la réplica; propuesta de `DESIGN.md` |
 | **10** | **Clientes:** teléfono válido para WhatsApp, avisos de repetidos por RUT o teléfono | CLI-01 | RDA-023 |
 | **10 (10-03)** | **Cotizaciones: cotizador por medidas** (2026-12-13, iteración redactada, decisiones resueltas): cálculo sin cliente, ancho y alto en cm que pasan al pedido, descuento global de 5 a 20 %, dato «% bajo el precio base» | COT-08 a COT-11 | **RDA-031**; precondición de la Épica 10 (Épicas 07 y 08); iteración «Cotizaciones y conversión» de la Épica 14 desplegada; iteración «Productos» de la Épica 14 desplegada y precios ingresados (COT-12); dueño con todos los precios ingresados |
-| **07** | **Cantidad con tres decimales redondeada en silencio** | ITM-05 | AUD-02-015, 07-02 |
+| **07** | ~~**Cantidad con tres decimales redondeada en silencio**~~ **Resuelto en la `v7.3-cantidades-decimal` (2026-12-16; fila marcada en la 07-04, D8)** | ITM-05 | AUD-02-015, 07-02 (resuelta) |
 | **Sin épica** | Mejorar el flujo de estados del pedido (Terminado / Entregado) | PED-07 | Propuesta fuera de alcance |
 | **Cancelada** | «Sacar `ENTREGADO` del tablero» | TAB-02 | — |
 

@@ -80,7 +80,7 @@ class AlMostrarTests(TestCase):
         cotizacion = crear_cotizacion(detalles=texto)
         producto = crear_producto(descripcion=texto)
         return {
-            'pedido': f'/{pedido.pk}/',
+            'pedido': ayudas.ruta_del_detalle(pedido.pk),
             'cotización': f'/cotizaciones/detalle/{cotizacion.pk}/',
             'producto': f'/productos/{producto.pk}/',
         }
@@ -120,7 +120,7 @@ class AlMostrarTests(TestCase):
         for texto in ('', '<script>alert(1)</script>'):
             with self.subTest(texto=texto):
                 pedido = crear_pedido(detalles_pedido=texto)
-                respuesta = self.client.get(f'/{pedido.pk}/')
+                respuesta = self.client.get(ayudas.ruta_del_detalle(pedido.pk))
                 self.assertContains(respuesta, 'Sin especificaciones adicionales.')
                 self.assertNotContains(respuesta, 'alert(1)')
 
@@ -208,7 +208,7 @@ class CopiasTests(TestCase):
         ayudas.duplicar(self.client, original)
         copia = Pedido.objects.exclude(pk=original.pk).get()
 
-        respuesta = self.client.get(f'/{copia.pk}/')
+        respuesta = self.client.get(ayudas.ruta_del_detalle(copia.pk))
         self.assertContains(respuesta, '<p>a</p>')
         self.assertNotContains(respuesta, 'alert(1)')
 
@@ -222,7 +222,7 @@ class CopiasTests(TestCase):
             self.client.post(ruta, datos)
         pedido = Pedido.objects.get()
 
-        respuesta = self.client.get(f'/{pedido.pk}/')
+        respuesta = self.client.get(ayudas.ruta_del_detalle(pedido.pk))
         self.assertContains(respuesta, '<p>a</p>')
         self.assertNotContains(respuesta, 'alert(1)')
 

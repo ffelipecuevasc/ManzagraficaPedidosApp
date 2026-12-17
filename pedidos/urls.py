@@ -1,4 +1,7 @@
+from django.contrib.auth.decorators import login_required
 from django.urls import path
+from django.views.generic import RedirectView
+
 from . import views
 
 urlpatterns = [
@@ -11,7 +14,11 @@ urlpatterns = [
     # PEDIDOS
     path('pedidos/nuevo/', views.crear_pedido, name='crear_pedido'),
     path('pedidos/lista/', views.lista_pedidos, name='lista_pedidos'),
-    path('<int:pk>/', views.detalle_pedido, name='detalle_pedido'),
+    path('pedidos/<int:pk>/', views.detalle_pedido, name='detalle_pedido'),
+    # 07-04 (D3, P1 A): la dirección antigua `<n>/` redirige para siempre a `pedidos/<n>/`. Lleva nombre
+    # propio (el inventario de rutas de las pruebas lo exige) y `login_required`, como el resto.
+    path('<int:pk>/', login_required(RedirectView.as_view(pattern_name='detalle_pedido', permanent=True)),
+         name='detalle_pedido_antiguo'),
     path('pedido/<int:pk>/cambiar/<str:nuevo_estado>/', views.cambiar_estado_pedido, name='cambiar_estado'),
     path('pedido/duplicar/<int:pk>/', views.duplicar_pedido, name='duplicar_pedido'),
     path('pedido/editar/<int:pk>/', views.editar_pedido, name='editar_pedido'),
