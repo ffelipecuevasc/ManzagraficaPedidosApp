@@ -113,3 +113,135 @@ Se escribieron primero las tres guardias (G1, G2 y G3) y se vieron fallar; despu
 - **Las cifras de zonas envejecen** (5, 27 y 2 son del 2026-12-17 [dicho]; riesgo ya declarado en la iteración).
 - **Los scripts viajan con el siguiente despliegue** sin efecto en producción (S4); no hay etiqueta propuesta ni respaldo previo.
 - **Lo que sigue (pasada 2):** pasos 6 y 7 (sondeo y congelar el método), 8 a 13 (medición) y 14 a 18 (cierre), con las tablas A a F, las hipótesis H1 a H6 y los pasos del contraste de producción (D8).
+
+---
+
+# Pasada 2A (2026-12-17): sondeo del método (paso 6) y paso 7
+
+- **Estado final de esta pasada:** **En ejecución. El método NO se congeló** (paso 7): el sondeo mostró problemas que, por S7, decide el desarrollador. **No se midió nada ni se llenó ninguna de las tablas A a F.** El script de M8 **no se cambió**.
+- **Agente:** Claude Code (Sonnet 5.5).
+- **Base de las lecturas:** `main`, commit `877fd07`, árbol limpio al empezar y al terminar (`.playwright-mcp/` está fuera de Git).
+
+## Antes de empezar
+
+- `git status --short` → vacío (la pasada 1 está en `877fd07`).
+- **Docker y MySQL:** encendidos (la lectura de la base respondió).
+- **Playwright:** conectado. No pude ejecutar `/mcp` (es un comando de la interfaz, no una herramienta del agente); lo comprobé llamando a `browser_tabs`, que respondió con una pestaña `about:blank`.
+- **Fecha base:** la siembra es del 2026-12-17 y «hoy» en Chile es 2026-12-17 (18:33 en el reloj de Django): no pasó la medianoche. Con un script de solo lectura (carpeta temporal, que se niega a mirar otra base) el selector de Trabajo Semanal daba 5, 27 y 2, con entregas de 2026-12-12 a 2027-01-01.
+- **Servidor:** `DATABASE_URL= DB_NAME=manzagrafica_e2e python manage.py runserver 127.0.0.1:8001`, en segundo plano. Entrada por `/accounts/login/?next=/pedidos/lista/` con `E2E_USUARIO` y `E2E_CLAVE`; **nunca se abrió el panel**. Pantallas visitadas: acceso, listado, Trabajo Semanal y «Nuevo pedido». Ventana de 1280 × 800.
+
+## Resultado de las comprobaciones 6(a) a 6(j)
+
+Las cifras de esta tabla son **de sondeo, no resultados de medición**.
+
+| Apartado | Resultado | Evidencia |
+| :------- | :-------- | :-------- |
+| **(a)** `index.css` e `index.js` responden 200 | **Sí** | Con `curl`: 200 y 9.578 B, 200 y 39.043 B (los mismos bytes que en disco). En el navegador, los dos con estado 200 (9.878 y 39.343 B de red). `runserver` sirve los estáticos: `DEBUG` está activo en el 8001 [inferido; el `.env` no se lee] |
+| **(b)** El script de M8 corre sin pedir permiso y devuelve todos los campos | **Sí** | Se corrió **tal cual** en el acceso y en «Nuevo pedido», sin consulta del hook. Campos: `agente` (HeadlessChrome/159 con `Edg/159`), `ancho`, `esquema`, `claseDark`, `conexion` (`4g`; `rtt` 100 en el acceso y 0 en «Nuevo pedido»; `bajada` 1,7), `quietud`, `esperaMs`, `navegacion.estado` (**`responseStatus` sí se entrega**: 200), `ttfb`, `dcl`, `carga`, `pintura` (**`first-paint` y `first-contentful-paint` sí**), `lcp` (**sí**), `cls`, `listo`, `ultimoRecurso`, `recursos`. Acceso: TTFB 20,5; FCP 976; LCP 976; DCL 689,7; carga 997,4; listo 1037,1; CLS 0,026. «Nuevo pedido»: TTFB 276,1; FCP 664; LCP 664; DCL 738,6; carga 794,5; listo 818; CLS 0,037; documento de 117.170 B |
+| **(c)** `filename` guarda en `.playwright-mcp/`, el archivo es JSON válido y el resumidor lo lee | **No (parcial)** | **El hook deja guardar** el resultado con `filename: ".playwright-mcp/sondeo-R-1.json"` y la respuesta solo trae la ruta (la salida cruda no pasa por la conversación). **Pero el archivo no es JSON:** es un literal de JavaScript con claves sin comillas (`agente: '…'`), texto con comillas simples (`'first-paint': 976`) y sangría de 2 espacios. `json.loads` fallaría y la extracción entre llaves de `leer_carga` tampoco serviría, así que el resumidor lo marcaría como «ilegible». **Esto último es una predicción:** por tu indicación **no se ejecutó** el resumidor sobre el archivo real, no se copió nada y no se tocó el lector. Ver «Problema 1» |
+| **(d)** Hosts con `transferSize`, `encodedBodySize` y `decodedBodySize` en cero | **No (hay hosts sin tamaño)** | **Informan tamaño:** `fonts.googleapis.com` (p. ej. 849 B comprimidos y 13.211 descomprimidos) y `cdn.jsdelivr.net` (los cinco archivos de «Nuevo pedido»). **No informan:** `cdn.tailwindcss.com` (1 entrada con los tres tamaños en 0) y `code.jquery.com` (igual). **`fonts.gstatic.com` ni siquiera aparece** en la API de rendimiento (ver (f)). Pasos para medirlos a mano más abajo (M13) |
+| **(e)** `browser_close` y volver a entrar: sesión y caché vacías | **Parcial** | **Sesión: Sí.** Tras cerrar, `/pedidos/lista/` redirigió al acceso (`?next=/pedidos/lista/`). **Caché: no se puede comprobar,** porque este navegador no la usa en ningún momento (ver (g)). Además, **tras cerrar el navegador vuelve a 360 × 800 y al esquema claro:** hay que repetir `browser_resize` y `browser_emulate_media` en cada sesión (M4 y M5) |
+| **(f)** `browser_network_requests` (`static: true`) = `recursos.length + 1` | **No** | **Acceso:** Playwright **12** peticiones; la API, 7 recursos + el documento = **8**. **Listado:** Playwright 17; la API, 12 + 1 = 13. La diferencia, 4 en las dos pantallas, son **3 fuentes de `fonts.gstatic.com`** (Bebas Neue, Inter y Material Icons Round; Playwright las ve con 200, la API no las registra; **causa no verificada**) y **la redirección 302 de Tailwind** (`cdn.tailwindcss.com/?plugins=…` → `/3.4.17?plugins=…`), que la API cuenta como una sola entrada |
+| **(g)** Una navegación a la misma dirección no recarga a la fuerza: estáticos en caché o con 304 | **No** | La segunda navegación al listado **descargó todo otra vez**: `index.css` con 9.878 B de red (sus 9.578 B más cabeceras, no un 304 de unos 300 B ni 0 de caché), `index.js` 39.343 B y todas las librerías externas con `transferSize` mayor que 0. Playwright MCP no usa la caché del navegador [inferido: la desactiva al interceptar peticiones; **no verificado**, no se leyó `.claude/` ni `.mcp.json`]. Ver «Problema 2» |
+| **(h)** Modo claro y oscuro con `emulate_media` y recarga | **Sí** | Claro: `esquema: claro`, `claseDark: false`. Oscuro: `esquema: oscuro`, `claseDark: true`. No hay `color-theme` en `localStorage`. **El «destello oscuro» de E3 no se probó** (el script de M8 se corre después de cargar y no lo ve) |
+| **(i)** Quietud: `quietud: true` y `esperaMs` razonable | **Sí, con una salvedad** | Acceso: `true`, 111,4 ms. «Nuevo pedido»: `true`, 104,7 ms. **Salvedad:** como el script se corre varios segundos después de cargar, la quietud ya se cumple en la primera pasada de 100 ms; el valor refleja que no entró nada nuevo en los 2 s anteriores, no una espera real. Es lo previsto en el paso 6(i) y sirve, pero **el tope de 15 s no se ejerció**: no se probó con una página que siga cargando |
+| **(j)** Trabajo Semanal muestra 5, 27 y 2 | **Sí** | Totales en pantalla: **Atrasados 5, Semanal 27, Futuros 2**; tablas con **5, 27 y 2 filas**. Cuenta hecha con un `browser_evaluate` de solo lectura |
+
+## Problemas encontrados y propuestas (nada aplicado)
+
+### Problema 1 · El archivo de `browser_evaluate` no es JSON (apartado c)
+
+- **Qué hay en el archivo (estructura):** `{ agente: '…', ancho: 1280, …, pintura: { 'first-paint': 976, 'first-contentful-paint': 976 }, …, recursos: [ { host: '…', ruta: '…', … }, … ] }`. Es un volcado de objeto de JavaScript, no JSON.
+- **Qué asume el resumidor:** `leer_carga` acepta JSON limpio, JSON dentro de un texto y JSON dentro de un bloque de código. Este formato no está entre ellos. **No se ejecutó el resumidor sobre este archivo** (indicación del desarrollador); lo anterior se deduce de leer su código.
+- **Propuesta A (la que recomiendo): ajustar el lector, sin tocar M8.** Agregar a `leer_carga` un último intento que convierta ese literal en JSON con la biblioteca estándar, algo así (propuesta, **no aplicada**):
+
+```python
+def _literal_js_a_json(texto):
+    """Convierte el literal de objeto de JavaScript que guarda Playwright en JSON (claves sin comillas, texto con comillas simples)."""
+    def cadena(m):
+        return json.dumps(m.group(1).replace("\\'", "'"), ensure_ascii=False)
+    texto = re.sub(r"'((?:[^'\\\n]|\\.)*)'", cadena, texto)                    # 'texto' -> "texto" (también las claves como 'first-paint')
+    texto = re.sub(r'(?m)^(\s*)([A-Za-z_$][\w$]*)(\s*):', r'\1"\2"\3:', texto)  # clave: -> "clave":
+    return re.sub(r'\bundefined\b', 'null', texto)
+```
+
+  Se probaría en G3 con una muestra escrita **idéntica al formato real** (la que se ve en el archivo), más los casos con texto que lleve comillas. **Límites:** depende del formateador de la herramienta (que corta los arreglos de más de 100 elementos con `… more items`; M8 produce unos 12 a 25) y se rompería con un texto que mezcle comillas simples y dobles.
+- **Propuesta B: cambiar M8 para que devuelva `JSON.stringify(...)`.** Mantendría el formato estable, pero **cambia el script de M8**, que pediste no tocar sin avisarte, y **no se sabe cómo guardaría la herramienta un texto** (podría quedar entre comillas simples y no ser JSON tampoco). Haría falta otro sondeo.
+- **Decisión que necesito:** A o B. Si es A, la pasada 2B parte escribiendo la prueba y el ajuste.
+
+### Problema 2 · La caché «tibia» no existe con Playwright MCP (apartados e y g)
+
+- **Evidencia:** en una segunda navegación a la misma dirección, el CSS local pesa 9.878 B de red (el archivo completo más cabeceras) y todas las librerías externas vuelven a transferirse (p. ej. `select2.min.js`, 16.810 B; `summernote-lite.min.js`, 34.127 B). Tras cerrar el navegador pasa lo mismo.
+- **Consecuencia:** con esta herramienta **no hay diferencia de bytes entre «fría» y «tibia»**, y la de tiempos es la de la red, no la de la caché. D4 (fría y tibia por separado), M6 (reconstrucción en frío por URL única), D6 (5 tibias más una de calentamiento y 3 frías) y las tablas A a C se apoyan en esa diferencia.
+- **Opciones:** (A) medir igual y **declarar** que con esta herramienta no hay diferencia de caché (las tablas A y B pasan a ser una), y que el desarrollador mida a mano la caché real en «Nuevo pedido» con F12 (como D8); (B) cambiar de herramienta para el estado de caché (cambia D1 y las cifras dejarían de ser comparables con otras herramientas); (C) seguir con el plan escrito y declararlo como límite (la «tibia» sería otra serie con el mismo método, útil solo para ver el ruido). **Mi recomendación es A:** conserva D1 y es honesta con lo que mide la herramienta.
+
+### Problema 3 · La API de rendimiento no ve todo lo que Playwright ve (apartado f)
+
+- Faltan 3 fuentes (`fonts.gstatic.com`) y el 302 de Tailwind aparece como una sola entrada. Por eso **ni el conteo de peticiones ni el peso por host de M8 son completos** en esta versión de la aplicación (en la 08-09, con todo propio, no tendría este hueco, y la comparación debe usar la misma fuente en las dos mediciones).
+- **Decisión que necesito:** que el conteo de la tabla C salga de `browser_network_requests` en cada carga (una llamada más por carga, **sin tamaños**; M9 ya dice que manda el listado de Playwright) o de la API. Los tamaños de lo que falte los pone la medición a mano (M13).
+
+### Problema 4 · Hosts que no informan tamaño (apartado d)
+
+| Host | Peticiones | ¿Informa tamaño? |
+| :--- | :--------- | :--------------- |
+| `fonts.googleapis.com` | 2 (`css2` y `icon`) | **Sí** |
+| `cdn.jsdelivr.net` | 5 en «Nuevo pedido» | **Sí** |
+| `cdn.tailwindcss.com` | 2 (302 y 200) | **No** (tres tamaños en 0) |
+| `code.jquery.com` | 1 | **No** (tres tamaños en 0) |
+| `fonts.gstatic.com` | 3 archivos `woff2` | **No aparece en la API** |
+
+### Otros hallazgos
+
+- **Archivos que escribe Playwright solo:** cada `browser_navigate` y cada clic dejan un `page-*.yml` (instantánea de accesibilidad con el texto de la pantalla) y un `console-*.log` en `.playwright-mcp/`. En esta pasada fueron unos 8 de cada uno. Con las ~180 llamadas de la medición serán cientos. No son capturas de imagen, pero el criterio de la iteración dice «`.playwright-mcp/` sin capturas de pantallas»; **borrarlos requiere consulta** (`AGENTS.md`, sección 6) y no lo hice. Tampoco hay forma de apagarlos sin tocar `.claude/`.
+- **Dos hooks bloquearon mi primera versión de un `browser_evaluate` de apoyo** (no el de M8): uno porque el texto de la función contenía la dirección `http://127.0.0.1` sin el puerto, y otro porque usaba `location`. Los corregí en la función de apoyo; **M8 no usa ninguna de las dos cosas y pasó sin problema**. Hay que recordarlo si M8 se retoca.
+- **Dos comandos de Bash rechazados:** uno que leía `.playwright-mcp/sondeo-R-1.json` con un script y otro que listaba esa carpeta. Resolví el primero con tu respuesta (lectura con `Read`, sin copiar nada). **El resumidor de la pasada 2B necesita leer esa carpeta**: hay que decidir si el agente puede correrlo o lo corres tú (fila nueva del registro).
+- **Consola:** 0 errores y 2 avisos en toda la sesión: «cdn.tailwindcss.com should not be used in production» y «No se encontraron botones de acordeón (.btn-accordion)» (`index.js:750`). No apareció ningún aviso de política de contenido; **no se sabe si `CSP_OBSERVACION` está activa** (el `.env` no se lee).
+- **Variabilidad del FCP:** «Nuevo pedido» dio 664, 508 y 440 ms en tres cargas seguidas (la primera en la sesión inicial; las otras en claro y oscuro). No es una medición, pero sugiere ruido alto: el criterio de M7 podría activarse a menudo.
+- **`@playwright/mcp`:** la versión **no se verificó** (la iteración dice `0.0.86` según `pruebas.md`, 11.2). Edge: `HeadlessChrome/159.0.0.0` con `Edg/159.0.0.0`.
+
+## Paso 7 · Método NO congelado
+
+Se pedía congelar el método si el sondeo pasaba. **No pasó** (apartados c, e, f y g), y S7 manda detenerse y consultar: **no se improvisó otro método** y no se copió «el script exacto» como definitivo. El script de M8 que se usó en el sondeo es el de la iteración, sin cambios. La hoja de la sesión (M11) queda **parcial**:
+
+| Dato | Valor |
+| :--- | :---- |
+| Fecha y hora | 2026-12-17, entre las 18:33 y las 18:42 (hora de Chile) |
+| Commit de `main` | `877fd07` |
+| `@playwright/mcp` · Edge | no verificado (`0.0.86` según `pruebas.md`) · `HeadlessChrome/159.0.0.0`, `Edg/159.0.0.0` |
+| `navigator.connection` (tipo · rtt · bajada) | `4g` · 100 y 0 (cambió entre dos cargas) · 1,7 |
+| Fecha base de la siembra | 2026-12-17 (= fecha del sondeo) |
+| Volumen sembrado | 872 clientes · 55 productos · 54 pedidos · 5 críticos · 27 urgentes · 2 futuros · 20 terminados · 0 sin fecha (confirmados 5, 27 y 2 en pantalla) |
+| Ítems y pagos del pedido de detalle | 4 y 2 (de la siembra; **la pantalla del detalle no se abrió**) |
+| Cargas descartadas · topes de quietud | no aplica (no hubo medición) |
+| Avisos | los dos de la consola descritos arriba |
+
+## Pasos para que midas a mano (M13), sin tocar la tabla F
+
+Mide **una sola vez**, con la caché desactivada, los tres hosts que no informan tamaño. Yo copio tu tabla a la F en la pasada 2B.
+
+1. Levanta el servidor de pruebas con el comando de `AGENTS.md`: `DATABASE_URL= DB_NAME=manzagrafica_e2e python manage.py runserver 127.0.0.1:8001`.
+2. En Edge, entra a `http://127.0.0.1:8001/accounts/login/?next=/pedidos/nuevo/` con el usuario de pruebas.
+3. Abre las herramientas (**F12**) → pestaña **Red** (*Network*). Marca **Deshabilitar caché** (*Disable cache*). No filtres nada.
+4. Recarga la pantalla con **Ctrl + R** y espera unos 3 segundos a que termine.
+5. En la columna **Tamaño** (*Size*), Edge muestra dos valores por fila: arriba lo **transferido** y abajo lo **descomprimido** (si solo ves uno, clic derecho en el encabezado y activa «Tamaño» y «Contenido»/«Transferido»).
+6. Anota, para **solo estas filas**: el **host**, la **ruta**, el **estado**, lo **transferido (KB)** y el **tamaño descomprimido (KB)**:
+   - `cdn.tailwindcss.com`: **las dos** peticiones (la de `?plugins=forms,typography` con estado 302 y la de `/3.4.17?plugins=…` con 200).
+   - `code.jquery.com`: `jquery-3.7.1.min.js`.
+   - `fonts.gstatic.com`: **los tres** archivos `.woff2` (Bebas Neue, Inter y Material Icons Round).
+7. Mira también, abajo de la pestaña, la línea resumen («N solicitudes, X kB transferidos, Y kB recursos») y anótala tal cual: sirve para contrastar el total de peticiones (Problema 3).
+8. Entrégame esa tabla pegada en el chat (host, ruta, estado, transferido, descomprimido) **sin capturas ni datos de pantalla**. Apaga el servidor con **Ctrl + C**.
+
+## Qué necesito que decidas
+
+1. **Formato del archivo (Problema 1):** ¿A (ajustar el lector, recomendada) o B (cambiar M8)?
+2. **Caché «tibia» (Problema 2):** ¿A (declarar que no hay diferencia y medir la caché real a mano), B o C?
+3. **Fuente del conteo de peticiones (Problema 3):** `browser_network_requests` en cada carga o la API.
+4. **Medición a mano (M13):** los pasos de arriba.
+5. **Resumidor sobre `.playwright-mcp/`:** ¿puedo correrlo yo, o lo corres tú y pegas las tablas?
+6. **Archivos `page-*.yml` y `console-*.log` de `.playwright-mcp/`:** ¿te sirven así, o los borras tú al terminar?
+
+## Archivos tocados en esta pasada
+
+- Creados por Playwright, fuera de Git: `.playwright-mcp/sondeo-R-1.json` y las instantáneas y registros de consola de la sesión.
+- Modificados: esta bitácora, la iteración (estado y «Resultado de la ejecución») y `registro-pendientes.md` (sección 0, fila de la 08-01, cinco filas abiertas, «Estados anteriores» y «Diciembre 2026»).
+- En la carpeta temporal del agente (fuera del repositorio): el script de solo lectura que cuenta zonas y fecha base. **Sin cambios** en código, pruebas, plantillas, estáticos, `settings.py`, migraciones, dependencias, `AGENTS.md`, `DESIGN.md` ni los README.
