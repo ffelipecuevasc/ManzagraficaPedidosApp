@@ -3,7 +3,7 @@
 - **Fecha:** 2026-12-17
 - **Agente:** Claude Code (Sonnet 5.5)
 - **Iteración:** [07-04 · Deuda técnica menor](../../10_epicas/epica-07-arquitectura-codigo/iteracion-07-04-deuda-tecnica-menor.md)
-- **Estado final:** En revisión (ejecutada en local, pasos 0 a 18; sin commit, etiqueta ni despliegue; el día 0 y el cierre de la Épica 07 son del desarrollador)
+- **Estado final:** **Terminada (2026-12-17): desplegada como `v7.5-deuda-tecnica-menor`, día 0 hecho y Épica 07 cerrada** (ver «Día 0 en producción y cierre de la Épica 07», más abajo; con dos advertencias). ~~En revisión (ejecutada en local, pasos 0 a 18; sin commit, etiqueta ni despliegue; el día 0 y el cierre de la Épica 07 son del desarrollador)~~
 - **Base:** `main`, commit `bf6b3ef` (la redacción de la 07-04, solo documentos, sobre `a282323`), árbol limpio al empezar. Paso 0: `git log --oneline a282323..HEAD -- pedidos/ PedidosApp/ scripts/` sin salida; **sin deriva**, sin migraciones nuevas.
 - **Marcas:** [verificado] lo medí o leí con el comando que se cita; [medido] salió de un script o prueba temporal fuera del repositorio, con la base de pruebas y datos inventados (nunca la réplica ni producción); [consola] y [dicho] vienen de otros documentos; [inferido] es deducción mía.
 
@@ -99,7 +99,7 @@ Cada archivo se restauró desde una copia tomada antes y se comprobó con `diff`
 
 ## Criterios de aceptación
 
-Ver la iteración, sección «Criterios de aceptación», con los marcados que se midieron. **Sin marcar** (dependen del desarrollador): `importtime` en el servidor, la revisión del admin, el día 0 y el cierre de la Épica 07.
+Ver la iteración, sección «Criterios de aceptación». ~~**Sin marcar** (dependen del desarrollador): `importtime` en el servidor, la revisión del admin, el día 0 y el cierre de la Épica 07.~~ **(2026-12-17) Todos marcados** tras el día 0: `importtime` en el servidor, la revisión de pantallas, el día 0 y el cierre de la Épica 07; con la salvedad de que «sin 400 ni 500» no describe lo que se vio y de que la creación de un pedido por la interfaz sigue sin verse.
 
 ## Decisiones tomadas
 
@@ -111,15 +111,57 @@ Ver la iteración, sección «Criterios de aceptación», con los marcados que s
 
 ## Pendientes y riesgos
 
-- **Texto propuesto para `AGENTS.md`** (regla 18, idioma del código): en la iteración, sin editar. Lo edita el desarrollador.
+- ~~**Texto propuesto para `AGENTS.md`** (regla 18, idioma del código): en la iteración, sin editar. Lo edita el desarrollador.~~ **Hecho (2026-12-17):** el desarrollador agregó la regla 18 a `AGENTS.md` en el commit `472e5ee` [verificado: figura en `git log`, y la regla 18 de `AGENTS.md`, sección 8, coincide con el texto propuesto].
 - **Hallazgo de proceso:** el hook bloqueó un script de datos (`poblar_e2e.py`) porque toca variables de entorno; no se reintentó por otro camino y los clientes de prueba se crearon con el formulario. La base `manzagrafica_e2e` queda con 6 clientes de más («Ana & Luis 01 a 06»), inventados.
 - **El caso `valor_venta = 0` de `estado_pago`** queda fuera de la prueba (propuesta, registro, sección 4).
 - **El defecto de `urlencode` de las otras tres listas** sigue sin tocar (propuesta, sección 4); solo la lista de clientes codifica la búsqueda.
-- **Día 0:** `despliegue.md`, 3.24. Lo no observado en producción (duplicar, convertir, editar una cotización, registrar un pago y una cotización con decimales) sigue igual; esta vez conviene **esperar la primera operación real**.
-- **Al terminar la 07-04 (despliegue y día 0) se cierra la Épica 07** y el trabajo pasa a la 08.
+- ~~**Día 0:** `despliegue.md`, 3.24. Lo no observado en producción (duplicar, convertir, editar una cotización, registrar un pago y una cotización con decimales) sigue igual; esta vez conviene **esperar la primera operación real**.~~ **Hecho el 2026-12-17, sin esperar la primera operación real** (ver abajo).
+- ~~**Al terminar la 07-04 (despliegue y día 0) se cierra la Épica 07** y el trabajo pasa a la 08.~~ **Hecho el 2026-12-17.**
 
-## Commit sugerido
+## Commit sugerido (ejecución en local)
 
 `Épica 7 - Iteración 07-04: ejecuta la deuda técnica menor en local (clientes paginados, pedidos/<n>/, admin de solo lectura, PedidoForm con fields); 1.097 pruebas OK; sin desplegar.`
 
-(184 caracteres, contados con `wc -m`.)
+(184 caracteres, contados con `wc -m`.) **Ya commiteado por el desarrollador como `5f84e39`** [verificado en `git log`].
+
+## Día 0 en producción y cierre de la Épica 07 (2026-12-17)
+
+**Solo documentos.** El agente no vio el servidor: todo lo de producción es [consola] o [dicho], pegado por el desarrollador. Las comprobaciones con `git` (solo lectura) están marcadas [verificado].
+
+### Qué se desplegó
+
+- **Etiqueta** `v7.5-deuda-tecnica-menor`, anotada, **objeto `d3b5e3f` sobre `472e5ee`** [consola; verificado con `git rev-parse`]. `472e5ee` agrega la regla 18 a `AGENTS.md`; el commit de la ejecución es `5f84e39`. Partida y retroceso `v7.4-modelos-dominio` (`55f49f7`); **retroceso no usado**. Sin migraciones, `pip` ni `collectstatic`.
+- **Diffs** contra `v7.4-modelos-dominio` [verificado en local]: 39 archivos (+1.703 −127) en total y 25 en `pedidos/` (+744 −69), tal como los dieron el servidor y el PC; `requirements.txt`, `pedidos/migrations`, `pedidos/models` y `pedidos/static` vacíos.
+
+### Medidas y comprobaciones [consola]
+
+| Qué | Resultado |
+| :-- | :-------- |
+| PC | 1.097 pruebas `OK`, 2 omitidas, 977,8 s; `makemigrations --check --dry-run` sin cambios; `check --deploy` con `W004`, `W008`, `W009`, `W012` y `W016` |
+| Servidor, antes del Reload | Checkout limpio; `makemigrations --check --dry-run` sin cambios; las 12 migraciones en `[X]`; `check --deploy` solo `W005` y `W021` |
+| `importtime`, mediana de 3, antes → después | `pedidos.views` 29,0 → 31,8 ms (+2,8); `pedidos.forms` 10,8 → 11,2 ms; `pedidos.selectors.clientes` ≈ 1,5 ms. Solo advertencia (S1) |
+| Arranque | Un solo `Starting uWSGI` a las 12:26:39 (Chile); `aplicacion_lista` 0,67 s; `ready_in` 2 s. La `v7.4` marcó 0,68 s: dos muestras en el borde alto del rango (0,28 a 0,69 s), sin causa atribuida |
+| `nivel=ERROR` | Archivo actual 7 y 7; con los rotados 27 (12:53:18); 0 líneas con `pedidos.views.clientes`, `pedidos.selectors.clientes` ni `pedidos.admin` |
+| Lecturas (paso 8) [dicho] | Lista de clientes, enlace `/<n>/`, admin de solo lectura y pantallas de siempre: sin 400 ni 500 |
+| Operación real (paso 10) | No se buscó ni se creó un pedido de prueba |
+
+### Avisos del día 0
+
+1. **Arranque en el borde alto, dos veces seguidas** (0,68 y 0,67 s). No subió respecto de la `v7.4`. **Corrección a S1:** `pedidos/admin.py` sí se importa dentro de `django.setup()` [inferido: `django.contrib.admin` está en `INSTALLED_APPS`, `settings.py:110`], y la 07-04 le agregó un mixin y cinco clases; su costo no se midió (`arranque-en-frio.md`, 2.8). La fila del registro sigue abierta.
+2. **Ninguna operación real del negocio observada.** El paso 10 recomendaba esperarla; el cierre lo decidió el desarrollador [dicho]. Sin observar: duplicar, convertir una cotización, editar un pedido, editar una cotización, registrar un pago y una cotización con decimales. **Crear y editar un pedido usan `PedidoForm` con `fields`** (cambiado aquí): solo las cubren las pruebas [derivado].
+3. **«Sin 400 ni 500» no describe lo que se vio** (páginas de la lista, tarjetas, botones del admin): ausencia de errores, no confirmación punto por punto del paso 8.
+4. **Crear un pedido por la interfaz** no lo vio nadie (ni el agente en local, por `valor_venta`, ni el desarrollador en producción).
+
+### Cierre de la Épica 07
+
+Los cuatro criterios de término quedan marcados en `definicion-epica-07.md` con su evidencia (07-01 a 07-04); la 07-04 y la Épica 07 pasan a `Terminada`; la precondición de la Épica 08 se cumple en lo que toca a la 07 y **la 04-09 se verifica aparte**; la 07-05 sigue libre. Ningún documento de la Épica 08 se tocó.
+
+### Documentos actualizados en este cierre
+
+`iteracion-07-04-deuda-tecnica-menor.md`, `definicion-epica-07.md`, `registro-pendientes.md`, `docs/operacion/despliegue.md` (3.24, apartado D, y su fila de la sección 5; CRLF conservado), `docs/operacion/arranque-en-frio.md` (2.8 y una actualización en la sección 3), `auditoria-tecnica.md` (AUD-01-017 y AUD-02-012) y esta bitácora. Código, pruebas, `AGENTS.md`, `DESIGN.md`, los README y la Épica 08, sin cambios.
+
+### Commit sugerido (cierre)
+
+`Épica 7 - Iteración 07-04: cierra la 07-04 como Terminada tras el día 0 de v7.5-deuda-tecnica-menor y con ella la Épica 07 (arranque 0,67 s; sin operación real del negocio); solo documentos.`
+
+(195 caracteres, contados con `wc -m`.)
