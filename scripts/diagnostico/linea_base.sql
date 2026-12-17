@@ -12,7 +12,7 @@
 -- Los comentarios no llevan tildes a proposito: el archivo se pega en una
 -- consola cuya codificacion no controlamos.
 --
--- Nombres de tablas y columnas tomados de pedidos/models.py (sin db_table
+-- Nombres de tablas y columnas tomados de los modulos de pedidos/models/ (sin db_table
 -- personalizado, asi que las tablas se llaman pedidos_<modelo>).
 -- Fechas: Django guarda en UTC; 'America/Santiago' es la zona de la app.
 -- =====================================================================

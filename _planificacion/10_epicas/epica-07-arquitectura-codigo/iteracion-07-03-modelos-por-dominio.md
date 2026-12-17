@@ -1,6 +1,6 @@
 # Iteración 07-03 · Modelos por dominio
 
-- **Estado:** **Pendiente (redactada el 2026-12-16; solo documentos).** Las decisiones **D1 a D7 están resueltas** (dichas por el desarrollador el 2026-12-16, todas las recomendadas) y la iteración queda **lista para ejecutar**; espera la aprobación de inicio del desarrollador. No se ha ejecutado nada: ni código, ni pruebas, ni migraciones, ni commit, etiqueta o despliegue.
+- **Estado:** **En revisión (2026-12-16): ejecutada en local, pasos 0 a 11, bloques A a D; sin commit, etiqueta ni despliegue** (falta el despliegue y su día 0, así que **no** está `Terminada`; [bitácora de ejecución](../../99_bitacora/epica-07-arquitectura-codigo/bitacora-07-03-ejecucion.md); resultado en «Resultado de la ejecución», al final). Se resolvieron además **P1 a P3** (dichas por el desarrollador el 2026-12-16, ver «Decisiones nuevas»). ~~**Pendiente (redactada el 2026-12-16; solo documentos).** Las decisiones **D1 a D7 están resueltas** (dichas por el desarrollador el 2026-12-16, todas las recomendadas) y la iteración queda **lista para ejecutar**; espera la aprobación de inicio del desarrollador. No se ha ejecutado nada: ni código, ni pruebas, ni migraciones, ni commit, etiqueta o despliegue.~~
 - **Épica:** 07 · Arquitectura del código ([definición](definicion-epica-07.md))
 - **Fase del plan:** 6 (Épica 07; RDA-014 y RDA-015, punto 4: «modelos por dominio en `pedidos/models/`»)
 - **Hallazgos que cierra:** ninguno. Es una refactorización pura: la 07-03 no corrige ningún defecto ni cambia ningún comportamiento.
@@ -218,6 +218,15 @@ class Libro(models.Model):
 
 **Resuelta (2026-12-16).** Lecturas y **la primera operación real** del negocio, **sin crear datos** (no se crean pedidos ni cotizaciones de prueba: gastan un número visible o un folio correlativo). **No se exige observar editar, duplicar ni convertir una cotización**: solo se **anota** qué se observó y qué no, para dejar el pendiente a la vista. La 07-02 cerró así y dejó cuatro escrituras sin observar (registro, sección 3).
 
+## Decisiones nuevas (P1 a P3, resueltas por el desarrollador el 2026-12-16, al pedir la ejecución)
+
+Cierran el aviso 1 y la petición de visto bueno de las guardias (fila «Complemento de la medición de arranque» del registro, sección 3). Ninguna contradice una RDA.
+
+- **P1 · Medir `import_models` además de `importtime`: sí.** En local, con un script temporal **fuera del repositorio** (el de E7, siete corridas por serie). En el servidor, **un comando corto** en `despliegue.md`, 3.23, **sin archivo nuevo** (no se crea nada en `scripts/diagnostico/`).
+- **P2 · Quedan las guardias 5, 7 y 8** (nombres globales sin definir; nadie importa un submódulo desde fuera; los modelos no importan capas superiores). Ya no son «propuesta retirable».
+- **P3 · El día 0 incluye `makemigrations --check --dry-run` y `showmigrations pedidos` en el servidor, antes del Reload** (3.23, B.5).
+- **La etiqueta `v7.4-modelos-dominio` sigue como propuesta:** la confirma el desarrollador al etiquetar.
+
 ## Pasos
 
 Cada paso termina con las pruebas dirigidas del dominio tocado (`python manage.py test pedidos.tests.test_<archivo>`) y, al cierre de cada **bloque**, con la suite completa. **Referencia de la suite:** 1.055 pruebas, 2 omitidas (despliegue de la `v7.3`, 2026-12-16 [documento]; **se vuelve a medir en el paso 1**). La suite tarda entre 12 y 27 minutos [documento: bitácora 07-01]; por eso las dirigidas.
@@ -320,17 +329,17 @@ Desde la consola de PythonAnywhere, con el entorno virtual activo:
 
 ## Criterios de aceptación
 
-- [ ] `pedidos/models/` existe con los seis módulos de D1 y un `__init__.py` que reexporta los diez modelos con `__all__`; `pedidos/models.py` ya no existe (D3).
-- [ ] El volcado de estado «después» es idéntico al «antes», salvo `__module__`, módulos cargados y orden de registro (D5).
-- [ ] `makemigrations --check --dry-run` dice `No changes detected`; no hay migraciones nuevas ni editadas; `showmigrations pedidos` da lo mismo.
-- [ ] Los 63 archivos que importan modelos no cambiaron su importación (`git diff --stat`).
-- [ ] Guardias 1 a 8 en verde (la 5 solo si se aprobó); las mutaciones M1 a M9 constan en la bitácora, todas en rojo y deshechas.
-- [ ] Ningún módulo de `pedidos/models/` supera las 450 líneas.
-- [ ] Suite completa en verde: las mismas pruebas más las nuevas, 2 omitidas; `check` sin cambios.
-- [ ] Los tres comentarios de código y las 28 líneas de `logica-de-negocio.md` apuntan a modelo y clase, sin números de línea (D4); lo histórico, intacto.
-- [ ] `importtime` (tres corridas) y `import_models` (siete) antes y después registrados en local y, en el día 0, `importtime` en el servidor (D6); el aumento, si lo hay, se **avisa**.
-- [ ] Revisión de pantallas y flujos de escritura con Playwright MCP, o revisión manual del desarrollador.
-- [ ] Documentos vivos (sección 3.23 de `despliegue.md`, `arranque-en-frio.md`), bitácora de ejecución y registro al día; estado `En revisión`.
+- [x] `pedidos/models/` existe con los seis módulos de D1 y un `__init__.py` que reexporta los diez modelos con `__all__`; `pedidos/models.py` ya no existe (D3). *(2026-12-16: siete archivos, 435 líneas en total; ver «Resultado de la ejecución».)*
+- [x] El volcado de estado «después» es idéntico al «antes», salvo `__module__`, módulos cargados y orden de registro (D5). *(`modelos identicos: True`; 40.706 bytes antes.)*
+- [x] `makemigrations --check --dry-run` dice `No changes detected`; no hay migraciones nuevas ni editadas; `showmigrations pedidos` da lo mismo. *(En la base local: 6 de 12 aplicadas, antes y después; ver el hallazgo.)*
+- [x] Los 63 archivos que importan modelos no cambiaron su importación (`git diff --stat`). *(Fuera de `pedidos/models/`, solo cambian `test_capas.py` y un comentario en `services/pedidos.py` y en `test_fechas_locales.py`.)*
+- [x] Guardias 1 a 8 en verde (la 5, 7 y 8 quedaron por la decisión P2); las mutaciones M1 a M9 constan en la bitácora, todas en rojo y deshechas.
+- [x] Ningún módulo de `pedidos/models/` supera las 450 líneas. *(El mayor, `cotizaciones.py`, 126.)*
+- [x] Suite completa en verde: las mismas pruebas más las nuevas, 2 omitidas; `check` sin cambios. *(1.055 antes; 1.063 después, `OK`, 2 omitidas.)*
+- [x] Los tres comentarios de código y las 28 líneas de `logica-de-negocio.md` apuntan a modelo y clase, sin números de línea (D4); lo histórico, intacto. *(50 citas comprobadas una por una, 0 sin resolver, 0 `models.py:NNN` restantes.)*
+- [ ] `importtime` (tres corridas) y `import_models` (siete) antes y después registrados en local y, en el día 0, `importtime` en el servidor (D6); el aumento, si lo hay, se **avisa**. *(Local hecho: `import_models` +4,4 ms; **falta el servidor**, día 0.)*
+- [x] Revisión de pantallas y flujos de escritura con Playwright MCP, o revisión manual del desarrollador. *(Hecha con Playwright MCP en el 8001; «Estadísticas BD» queda para el desarrollador: es solo de superusuario.)*
+- [x] Documentos vivos (sección 3.23 de `despliegue.md`, `arranque-en-frio.md`), bitácora de ejecución y registro al día; estado `En revisión`.
 - [ ] **Día 0 (el desarrollador):** un solo `Starting uWSGI`; `makemigrations --check --dry-run` en el servidor sin cambios; pantallas de lectura sin error; sin `nivel=ERROR` nuevo; la primera operación real anotada (D7).
 
 ## Riesgos
@@ -369,3 +378,46 @@ Desde la consola de PythonAnywhere, con el entorno virtual activo:
 7. **Documentos protegidos.** Ninguno nombra `models` [verificado con `Grep`]: no hay propuesta de cambio para `AGENTS.md`, `DESIGN.md`, el `README.md` de la raíz ni `_planificacion/README.md`.
 8. **`despliegue.md` usa finales de línea CRLF** [verificado con `file`]; la sección 3.23 y la fila de la sección 5 se escriben conservándolos. Los demás archivos de esta iteración y de su bitácora usan LF.
 9. **Sin etiqueta fijada.** `v7.4-modelos-dominio` es una propuesta; el nombre lo confirma el desarrollador al etiquetar.
+
+## Resultado de la ejecución (2026-12-16, en local; detalle en la [bitácora de ejecución](../../99_bitacora/epica-07-arquitectura-codigo/bitacora-07-03-ejecucion.md))
+
+Base: `main`, `8a803e3` (solo documentos sobre `f568d33`), árbol limpio; paso 0 sin deriva. Todo [verificado] con la base de pruebas y datos inventados, salvo lo que dice otra marca.
+
+| Qué | Resultado |
+| :-- | :-------- |
+| Archivos | `pedidos/models/` con `__init__.py` (34 líneas), `clientes` (37), `productos` (45), `pedidos` (90), `pagos` (32), `cotizaciones` (126) y `registros` (71): 435 líneas en total, contra las 364 de `models.py`. Ninguno pasa de 450. `pedidos/models.py` eliminado (D3) |
+| «Tal cual» | Cada una de las 10 clases (con el comentario que la precede) está idéntica, carácter por carácter, en su módulo, y las líneas no vacías del original son exactamente las de los módulos nuevos, salvo las cabeceras (script de solo lectura, fuera del repositorio) |
+| Suite | Antes 1.055 pruebas, `OK`, 2 omitidas, 1.579,9 s (con el equipo en uso paralelo). Después 1.063 (las mismas más 8 guardias), `OK`, 2 omitidas, 1.044,1 s al cerrar el bloque B y 1.081,5 s la corrida final. Dirigidas: 293 y 130 `OK` |
+| Volcado del estado | Antes dos corridas idénticas, 40.706 bytes. Después: `modelos identicos: True` (10 modelos, 77 campos y relaciones, 61 elementos propios). Cambian solo lo informativo: `__module__` de cada modelo, los 7 módulos cargados y el orden de registro. Globales sin definir: vacío en los 7 módulos |
+| `check` / `makemigrations --check --dry-run` | Sin problemas / `No changes detected`, antes y después. Sin migraciones nuevas ni editadas |
+| Importaciones | Fuera de `pedidos/models/`, solo cambian `test_capas.py` (+215) y un comentario en `services/pedidos.py` y `test_fechas_locales.py`; más un comentario en `scripts/diagnostico/linea_base.sql` y 30 líneas de `logica-de-negocio.md`. Ninguna importación cambió |
+| Arranque (local) | `import_models`, mediana de 7 corridas: 7,4 ms (6,0 a 11,5) antes y 11,8 ms (8,8 a 17,2) después: **+4,4 ms (+60 %)**, dentro de lo esperado; se avisa, no bloquea. `importtime` de `pedidos.views`: mediana 32,0 → 29,2 ms; `pedidos.forms` (control) 9,5 → 10,0 ms; los seis submódulos ya aparecen (0 antes). Ver `arranque-en-frio.md`, 2.7 |
+| Citas (D4) | 28 líneas de `logica-de-negocio.md` reapuntadas más el encabezado y la línea de historia (30 líneas); **50 citas `models/<módulo>.py::<Clase>.<nombre>` comprobadas con `ast`, 0 sin resolver, 0 `models.py:NNN` restantes**. Tres comentarios de código reapuntados |
+| Pantallas y flujos | Playwright MCP en el 8001 (base `manzagrafica_e2e`): lista y detalle de pedidos, cotizaciones, clientes, productos y pagos, estadísticas de pedidos y de pagos, trabajo semanal y los formularios nuevos, a 360 × 800 y 1280 × 800, claro y oscuro: sin desborde horizontal en lo que se midió y sin errores de consola nuevos (qué se midió y qué solo se cargó, en la bitácora; «Estadísticas BD» no se revisó). Flujos de escritura: cliente y producto desde su formulario y desde el modal rápido, pedido con abono, pago ingresado y eliminado, cotización creada (folio correlativo) y convertida con abono. Servidor apagado al terminar (`000`) |
+
+**Mutaciones del paso 8** (hechas, vistas en rojo, deshechas a mano y comprobadas: los siete módulos y `test_capas.py` idénticos a la copia tomada antes, `git diff` sin `admin.py` ni migraciones). Lo observado difiere de la tabla de propuestas en tres puntos, que se anotan:
+
+| # | Qué se hizo | Lo que se puso en rojo |
+| :- | :---------- | :--------------------- |
+| M1 | Quitar `SecuenciaFolio` del `__init__.py` (importación y `__all__`) | Guardia 2. **`makemigrations --check` dijo `No changes detected`** (la tabla proponía que lo vería): `SecuenciaFolio` sigue definida en `cotizaciones.py`, que se importa por `Cotizacion`, así que Django la registra igual. Solo la guardia 2 lo ve |
+| M2 | Undécimo modelo en `productos.py`, sin exportar | Guardia 2 y `makemigrations` (propone `0013_modelodemutacion`; con `--dry-run` no se crea). **M2b (extra):** un séptimo módulo con un modelo que nadie importa: Django **no lo registra y `makemigrations` dice `No changes detected`**; las guardias se ponen en rojo (7 pruebas, por «los módulos de modelos son los seis de D1»). Es el riesgo que describe E4, visto |
+| M3 | `from .pagos import Pago` en `models/pedidos.py` | Arriba del módulo: **la aplicación ni arranca** (`ImportError` circular). Al final del módulo: guardia 3, por dependencia no permitida y por ciclo (`pagos → pedidos → pagos`) |
+| M4 | Borrar `from django.db.models import Sum` de `models/pedidos.py` | Guardia 5 (`modulo='pedidos'`). El volcado de métodos dio `modelos identicos: True` y `makemigrations` no vio nada: demostrado que ninguno de los dos lo ve |
+| M5 | `ordering` de `Pago` a `['fecha']` | Volcado (`Pago`, `meta`) y `makemigrations` (propone `0013_alter_pago_options`) |
+| M6 | `Cliente.__str__` devuelve `nombre.upper()` | Volcado (`Cliente`, `propios`); `makemigrations` y las guardias no |
+| M7 | 330 líneas de comentarios en `cotizaciones.py` (456 líneas) | Guardia 4 (`456 not less than or equal to 450`) |
+| M8 | `from ..services import pagos` en `models/pagos.py` | Arriba del módulo: la aplicación no arranca (`ImportError` circular, porque cualquier capa superior importa los modelos). Dentro de una función: guardia 8 (`{'services'}`) |
+| M9 | `from pedidos.models.clientes import Cliente` en `admin.py` | Guardia 7 (`[6]`, la línea) |
+
+**Hallazgos de la ejecución:**
+
+1. **La expectativa de M1 y de M2 sobre `makemigrations` era inexacta** (ver arriba): un modelo cuyo módulo importa otro módulo del paquete queda registrado aunque el `__init__.py` no lo nombre. `makemigrations` solo se enteraría de un modelo si **todo su módulo** queda sin importar, y entonces no propone borrar nada: no dice nada. La guardia 2 y la que exige exactamente los seis módulos son la única defensa. [verificado]
+2. **Un `ImportError` por ciclo o por importar una capa superior tumba el arranque**, no solo la guardia: M3 (arriba) y M8 (arriba) lo muestran. Las guardias 3 y 8 existen para el resto de formas (por ejemplo una importación dentro de una función). [verificado]
+3. **`showmigrations pedidos` en la base local muestra 6 de las 12 migraciones aplicadas** (0001 a 0006), antes y después. No es de esta iteración y no se tocó (`migrate` exige consulta): la suite no depende de ella (crea su propia base) y la base del puerto 8001 es otra. El desarrollador sabrá si es lo esperado de su réplica. [verificado]
+4. **`pagos/ingresar/` deja un `ReferenceError: $ is not defined` en la consola** (un script en línea usa jQuery antes de que cargue). Es **anterior a esta iteración** (no se tocó ninguna plantilla ni JavaScript) y no impide ingresar el pago. **Ya estaba registrado** como propuesta (sección 4 del registro); sin tocarlo. [verificado en el 8001; que sea anterior, por el `git status`]
+5. **A 360 px la barra lateral fija tapa el formulario** y Playwright no puede pulsar los botones (el cursor lo recibe la barra): se completaron los flujos a 1280 px. También anterior a esta iteración y asunto de la Épica 08. [verificado en el 8001]
+6. **`git diff -M -C --color-moved` no se pudo usar sobre los archivos nuevos** sin `git add` (que no se ejecuta): lo reemplaza la comparación por script de «Tal cual». [verificado]
+
+**Avisos resueltos:** el 1 (medición de `import_models`, P1) y el 3 (guardia 5, P2). El 2, el 4, el 5, el 6, el 7, el 8 y el 9 siguen como estaban escritos.
+
+**No se pudo verificar:** el efecto en el servidor (`importtime`, `import_models`, `aplicacion_lista`, `ready in`); que el comando de `import_models` de 3.23 imprima en PythonAnywhere (en local sí); `makemigrations --check` y `showmigrations pedidos` contra la base de producción; «Estadísticas BD» y el resto de `/base_datos/` (solo superusuario); nada con la réplica ni con datos reales; el retroceso con carpetas residuales en el servidor (E8, solo en local).

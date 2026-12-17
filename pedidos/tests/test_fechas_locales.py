@@ -155,7 +155,7 @@ class VencimientoDeCotizacionTests(TestCase):  # F10
             self.assertTrue(cotizacion.esta_vencida)
 
 
-class FechaEmisionPorDefectoTests(TestCase):  # D6, models.py:226
+class FechaEmisionPorDefectoTests(TestCase):  # D6, models/cotizaciones.py::Cotizacion.fecha_emision
     def test_el_campo_guarda_el_dia_de_chile(self):
         campo = Cotizacion._meta.get_field('fecha_emision')
         self.assertEqual(campo.get_prep_value(NOCHE_15), date(2026, 10, 15))

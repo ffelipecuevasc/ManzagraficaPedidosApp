@@ -131,7 +131,7 @@ def eliminar_pedido(pk, usuario, pagos_vistos, confirmacion):
             detalle = f'con {cantidad} pago' + ('s' if cantidad != 1 else '')
         else:
             detalle = 'sin pagos'
-        # Solo la cantidad, nunca el monto (models.py, RegistroEvento).
+        # Solo la cantidad, nunca el monto (models/registros.py::RegistroEvento).
         registrar_evento('pedido_eliminado', usuario, 'pedido', pk,
                          f'Pedido #{pk} eliminado, {detalle}')
         return ResultadoEliminacionPedido(ELIMINADO, pedido)

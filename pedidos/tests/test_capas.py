@@ -16,11 +16,29 @@ Fijan la forma nueva para que no se degrade, igual que `test_modulos_vistas.py` 
   lecturas que arman el JSON del JavaScript son las únicas con `float(item.cantidad)`.
 
 Se amplía en cada paso de la 07-02 con el módulo que se mueve.
+
+Modelos por dominio (07-03, D1 a D7; guardias 1 a 8 de su sección «Guardias»):
+
+- **`models/__init__.py` es la excepción declarada** a «`__init__.py` sin reexportar» de `services/` y
+  `selectors/`: Django importa solo el paquete `pedidos.models` y registra únicamente las clases que ese
+  `__init__.py` deja a la vista (`django/apps/config.py`, `import_models`), así que un modelo que no se
+  reexporta desaparece sin error. Por eso reexporta los diez modelos y define `__all__` (D2);
+- todo modelo definido en un módulo está en `__all__` y Django lo registra: los tres conjuntos son el mismo;
+- los módulos no forman ciclos y solo importan a los hermanos de la tabla `DEPENDENCIAS_DE_MODELOS`;
+- ningún módulo supera el tope de 450 líneas, `__init__.py` incluido;
+- ningún módulo usa un nombre global sin definir (un método movido sin su importación tiene el mismo código
+  y pasa cualquier comparación de texto; falla con `NameError` recién al ejecutarse);
+- `pedidos/models.py` ya no existe: `pedidos.models` es un paquete;
+- nadie importa un submódulo de los modelos desde fuera: la única puerta es el paquete (D2);
+- los modelos no importan capas superiores (`views`, `services`, `selectors`, `forms`, `utils`...).
 """
 import ast
+import builtins
 import importlib
 import inspect
+import symtable
 
+from django.apps import apps
 from django.conf import settings
 from django.test import SimpleTestCase
 
@@ -28,6 +46,23 @@ TOPE_DE_LINEAS = 450
 RAIZ = settings.BASE_DIR / 'pedidos'
 SERVICIOS = RAIZ / 'services'
 SELECTORES = RAIZ / 'selectors'
+MODELOS = RAIZ / 'models'
+
+# 07-03, D1 y E2: los seis módulos de modelos y de qué hermanos puede importar cada uno (nombres relativos al
+# paquete). Es un árbol: `pagos → pedidos → clientes y productos` y `cotizaciones → clientes y productos`.
+DEPENDENCIAS_DE_MODELOS = {
+    'clientes': set(),
+    'productos': set(),
+    'registros': set(),
+    'pedidos': {'clientes', 'productos'},
+    'pagos': {'pedidos'},
+    'cotizaciones': {'clientes', 'productos'},
+}
+# Los diez modelos de la aplicación (07-03, D1). Un modelo nuevo se agrega aquí al crearlo.
+NOMBRES_DE_MODELOS = {'Cliente', 'Producto', 'Pedido', 'ItemPedido', 'Pago', 'SecuenciaFolio', 'Cotizacion',
+                      'ItemCotizacion', 'HistorialBD', 'RegistroEvento'}
+# Carpetas donde nadie puede importar un submódulo de los modelos (guardia 7).
+CARPETAS_DE_CODIGO = (RAIZ, settings.BASE_DIR / 'PedidosApp', settings.BASE_DIR / 'scripts')
 
 # D7, regla 6: de qué hermanos puede importar cada módulo (nombres relativos al paquete).
 DEPENDENCIAS_DE_SERVICIOS = {
@@ -375,3 +410,183 @@ class VistasMovidasTests(SimpleTestCase):
                 self.assertNotIn('transaction', fuente)
                 self.assertNotIn('registrar_evento', fuente)
                 self.assertNotIn('select_for_update', fuente)
+
+
+# --- Modelos por dominio (07-03, D1 a D7): guardias 1 a 8 ---------------------------------------------------
+
+def modulos_de_modelos(caso):
+    """Los archivos de `pedidos/models/` sin su `__init__.py`, por nombre de módulo.
+
+    Falla si la carpeta no existe o si los módulos no son los seis de D1: sin esa comprobación, un `glob` sobre una
+    carpeta inexistente da una lista vacía y todas las guardias de abajo pasarían sin mirar nada.
+    """
+    caso.assertTrue(MODELOS.is_dir(), 'pedidos/models/ no existe (07-03, D1)')
+    modulos = {archivo.stem: archivo for archivo in archivos(MODELOS)}
+    caso.assertEqual(set(modulos), set(DEPENDENCIAS_DE_MODELOS), 'los módulos de modelos son los seis de D1')
+    return modulos
+
+
+def es_un_modelo(clase):
+    """¿La clase hereda de `models.Model`? (los diez modelos lo escriben así)."""
+    return any(ast.unparse(base) == 'models.Model' for base in clase.bases)
+
+
+def nombres_globales_sin_definir(modulo):
+    """Nombres que el código del módulo usa como globales y que ni el módulo ni el lenguaje definen.
+
+    `symtable` sigue cada función, método y clase anidada: un `Sum` o un `timezone` que quedó sin importar aparece
+    aquí aunque el método tenga el mismo texto y el mismo hash que antes de moverlo (07-03, E6).
+    """
+    faltan = set()
+
+    def recorrer(tabla):
+        for simbolo in tabla.get_symbols():
+            nombre = simbolo.get_name()
+            if (simbolo.is_global() and simbolo.is_referenced()
+                    and not hasattr(modulo, nombre) and not hasattr(builtins, nombre)):
+                faltan.add(nombre)
+        for hija in tabla.get_children():
+            recorrer(hija)
+
+    recorrer(symtable.symtable(inspect.getsource(modulo), modulo.__file__, 'exec'))
+    return faltan
+
+
+def importa_un_submodulo_de_los_modelos(arbol_):
+    """Las importaciones del árbol que entran por un submódulo de los modelos y no por el paquete.
+
+    Cubre `from .models.clientes import X`, `from ..models.clientes import X`, `from pedidos.models.clientes import X`,
+    `from .models import clientes` e `import pedidos.models.clientes`. `from .models import Cliente` es la forma buena.
+    """
+    encontradas = []
+    for nodo in ast.walk(arbol_):
+        if isinstance(nodo, ast.ImportFrom):
+            partes = (nodo.module or '').split('.')
+            if partes[:1] == ['models']:
+                resto = partes[1:]
+            elif partes[:2] == ['pedidos', 'models']:
+                resto = partes[2:]
+            else:
+                continue
+            if resto or any(alias.name in DEPENDENCIAS_DE_MODELOS for alias in nodo.names):
+                encontradas.append(nodo.lineno)
+        elif isinstance(nodo, ast.Import):
+            if any(alias.name.startswith('pedidos.models.') for alias in nodo.names):
+                encontradas.append(nodo.lineno)
+    return encontradas
+
+
+def ciclo_entre_modulos(grafo):
+    """Un ciclo del grafo `{módulo: {hermanos que importa}}` como lista de nombres, o `None` si es un árbol."""
+    def buscar(nombre, camino):
+        if nombre in camino:
+            return camino[camino.index(nombre):] + [nombre]
+        for vecino in sorted(grafo.get(nombre, ())):
+            ciclo = buscar(vecino, camino + [nombre])
+            if ciclo:
+                return ciclo
+        return None
+
+    for nombre in sorted(grafo):
+        ciclo = buscar(nombre, [])
+        if ciclo:
+            return ciclo
+    return None
+
+
+class PaqueteDeModelosTests(SimpleTestCase):
+    """Guardias 1, 2 y 6 de la 07-03: el paquete reexporta y es la única puerta; `models.py` ya no existe."""
+
+    def test_el_init_reexporta_y_declara_su_excepcion(self):
+        # Guardia 1: excepción declarada a «`__init__.py` sin reexportar» de services/ y selectors/ (D2).
+        modulos_de_modelos(self)
+        arbol_ = arbol(MODELOS / '__init__.py')
+        docstring = ast.get_docstring(arbol_)
+        self.assertIsNotNone(docstring, 'el __init__.py de los modelos explica por qué reexporta')
+        self.assertIn('reexporta', docstring)
+        asignaciones = [n for n in arbol_.body if isinstance(n, ast.Assign)
+                        and any(isinstance(t, ast.Name) and t.id == '__all__' for t in n.targets)]
+        self.assertEqual(len(asignaciones), 1, 'el __init__.py define __all__')
+        self.assertEqual([n.name for n in arbol_.body if isinstance(n, (ast.ClassDef, ast.FunctionDef))], [],
+                         'el __init__.py reexporta, no define clases ni funciones')
+
+    def test_todo_modelo_definido_esta_exportado_y_registrado(self):
+        # Guardia 2: Django registra solo lo que el __init__.py importa (07-03, E4); sin esta guardia, un modelo
+        # fuera de él desaparece sin error.
+        modulos = modulos_de_modelos(self)
+        definidos = {clase.name for archivo in modulos.values() for clase in arbol(archivo).body
+                     if isinstance(clase, ast.ClassDef) and es_un_modelo(clase)}
+        paquete = importlib.import_module('pedidos.models')
+        exportados = set(paquete.__all__)
+        registrados = {modelo.__name__ for modelo in apps.get_app_config('pedidos').get_models()}
+        self.assertEqual(definidos, NOMBRES_DE_MODELOS, 'los diez modelos de D1, y solo esos')
+        self.assertEqual(definidos, exportados, 'todo modelo definido va en __all__')
+        self.assertEqual(definidos, registrados, 'todo modelo definido lo registra Django')
+        for nombre in sorted(exportados):
+            with self.subTest(modelo=nombre):
+                modulo = getattr(paquete, nombre).__module__
+                self.assertIn(modulo.removeprefix('pedidos.models.'), set(DEPENDENCIAS_DE_MODELOS))
+                self.assertTrue(modulo.startswith('pedidos.models.'))
+
+    def test_pedidos_models_ya_no_es_un_archivo(self):
+        # Guardia 6, como la de `consultas.py` en la 07-02.
+        import importlib.util
+        self.assertFalse((RAIZ / 'models.py').exists())
+        self.assertTrue(hasattr(importlib.import_module('pedidos.models'), '__path__'), 'pedidos.models es un paquete')
+        self.assertIsNotNone(importlib.util.find_spec('pedidos.models').submodule_search_locations)
+
+
+class DependenciasDeModelosTests(SimpleTestCase):
+    """Guardias 3, 4, 5 y 8 de la 07-03: la forma de los módulos de modelos."""
+
+    def test_los_modulos_forman_un_arbol_y_solo_importan_los_hermanos_permitidos(self):
+        # Guardia 3 (tabla E2).
+        modulos = modulos_de_modelos(self)
+        grafo = {nombre: hermanos_importados(archivo) & set(DEPENDENCIAS_DE_MODELOS)
+                 for nombre, archivo in modulos.items()}
+        for nombre, importados in grafo.items():
+            with self.subTest(modulo=nombre):
+                self.assertLessEqual(importados, DEPENDENCIAS_DE_MODELOS[nombre])
+        self.assertIsNone(ciclo_entre_modulos(grafo), 'no hay ciclos entre los módulos de modelos')
+
+    def test_ningun_modulo_de_modelos_supera_el_tope_de_lineas(self):
+        # Guardia 4: mismo criterio que views/, services/ y selectors/, `__init__.py` incluido.
+        modulos_de_modelos(self)
+        for archivo in sorted(MODELOS.glob('*.py')):
+            with self.subTest(archivo=f'models/{archivo.name}'):
+                self.assertLessEqual(len(archivo.read_text(encoding='utf-8').splitlines()), TOPE_DE_LINEAS)
+
+    def test_ningun_modulo_usa_un_nombre_global_sin_definir(self):
+        # Guardia 5 (agregada por la redacción, aviso 3): lo que el volcado de métodos no ve.
+        for nombre in modulos_de_modelos(self):
+            with self.subTest(modulo=nombre):
+                modulo = importlib.import_module(f'pedidos.models.{nombre}')
+                self.assertEqual(nombres_globales_sin_definir(modulo), set(),
+                                 'un nombre usado y nunca importado falla con NameError al ejecutarse')
+
+    def test_los_modelos_no_importan_capas_superiores(self):
+        # Guardia 8: solo Django, la biblioteca estándar, `..validadores` y los hermanos.
+        for nombre, archivo in modulos_de_modelos(self).items():
+            destinos = set()
+            for nivel, modulo, importados in importaciones(arbol(archivo)):
+                if nivel >= 2:
+                    destinos.update([modulo.split('.')[0]] if modulo else importados)
+                elif nivel == 0 and modulo.split('.')[0] == 'pedidos':
+                    destinos.add(modulo)
+            with self.subTest(modulo=nombre):
+                self.assertLessEqual(destinos, {'validadores'},
+                                     'los modelos no importan views, services, selectors, forms ni utils')
+
+
+class NadieImportaUnSubmoduloDeLosModelosTests(SimpleTestCase):
+    """Guardia 7 de la 07-03: el paquete es la única puerta (D2)."""
+
+    def test_ningun_archivo_importa_un_submodulo_de_los_modelos(self):
+        modulos_de_modelos(self)
+        archivos_de_codigo = sorted(a for carpeta in CARPETAS_DE_CODIGO if carpeta.is_dir() for a in carpeta.rglob('*.py')
+                                    if MODELOS not in a.parents)
+        self.assertGreater(len(archivos_de_codigo), 100, 'la guardia recorre el código de la aplicación')
+        for archivo in archivos_de_codigo:
+            encontradas = importa_un_submodulo_de_los_modelos(arbol(archivo))
+            with self.subTest(archivo=str(archivo.relative_to(settings.BASE_DIR))):
+                self.assertEqual(encontradas, [], 'importa un submódulo de pedidos.models: usa `from .models import X`')
