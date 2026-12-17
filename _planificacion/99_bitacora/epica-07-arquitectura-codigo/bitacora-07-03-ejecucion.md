@@ -5,7 +5,7 @@
 - **Agente:** Claude Code (Sonnet 5.5)
 - **Alcance:** pasos 0 a 11, bloques A a D, en una sola pasada.
 - **Base:** `main`, `8a803e3` (solo documentos sobre `f568d33`), árbol limpio al empezar [verificado con `git status --short`].
-- **Estado final:** **En revisión.** Sin commit, etiqueta ni despliegue; la iteración **no** está `Terminada` (falta el despliegue y su día 0).
+- **Estado final:** **`Terminada` (2026-12-17)**, tras el despliegue del 2026-12-16 como `v7.4-modelos-dominio` y su día 0 (apartado «Día 0 en producción», al final; **con dos advertencias**: el arranque en el borde alto, y ninguna operación real del negocio). ~~**En revisión.** Sin commit, etiqueta ni despliegue; la iteración **no** está `Terminada` (falta el despliegue y su día 0).~~ El cuerpo de esta bitácora, hasta «Commit sugerido», es de la ejecución en local del 2026-12-16 y no se reescribió.
 - **Marcas:** [verificado] lo medí o ejecuté; [dicho] lo afirmó el desarrollador; [derivado] cálculo mío sobre datos verificados; [inferido] deducción no comprobada.
 - **Dónde quedaron los temporales:** carpeta temporal del agente (`scratchpad/`, fuera del repositorio): scripts de volcado, medición y comprobación, las salidas de la línea base y las copias de referencia para las mutaciones.
 
@@ -145,13 +145,64 @@ Ninguna. `makemigrations --check --dry-run`: `No changes detected`, antes y desp
 
 ## Criterios de aceptación
 
-Ver la iteración: todos marcados salvo el de `importtime` en el servidor y el día 0, que son del desarrollador.
+Ver la iteración: ~~todos marcados salvo el de `importtime` en el servidor y el día 0, que son del desarrollador~~ **todos marcados (2026-12-17)**; los dos que faltaban se cerraron con el día 0 (apartado final), el segundo con la salvedad de que no hubo operación real del negocio.
 
 ## Pendientes y riesgos
 
 - **Del desarrollador:** revisar el diff, hacer el commit, la etiqueta (`v7.4-modelos-dominio`, propuesta) y el despliegue con 3.23; el día 0 (medidas antes y después, `makemigrations --check` y `showmigrations` antes del Reload, un solo `Starting uWSGI`, lecturas, `nivel=ERROR` y la primera operación real anotada); decidir qué hacer con la base local de 6 migraciones (hallazgo 3); «Run until» 2027-01-15.
 - **Propuesta anotada** (registro, sección 4): la barra lateral a 360 px (hallazgo 5); el `ReferenceError` de `pagos/ingresar/` (hallazgo 4) **ya estaba registrado** como propuesta y solo se anotó que se vio de nuevo.
 - **Riesgo:** un `ImportError` en un modelo tumba el arranque entero; mitigado con `check`, `makemigrations`, las 8 guardias y el retroceso inmediato de 3.23.
+
+## Día 0 en producción (2026-12-16 y 17) [consola, dicho]
+
+Cierre documental del 2026-12-17, solo documentos (sin código, commit, etiqueta, push ni despliegue de este agente; `git` solo de lectura). Lo de producción lo pegó o lo dijo el desarrollador; ningún dato personal ni número de pedido entra a esta bitácora. Horas de Chile. «Qué no pude verificar» y «Pendientes y riesgos» de más arriba son del 2026-12-16: lo que resuelven estas medidas se indica aquí.
+
+### Despliegue y comprobaciones
+
+| Qué | Resultado |
+| :-- | :-------- |
+| Etiqueta | `v7.4-modelos-dominio`, anotada, objeto `e3a6f9c` sobre `55f49f7`; partida y retroceso `v7.3-cantidades-decimal` (`50493a9`). Sin migraciones, `pip`, `collectstatic` ni respaldo previo [consola; objeto y commit comprobados con `git`, solo lectura] |
+| PC | 1.063 pruebas, `OK`, 2 omitidas, 866 s; `makemigrations --check --dry-run` sin cambios; `check --deploy` local con `W004`, `W008`, `W009`, `W012` y `W016`; 14 archivos fuera de `docs/` y `_planificacion/` (+657 −370); diffs de `requirements.txt`, `pedidos/migrations` y `pedidos/static` vacíos [consola]. Los 14: 11 de `pedidos/` (+652 −367), `scripts/diagnostico/linea_base.sql` y dos de `.claude/` (`README.md` y `settings.json`) [verificado con `git diff` entre las dos etiquetas] |
+| Servidor | Checkout limpio; `pedidos/` con 11 archivos (+652 −367), igual que en el PC; `makemigrations --check --dry-run` sin cambios; `showmigrations pedidos` con las 12 en `[X]` (el hallazgo 3 de arriba era de la base **local**, no del servidor); `check --deploy` solo con `W005` y `W021` [consola] |
+
+### Medidas antes → después en el servidor [consola]
+
+| Medida | Antes (`v7.3`) | Después (`v7.4`) | Cambio |
+| :----- | :------------- | :--------------- | :----- |
+| `import_models`, mediana de 7 corridas | 7,37 ms | 9,86 ms | **+2,5 ms (+34 %)**; local +4,4 ms (+60 %) |
+| `importtime`, `pedidos.views`, mediana de 3 | 29,9 ms | 30,8 ms | +0,9 ms (ruido) |
+| `importtime`, `pedidos.forms` (control), mediana de 3 | 10,7 ms | 7,4 ms | −3,3 ms (ruido) |
+| Submódulos de `pedidos.models` en `importtime` | 0 | 6 | Primera corrida ≈ 97 ms en total (compilar los `.pyc` nuevos [inferido]); después ≈ 10 a 15 ms |
+
+- **Solo advertencia (D6, `AGENTS.md`, sección 11): no bloquea.** El comando de `import_models` de 3.23 corrió bien en el servidor (era lo que no se había podido comprobar en local).
+- **No se cumplió la expectativa de +10 a +13 ms en el servidor [inferido, del 2026-12-16]:** fue +2,5 ms, menos que en local. La relación servidor/local no es estable (ya había dado ≈ 0,6 ms por módulo en local y ≈ 1,8 ms en el servidor con la 07-02; aquí, ≈ 0,6 ms por archivo en local y ≈ 0,4 ms en el servidor, con siete archivos [derivado de 4,4 y 2,5 ms]).
+- Las medianas de `pedidos.views` y de `pedidos.forms` cambian en sentidos distintos y dentro de lo que se ve de una corrida a otra: no se atribuyen a la 07-03.
+
+### Arranque
+
+- Un solo `Starting uWSGI` a las 23:58:58 del 2026-12-16.
+- `aplicacion_lista` **0,68 s** y `ready_in` **2 s**. Referencia: 0,28 a 0,69 s en siete arranques; la `v7.3` dio 0,48 s y 1 s. **Borde alto del rango, una sola muestra, sin causa atribuida.**
+- **Lectura:** el aumento medido en los modelos en el servidor es de 2,5 ms; la distancia con los 0,48 s de la `v7.3` es de 0,20 s, unas 80 veces mayor [derivado]. Por tamaño, el cambio de los modelos no la explica; qué la explica no se sabe (caché fría o hibernación son hipótesis [inferido]). **Se vuelve a mirar en el siguiente arranque en frío** (fila abierta del registro); no es un criterio de la iteración y no bloquea.
+
+### Lecturas y registros
+
+- **Pantallas de lectura del paso B.8 sin errores** [dicho].
+- **`server.log`:** `nivel=ERROR` 27 antes y 27 después, **0 desde el Reload**; ninguna línea con `pedidos.models` (revisado el 2026-12-17 a las 08:10:47, **después** de la prueba del desarrollador, así que la cubre) [consola].
+- **Mantención diaria del 2026-12-17, 00:01:43:** métricas y purga «hecho», respaldo «no corresponde hoy» (no era día 1 ni 15); 0,60 s y CPU 0,01 s [consola]. Fue la primera visita autenticada tras el Reload; que ejercitara los modelos de registro (`HistorialBD` y `RegistroEvento`) es [inferido].
+
+### La prueba del desarrollador (advertencia 2)
+
+- A las 08:06:08, 08:07:11 y 08:07:28 del 2026-12-17 constan `pedido_creado`, `pedido_modificado` y `pedido_eliminado`, de un cliente de prueba [consola, dicho]. **Es una prueba, no una operación real del negocio**, y hasta ese momento **no hubo ninguna operación real**. Gastó un número de pedido visible: D7 pedía «sin crear datos». Eliminar no devuelve el número [inferido: columna autoincremental].
+- **Qué ejercitó:** `Pedido`, `ItemPedido` y `RegistroEvento` (crear, modificar y eliminar) sin `nivel=ERROR`. No se informó si llevó abono (`Pago`). `Cotizacion` y `SecuenciaFolio` no se ejercitaron.
+- **Sin observar en producción con la `v7.4`** (solo las cubren las pruebas): duplicar un pedido, convertir una cotización, editar una cotización, registrar un pago y una cotización con decimales. Editar un pedido se vio una vez, en esta prueba. D7 solo exigía anotarlo, y queda anotado: el primer uso real de cada una debe acompañarse de una lectura de `server.log` buscando un `nivel=ERROR` nuevo.
+
+### Qué cambia respecto de «Qué no pude verificar»
+
+Resueltos por el día 0: el efecto en el servidor (`importtime`, `import_models`, `aplicacion_lista`, `ready in`); que el comando de `import_models` imprima en PythonAnywhere; `makemigrations --check` y `showmigrations pedidos` contra el esquema de producción. **Siguen sin verificarse:** «Estadísticas BD» con los ojos del agente (el desarrollador las vio sin error [dicho]), la réplica, el retroceso con carpetas residuales en el servidor (no se necesitó) y todas las escrituras de arriba.
+
+### Qué no verifiqué en este cierre
+
+Todo lo de producción es lo que el desarrollador pegó o dijo: no tengo acceso a PythonAnywhere ni lo usé. Con `git` de lectura en local comprobé solo: el objeto de la etiqueta y su commit, las dos cifras de archivos y líneas (14 archivos, +657 −370 fuera de `docs/` y `_planificacion/`; 11 archivos, +652 −367 en `pedidos/`), la lista de los 14 y que los diffs de `requirements.txt`, `pedidos/migrations` y `pedidos/static` entre `v7.3-cantidades-decimal` y `v7.4-modelos-dominio` salen vacíos. Nada de lo que ocurrió en el servidor lo comprobé.
 
 ## Commit sugerido
 
