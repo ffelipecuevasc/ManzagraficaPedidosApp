@@ -6,35 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Manza Gráfica</title>
 
-    <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap"
-          rel="stylesheet">
-
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-
-    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
-    <script>
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        primary: "#FBBF24",
-                        "background-light": "#F9FAFB",
-                        "background-dark": "#0A0A0A",
-                        "card-dark": "#171717",
-                    },
-                    fontFamily: {
-                        display: ["Bebas Neue", "sans-serif"],
-                        sans: ["Inter", "sans-serif"],
-                    },
-                },
-            },
-        };
-    </script>
-    <link href="{% static 'css/index.css' %}" rel="stylesheet">
+    {% include 'partials/_head.html' %}
 
     <style>
         .material-icons-round {

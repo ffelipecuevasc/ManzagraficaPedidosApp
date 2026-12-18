@@ -1352,6 +1352,66 @@ El detalle está en la fila de la sección 5, en la [evidencia 08-02](../../_pla
 - **Retroceso:** no se usó.
 - **Sin observar o no informado:** la 500 propia (no se provoca en producción; solo la cubren las pruebas), `git describe --tags` y el diff de la etiqueta en el servidor, y el contador de CPU de las consolas.
 
+### 3.26 Despliegue de la 08-03 (`v8.2-parciales-plantilla`): parciales de plantilla
+
+La 08-03 saca de `base.html`, de `login.html` y de los listados las piezas que se repetían y las deja en `templates/partials/`, incluidas con `{% include %}`: la cabeza (`_head.html`), el menú (`_nav.html` y `_nav_item.html`), los mensajes de error (`_mensajes.html`), la paginación (`_paginacion.html`), el «no hay nada» (`_estado_vacio.html`) y el formulario de confirmación de las páginas de eliminar (`_confirmacion_post.html`). **Es una refactorización pura: ninguna pantalla cambia su aspecto ni su comportamiento**, con **una salvedad declarada (D6 = B):** los enlaces de página de pedidos, productos y cotizaciones codifican la búsqueda (`Tom & Jerry` ya no pierde la mitad al pasar de página). **Sin migraciones, sin `pip`, sin `collectstatic` y sin respaldo previo obligatorio** (el de los días 1 y 15 sigue su curso): no cambia el esquema ni los datos y **no toca `static/`**. **Las plantillas se leen al dibujar, así que el Reload es obligatorio.** Detalle en la [iteración 08-03](../../_planificacion/10_epicas/epica-08-frontend/iteracion-08-03-parciales-de-plantilla.md), la [bitácora de ejecución](../../_planificacion/99_bitacora/epica-08-frontend/bitacora-08-03-ejecucion.md) y la [evidencia 08-03](../../_planificacion/10_epicas/epica-08-frontend/evidencia-08-frontend/evidencia-08-03.md) (P1 a P6). **Etiqueta** `v8.2-parciales-plantilla` (D4, resuelta por el desarrollador el 2026-12-18; se confirma al etiquetar). Partida y retroceso: `v8.1-estaticos-plantillas`.
+
+**Estado (2026-12-18): hecho en local, `En revisión`; sin commit, etiqueta ni despliegue.** El día 0 queda para después del despliegue (apartado D).
+
+**Medido en local antes de entregar** [verificado; equipo del desarrollador, base de pruebas y datos inventados, no el servidor]:
+
+| Qué | Antes | Después |
+| :-- | :---- | :------ |
+| Suite (`python manage.py test pedidos`) | 1.184 pruebas, `OK`, 2 omitidas (1.088 s) | 1.224 pruebas (las mismas más 40 nuevas), `OK`, 2 omitidas, 1.028 s |
+| `makemigrations --check --dry-run` | `No changes detected` | `No changes detected` |
+| `check` | sin problemas | sin problemas |
+| `check --deploy` (`DEBUG=False`, `SEGURIDAD_PRODUCCION=True`, clave generada) | solo `W005` y `W021` | solo `W005` y `W021` |
+| `collectstatic --noinput --dry-run` | 133 archivos (130 del admin y los 3 propios) | los mismos 133 y los mismos 3 propios (`static/` sin cambios) |
+| `base.html` | 332 líneas | 75 líneas, más siete parciales en `templates/partials/` |
+| `{% include %}` literales | 0 | 34 (3 en la base, 16 en el menú, 1 en el acceso, 10 en los listados y 4 en las páginas de eliminar) |
+| HTML de 21 pantallas (normalizado: espacios, tokens y la hora de un registro) | — | **20 idénticas**; el acceso difiere solo por la configuración de Tailwind unificada (D3 = A: gana el comentario y el color `border-dark`, que el acceso no usa) |
+| Consultas por pantalla (21 pantallas) | 0 a 8 | **las mismas** en las 21 |
+| Tiempo de dibujo por pantalla (mediana de 15, equipo del desarrollador) | 5 a 30 ms | dentro del ruido: dos corridas «después» difieren entre sí más (hasta un 30 %) que contra el «antes»; sin costo medible de los 16 `{% include %}` del menú |
+| Peso del HTML por pantalla (sin comprimir) | — | +309 a +354 B en las pantallas con menú (+0,5 a +1,6 %) y +87 B en el acceso: espacios en blanco de los parciales |
+| Diez pantallas × 2 anchos × 2 modos (40 revisiones, Playwright en el 8001) | — | las mismas peticiones (7 el acceso y 12 las demás), el mismo mayor `scrollHeight`, elementos, hojas y enlace activo con su acordeón; la huella del DOM idéntica salvo «Nuevo pedido» (lleva un token aleatorio) |
+
+**Aviso (`AGENTS.md`, sección 11):** nada aumenta el arranque en frío, el disco ni las consultas por página. **La 404 y la 500 propias no se ven en el servidor de pruebas del 8001** (`DEBUG` activo); las cubre la suite, porque extienden la base, y la 404, la comprobación P3. **Un defecto que se conserva a propósito:** en pedidos y cotizaciones los controles de página no se ven bajo 640 px (medido a 360 px: 2 enlaces, 0 visibles); se propone en el registro, sección 4.
+
+#### A. Antes (en tu PC)
+
+1. `python manage.py test pedidos` en verde (1.224 pruebas y 2 omitidas medidas el 2026-12-18; vuelve a contarlas); `makemigrations --check --dry-run` → `No changes detected`; `check` sin problemas; `check --deploy` (con `DEBUG=False`, `SEGURIDAD_PRODUCCION=True` y una clave generada) solo con `W005` y `W021`.
+2. `git log --oneline v8.1-estaticos-plantillas..main`: lo que viaja con la etiqueta. Si una iteración de la Épica 14 entró a `main`, viaja junta y se decide antes (RDA-007).
+3. `git diff --stat v8.1-estaticos-plantillas HEAD -- . ":(exclude)_planificacion" ":(exclude)docs"` debe mostrar **solo**: `templates/base.html` y `templates/registration/login.html`; los siete archivos nuevos de `templates/partials/`; los cinco listados (`cliente_list.html`, `cotizacion_list.html`, `pago_list.html`, `pedido_list.html` y `producto_list.html`) y cuatro páginas de eliminar (`cliente_`, `cotizacion_`, `pago_` y `producto_confirm_delete.html`); `pedidos/tests/test_parciales.py` (nuevo) y `test_plantillas_y_estaticos.py` (G5 a G11 y `MINIMO_STATIC` de 6 a 4); y los textos de `AGENTS.md`, `DESIGN.md` y `README.md` si el desarrollador los edita en el mismo commit. **Los diffs de `static/`, `PedidosApp/settings.py`, `requirements.txt`, `pedidos/migrations`, `pedidos/models` y `pedidos/views` salen vacíos.** `pedido_confirm_delete.html`, `cotizacion_form.html`, `cotizacion_pdf.html` y `restaurar_bd.html` **no** aparecen.
+
+#### B. Orden del despliegue (día 0, sin escribir datos de prueba)
+
+Desde la consola de PythonAnywhere (Bash), parado en la raíz del proyecto y con el entorno virtual activo (variables `PROYECTO` y `VENV` de la sección 0).
+
+1. Etiqueta anotada y `git push` (sección 1); en el PC, el diff de A.
+2. **Checkout** (3.2): `git fetch origin --tags` y `git checkout v8.2-parciales-plantilla` (nunca `git pull`); `git describe --tags` → `v8.2-parciales-plantilla`; `git status --short` **vacío**.
+3. **Sin `collectstatic`.** El paso 3.5 debe salir vacío: `git diff --stat v8.1-estaticos-plantillas v8.2-parciales-plantilla -- static pedidos/static` no muestra nada. **Si muestra algo, no es esta iteración: detente y avisa.**
+4. **Antes del Reload, comprobar que cada plantilla se carga** (P1 de la evidencia):
+
+   ```bash
+   python manage.py shell -c "from django.template.loader import get_template as g; [g(n) for n in ('base.html','404.html','500.html','registration/login.html','partials/_head.html','partials/_nav.html','partials/_nav_item.html','partials/_mensajes.html','partials/_paginacion.html','partials/_estado_vacio.html','partials/_confirmacion_post.html')]; print('plantillas OK')"
+   ```
+
+   imprime `plantillas OK`. *(Compilar una plantilla no resuelve los `{% include %}` de adentro: eso lo cubre la guardia G5 en tu PC; esta línea solo comprueba que los archivos existen en el servidor.)*
+5. `python manage.py makemigrations --check --dry-run` → `No changes detected`; `migrate --plan` → `No planned migration operations.`; `check --deploy` → solo `W005` y `W021`. Si sale otra cosa, **no recargues**: `git checkout v8.1-estaticos-plantillas`.
+6. **Un solo Reload** (3.6) con una sola línea `Starting uWSGI`; anota su hora y el `aplicacion_lista` de `arranque-en-frio.md` (referencia de la `v8.1`: 0,49 s y `ready_in` 1 s, una sola muestra).
+7. **Día 0** (P2 a P5), **sin escribir datos de prueba**: el acceso con estilos; el listado de pedidos con el menú a la izquierda, «Pedidos» abierto y «Listado Pedidos» marcado; la página 2 de un listado (con y sin una búsqueda); la página de eliminar **solo para mirarla, sin enviarla**; una dirección que no existe (la 404 con su menú); y, **al final**, «Cerrar Sesión» y volver a entrar (si el token CSRF se hubiera perdido en el parcial del menú, aquí aparecería un `403`). `server.log` desde el último `Starting uWSGI`: **cero** `TemplateDoesNotExist` y **ningún** `nivel=ERROR` nuevo.
+8. Cierra el día 0 antes de la fecha de «Run until» de la web app (**2027-01-15** [dicho por el desarrollador, 2026-12-15]) o renueva antes.
+
+#### C. Retroceso
+
+- `retroceso.md`, **caso 1** (sin migraciones): `git checkout v8.1-estaticos-plantillas`, `python manage.py check` y un Reload. **No hace falta `collectstatic`**: esta iteración no cambia `static/`, así que `staticfiles/` es la misma que la de la `v8.1` [derivado]. (**Ojo:** un retroceso aún más atrás, a `v7.5-deuda-tecnica-menor`, **sí** lo exige, porque `staticfiles/pedidos/` se borró el 2026-12-18.)
+- **Se retrocede** ante una aplicación que no levanta, un `TemplateDoesNotExist` en cualquier pantalla, el acceso o el listado de pedidos sin estilos, el menú ausente o con el acordeón equivocado, un **`403` al cerrar sesión o al enviar un formulario** (señal de un `csrf_token` perdido por un `only`), o `makemigrations --check` distinto de `No changes detected`.
+- **No hay datos que deshacer.** Con el checkout de vuelta, Git borra `templates/partials/` del servidor.
+
+#### D. Resultado del día 0
+
+*(Se llena después del despliegue, con las respuestas P1 a P6 de la evidencia 08-03. La fila de la sección 5 se agrega al desplegar, no antes.)*
+
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
 El paso a paso exacto, con las salidas que hay que anotar, está en `../../_planificacion/10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-05.md`, parte B. Resume lo propio de este despliegue (punto 8 de la lista):

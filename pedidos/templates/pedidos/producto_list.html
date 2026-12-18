@@ -111,36 +111,15 @@
                         </td>
                     </tr>
                     {% empty %}
-                    <tr>
-                        <td colspan="6" class="px-6 py-12 text-center">
-                            <div class="flex flex-col items-center justify-center text-slate-400">
-                                <span class="material-icons-round text-5xl mb-2 opacity-20">inventory_2</span>
-                                <p class="text-lg font-medium">No hay productos registrados</p>
-                                <p class="text-sm text-slate-500 mb-4">Comienza armando tu catálogo.</p>
-                                <a href="{% url 'crear_producto' %}" class="text-primary hover:underline font-bold text-sm">Crear Primer Producto</a>
-                            </div>
-                        </td>
-                    </tr>
+                    {% url 'crear_producto' as url_crear_producto %}
+                    {% include 'partials/_estado_vacio.html' with columnas=6 presentacion='completa' icono='inventory_2' texto='No hay productos registrados' subtitulo='Comienza armando tu catálogo.' enlace_url=url_crear_producto enlace_texto='Crear Primer Producto' only %}
                     {% endfor %}
                 </tbody>
             </table>
         </div>
 
         {% if is_paginated %}
-        <div class="p-4 border-t border-slate-200 dark:border-neutral-800 flex items-center justify-between bg-slate-50 dark:bg-card-dark">
-            <span class="text-xs text-slate-500">
-                Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
-            </span>
-            <div class="flex gap-2">
-                {% if page_obj.has_previous %}
-                    <a href="?page={{ page_obj.previous_page_number }}{% if busqueda %}&busqueda={{ busqueda }}{% endif %}" class="px-3 py-1 text-xs border rounded hover:bg-white dark:hover:bg-neutral-800 dark:border-neutral-700 dark:text-slate-300">Anterior</a>
-                {% endif %}
-
-                {% if page_obj.has_next %}
-                    <a href="?page={{ page_obj.next_page_number }}{% if busqueda %}&busqueda={{ busqueda }}{% endif %}" class="px-3 py-1 text-xs border rounded hover:bg-white dark:hover:bg-neutral-800 dark:border-neutral-700 dark:text-slate-300">Siguiente</a>
-                {% endif %}
-            </div>
-        </div>
+        {% include 'partials/_paginacion.html' with pagina=page_obj estilo='texto' busqueda=busqueda only %}
         {% endif %}
 
     </div>

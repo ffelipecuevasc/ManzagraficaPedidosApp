@@ -114,35 +114,14 @@
                         </td>
                     </tr>
                 {% empty %}
-                    <tr>
-                        <td colspan="7" class="px-6 py-12 text-center">
-                            <div class="flex flex-col items-center justify-center text-slate-400">
-                                <span class="material-icons-round text-5xl mb-3 text-slate-300 dark:text-neutral-700">savings_off</span>
-                                <p class="text-sm">No se han registrado pagos aún.</p>
-                            </div>
-                        </td>
-                    </tr>
+                    {% include 'partials/_estado_vacio.html' with columnas=7 presentacion='simple' icono='savings_off' texto='No se han registrado pagos aún.' only %}
                 {% endfor %}
                 </tbody>
             </table>
         </div>
 
         {% if pagos.has_other_pages %}
-            <div class="bg-slate-50 dark:bg-neutral-800/50 px-6 py-4 border-t border-slate-200 dark:border-neutral-800 flex items-center justify-between">
-            <span class="text-xs text-slate-500 dark:text-slate-400">
-                Página {{ pagos.number }} de {{ pagos.paginator.num_pages }}
-            </span>
-                <div class="flex gap-1">
-                    {% if pagos.has_previous %}
-                        <a href="?page={{ pagos.previous_page_number }}"
-                           class="px-3 py-1 rounded border border-slate-300 dark:border-neutral-700 bg-white dark:bg-card-dark text-slate-600 dark:text-slate-300 text-xs hover:bg-slate-50 dark:hover:bg-neutral-800">Ant</a>
-                    {% endif %}
-                    {% if pagos.has_next %}
-                        <a href="?page={{ pagos.next_page_number }}"
-                           class="px-3 py-1 rounded border border-slate-300 dark:border-neutral-700 bg-white dark:bg-card-dark text-slate-600 dark:text-slate-300 text-xs hover:bg-slate-50 dark:hover:bg-neutral-800">Sig</a>
-                    {% endif %}
-                </div>
-            </div>
+            {% include 'partials/_paginacion.html' with pagina=pagos estilo='texto_corto' only %}
         {% endif %}
     </div>
 {% endblock %}

@@ -1,0 +1,36 @@
+{% comment %}
+    Fila «no hay nada» de un listado (08-03). Reproduce las tres presentaciones que existían; unificarlas es de la Épica 15.
+    Se incluye CON `only` y todo entra por `with`.
+    Parámetros: columnas, presentacion, icono, texto y, solo en 'completa', subtitulo, enlace_url y enlace_texto.
+      · compacta (pedidos y cotizaciones): ícono grande y una frase.
+      · completa (clientes y productos): ícono, título, subtítulo y un enlace para crear el primero.
+      · simple (pagos): ícono y una frase pequeña.
+{% endcomment %}
+{% if presentacion == 'compacta' %}
+                    <tr>
+                        <td colspan="{{ columnas }}" class="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
+                            <span class="material-icons-round text-4xl mb-2 text-slate-300 dark:text-neutral-700 block">{{ icono }}</span>
+                            {{ texto }}
+                        </td>
+                    </tr>
+{% elif presentacion == 'completa' %}
+                    <tr>
+                        <td colspan="{{ columnas }}" class="px-6 py-12 text-center">
+                            <div class="flex flex-col items-center justify-center text-slate-400">
+                                <span class="material-icons-round text-5xl mb-2 opacity-20">{{ icono }}</span>
+                                <p class="text-lg font-medium">{{ texto }}</p>
+                                <p class="text-sm text-slate-500 mb-4">{{ subtitulo }}</p>
+                                <a href="{{ enlace_url }}" class="text-primary hover:underline font-bold text-sm">{{ enlace_texto }}</a>
+                            </div>
+                        </td>
+                    </tr>
+{% else %}
+                    <tr>
+                        <td colspan="{{ columnas }}" class="px-6 py-12 text-center">
+                            <div class="flex flex-col items-center justify-center text-slate-400">
+                                <span class="material-icons-round text-5xl mb-3 text-slate-300 dark:text-neutral-700">{{ icono }}</span>
+                                <p class="text-sm">{{ texto }}</p>
+                            </div>
+                        </td>
+                    </tr>
+{% endif %}

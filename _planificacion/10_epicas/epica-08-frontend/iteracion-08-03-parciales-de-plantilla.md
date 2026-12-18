@@ -1,6 +1,6 @@
 # Iteración 08-03 · Parciales de plantilla
 
-- **Estado:** **Pendiente** (redactada el 2026-12-18; solo documentos, sin ejecutar). Las decisiones **D1 a D7 están abiertas** (`PENDIENTE_DESARROLLADOR`; ninguna está tomada): qué parciales entran, cómo se arma el menú, qué hace `_head.html`, etiqueta y modo de despliegue, pantallas a revisar, qué hace la paginación con los filtros y qué se hace con el defecto AUD-05-004. No empieza hasta que el desarrollador apruebe el inicio y dé la consulta previa de `AGENTS.md`, sección 6 (ver paso 1: `templates/` no figura en «Permitido sin consulta»).
+- **Estado:** **En revisión** (ejecutada en local el 2026-12-18, pasos 0 a 25; sin commit, etiqueta ni despliegue). ~~**Pendiente** (redactada el 2026-12-18; solo documentos, sin ejecutar). Las decisiones D1 a D7 están abiertas (`PENDIENTE_DESARROLLADOR`; ninguna está tomada). No empieza hasta que el desarrollador apruebe el inicio y dé la consulta previa de `AGENTS.md`, sección 6.~~ **D1 a D7 resueltas [dicho, 2026-12-18]:** D1 B, D2 B, D3 A, D4 `v8.2-parciales-plantilla` desplegada sola, D5 A (diez pantallas), D6 B (`|urlencode`, sin `orden`) y D7 A (`restaurar_bd.html` no se toca); el desarrollador aprobó el inicio, dio la consulta previa (editar `templates/base.html` y `templates/registration/login.html` y crear `templates/partials/`) y confirmó S1 a S8. Resultado en «Resultado de la ejecución» y en la [bitácora de ejecución](../../99_bitacora/epica-08-frontend/bitacora-08-03-ejecucion.md). **No pasa a `Terminada` sin el despliegue y la evidencia P1 a P6** ([evidencia-08-03](evidencia-08-frontend/evidencia-08-03.md)).
 - **Épica:** 08 · Frontend ([definición](definicion-epica-08.md), alcance 3). Es la **tercera** iteración de la épica; la 08-01 y la 08-02 ya están `Terminadas`.
 - **Fase del plan:** nueva en la reorganización del 2026-10-27 (RDA-014): no viene de una subfase del plan original.
 - **Hallazgos que cierra:** ninguno. **Avanza, sin cerrar:** AUD-05-004 (la tarjeta de «Base de datos restaurada» que puede pintarse por error; depende de D7). **Absorbe** una propuesta del registro (sección 4, 2026-12-17): unificar el marcado de la paginación y codificar la búsqueda con `|urlencode` (depende de D6).
@@ -8,7 +8,7 @@
 - **Requiere respaldo previo al despliegue:** **no** (ver «Respaldo previo»). No cambia el esquema ni los datos.
 - **Depende de:** 08-02 (`Terminada`, desplegada como `v8.1-estaticos-plantillas`: es la que crea `templates/` y deja `DIRS` apuntando a ella).
 - **La esperan:** 08-04 (mueve las 28 plantillas de `pedidos/` a carpetas por dominio; los parciales no cambian de nombre ni de lugar), 08-05 (saca la configuración de Tailwind del `<head>`), 08-06 (íconos: tocará `_nav.html` y `_head.html`), 08-07 (scripts), 08-08 (`nonce` en los scripts en línea que queden), la Épica 15 (15-02 hace el menú móvil sobre `_nav.html`) y las Épicas 09 a 12 (sus pantallas nuevas usan los parciales) [verificado en documentos: `definicion-epica-08.md`, alcances 3 a 8 y «Fuera de alcance»; AUD-06-001].
-- **Etiqueta propuesta:** `v8.2-parciales-plantilla` (D4, abierta). Partida y retroceso: `v8.1-estaticos-plantillas`.
+- **Etiqueta:** `v8.2-parciales-plantilla` (D4, resuelta [dicho]; se confirma al etiquetar). Partida y retroceso: `v8.1-estaticos-plantillas`.
 - **Redactada:** 2026-12-18 ([bitácora de redacción](../../99_bitacora/epica-08-frontend/bitacora-08-03-redaccion.md)). **Base de las lecturas:** `main`, commit `5afb100`, árbol limpio.
 
 ## Objetivo
@@ -206,7 +206,7 @@ Hoy: `{% if request.resolver_match.url_name == 'lista_pedidos' %}text-primary fo
 
 **Ninguna está tomada.** Cada una lleva opciones, pros, contras y una **recomendada** (marcada, no decidida). D1 a D5 son las que pediste; **D6 y D7 las agrego yo** porque el trabajo las exige (la paginación decide si se corrige algo de paso y la tarjeta de restaurar es un defecto asignado a esta épica). Ninguna contradice una RDA aceptada: D1 respeta RDA-016 (interfaz con plantillas de Django, parciales), D3 respeta RDA-010 (la configuración de Tailwind sale en la 08-05, no antes) y ninguna toca el cotizador (RDA-031).
 
-### D1 · Qué parciales entran ahora y cuáles se difieren · **Abierta** (`PENDIENTE_DESARROLLADOR`; bloquea el paso 4)
+### D1 · Qué parciales entran ahora y cuáles se difieren · **Resuelta: B** [dicho, 2026-12-18] ~~Abierta (`PENDIENTE_DESARROLLADOR`; bloquea el paso 4)~~
 
 La definición nombra nueve. La evidencia dice cuáles tienen hoy un origen real.
 
@@ -226,7 +226,7 @@ La definición nombra nueve. La evidencia dice cuáles tienen hoy un origen real
 - **B (recomendada): los seis con origen verificado, más el sub-parcial del menú:** `_head`, `_nav` (con `_nav_item`), `_mensajes` (solo el bloque de la base), `_paginacion`, `_estado_vacio` y `_confirmacion_post` (solo el formulario, en cuatro páginas). **Se difieren** `_header` (sin origen), `_footer` (una copia de 6 líneas) y `_campo_formulario`, que **nace con un uso real** cuando la 09 escriba su primer formulario nuevo. *Pros:* cada parcial reemplaza código que ya existe; el menú, la pieza más grande, queda en un solo archivo para la 15-02 y la 09; no toca el cotizador. *Contras:* la definición queda cumplida a medias: hay que anotarlo en la definición (la edita el desarrollador) y la 09 tendrá que crear `_campo_formulario`.
 - **C: solo los que hoy se copian entre archivos:** `_head`, `_paginacion`, `_estado_vacio` y `_confirmacion_post`. El menú y los mensajes se quedan en `base.html`. *Pros:* el cambio más chico y de menor riesgo. *Contras:* `base.html` sigue de 300 líneas; la 15-02 (menú móvil) editaría la base; los mensajes y el menú no quedan reutilizables.
 
-### D2 · Dónde vive el menú lateral y cómo marca la ruta activa · **Abierta** (`PENDIENTE_DESARROLLADOR`; bloquea el paso 8)
+### D2 · Dónde vive el menú lateral y cómo marca la ruta activa · **Resuelta: B** [dicho, 2026-12-18] ~~Abierta (`PENDIENTE_DESARROLLADOR`; bloquea el paso 8)~~
 
 - **A: `_nav.html` es el `<aside>` actual, movido tal cual** (con las 17 comparaciones de ruta repetidas). *Pros:* el HTML que sale es **idéntico** al de hoy; cero riesgo en la ruta activa y en `index.js`. *Contras:* el mismo bloque de seis líneas sigue escrito 16 veces; la 15-02 y la 09 editarían 16 lugares.
 - **B (recomendada): `_nav.html` más `_nav_item.html`.** El menú queda escrito una vez por grupo y cada enlace es un `{% include 'partials/_nav_item.html' with ruta='lista_pedidos' icono='toc' texto='Listado Pedidos' %}`; la regla de ruta activa se escribe **una sola vez**. Se incluye **sin `only`** (necesita `request`). *Pros:* unas 80 líneas menos; una sola regla de «activo», que es justo el contrato con `index.js`; la 15-02 y la 09 editan un lugar. *Contras:* 16 `{% include %}` más por página (costo de dibujo mínimo, pero se **mide**: ver los pasos 2 y 19); un nombre de ruta mal escrito falla recién al dibujar (la guardia G5 y la prueba C1 lo cubren); el HTML cambia en espacios en blanco (no en estructura: se compara normalizado).
@@ -234,7 +234,7 @@ La definición nombra nueve. La evidencia dice cuáles tienen hoy un origen real
 
 *Compatible con cualquiera:* el enlace activo sigue llevando `text-primary` y vive dentro de `.accordion-content`, para que `index.js` siga abriendo el acordeón (E1).
 
-### D3 · Qué hace `_head.html` con los CDN y la configuración de Tailwind mientras existan · **Abierta** (`PENDIENTE_DESARROLLADOR`; bloquea el paso 7)
+### D3 · Qué hace `_head.html` con los CDN y la configuración de Tailwind mientras existan · **Resuelta: A** [dicho, 2026-12-18] ~~Abierta (`PENDIENTE_DESARROLLADOR`; bloquea el paso 7)~~
 
 Contradicción de fondo (aviso 1): la definición dice que en la 08-03 el acceso «deja de tener su propia copia del `<head>` y de la configuración de Tailwind», y que la 08-05 «extrae la configuración de `base.html` y `login.html`». Las dos cosas no pueden ser verdad a la vez.
 
@@ -244,7 +244,7 @@ Contradicción de fondo (aviso 1): la definición dice que en la 08-03 el acceso
 
 *En cualquier opción:* no se agrega ni se quita ningún CDN (`AGENTS.md`, regla 17); `_head.html` lleva su propio `{% load static %}` (concepto 4) y no se incluye con `only`.
 
-### D4 · Nombre de la etiqueta y si se despliega sola · **Abierta** (`PENDIENTE_DESARROLLADOR`; bloquea solo el paso 26 y el despliegue)
+### D4 · Nombre de la etiqueta y si se despliega sola · **Resuelta: `v8.2-parciales-plantilla`, desplegada sola, sin `collectstatic`** [dicho, 2026-12-18] ~~Abierta (`PENDIENTE_DESARROLLADOR`; bloquea solo el paso 26 y el despliegue)~~
 
 El formato es `v<fase>.<correlativo>-<propósito>` (`despliegue.md`, sección 1). La fase es la 8 y la última etiqueta de la fase es `v8.1-estaticos-plantillas`, así que el correlativo es `.2` [verificado en documentos: `despliegue.md`, 3.25 y sección 5].
 
@@ -254,7 +254,7 @@ El formato es `v<fase>.<correlativo>-<propósito>` (`despliegue.md`, sección 1)
 
 **Respaldo previo:** no corresponde en ninguna opción (sin migraciones ni cambios de datos; `despliegue.md`, sección 2, punto 5).
 
-### D5 · Pantallas a revisar con Playwright MCP · **Abierta** (`PENDIENTE_DESARROLLADOR`; bloquea los pasos 3 y 16)
+### D5 · Pantallas a revisar con Playwright MCP · **Resuelta: A, diez pantallas** [dicho, 2026-12-18] ~~Abierta (`PENDIENTE_DESARROLLADOR`; bloquea los pasos 3 y 16)~~
 
 `AGENTS.md`, sección 10, paso 5, pide revisar las pantallas tocadas a 360 × 800 y 1280 × 800, en claro y oscuro, solo contra `http://127.0.0.1:8001` y la base `manzagrafica_e2e`. Esta iteración toca **todas** las pantallas (a través de la base y del menú), así que la elección es cuántas se miran.
 
@@ -264,7 +264,7 @@ El formato es `v<fase>.<correlativo>-<propósito>` (`despliegue.md`, sección 1)
 
 *Restricciones en cualquier opción:* nada de producción ni de la réplica; las páginas de eliminar y de restaurar **no se envían**; el panel (`/`) y «Respaldar BD» y «Restaurar BD» quedan fuera (`AGENTS.md`, sección 5). La 404 y la 500 propias **no se ven en el 8001** (corre con `DEBUG` activo: comprobado el 2026-12-18 en la 08-02): las cubre la suite.
 
-### D6 · Qué hace `_paginacion.html` con los filtros y con los cuatro marcados · **Abierta** (`PENDIENTE_DESARROLLADOR`; bloquea el paso 11)
+### D6 · Qué hace `_paginacion.html` con los filtros y con los cuatro marcados · **Resuelta: B** (`\|urlencode`, sin `orden`; escribir R1 a R3) [dicho, 2026-12-18] ~~Abierta (`PENDIENTE_DESARROLLADOR`; bloquea el paso 11)~~
 
 *(Decisión agregada por mí.)* Unificar la paginación obliga a elegir **qué conserva** el enlace de página, y hoy cada listado hace una cosa (E6). El **aspecto** no se unifica en ninguna opción: el parcial reproduce los cuatro que hay (`estilo='iconos'`, `'texto'`, `'texto_con_conteo'` y `'texto_corto'`), porque cambiar cómo se ven es de la Épica 15 (15-08).
 
@@ -274,7 +274,7 @@ El formato es `v<fase>.<correlativo>-<propósito>` (`despliegue.md`, sección 1)
 
 *Pase lo que pase,* la paginación oculta bajo 640 px en pedidos y cotizaciones (E6) **se conserva** en esta iteración y queda anotada como propuesta.
 
-### D7 · Mensajes y AUD-05-004 · **Abierta** (`PENDIENTE_DESARROLLADOR`; bloquea el paso 9)
+### D7 · Mensajes y AUD-05-004 · **Resuelta: A** (`restaurar_bd.html` no se toca; AUD-05-004 sigue abierto) [dicho, 2026-12-18] ~~Abierta (`PENDIENTE_DESARROLLADOR`; bloquea el paso 9)~~
 
 *(Decisión agregada por mí.)* `_mensajes.html` toma solo el recorrido de la base (E5). La tarjeta de `restaurar_bd.html` es otra pieza, y AUD-05-004 (que el desarrollador dejó «sin corregir» el 2026-11-06 y asignó a la Épica 08) se decide aquí:
 
@@ -501,15 +501,15 @@ PATRON_INCLUDE_VARIABLE = re.compile(r"""\{%\s*include\s+(?!['"])""")
 
 ## Criterios de aceptación
 
-- [ ] Aprobación de inicio y consulta previa del desarrollador; D1 a D7 resueltas.
-- [ ] `templates/partials/` con los parciales que fije D1 (con la recomendación, siete archivos); `base.html` y `login.html` los incluyen; `login.html` ya no tiene su configuración de Tailwind (según D3); `tailwind.config` aparece **una** vez en el repositorio de plantillas.
-- [ ] Los cinco listados usan `_paginacion.html` y `_estado_vacio.html`; las cuatro páginas de eliminar usan `_confirmacion_post.html`; `pedido_confirm_delete.html`, `cotizacion_form.html` y `restaurar_bd.html` (con D7 = A) **sin tocar**.
-- [ ] C1 a C7 escritas **antes** de mover y vistas en verde; G5 a G11 vistas en rojo por la razón correcta y luego en verde; R1 a R3 (si D6 las pide) en rojo y luego en verde; M1 a M7 en rojo y deshechas; suite completa en verde (1.184 + las nuevas; 2 omitidas).
-- [ ] `check`, `check --deploy` (solo `W005` y `W021`) y `makemigrations --check --dry-run` sin cambios; ninguna migración; `static/`, `settings.py`, vistas y modelos sin cambios; `collectstatic --dry-run` con los mismos tres archivos propios.
-- [ ] Pantallas de D5 a 360 × 800 y 1280 × 800, en claro y oscuro: mismas peticiones y 200, misma altura de contenido, mismos elementos y hojas, mismo acordeón abierto; el menú y el cierre de sesión funcionan; servidor apagado (`000`) y navegador cerrado.
-- [ ] Consultas por pantalla sin cambio; tiempo de dibujo anotado.
-- [ ] `despliegue.md` 3.26 escrita; textos para `AGENTS.md`, `DESIGN.md` y `README.md` entregados **sin editar** esos archivos; `.env`, `.claude/` y `.mcp.json` sin leer ni tocar.
-- [ ] `evidencia-08-03.md` creada con P1 a P6; bitácora de ejecución y registro al día; estado `En revisión`; commit sugerido de una línea y 200 caracteres o menos.
+- [x] Aprobación de inicio y consulta previa del desarrollador; D1 a D7 resueltas [dicho, 2026-12-18].
+- [x] `templates/partials/` con siete archivos; `base.html` y `login.html` los incluyen; `login.html` ya no tiene su configuración de Tailwind; `tailwind.config` aparece **una** vez (en `_head.html`).
+- [x] Los cinco listados usan `_paginacion.html` y `_estado_vacio.html`; las cuatro páginas de eliminar usan `_confirmacion_post.html`; `pedido_confirm_delete.html`, `cotizacion_form.html` y `restaurar_bd.html` **sin tocar**.
+- [x] C1 a C7 escritas **antes** de mover y vistas en verde; G5 a G11 y R1 a R3 vistas en rojo por la razón correcta y luego en verde; M1 a M7 en rojo y deshechas; suite de **1.224** pruebas `OK` (2 omitidas).
+- [x] `check`, `check --deploy` (solo `W005` y `W021`) y `makemigrations --check --dry-run` sin cambios; ninguna migración; `static/`, `settings.py`, vistas y modelos sin cambios; `collectstatic --dry-run` con los mismos tres archivos propios.
+- [x] Pantallas de D5 a 360 × 800 y 1280 × 800, en claro y oscuro (40 revisiones antes y después): mismas peticiones y 200, misma altura de contenido, mismos elementos y hojas, mismo acordeón abierto; servidor apagado (`000`) y navegador cerrado. *(El cierre de sesión lo cubre C7 con la protección CSRF activa; no se probó en el navegador de pruebas.)*
+- [x] Consultas por pantalla sin cambio; tiempo de dibujo anotado (ruido).
+- [x] `despliegue.md` 3.26 escrita; los cinco textos para `AGENTS.md`, `DESIGN.md` y `README.md` entregados **sin editar** esos archivos; `.env`, `.claude/` y `.mcp.json` sin leer ni tocar.
+- [x] `evidencia-08-03.md` creada con P1 a P6; bitácora de ejecución y registro al día; estado `En revisión`; commit sugerido de una línea y 200 caracteres o menos.
 - [ ] **Del desarrollador, tras el despliegue (día 0):** P1 a P6 respondidas y conformes; un solo `Starting uWSGI`; cero `TemplateDoesNotExist`; el cierre de sesión funciona. Con eso pasa a `Terminada`.
 
 ## Riesgos
@@ -552,4 +552,21 @@ PATRON_INCLUDE_VARIABLE = re.compile(r"""\{%\s*include\s+(?!['"])""")
 
 ## Resultado de la ejecución
 
-*(Se escribe al ejecutar. Aquí van el resultado de cada paso, las pruebas antes y después, las pantallas revisadas y las mutaciones; el detalle por carga queda en la bitácora de ejecución.)*
+**Ejecutada en local el 2026-12-18 (pasos 0 a 25), `En revisión`.** Sin commit, etiqueta ni despliegue; sin migraciones; sin tocar PythonAnywhere, respaldos, `.env`, `.claude/` ni `.mcp.json`; sin código nuevo en Python. Detalle en la [bitácora de ejecución](../../99_bitacora/epica-08-frontend/bitacora-08-03-ejecucion.md). Marcas: [consola] salida de un comando que corrí; [captura] lo medido con Playwright MCP en el 8001; [derivado] cálculo sobre lo anterior. Nada de producción figura como verificado.
+
+- **Paso 0 (deriva):** árbol limpio; el único commit nuevo desde `5afb100` es el de la redacción (solo documentos) [consola].
+- **Paso 2 (línea base del código):** 1.184 pruebas `OK`, 2 omitidas (1.088 s); `check`, `check --deploy` (solo `W005` y `W021`) y `makemigrations --check --dry-run` sin cambios; `collectstatic --dry-run` → 133 archivos (3 propios). **Consultas y tiempo** de 21 pantallas: 0 a 8 consultas y 5 a 30 ms [consola].
+- **Paso 3 (línea base del navegador):** 40 revisiones (diez pantallas × 2 anchos × 2 modos), con el mayor `scrollHeight`, elementos, hojas, recursos, enlace activo, acordeón abierto, enlaces de página (total y visibles) y la huella del `<body>`. La huella era estable en todas **salvo «Nuevo pedido»**, que lleva un `token_envio` aleatorio en el cuerpo; para esa pantalla se usan los demás indicadores y el HTML del servidor. **Confirmado: a 360 px la paginación de pedidos tiene 2 enlaces y 0 visibles** [captura].
+- **Pasos 4 a 6 (pruebas primero):** C1 a C7 pasaron antes de tocar nada; G5 a G11 y R1 a R3 en rojo por la razón correcta [consola].
+- **Pasos 7 a 12 (un parcial a la vez):** `_head`, `_nav` y `_nav_item`, `_mensajes`, `_estado_vacio`, `_paginacion` y `_confirmacion_post`, con C1 a C7 y las guardias en verde después de cada uno. **Desvío:** `_estado_vacio.html` usa `texto` para el título de la presentación «completa» (la iteración decía `titulo`) [consola].
+- **Paso 13 (estructura):** 34 `{% include %}` literales; `base.html` de 332 a 75 líneas; una sola configuración de Tailwind; ninguna paginación fuera del parcial [consola].
+- **Paso 15 (suite):** **1.224 pruebas `OK`, 2 omitidas** (1.028 s) = 1.184 + 40; ninguna otra cambió de resultado. `MINIMO_STATIC` pasó de 6 a 4 [consola].
+- **Paso 16 (pantallas, después):** **coinciden las 40 revisiones** y las listas de red de 1280 claro (17 líneas las pantallas con menú y 12 el acceso; una sola respuesta no 200, la redirección 302 de Tailwind; 60 de 60 respuestas 200 de los tres estáticos propios) [captura]. **HTML del servidor, normalizado: 20 de 21 idénticas;** el acceso difiere solo por la configuración de Tailwind unificada [consola].
+- **Paso 17 (mutaciones):** **M1 a M7** en rojo y deshechas (M1 en G5, M2 en G5 y G11, M3 en 20 pruebas entre C1, C7 y G6, M4 en C1, M5 en R2, M6 en G8 y C2, M7 en G7) [consola].
+- **Pasos 18 y 19:** `check`, `check --deploy` (solo `W005` y `W021`), `makemigrations --check --dry-run` → `No changes detected`; `collectstatic --dry-run` con los mismos tres archivos propios. **Consultas iguales en las 21 pantallas**; tiempos dentro del ruido; HTML +309 a +354 B (+0,5 a +1,6 %) [consola].
+- **Pasos 20 a 24:** `despliegue.md` 3.26; los cinco textos propuestos (en la bitácora de ejecución); [evidencia-08-03](evidencia-08-frontend/evidencia-08-03.md); registro; notas en AUD-05-004 y AUD-06-001; las propuestas de la paginación en la sección 4 del registro.
+- **Lo que no se verificó:** todo lo de PythonAnywhere; el cierre de sesión en el navegador (lo cubre C7); la 404 y la 500 propias en pantalla (el 8001 corre con `DEBUG` activo); «Nuevo pedido» y el detalle con datos reales.
+
+### Criterios de aceptación: estado al entregar
+
+Todos los de local, cumplidos; el último, del desarrollador tras el despliegue, **pendiente**.

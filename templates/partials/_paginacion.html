@@ -1,0 +1,91 @@
+{% comment %}
+    Pie de paginación de un listado (08-03, D6 = B). Reproduce las cuatro presentaciones que existían; unificar cómo
+    se ven es de la Épica 15 (15-08). Lo que sí se unifica es el enlace de página: `?page=N`, y la búsqueda y el
+    estado codificados con |urlencode y separados con `&amp;` (el formato que ya usaba la lista de clientes).
+    Se incluye CON `only`; el listado decide cuándo mostrarlo (`{% if is_paginated %}`).
+    Parámetros:
+      pagina     la página de Django (`page_obj`, o `pagos` en el listado de pagos).
+      estilo     iconos (pedidos y cotizaciones), texto (productos), texto_con_conteo (clientes) o texto_corto (pagos).
+      busqueda   texto buscado (opcional).      estado   filtro de estado (opcional).
+      anterior, siguiente   textos de los enlaces (por defecto «Anterior» y «Siguiente»).
+      etiqueta   solo texto_con_conteo: lo que se cuenta («clientes»).
+    DEFECTO CONSERVADO A PROPÓSITO (08-03, «Fuera de alcance»): en el estilo `iconos` la barra va con `hidden` bajo
+    640 px, así que en un celular no se ven los controles. Se corrige en otra iteración.
+{% endcomment %}
+{% if estilo == 'iconos' %}
+        <div class="bg-slate-50 dark:bg-neutral-900/50 px-6 py-4 flex items-center justify-between border-t border-slate-200 dark:border-neutral-800">
+            <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                <div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">
+                        Página <span class="font-medium">{{ pagina.number }}</span> de <span class="font-medium">{{ pagina.paginator.num_pages }}</span>
+                    </p>
+                </div>
+                <div>
+                    <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                        {% if pagina.has_previous %}
+                        <a href="?page={{ pagina.previous_page_number }}{% if busqueda %}&amp;busqueda={{ busqueda|urlencode }}{% endif %}{% if estado %}&amp;estado={{ estado|urlencode }}{% endif %}" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-slate-300 dark:border-neutral-700 bg-white dark:bg-card-dark text-sm font-medium text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-neutral-800">
+                            <span class="material-icons-round">chevron_left</span>
+                        </a>
+                        {% endif %}
+
+                        <span class="relative inline-flex items-center px-4 py-2 border border-slate-300 dark:border-neutral-700 bg-slate-50 dark:bg-neutral-800 text-sm font-medium text-slate-700 dark:text-slate-200">
+                            {{ pagina.number }}
+                        </span>
+
+                        {% if pagina.has_next %}
+                        <a href="?page={{ pagina.next_page_number }}{% if busqueda %}&amp;busqueda={{ busqueda|urlencode }}{% endif %}{% if estado %}&amp;estado={{ estado|urlencode }}{% endif %}" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-slate-300 dark:border-neutral-700 bg-white dark:bg-card-dark text-sm font-medium text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-neutral-800">
+                            <span class="material-icons-round">chevron_right</span>
+                        </a>
+                        {% endif %}
+                    </nav>
+                </div>
+            </div>
+        </div>
+{% elif estilo == 'texto' %}
+        <div class="p-4 border-t border-slate-200 dark:border-neutral-800 flex items-center justify-between bg-slate-50 dark:bg-card-dark">
+            <span class="text-xs text-slate-500">
+                Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}
+            </span>
+            <div class="flex gap-2">
+                {% if pagina.has_previous %}
+                    <a href="?page={{ pagina.previous_page_number }}{% if busqueda %}&amp;busqueda={{ busqueda|urlencode }}{% endif %}{% if estado %}&amp;estado={{ estado|urlencode }}{% endif %}" class="px-3 py-1 text-xs border rounded hover:bg-white dark:hover:bg-neutral-800 dark:border-neutral-700 dark:text-slate-300">{{ anterior|default:'Anterior' }}</a>
+                {% endif %}
+
+                {% if pagina.has_next %}
+                    <a href="?page={{ pagina.next_page_number }}{% if busqueda %}&amp;busqueda={{ busqueda|urlencode }}{% endif %}{% if estado %}&amp;estado={{ estado|urlencode }}{% endif %}" class="px-3 py-1 text-xs border rounded hover:bg-white dark:hover:bg-neutral-800 dark:border-neutral-700 dark:text-slate-300">{{ siguiente|default:'Siguiente' }}</a>
+                {% endif %}
+            </div>
+        </div>
+{% elif estilo == 'texto_con_conteo' %}
+        <div class="p-4 border-t border-slate-200 dark:border-neutral-800 flex items-center justify-between bg-slate-50 dark:bg-card-dark">
+            <span class="text-xs text-slate-600 dark:text-slate-400">
+                Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}
+                · {{ pagina.start_index }} a {{ pagina.end_index }} de {{ pagina.paginator.count }} {{ etiqueta }}
+            </span>
+            <div class="flex gap-2">
+                {% if pagina.has_previous %}
+                    <a href="?page={{ pagina.previous_page_number }}{% if busqueda %}&amp;busqueda={{ busqueda|urlencode }}{% endif %}{% if estado %}&amp;estado={{ estado|urlencode }}{% endif %}" class="px-3 py-1 text-xs border rounded hover:bg-white dark:hover:bg-neutral-800 dark:border-neutral-700 dark:text-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{{ anterior|default:'Anterior' }}</a>
+                {% endif %}
+
+                {% if pagina.has_next %}
+                    <a href="?page={{ pagina.next_page_number }}{% if busqueda %}&amp;busqueda={{ busqueda|urlencode }}{% endif %}{% if estado %}&amp;estado={{ estado|urlencode }}{% endif %}" class="px-3 py-1 text-xs border rounded hover:bg-white dark:hover:bg-neutral-800 dark:border-neutral-700 dark:text-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{{ siguiente|default:'Siguiente' }}</a>
+                {% endif %}
+            </div>
+        </div>
+{% else %}
+            <div class="bg-slate-50 dark:bg-neutral-800/50 px-6 py-4 border-t border-slate-200 dark:border-neutral-800 flex items-center justify-between">
+            <span class="text-xs text-slate-500 dark:text-slate-400">
+                Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}
+            </span>
+                <div class="flex gap-1">
+                    {% if pagina.has_previous %}
+                        <a href="?page={{ pagina.previous_page_number }}{% if busqueda %}&amp;busqueda={{ busqueda|urlencode }}{% endif %}{% if estado %}&amp;estado={{ estado|urlencode }}{% endif %}"
+                           class="px-3 py-1 rounded border border-slate-300 dark:border-neutral-700 bg-white dark:bg-card-dark text-slate-600 dark:text-slate-300 text-xs hover:bg-slate-50 dark:hover:bg-neutral-800">{{ anterior|default:'Ant' }}</a>
+                    {% endif %}
+                    {% if pagina.has_next %}
+                        <a href="?page={{ pagina.next_page_number }}{% if busqueda %}&amp;busqueda={{ busqueda|urlencode }}{% endif %}{% if estado %}&amp;estado={{ estado|urlencode }}{% endif %}"
+                           class="px-3 py-1 rounded border border-slate-300 dark:border-neutral-700 bg-white dark:bg-card-dark text-slate-600 dark:text-slate-300 text-xs hover:bg-slate-50 dark:hover:bg-neutral-800">{{ siguiente|default:'Sig' }}</a>
+                    {% endif %}
+                </div>
+            </div>
+{% endif %}

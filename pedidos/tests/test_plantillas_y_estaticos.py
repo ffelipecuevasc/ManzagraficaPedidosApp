@@ -12,7 +12,7 @@ Por qué existen
 
 Las guardias leen las plantillas **como texto** con expresiones regulares: no necesitan datos ni base de
 datos. Cada una exige un mínimo de coincidencias para no pasar en vacío si la expresión se rompe.
-No cubren `{% include %}` (hoy ninguna plantilla lo usa; lo introduce la 08-03).
+Los `{% include %}` los cubren G5 a G11 (08-03), al final de este archivo.
 """
 import re
 from pathlib import Path
@@ -35,7 +35,7 @@ PATRON_EXTENDS = re.compile(r"""\{%\s*extends\s+(['"])(?P<nombre>[^'"]+)\1\s*%\}
 PATRON_STATIC_VARIABLE = re.compile(r"""\{%\s*static\s+(?!['"])""")
 PATRON_EXTENDS_VARIABLE = re.compile(r"""\{%\s*extends\s+(?!['"])""")
 
-MINIMO_STATIC = 6    # las seis de base.html y login.html
+MINIMO_STATIC = 4    # desde la 08-03: el ícono y index.css en _head.html, más index.js en base.html y login.html
 MINIMO_EXTENDS = 30  # 28 plantillas de pedidos/templates/pedidos/ más 404.html y 500.html
 
 
@@ -168,3 +168,154 @@ class GuardiaSinRestosTests(SimpleTestCase):
         for relativa in viejos:
             with self.subTest(archivo=relativa):
                 self.assertFalse((BASE_DIR / relativa).exists(), f'{relativa} debía moverse')
+
+
+# ---------------------------------------------------------------------------------------------------
+# 08-03 · Parciales de plantilla (G5 a G11)
+#
+# `{% include %}` con un nombre mal escrito compila bien y falla recién al dibujar la pantalla: G5 resuelve
+# cada nombre. Con `only`, `{% csrf_token %}` sale vacío sin avisar: G6 lo vigila. G7 a G10 fijan la
+# estructura (sin parciales huérfanos, una sola cabeza, una sola paginación) y G11 dibuja cada parcial.
+# ---------------------------------------------------------------------------------------------------
+PARCIALES = PLANTILLAS_GLOBALES / 'partials'
+PATRON_INCLUDE = re.compile(r"""\{%\s*include\s+(['"])(?P<nombre>[^'"]+)\1(?P<resto>[^%]*)%\}""")
+PATRON_INCLUDE_VARIABLE = re.compile(r"""\{%\s*include\s+(?!['"])""")
+MINIMO_INCLUDE = 34              # 3 en la base, 16 en el menú, 1 en el acceso, 10 en los listados y 4 en las eliminaciones
+MINIMO_PARCIALES = 7             # _head, _nav, _nav_item, _mensajes, _paginacion, _estado_vacio y _confirmacion_post
+MINIMO_PARCIALES_SENSIBLES = 4   # _nav, _nav_item, _mensajes y _confirmacion_post
+# Si un parcial usa algo de esto, no puede incluirse con `only` (el contexto aislado lo borra).
+MARCAS_SENSIBLES = ('{% csrf_token %}', 'request.', 'user.', 'messages')
+
+
+def _includes_completos():
+    """Lista de (plantilla, nombre incluido, resto de la etiqueta) de cada `{% include %}` literal."""
+    encontrados = []
+    for ruta in _plantillas():
+        for coincidencia in PATRON_INCLUDE.finditer(ruta.read_text(encoding='utf-8')):
+            encontrados.append((ruta.relative_to(BASE_DIR).as_posix(), coincidencia.group('nombre'),
+                                coincidencia.group('resto')))
+    return encontrados
+
+
+class GuardiaDeIncludesTests(SimpleTestCase):
+    """G5: cada `{% include %}` literal nombra un parcial que existe."""
+
+    def test_cada_include_literal_se_resuelve(self):
+        referencias = _referencias(PATRON_INCLUDE, 'nombre')
+
+        self.assertGreaterEqual(
+            len(referencias), MINIMO_INCLUDE,
+            f'solo se encontraron {len(referencias)} {{% include %}}: faltan parciales o la expresión está rota')
+        motor = engines['django']
+        for plantilla, nombre in referencias:
+            with self.subTest(plantilla=plantilla, nombre=nombre):
+                try:
+                    motor.get_template(nombre)
+                except (TemplateDoesNotExist, TemplateSyntaxError) as error:
+                    self.fail(f'{plantilla}: «{nombre}» no se puede cargar ({type(error).__name__})')
+
+    def test_ningun_include_usa_una_variable(self):
+        self.assertEqual(
+            _con_variable(PATRON_INCLUDE_VARIABLE), [],
+            '{% include %} con variable: la guardia G5 no lo resuelve; amplíala antes de usarlo')
+
+    def test_los_parciales_salen_de_la_carpeta_global(self):
+        motor = engines['django']
+        nombres = sorted({nombre for _, nombre, _ in _includes_completos() if nombre.startswith('partials/')})
+        self.assertGreaterEqual(len(nombres), MINIMO_PARCIALES)
+        for nombre in nombres:
+            with self.subTest(nombre=nombre):
+                origen = Path(motor.get_template(nombre).origin.name).resolve()
+                self.assertTrue(origen.is_relative_to(PARCIALES.resolve()), f'«{nombre}» sale de {origen}')
+
+
+class GuardiaDeOnlyTests(SimpleTestCase):
+    """G6: un parcial con formulario o que usa `request`, `user` o `messages` no se incluye con `only`."""
+
+    def test_los_parciales_sensibles_no_se_incluyen_con_only(self):
+        sensibles = set()
+        for plantilla, nombre, resto in _includes_completos():
+            if not nombre.startswith('partials/'):
+                continue
+            contenido = (PLANTILLAS_GLOBALES / nombre).read_text(encoding='utf-8')
+            if any(marca in contenido for marca in MARCAS_SENSIBLES):
+                sensibles.add(nombre)
+                with self.subTest(plantilla=plantilla, parcial=nombre):
+                    self.assertNotRegex(resto, r'\bonly\b',
+                                        f'{plantilla}: «{nombre}» usa el contexto y no puede incluirse con `only`')
+        self.assertGreaterEqual(
+            len(sensibles), MINIMO_PARCIALES_SENSIBLES,
+            f'solo se revisaron {len(sensibles)} parciales sensibles: la guardia no estaría revisando nada')
+
+
+class GuardiaDeParcialesTests(SimpleTestCase):
+    """G7 a G10: sin parciales huérfanos, una sola configuración de Tailwind, una sola cabeza y una sola paginación."""
+
+    def test_g7_todo_parcial_se_incluye_en_alguna_parte(self):
+        archivos = sorted(PARCIALES.glob('_*.html')) if PARCIALES.is_dir() else []
+        self.assertGreaterEqual(len(archivos), MINIMO_PARCIALES, 'faltan parciales en templates/partials/')
+        incluidos = {nombre for _, nombre, _ in _includes_completos()}
+        for archivo in archivos:
+            with self.subTest(parcial=archivo.name):
+                self.assertIn(f'partials/{archivo.name}', incluidos, f'{archivo.name} no lo incluye nadie')
+
+    def test_g8_la_configuracion_de_tailwind_aparece_una_sola_vez(self):
+        con_configuracion = [ruta.relative_to(BASE_DIR).as_posix() for ruta in _plantillas()
+                             if 'tailwind.config' in ruta.read_text(encoding='utf-8')]
+        self.assertEqual(con_configuracion, ['templates/partials/_head.html'])
+
+    def test_g9_la_base_y_el_acceso_incluyen_la_misma_cabeza(self):
+        for relativa in ('templates/base.html', 'templates/registration/login.html'):
+            with self.subTest(plantilla=relativa):
+                texto = (BASE_DIR / relativa).read_text(encoding='utf-8')
+                self.assertIn("partials/_head.html", texto)
+                for recurso in ('fonts.googleapis.com', 'cdn.tailwindcss.com', 'index.css'):
+                    self.assertNotIn(recurso, texto, f'{relativa} repite el recurso {recurso} de la cabeza')
+
+    def test_g10_la_paginacion_vive_solo_en_su_parcial(self):
+        fuera = []
+        for ruta in sorted((BASE_DIR / 'pedidos' / 'templates' / 'pedidos').glob('*.html')):
+            texto = ruta.read_text(encoding='utf-8')
+            if 'next_page_number' in texto or 'previous_page_number' in texto:
+                fuera.append(ruta.name)
+        self.assertEqual(fuera, [], 'estos listados repiten el marcado de la paginación')
+
+
+class GuardiaDeParcialesDibujablesTests(SimpleTestCase):
+    """G11: cada parcial se dibuja con un contexto mínimo (un `{% load %}` que falta lanzaría un error)."""
+
+    @staticmethod
+    def _contextos():
+        from django.contrib.messages.storage.base import Message
+        from django.core.paginator import Paginator
+        pagina = Paginator(list(range(25)), 10).page(2)
+        return {
+            '_head.html': {'con_librerias': True},
+            '_nav.html': {},
+            '_nav_item.html': {'ruta': 'lista_pedidos', 'icono': 'toc', 'texto': 'Listado Pedidos'},
+            '_mensajes.html': {'messages': [Message(40, 'Error de prueba')]},
+            '_paginacion.html': {'pagina': pagina, 'estilo': 'iconos', 'busqueda': 'a b', 'estado': 'PENDIENTE',
+                                 'anterior': 'Anterior', 'siguiente': 'Siguiente', 'etiqueta': 'clientes'},
+            '_estado_vacio.html': {'columnas': 6, 'presentacion': 'completa', 'icono': 'inbox', 'texto': 'Nada',
+                                   'subtitulo': 'Nada de nada', 'enlace_url': '/x/', 'enlace_texto': 'Crear'},
+            '_confirmacion_post.html': {'url_cancelar': '/x/', 'icono': 'delete', 'texto': 'Sí, Eliminar'},
+        }
+
+    def test_cada_parcial_tiene_su_contexto_de_prueba(self):
+        archivos = {archivo.name for archivo in PARCIALES.glob('_*.html')} if PARCIALES.is_dir() else set()
+        self.assertEqual(archivos, set(self._contextos()),
+                         'un parcial nuevo debe agregar su contexto mínimo a esta prueba')
+
+    def test_cada_parcial_se_dibuja(self):
+        from django.contrib.auth.models import User
+        from django.template.loader import render_to_string
+        from django.test import RequestFactory
+        from django.urls import resolve
+
+        peticion = RequestFactory().get('/pedidos/lista/')
+        peticion.resolver_match = resolve('/pedidos/lista/')
+        peticion.user = User(username='probador')
+        for nombre, contexto in self._contextos().items():
+            with self.subTest(parcial=nombre):
+                html = render_to_string(f'partials/{nombre}', contexto, request=peticion)
+                self.assertTrue(html.strip(), f'{nombre} se dibujó vacío')

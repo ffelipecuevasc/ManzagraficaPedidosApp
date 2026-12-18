@@ -144,46 +144,14 @@
                         </td>
                     </tr>
                     {% empty %}
-                    <tr>
-                        <td colspan="7" class="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
-                            <span class="material-icons-round text-4xl mb-2 text-slate-300 dark:text-neutral-700 block">request_quote</span>
-                            No hay cotizaciones registradas con estos criterios.
-                        </td>
-                    </tr>
+                    {% include 'partials/_estado_vacio.html' with columnas=7 presentacion='compacta' icono='request_quote' texto='No hay cotizaciones registradas con estos criterios.' only %}
                     {% endfor %}
                 </tbody>
             </table>
         </div>
 
         {% if is_paginated %}
-        <div class="bg-slate-50 dark:bg-neutral-900/50 px-6 py-4 flex items-center justify-between border-t border-slate-200 dark:border-neutral-800">
-            <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
-                <div>
-                    <p class="text-sm text-slate-500 dark:text-slate-400">
-                        Página <span class="font-medium">{{ page_obj.number }}</span> de <span class="font-medium">{{ page_obj.paginator.num_pages }}</span>
-                    </p>
-                </div>
-                <div>
-                    <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
-                        {% if page_obj.has_previous %}
-                        <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.busqueda %}&busqueda={{ request.GET.busqueda }}{% endif %}{% if estado_filter %}&estado={{ estado_filter }}{% endif %}" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-slate-300 dark:border-neutral-700 bg-white dark:bg-card-dark text-sm font-medium text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-neutral-800">
-                            <span class="material-icons-round">chevron_left</span>
-                        </a>
-                        {% endif %}
-
-                        <span class="relative inline-flex items-center px-4 py-2 border border-slate-300 dark:border-neutral-700 bg-slate-50 dark:bg-neutral-800 text-sm font-medium text-slate-700 dark:text-slate-200">
-                            {{ page_obj.number }}
-                        </span>
-
-                        {% if page_obj.has_next %}
-                        <a href="?page={{ page_obj.next_page_number }}{% if request.GET.busqueda %}&busqueda={{ request.GET.busqueda }}{% endif %}{% if estado_filter %}&estado={{ estado_filter }}{% endif %}" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-slate-300 dark:border-neutral-700 bg-white dark:bg-card-dark text-sm font-medium text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-neutral-800">
-                            <span class="material-icons-round">chevron_right</span>
-                        </a>
-                        {% endif %}
-                    </nav>
-                </div>
-            </div>
-        </div>
+        {% include 'partials/_paginacion.html' with pagina=page_obj estilo='iconos' busqueda=busqueda estado=estado_filter only %}
         {% endif %}
     </div>
 {% endblock %}
