@@ -1,6 +1,6 @@
 # DESIGN.md · Sistema de diseño de Manza Gráfica App
 
-Fuente única de verdad del diseño de la interfaz. Documenta el diseño que la aplicación ya usa: sus valores salen de la configuración de Tailwind, de la hoja `pedidos/static/pedidos/css/index.css` y de las plantillas. Lo que el diseño todavía no define queda marcado como `PENDIENTE_DESARROLLADOR` y no se completa con valores supuestos.
+Fuente única de verdad del diseño de la interfaz. Documenta el diseño que la aplicación ya usa: sus valores salen de la configuración de Tailwind, de la hoja `static/css/index.css` y de las plantillas. Lo que el diseño todavía no define queda marcado como `PENDIENTE_DESARROLLADOR` y no se completa con valores supuestos.
 
 ---
 
