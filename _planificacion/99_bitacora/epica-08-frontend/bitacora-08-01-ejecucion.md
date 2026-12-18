@@ -488,3 +488,76 @@ async () => {
 
 - **Servidor 8001 apagado** (el puerto responde `000`) y **navegador cerrado**. `git status`: solo cambian los documentos de esta pasada; `.playwright-mcp/` no entra a Git.
 - **Pendiente para la pasada de cierre:** el desarrollador corre el resumidor sobre `.playwright-mcp/` (con `--a-mano recursos.json`), pega las tablas A a C y la fila por carga, y entrega M13 y la caché real; el agente los copia a la bitácora, llena las tablas, da el veredicto de las hipótesis H1 a H6, escribe las notas de AUD-04-005, AUD-01-010 y AUD-03-005 y cierra la iteración (pasos 14 a 18). **Los `page-*.yml` y `console-*.log` los borra el desarrollador.**
+
+---
+
+# Pasada 2C (2026-12-17): tanda 2 de las tres celdas con ruido (M7, paso 10)
+
+- **Estado de esta pasada:** **En ejecución.** Solo recolección: **no se corrió el resumidor, no se llenaron tablas y no se cerró la iteración.**
+- **Agente:** Claude Code (Sonnet 5.5).
+- **Pedido del desarrollador (2026-12-17):** el resumidor marcó ruido en tres celdas (FCP, LCP, carga o «listo» con `(máx − mín) / mediana > 0,5`, M7); se repiten **una sola vez** y **solo esas**: **V4 claro, V3 oscuro y V4 oscuro**. No se repitió ninguna otra celda.
+- **Método congelado (S7):** el M8 exacto de la pasada 2B (sin cambios) y la secuencia de M6. Las cargas lentas no se descartan: solo por M9. Las dos tandas se informan aparte y **no se promedian** (M7).
+
+## Comprobaciones previas (todas pasaron)
+
+| Comprobación | Resultado |
+| :----------- | :-------- |
+| `git status --short` | Vacío; `main` en `e85a2fe` (la pasada 2B ya estaba confirmada) |
+| Puerto 8001 antes de empezar | `000` |
+| Docker y MySQL | Respondieron (la lectura de la base funcionó) |
+| `playwright` conectado | Sí (`browser_tabs` respondió) |
+| Hora de Chile y fecha base | Con la zona del proyecto en Django: **2026-12-17, 21:51** al empezar y **21:55** al terminar: es el mismo día de la siembra, así que **las zonas no se corrieron** |
+| Zonas de Trabajo Semanal | **5 críticos, 27 urgentes y 2 futuros** (selector real), 54 pedidos |
+| Archivos con sufijo `-r2` previos | Ninguno (búsqueda con la herramienta, sin comandos sobre `.playwright-mcp/`) |
+
+## Recolección
+
+Servidor 8001 con `DATABASE_URL= DB_NAME=manzagrafica_e2e`; ventana de 1280 × 800; ingreso por `/accounts/login/?next=/pedidos/lista/` (nunca el panel). **Modo claro primero** (V4) y **oscuro después** (V3 y V4), con `browser_resize` y `browser_emulate_media` al empezar cada modo. No se cerró el navegador entre cargas. Por celda: carga 0 (calentamiento) y cargas 1 a 5, cada una con un `browser_navigate` normal y M8 guardado con `filename`; y **una** lista de peticiones justo después de la carga 5. **No hizo falta pestaña aislada** (R no se repite).
+
+| Celda | Cargas guardadas (tanda 2) | Lista de peticiones |
+| :---- | :------------------------- | :------------------ |
+| V4 Nuevo pedido · claro | `m-V4-claro-0-r2.json` a `m-V4-claro-5-r2.json` | `p-V4-claro-r2.txt` |
+| V3 Trabajo Semanal · oscuro | `m-V3-oscuro-0-r2.json` a `m-V3-oscuro-5-r2.json` | `p-V3-oscuro-r2.txt` |
+| V4 Nuevo pedido · oscuro | `m-V4-oscuro-0-r2.json` a `m-V4-oscuro-5-r2.json` | `p-V4-oscuro-r2.txt` |
+
+**Total: 18 archivos `m-*-r2.json` y 3 `p-*-r2.txt`**, comprobados con la herramienta de búsqueda (los de la tanda 1 siguen intactos).
+
+### Confirmaciones del modo (primera carga de cada modo)
+
+| Modo | Carga leída | `esquema` | `claseDark` | `quietud` | Estado del documento |
+| :--- | :---------- | :-------- | :---------- | :-------- | :------------------- |
+| claro | `m-V4-claro-0-r2` | claro | falso | verdadera | 200 |
+| oscuro | `m-V3-oscuro-0-r2` | oscuro | verdadero | verdadera | 200 |
+
+### Cargas descartadas (M9) y topes de quietud
+
+- **Cargas descartadas: ninguna; nada se repitió.** Sin error HTTP (las tres listas traen solo respuestas 200, más la redirección 302 de Tailwind), sin red caída (ninguna navegación falló y las pantallas cargaron con su título) y **0 errores de consola** en cada carga.
+- **Topes de quietud: ninguno observado, con el mismo límite de la pasada 2B:** el resultado de `browser_evaluate` con `filename` no vuelve a la conversación, así que **no se leyó cada archivo**. Se leyeron, como muestra y sin copiar cifras, cinco cargas: `m-V4-claro-0-r2`, `m-V3-oscuro-0-r2` y la carga 5 de las tres celdas (`m-V4-claro-5-r2`, `m-V3-oscuro-5-r2` y `m-V4-oscuro-5-r2`); **las cinco tienen `quietud` verdadera y estado 200**. El resto lo confirma el resumidor.
+- **No se descartó ninguna carga por salir lenta** (regla de M9).
+
+### Avisos de la consola
+
+- **1 aviso por carga y 0 errores** en las tres celdas (el conteo que informa `browser_navigate`; los mismos del sondeo; no se releyó el texto).
+
+### Hallazgos (anotados, no corregidos)
+
+1. **Las tres listas de peticiones usan la misma fuente Inter que casi todas las de la tanda 1** (`/s/inter/v21/…`), igual que las otras nueve; la rareza de `p-R-claro.txt` (`/l/font?kit=…`) no se repitió y como R no entra en esta tanda, no se pudo volver a mirar.
+2. **El `navigator.connection` vuelve a variar** (visto `rtt` 100 y 50; `bajada` de 1,45): informativo.
+3. **Los archivos auxiliares siguen acumulándose** (unos 18 `page-*.yml` y otros tantos `console-*.log` más); los borra el desarrollador al final.
+4. **La carga 0 de V3 en oscuro mostró un CLS mayor que el de otras pantallas** en las cargas leídas (V3: 0,236 en la 0 y 0,177 en la 5; en las demás, alrededor de 0,03 a 0,06). Es solo una observación sobre dos archivos leídos como muestra [no concluyente]; el resumidor da la mediana de CLS de las celdas.
+
+### Hoja de la sesión (tabla D): complemento de esta tanda
+
+| Dato | Valor |
+| :--- | :---- |
+| Fecha y hora | 2026-12-17, de las 21:51 a las 21:55 (hora de Chile) |
+| Commit de `main` | `e85a2fe` (la 2B estaba confirmada; el método no cambió entre `fce1dd2` y `e85a2fe`: solo documentos) |
+| `@playwright/mcp` · Edge | igual que en la 2B (`@playwright/mcp` no verificado; `HeadlessChrome/159.0.0.0` con `Edg/159.0.0.0`) |
+| `navigator.connection` (tipo · rtt · bajada) | `4g` · 100 y 50 · 1,45 (en las cargas leídas) |
+| Fecha base de la siembra (= fecha de la medición) | 2026-12-17; zonas 5, 27 y 2 verificadas antes y después |
+| Cargas descartadas · topes de quietud | 0 · 0 observadas (el resumidor lo confirma sobre las 18) |
+
+### Cierre de la tanda 2
+
+- **Servidor 8001 apagado** (el puerto responde `000`) y **navegador cerrado**. `git status`: sin cambios hasta esta bitácora; `.playwright-mcp/` no entra a Git.
+- **Pendiente:** el desarrollador corre el resumidor sobre `.playwright-mcp/` (leerá las dos tandas por celda, `tanda 1` y `tanda 2`, sin promediarlas, y pegará las tablas); luego la pasada de cierre (M13, caché real, tablas A a E, hipótesis H1 a H6, notas de auditoría y pasos 14 a 18). **Los `page-*.yml` y `console-*.log` los borra el desarrollador.**
