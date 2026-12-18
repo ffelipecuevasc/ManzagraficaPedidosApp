@@ -57,10 +57,12 @@ class LecturaDeConfiguracionTests(SimpleTestCase):
             with self.subTest(modulo=modulo.__name__):
                 self.assertIs(modulo.settings, settings)
 
-    def test_dirs_de_plantillas_vacio_hasta_la_08_02(self):
-        # AUD-02-016, D1: las plantillas viven en pedidos/templates (APP_DIRS).
-        self.assertEqual(settings.TEMPLATES[0]['DIRS'], [])
+    def test_dirs_de_plantillas_apunta_a_la_carpeta_global(self):
+        # AUD-02-016, D1 (04-05) completada en la 08-02: las plantillas globales viven en templates/ (DIRS),
+        # las de cada pantalla en pedidos/templates (APP_DIRS) y los estáticos propios en static/.
+        self.assertEqual(settings.TEMPLATES[0]['DIRS'], [settings.BASE_DIR / 'templates'])
         self.assertTrue(settings.TEMPLATES[0]['APP_DIRS'])
+        self.assertEqual(settings.STATICFILES_DIRS, [settings.BASE_DIR / 'static'])
 
 
 class SaludDeLaConexionTests(SimpleTestCase):

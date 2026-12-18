@@ -60,7 +60,7 @@ class FormulariosDeEscrituraTests(TestCase):
         self.assertIn("bloquearBoton(document.getElementById('btn-alerta-restaurar')", html)
 
     def test_el_javascript_define_el_bloqueo_y_lo_inicia(self):
-        ruta = settings.BASE_DIR / 'pedidos' / 'static' / 'pedidos' / 'js' / 'index.js'
+        ruta = settings.BASE_DIR / 'static' / 'js' / 'index.js'
         codigo = ruta.read_text(encoding='utf-8')
 
         self.assertIn('function bloquearBoton(', codigo)

@@ -55,14 +55,14 @@ class ErroresSinMiddlewareTests(TestCase):
     def test_pedido_inexistente_responde_404_con_su_plantilla(self):
         respuesta = self.client.get(ayudas.ruta_del_detalle(999999))
         self.assertEqual(respuesta.status_code, 404)
-        self.assertTemplateUsed(respuesta, 'pedidos/errors/404.html')
+        self.assertTemplateUsed(respuesta, '404.html')
 
     def test_excepcion_en_vista_sin_decorador_responde_500_con_traza(self):
         with mock.patch('pedidos.views.pagos.Paginator', side_effect=RuntimeError('fallo forzado sin decorador')):
             with self.assertLogs('django.request', 'ERROR') as capturado:
                 respuesta = self.client.get('/pagos/lista/')
         self.assertEqual(respuesta.status_code, 500)
-        self.assertTemplateUsed(respuesta, 'pedidos/errors/500.html')
+        self.assertTemplateUsed(respuesta, '500.html')
         registro = capturado.records[0]
         self.assertIsNotNone(registro.exc_info)
         linea = formatear_como_error_log(registro)
@@ -78,7 +78,7 @@ class ErroresSinMiddlewareTests(TestCase):
             with self.assertLogs('django.request', 'ERROR') as capturado:
                 respuesta = self.client.get(f'/clientes/editar/{cliente.pk}/')
         self.assertEqual(respuesta.status_code, 500)
-        self.assertTemplateUsed(respuesta, 'pedidos/errors/500.html')
+        self.assertTemplateUsed(respuesta, '500.html')
         linea = formatear_como_error_log(capturado.records[0])
         self.assertIn('registrador=django.request', linea)
         self.assertIn(f'ruta=/clientes/editar/{cliente.pk}/', linea)

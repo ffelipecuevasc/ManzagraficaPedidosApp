@@ -511,7 +511,7 @@ class ConversionAtomicaTests(ConversionBase):
             respuesta = self.ejecutar('post', self.ruta, self.datos(valor_abonado='5000'))
 
         self.assertEqual(respuesta.status_code, 500)
-        self.assertTemplateUsed(respuesta, 'pedidos/errors/500.html')
+        self.assertTemplateUsed(respuesta, '500.html')
         self.nada_creado()
 
     def test_un_fallo_al_final_deja_la_cotizacion_sin_aceptar(self):

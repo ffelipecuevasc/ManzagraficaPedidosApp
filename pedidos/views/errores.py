@@ -10,11 +10,11 @@ from django.views.decorators.http import require_safe
 # ==========================================
 
 def error_404(request, exception):
-    return render(request, 'pedidos/errors/404.html', status=404)
+    return render(request, '404.html', status=404)
 
 
 def error_500(request):
-    return render(request, 'pedidos/errors/500.html', status=500)
+    return render(request, '500.html', status=500)
 
 
 @login_not_required

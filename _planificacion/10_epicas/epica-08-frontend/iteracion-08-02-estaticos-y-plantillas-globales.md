@@ -1,6 +1,6 @@
 # Iteración 08-02 · Estáticos y plantillas globales
 
-- **Estado:** **Pendiente** (redactada el 2026-12-18; solo documentos, sin ejecutar). Las decisiones **D1 a D4 están resueltas** (dichas por el desarrollador el 2026-12-18); **D5 a D7 están abiertas** (etiqueta, carpeta huérfana de producción y pantallas a revisar). No empieza hasta que el desarrollador apruebe el inicio y dé la consulta previa de `AGENTS.md`, sección 6 (mover archivos y editar `settings.py`).
+- **Estado:** **En revisión** (ejecutada en local el 2026-12-18, pasos 0 a 22; sin commit, etiqueta ni despliegue). ~~**Pendiente** (redactada el 2026-12-18; solo documentos, sin ejecutar). Las decisiones D1 a D4 están resueltas; D5 a D7 están abiertas. No empieza hasta que el desarrollador apruebe el inicio y dé la consulta previa de `AGENTS.md`, sección 6 (mover archivos y editar `settings.py`).~~ **D1 a D7 resueltas** (D1 a D4 y D5 a D7 [dicho, 2026-12-18]); el desarrollador aprobó el inicio y dio la consulta previa (mover los siete archivos con `git mv` y editar solo `DIRS` y `STATICFILES_DIRS` de `settings.py`) y confirmó S1 a S5. Resultado en «Resultado de la ejecución» y en la [bitácora de ejecución](../../99_bitacora/epica-08-frontend/bitacora-08-02-ejecucion.md). **No pasa a `Terminada` sin el despliegue y la evidencia P1 a P6** ([evidencia-08-02](evidencia-08-frontend/evidencia-08-02.md)).
 - **Épica:** 08 · Frontend ([definición](definicion-epica-08.md), alcance 2). Es la **segunda** iteración de la épica; la primera (08-01) ya está `Terminada`.
 - **Fase del plan:** nueva en la reorganización del 2026-10-27 (RDA-014): no viene de una subfase del plan original.
 - **Hallazgos que cierra:** ninguno. **Completa** la decisión D1 de la 04-05: AUD-02-016 (`TEMPLATES['DIRS']`) quedó «resuelto» dejando `DIRS` vacío «hasta la 08-02»; aquí `DIRS` pasa a apuntar a una carpeta que existe de verdad.
@@ -182,7 +182,7 @@ Ninguna contradice una RDA aceptada: no hay RDA sobre la estructura de carpetas;
   - *Alternativa descartada:* solo actualizar las pruebas. No protege contra un nombre mal escrito en una de las 33 plantillas que ninguna prueba abre (concepto 5), ni contra un estático inexistente (concepto 1).
 - **D4 · La página 403 queda con la 09-01.** No se crea `403.html` aquí; en `templates/` solo entran `base.html`, `404.html`, `500.html` y `registration/login.html`.
 
-### D5 · Nombre de la etiqueta · **Abierta** (`PENDIENTE_DESARROLLADOR`; bloquea solo el paso 22 y el despliegue, no la ejecución local)
+### D5 · Nombre de la etiqueta · **Resuelta: A, `v8.1-estaticos-plantillas`** [dicho, 2026-12-18] ~~Abierta (`PENDIENTE_DESARROLLADOR`; bloquea solo el paso 22 y el despliegue, no la ejecución local)~~
 
 El formato es `v<fase>.<correlativo>-<propósito>` (`despliegue.md`, sección 1). La fase es la 8 y **la 08-01 no tuvo etiqueta**, así que el correlativo es `.1` [verificado en documentos: registro, 08-01 `Terminada` «sin despliegue ni etiqueta»]. Solo falta el propósito. Partida y retroceso: `v7.5-deuda-tecnica-menor` (la última etiqueta desplegada, `despliegue.md`, 3.24).
 
@@ -190,7 +190,7 @@ El formato es `v<fase>.<correlativo>-<propósito>` (`despliegue.md`, sección 1)
 - **B: `v8.1-estaticos-globales`.** *Pros:* corta; destaca la parte de `collectstatic`. *Contras:* no menciona las plantillas.
 - **C: `v8.1-estructura-global`.** *Pros:* la más corta. *Contras:* vaga; dentro de un año no se sabe qué cambió.
 
-### D6 · La carpeta huérfana `staticfiles/pedidos/` en producción · **Abierta** (`PENDIENTE_DESARROLLADOR`; bloquea solo el paso posterior al día 0)
+### D6 · La carpeta huérfana `staticfiles/pedidos/` en producción · **Resuelta: B** [dicho, 2026-12-18]: la borra el desarrollador a mano **después** de cerrar el día 0 (solo `staticfiles/pedidos`, nunca `staticfiles/` entera); el agente no toca el servidor ~~Abierta (`PENDIENTE_DESARROLLADOR`; bloquea solo el paso posterior al día 0)~~
 
 `collectstatic` **no borra**: tras el despliegue, `staticfiles/` tendrá los archivos nuevos (`css/`, `js/`, `img/`) **y** los viejos (`pedidos/css/…`, `pedidos/js/…`, `pedidos/img/…`, 48.880 B [derivado]). El mapeo de la pestaña **Web** sigue sirviendo los viejos, así que `/static/pedidos/css/index.css` seguirá respondiendo 200 con el contenido de hoy. Esto es **a la vez una ventaja y una trampa**:
 
@@ -200,7 +200,7 @@ El formato es `v<fase>.<correlativo>-<propósito>` (`despliegue.md`, sección 1)
 - **B (recomendada): borrarla a mano después de cerrar el día 0** (`rm -r "$PROYECTO/staticfiles/pedidos"`, solo esa carpeta, nunca `staticfiles/` entera). *Pros:* desaparece la trampa; es una orden corta y acotada; la carpeta no está en Git, así que no ensucia el repositorio. *Contras:* un paso manual en el servidor; desde ahí, retroceder a `v7.5` **exige** `collectstatic` (ya lo manda `retroceso.md`, paso 3).
 - **C: `collectstatic --clear` durante el despliegue.** *Pros:* deja `staticfiles/` limpia en un solo paso. *Contras:* borra **todo** `staticfiles/` (también el admin) antes de volver a copiar; entre medio, el sitio en marcha pierde sus estilos; y deshace la ventaja del retroceso. No la recomiendo.
 
-### D7 · Pantallas a revisar con Playwright MCP · **Abierta** (`PENDIENTE_DESARROLLADOR`; bloquea los pasos 3 y 16)
+### D7 · Pantallas a revisar con Playwright MCP · **Resuelta: A, las cinco de la 08-01** [dicho, 2026-12-18] ~~Abierta (`PENDIENTE_DESARROLLADOR`; bloquea los pasos 3 y 16)~~
 
 `AGENTS.md`, sección 10, paso 5, pide revisar las pantallas tocadas a 360 × 800 y 1280 × 800, en modo claro y oscuro, solo contra `http://127.0.0.1:8001` y la base `manzagrafica_e2e`. Técnicamente cambian 32 plantillas, pero solo cuatro mueven lo que ve el navegador (`base.html`, `login.html`, 404 y 500); las otras 28 solo cambian el nombre de su base, y eso lo cubre la guardia G2 (si el nombre está mal, la prueba falla; si está bien, la pantalla es la misma). **La 404 y la 500 no se pueden ver en el 8001** (E4): las cubre la suite (`assertTemplateUsed` y la guardia) y, la 404, el desarrollador en producción. El panel (`/`) y las pantallas de `/base_datos/` quedan fuera (`AGENTS.md`, sección 5).
 
@@ -416,16 +416,16 @@ PATRON_STATIC = re.compile(r"""\{%\s*static\s+(['"])(?P<ruta>[^'"]+)\1\s*%\}""")
 
 ## Criterios de aceptación
 
-- [ ] Aprobación de inicio y consulta previa del desarrollador; D5 a D7 resueltas.
-- [ ] `static/` con `css/index.css`, `js/index.js` e `img/favicon.svg`, movidos con `git mv` (renombre detectado); `pedidos/static/` ya no existe; ningún `{% static 'pedidos/…' %}` queda.
-- [ ] `templates/` con `base.html`, `404.html`, `500.html` y `registration/login.html`, movidos con `git mv`; `pedidos/templates/pedidos/errors/` ya no existe; `Grep` da **0** `extends 'pedidos/base.html'` y **30** `extends 'base.html'`.
-- [ ] `settings.py`: `DIRS` y `STATICFILES_DIRS` como en la tabla y **ninguna otra línea tocada**; `STATIC_ROOT` sin cambio.
-- [ ] `errores.py` renderiza `404.html` y `500.html`.
-- [ ] Las cinco pruebas de E5 vistas en rojo por la razón correcta y luego en verde; G3 y G4 vistas en rojo; M1 a M4 en rojo y deshechas; suite completa en verde (1.173 + las nuevas; 2 omitidas).
-- [ ] `check`, `check --deploy` (solo `W005` y `W021`) y `makemigrations --check --dry-run` sin cambios; ninguna migración.
-- [ ] Pantallas de D7 a 360 × 800 y 1280 × 800, en claro y oscuro: mismas peticiones y 200, ninguna a `/static/pedidos/`, misma altura, consola sin errores propios; servidor apagado (`000`) y navegador cerrado.
-- [ ] `despliegue.md` 3.5 corregido y 3.25 escrita; textos para `AGENTS.md`, `DESIGN.md` y `README.md` entregados **sin editar** esos archivos; `.env`, `.claude/` y `.mcp.json` sin leer ni tocar.
-- [ ] `evidencia-08-02.md` creada con P1 a P6; bitácora de ejecución y registro al día; estado `En revisión`; commit sugerido de una línea y 200 caracteres o menos.
+- [x] Aprobación de inicio y consulta previa del desarrollador; D5 a D7 resueltas [dicho, 2026-12-18].
+- [x] `static/` con `css/index.css`, `js/index.js` e `img/favicon.svg`, movidos con `git mv` (renombre detectado); `pedidos/static/` ya no existe; ningún `{% static 'pedidos/…' %}` queda.
+- [x] `templates/` con `base.html`, `404.html`, `500.html` y `registration/login.html`, movidos con `git mv`; `pedidos/templates/pedidos/errors/` ya no existe; `Grep` da **0** `extends 'pedidos/base.html'` y **30** `extends 'base.html'`.
+- [x] `settings.py`: `DIRS` y `STATICFILES_DIRS` como en la tabla y **ninguna otra línea tocada**; `STATIC_ROOT` sin cambio.
+- [x] `errores.py` renderiza `404.html` y `500.html`.
+- [x] Las cinco pruebas de E5 (siete, ver aviso 5) vistas en rojo por la razón correcta y luego en verde; G3 y G4 vistas en rojo; M1 a M4 en rojo y deshechas; suite completa en verde (1.173 + las nuevas; 2 omitidas).
+- [x] `check`, `check --deploy` (solo `W005` y `W021`) y `makemigrations --check --dry-run` sin cambios; ninguna migración.
+- [x] Pantallas de D7 a 360 × 800 y 1280 × 800, en claro y oscuro: mismas peticiones y 200, ninguna a `/static/pedidos/`, misma altura, consola sin errores propios; servidor apagado (`000`) y navegador cerrado.
+- [x] `despliegue.md` 3.5 corregido y 3.25 escrita; textos para `AGENTS.md`, `DESIGN.md` y `README.md` entregados **sin editar** esos archivos; `.env`, `.claude/` y `.mcp.json` sin leer ni tocar.
+- [x] `evidencia-08-02.md` creada con P1 a P6; bitácora de ejecución y registro al día; estado `En revisión`; commit sugerido de una línea y 200 caracteres o menos.
 - [ ] **Del desarrollador, tras el despliegue (día 0):** P1 a P6 respondidas y conformes; un solo `Starting uWSGI`; cero `TemplateDoesNotExist`. Con eso pasa a `Terminada`.
 
 ## Riesgos
@@ -453,7 +453,7 @@ PATRON_STATIC = re.compile(r"""\{%\s*static\s+(['"])(?P<ruta>[^'"]+)\1\s*%\}""")
 
 1. **«28 plantillas»** (`definicion-epica-08.md:11`) frente a **30** en `pedidos/templates/pedidos/`: la cifra de la definición coincide con las que heredan de la base dentro de esa carpeta, no con la carpeta [derivado]. **No edité la definición.**
 2. **La definición dice que la 08-02 «mueve archivos sin cambiar su contenido»** (`definicion-epica-08.md:87`). **No es exacto:** hay que editar 32 plantillas (30 por su `extends` y 2, `base.html` y `login.html`, por sus seis `{% static %}`), `errores.py` y `settings.py`. El principio sigue vigente en lo que importa: se mueve con `git mv` y se cambia lo mínimo.
-3. **El tamaño de los estáticos:** dijiste 47,6 KB; **medí 48.880 bytes** (47,7 KiB; 48,9 kB) sumando `index.css` (9.578), `index.js` (39.043) y `favicon.svg` (259). Es una diferencia de ≈ 0,1 KiB y no cambia nada; el dato firme es el de los bytes.
+3. **El tamaño de los estáticos:** dijiste 47,6 KB; **medí 48.880 bytes** (47,7 KiB; 48,9 kB) sumando `index.css` (9.578), `index.js` (39.043) y `favicon.svg` (259). Es una diferencia de ≈ 0,1 KiB y no cambia nada; el dato firme es el de los bytes. **Corrección (2026-12-18, ejecución) [consola, `git cat-file -s`]:** en Git los estáticos pesan **9.231 + 38.127 + 255 = 47.613 B**; los 48.880 B son la copia de trabajo de Windows con fines de línea CRLF. El «47,6 KB» del desarrollador era el tamaño en Git.
 4. **`icons/` y `fonts/` en D1** no pueden crearse vacías en Git (S1). Se crean en la 08-06 con contenido.
 5. **Las pruebas que se rompen son siete, no cinco:** además de `test_errores.py` (×3), `test_fronteras_transaccionales.py` (×1) y `test_configuracion.py`, **`test_bloqueo_envio.py:63` y `test_fechas.py:31` leen los estáticos por ruta de archivo** y fallarían con `FileNotFoundError`. Están en E5 y en el paso 4.
 6. **`README.md:57-58` también cita las rutas viejas** y no estaba en tu lista de documentos a editar. Va con texto propuesto arriba.
@@ -467,4 +467,20 @@ PATRON_STATIC = re.compile(r"""\{%\s*static\s+(['"])(?P<ruta>[^'"]+)\1\s*%\}""")
 
 ## Resultado de la ejecución
 
-*(Se escribe al ejecutar. Aquí van el resultado de cada paso, las pruebas antes y después, los porcentajes de renombre y las pantallas revisadas; el detalle por carga queda en la bitácora de ejecución.)*
+**Ejecutada en local el 2026-12-18 (pasos 0 a 22), `En revisión`.** Sin commit, etiqueta ni despliegue; sin migraciones; sin tocar PythonAnywhere, respaldos, `.env`, `.claude/` ni `.mcp.json`. Detalle en la [bitácora de ejecución](../../99_bitacora/epica-08-frontend/bitacora-08-02-ejecucion.md). Marcas: [consola] salida de un comando que corrí; [captura] lo medido con Playwright MCP en el 8001; [derivado] cálculo sobre lo anterior. Nada de producción figura como verificado.
+
+- **Paso 0 (deriva):** árbol limpio y ningún commit nuevo sobre lo que se mueve desde `a56e5a2` [consola]. **Corrección 2:** `test_mutaciones_post.py:21` solo lee `respaldar_bd.html`, que no se mueve: **no cambia de conteo ni de resultado** [consola].
+- **Paso 2 (línea base):** 1.173 pruebas `OK`, 2 omitidas (967 s); `check` limpio; `makemigrations --check --dry-run` sin cambios; `check --deploy` solo con `W005` y `W021` (necesita `SEGURIDAD_PRODUCCION=True` además de `DEBUG=False` y una clave generada); `findstatic` encontraba los tres archivos en `pedidos/static/pedidos/` [consola].
+- **Paso 3 (línea base del navegador):** 20 revisiones (cinco pantallas × 2 anchos × 2 modos) en el 8001 con `manzagrafica_e2e` ya sembrada (detalle = pedido 122 de la base inventada). Medí por pantalla: lista de peticiones (`browser_network_requests`, `static: true`), `scrollHeight` del documento, **mayor `scrollHeight` entre todos los elementos**, número de elementos, hojas de estilo y recursos. El alto del documento (`scrollHeight`) **no sirve como prueba de «se ve igual»**: la aplicación scrollea dentro de un contenedor y el documento vale siempre el alto de la ventana (800); por eso agregué el mayor `scrollHeight` de los elementos y el conteo de elementos. Las cuatro del acceso se repitieron con esa métrica antes de mover. Sin capturas de imagen: la comparación es numérica [captura].
+- **Paso 4 (pruebas primero):** las **siete** pruebas de E5 se vieron en rojo por la razón correcta: `test_errores.py` ×3, `test_fronteras_transaccionales.py` ×1 (plantilla usada `pedidos/errors/…` en vez de `404.html`/`500.html`), `test_configuracion.py` (`DIRS == []`) y `test_bloqueo_envio.py` y `test_fechas.py` (`FileNotFoundError`) [consola].
+- **Paso 5 (guardias):** `pedidos/tests/test_plantillas_y_estaticos.py`, **11 pruebas**: G1 (2), G2 (3), G3 (2) y G4 (4). Hoy en rojo: G3 y G4, como se esperaba. **Dos desvíos de lo redactado:** (1) **G4** falla por **archivos** en `pedidos/static/` y en `pedidos/templates/pedidos/errors/`, no por una carpeta vacía (corrección 3: Git no versiona carpetas vacías); (2) la comprobación del **origen** de las cuatro plantillas globales no puede pasar «hoy» (`base.html`, `404.html` y `500.html` no existen en `templates/` antes de mover), así que va como prueba aparte de G2 (`test_las_plantillas_globales_salen_de_la_carpeta_global`) y se vio en rojo antes de mover. G1 y el resto de G2 pasaron antes de mover [consola]. Un ajuste posterior: el test de `STATIC_ROOT` de G3 exige que `STATICFILES_DIRS` no esté vacía, para no pasar en vacío.
+- **Pasos 6 a 12 (mover y corregir):** siete `git mv`; seis `{% static %}`; 30 `{% extends %}` (con `git grep`: **0** `extends 'pedidos/base.html'` y **30** `extends 'base.html'`); `errores.py` (dos líneas); `settings.py` (`DIRS` y `STATICFILES_DIRS`, y se quitó el comentario «Vacío hasta la 08-02»; nada más). Renombres detectados [consola, `git diff -M HEAD --summary`]: `index.css`, `index.js` y `favicon.svg` **100 %**; `base.html` **99 %**; `404.html`, `500.html` y `login.html` **97 %**. Con solo los renombres en el índice, 100 % los siete: la similitud real incluye las ediciones y sale al hacer `git add` de cada archivo. **Quedan cuatro carpetas vacías que no borré** (`AGENTS.md`, sección 6: eliminar requiere consulta): `pedidos/static/pedidos/css`, `…/js`, `…/img` y `pedidos/templates/pedidos/errors`; G4 no las cuenta y Git no las versiona.
+- **Paso 13 (suite):** **1.184 pruebas `OK`, 2 omitidas** (933 s) = 1.173 + 11 guardias; ninguna otra cambió de resultado [consola].
+- **Paso 14 (mutaciones, cada una en rojo y deshecha con la herramienta de edición):** **M1** `css/index.cs` en `base.html` → G1 en rojo (1 subprueba: «`css/index.cs` no existe en ninguna carpeta fuente»); **M2** `'bse.html'` en `pago_list.html` → G2 en rojo (`TemplateDoesNotExist`); **M3** sin `STATICFILES_DIRS` → G1 (6 subpruebas), G3 (2) y `test_configuracion` en rojo; **M4** un **archivo** en `pedidos/static/` (no una carpeta vacía) → G4 en rojo [consola]. Al terminar, el módulo y `test_configuracion` en verde.
+- **Paso 15:** `check` sin problemas; `check --deploy` solo `W005` y `W021`; `makemigrations --check --dry-run` → `No changes detected`; `findstatic css/index.css js/index.js img/favicon.svg` los encuentra en `static/` y `findstatic pedidos/css/index.css` ya no lo encuentra; `collectstatic --noinput --dry-run` lista 133 archivos (130 del admin y los 3 propios; ninguno de `pedidos/static/`; la carpeta `staticfiles/` no existe en esta copia) [consola].
+- **Paso 16 (pantallas, después):** las 20 revisiones coinciden con el «antes» [captura]: el mismo número de peticiones (12 el acceso y 17 las demás, en las 40 listas), **ninguna a `/static/pedidos/`**, las tres direcciones nuevas con 200 en las 20 listas (60 de 60), una sola respuesta no 200 en cada lista (la redirección 302 de `cdn.tailwindcss.com`, igual que antes), el mismo mayor `scrollHeight` y número de elementos y las mismas hojas de estilo, claro y oscuro (la clase `dark` según el modo). Consola: 0 errores propios; los avisos por pantalla son los mismos de antes (el de Tailwind CDN y el de «No se encontraron botones de acordeón», ahora citando `/static/js/index.js:750`). **La 404 y la 500 propias no se ven en el 8001:** al abrir una dirección inexistente, el 8001 respondió la página técnica de Django («Page not found at …»), con `DEBUG` activo. Servidor apagado (`000`) y navegador cerrado.
+- **Pasos 17 a 21:** `despliegue.md` 3.5 corregido y 3.25 escrita; textos propuestos para `AGENTS.md`, `DESIGN.md` y `README.md` en la bitácora de ejecución (sin editarlos); [evidencia-08-02](evidencia-08-frontend/evidencia-08-02.md) con P1 a P6; registro y nota en AUD-02-016.
+
+### Criterios de aceptación: estado al entregar
+
+Todos los de local, cumplidos; el último, del desarrollador tras el despliegue, **pendiente**. Marca de cada uno: ver los pasos de arriba.

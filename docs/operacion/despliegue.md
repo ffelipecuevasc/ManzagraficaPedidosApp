@@ -233,10 +233,12 @@ python manage.py migrate --plan
 **[PA · Bash]**
 
 ```bash
-git diff --stat <etiqueta o commit anterior> <etiqueta> -- pedidos/static
+git diff --stat <etiqueta o commit anterior> <etiqueta> -- static pedidos/static
 ```
 
 Si muestra cambios: `python manage.py collectstatic --noinput`. Debe terminar con `N static files copied`. Si no muestra nada, salta el paso.
+
+**Dónde están los estáticos (desde la 08-02, `v8.1-estaticos-plantillas`).** Los archivos fuente viven en `static/` (raíz del proyecto, en Git). `staticfiles/` es el **destino** que llena `collectstatic`, no está en Git y es la carpeta que sirve la pestaña **Web** (`/static/` → `staticfiles`). Son carpetas distintas: no copies a mano de una a otra. `pedidos/static` ya no existe, pero se deja en el comando para comparar bien contra etiquetas anteriores a la `v8.1`. Si solo cambia `static/`, este paso **no se puede saltar**: sin él, el servidor sigue sirviendo la copia vieja. Y si una plantilla cambia la ruta de un `{% static %}`, el archivo nuevo debe estar en `staticfiles/` **antes** del Reload (3.6).
 
 ### 3.6 Recargar la web app
 
@@ -1278,6 +1280,65 @@ El detalle está en la fila de la sección 5 y en la [bitácora de ejecución de
 - **La primera operación real** (paso 10): **no se esperó.** No se buscó una operación real ni se creó un pedido de prueba; el cierre lo decidió el desarrollador. **Sin observar en producción:** duplicar, convertir una cotización, editar un pedido, editar una cotización, registrar un pago y una cotización con decimales. **Crear y editar un pedido usan `PedidoForm` con `fields`, que esta iteración cambió: solo las cubren las pruebas** [derivado].
 - **Retroceso:** no se usó.
 - **No informados:** `git describe --tags` del servidor, el contador de CPU de las consolas y el respaldo más reciente (no se exigía).
+
+### 3.25 Despliegue de la 08-02 (`v8.1-estaticos-plantillas`): estáticos y plantillas globales
+
+La 08-02 mueve los tres estáticos propios a `static/` y las cuatro plantillas globales (la base, la 404, la 500 y el acceso) a `templates/`, ambas en la raíz del proyecto, y corrige las referencias. **Es una refactorización pura: ninguna pantalla cambia su aspecto ni su comportamiento.** **Sin migraciones, sin `pip` y sin respaldo previo obligatorio** (el de los días 1 y 15 sigue su curso): no cambia el esquema ni los datos. **Con `collectstatic`, y es el único tipo de despliegue en que el orden importa:** los estáticos deben estar en `staticfiles/` **antes** del Reload (3.5 antes de 3.6). **Las direcciones públicas de los estáticos cambian:** `/static/pedidos/css/index.css` pasa a `/static/css/index.css` (y lo mismo con `js/index.js` y `img/favicon.svg`). Detalle en la [iteración 08-02](../../_planificacion/10_epicas/epica-08-frontend/iteracion-08-02-estaticos-y-plantillas-globales.md), la [bitácora de ejecución](../../_planificacion/99_bitacora/epica-08-frontend/bitacora-08-02-ejecucion.md) y la [evidencia 08-02](../../_planificacion/10_epicas/epica-08-frontend/evidencia-08-frontend/evidencia-08-02.md) (P1 a P6). **Etiqueta** `v8.1-estaticos-plantillas` (D5, elegida por el desarrollador el 2026-12-18; se confirma al etiquetar). Partida y retroceso: `v7.5-deuda-tecnica-menor`.
+
+**Estado (2026-12-18): hecho en local, `En revisión`; sin commit, etiqueta ni despliegue.** El día 0 queda para después del despliegue (apartado D).
+
+**Medido en local antes de entregar** [verificado; equipo del desarrollador, base de pruebas y datos inventados, no el servidor]:
+
+| Qué | Antes | Después |
+| :-- | :---- | :------ |
+| Suite (`python manage.py test pedidos`) | 1.173 pruebas, `OK`, 2 omitidas (967 s) | 1.184 pruebas (las mismas más 11 guardias nuevas), `OK`, 2 omitidas, 933 s |
+| `makemigrations --check --dry-run` | `No changes detected` | `No changes detected` |
+| `check` | sin problemas | sin problemas |
+| `check --deploy` (`DEBUG=False`, `SEGURIDAD_PRODUCCION=True`, clave generada) | solo `W005` y `W021` | solo `W005` y `W021` |
+| `findstatic` | `pedidos/css/index.css` y los otros dos, en `pedidos/static/pedidos/` | `css/index.css`, `js/index.js` e `img/favicon.svg`, en `static/`; `pedidos/css/index.css` ya no se encuentra |
+| `collectstatic --noinput --dry-run` | (no medido) | 133 archivos: los 130 del admin y los 3 propios, ninguno de `pedidos/static/` |
+| Renombres (`git diff -M HEAD --summary`) | — | 7: tres estáticos 100 %, `base.html` 99 %, `404.html`, `500.html` y `login.html` 97 % |
+| Cinco pantallas (acceso, detalle, listado, Trabajo Semanal y «Nuevo pedido»), 20 revisiones | 12 peticiones el acceso y 17 las demás | las mismas peticiones, ninguna a `/static/pedidos/`, las tres direcciones nuevas con 200, la misma altura de contenido, los mismos elementos y las mismas hojas de estilo |
+
+**Aviso (`AGENTS.md`, sección 11):** nada aumenta el arranque en frío, el disco ni el número de consultas por página. Los tres estáticos pesan 47.613 B en Git [`git cat-file -s`: 9.231 + 38.127 + 255]; los 48.880 B de la copia de trabajo de Windows cuentan los fines de línea CRLF. **La 404 y la 500 propias no se ven en el servidor de pruebas del 8001** (con `DEBUG` activo, Django muestra su página técnica, comprobado el 2026-12-18): las cubre la suite y, la 404, la comprobación P5.
+
+#### A. Antes (en tu PC)
+
+1. `python manage.py test pedidos` en verde (1.184 pruebas y 2 omitidas medidas el 2026-12-18; vuelve a contarlas); `makemigrations --check --dry-run` → `No changes detected`; `check` sin problemas; `check --deploy` (con `DEBUG=False`, `SEGURIDAD_PRODUCCION=True` y una clave generada, punto 2 de la lista de comprobación) solo con `W005` y `W021`.
+2. `git log --oneline v7.5-deuda-tecnica-menor..main`: lo que viaja con la etiqueta. Si una iteración de la Épica 14 entró a `main`, viaja junta y se decide antes (RDA-007).
+3. `git diff --stat v7.5-deuda-tecnica-menor HEAD -- . ":(exclude)_planificacion" ":(exclude)docs"` debe mostrar **solo**: los siete renombres; las 32 plantillas que cambian una línea (28 con su `extends`, más `404.html`, `500.html`, `base.html` y `login.html`); `pedidos/views/errores.py`; `PedidosApp/settings.py` (dos líneas); las cinco pruebas actualizadas (`test_errores.py`, `test_fronteras_transaccionales.py`, `test_configuracion.py`, `test_bloqueo_envio.py` y `test_fechas.py`) y `test_plantillas_y_estaticos.py` (nuevo); `AGENTS.md`, `DESIGN.md` y `README.md` (los edita el desarrollador en el mismo commit); y **los cuatro archivos de la 08-01** (`scripts/diagnostico/sembrar_base_e2e.py`, `scripts/diagnostico/resumir_medicion_navegador.py` y sus dos pruebas), que viajan con este despliegue sin efecto en producción. Los diffs de `requirements.txt`, `pedidos/migrations` y `pedidos/models` deben salir **vacíos**.
+4. Carpetas vacías: en tu copia local pueden quedar `pedidos/static/pedidos/` y `pedidos/templates/pedidos/errors/` vacías. Git no las versiona, así que no viajan; bórralas a mano.
+
+#### B. Orden del despliegue (día 0, sin escribir datos de prueba)
+
+Desde la consola de PythonAnywhere (Bash), parado en la raíz del proyecto y con el entorno virtual activo (variables `PROYECTO` y `VENV` de la sección 0).
+
+1. **Evidencia «antes»**, con `v7.5-deuda-tecnica-menor` todavía desplegada: P1 y P2 de la [evidencia 08-02](../../_planificacion/10_epicas/epica-08-frontend/evidencia-08-frontend/evidencia-08-02.md). Si `/static/` no apunta a `staticfiles`, **no despliegues**.
+2. Etiqueta anotada y `git push` (sección 1); en el PC, el diff de A.
+3. **Checkout** (3.2): `git fetch origin --tags` y `git checkout v8.1-estaticos-plantillas` (nunca `git pull`); `git describe --tags` → `v8.1-estaticos-plantillas`; `git status --short` **vacío** (los `??` de `media/` y `staticfiles/` no aparecen: están en `.gitignore`).
+4. **`python manage.py collectstatic --noinput`** (3.5; el diff mostrará `static/`). **Esperado:** `3 static files copied` [inferido: los tres archivos nuevos faltan en el destino y los del admin ya estaban, así que figuran como «unmodified»]. Cualquier otra cifra se anota y se explica antes de seguir.
+5. **Antes del Reload, comprobar los archivos y las plantillas** (P3): los tres archivos nuevos existen en `staticfiles/`, los viejos siguen (D6) y
+
+   ```bash
+   python manage.py shell -c "from django.template.loader import get_template as g; [g(n) for n in ('base.html','404.html','500.html','registration/login.html')]; print('plantillas OK')"
+   ```
+
+   imprime `plantillas OK`. **Por qué antes del Reload:** si el nombre de una plantilla estuviera mal, es mejor enterarse con la aplicación vieja aún sirviendo que después.
+6. `python manage.py makemigrations --check --dry-run` → `No changes detected`; `python manage.py migrate --plan` → `No planned migration operations.`; `check --deploy` → solo `W005` y `W021`. Si sale otra cosa, **no recargues**: `git checkout v7.5-deuda-tecnica-menor`.
+7. **Un solo Reload** (3.6) con una sola línea `Starting uWSGI`; anota su hora y el `aplicacion_lista` de `arranque-en-frio.md`.
+8. **Día 0** (P4 y P5): el acceso con estilos, las tres direcciones nuevas con 200, el admin con estilos, una pantalla de la aplicación completa (listado y «Nuevo pedido») y la 404 (`/ruta-que-no-existe/` con sesión iniciada: la página 404 de la aplicación, con su navegación). `server.log` desde el último `Starting uWSGI` (P6): **cero** `TemplateDoesNotExist` y **ningún** `nivel=ERROR` nuevo. No hace falta `Ctrl+F5`: las direcciones son nuevas, así que el navegador no tiene copia vieja que reutilizar.
+9. **D6 (carpeta huérfana):** `collectstatic` no borra, así que `staticfiles/pedidos/` (los tres archivos viejos) sigue ahí y el mapeo de la pestaña **Web** la sigue sirviendo. Con la decisión **B** del desarrollador (2026-12-18), se borra **después** de cerrar el día 0 y **solo esa carpeta**: `rm -r "$PROYECTO/staticfiles/pedidos"`; **nunca `staticfiles/` entera**. La borra el desarrollador; el agente no toca el servidor. Desde ahí, retroceder a `v7.5` **exige** `collectstatic` (ya lo manda `retroceso.md`).
+10. Cierra el día 0 antes de la fecha de «Run until» de la web app (**2027-01-15** [dicho por el desarrollador, 2026-12-15]) o renueva antes.
+
+#### C. Retroceso
+
+- `retroceso.md`, **caso 1** (sin migraciones; con estáticos): `git checkout v7.5-deuda-tecnica-menor`, `python manage.py collectstatic --noinput` (**obligatorio si ya borraste la carpeta huérfana; inofensivo si no**), `python manage.py check` y un Reload.
+- **Se retrocede** ante una aplicación que no levanta, un `TemplateDoesNotExist` en cualquier pantalla, la pantalla de acceso o la lista de pedidos sin estilos, un `/static/css/index.css` o `/static/js/index.js` que no responde 200 tras el Reload, o `makemigrations --check` distinto de `No changes detected`.
+- **No hay datos que deshacer.** Con el checkout de vuelta, Git borra `static/` y `templates/` del servidor; los archivos de `staticfiles/css|js|img` quedan sin uso y sin daño.
+
+#### D. Resultado del día 0
+
+*(Se llena después del despliegue, con las respuestas P1 a P6 de la evidencia 08-02. La fila de la sección 5 se agrega al desplegar, no antes.)*
 
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 

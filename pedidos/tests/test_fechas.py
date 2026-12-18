@@ -28,7 +28,7 @@ from .factorias import (
 
 FECHA = date(2026, 12, 15)
 FECHA_ISO = '2026-12-15'
-CSS = Path(__file__).resolve().parents[1] / 'static' / 'pedidos' / 'css' / 'index.css'
+CSS = Path(__file__).resolve().parents[2] / 'static' / 'css' / 'index.css'
 
 
 class BaseDeFechas(TestCase):
