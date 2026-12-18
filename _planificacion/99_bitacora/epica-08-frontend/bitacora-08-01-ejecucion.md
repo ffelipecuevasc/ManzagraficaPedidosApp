@@ -561,3 +561,92 @@ Servidor 8001 con `DATABASE_URL= DB_NAME=manzagrafica_e2e`; ventana de 1280 × 8
 
 - **Servidor 8001 apagado** (el puerto responde `000`) y **navegador cerrado**. `git status`: sin cambios hasta esta bitácora; `.playwright-mcp/` no entra a Git.
 - **Pendiente:** el desarrollador corre el resumidor sobre `.playwright-mcp/` (leerá las dos tandas por celda, `tanda 1` y `tanda 2`, sin promediarlas, y pegará las tablas); luego la pasada de cierre (M13, caché real, tablas A a E, hipótesis H1 a H6, notas de auditoría y pasos 14 a 18). **Los `page-*.yml` y `console-*.log` los borra el desarrollador.**
+
+---
+
+# Pasada 2D (2026-12-17): serie con equipo quieto (sufijo `-r3`)
+
+- **Estado de esta pasada:** **En ejecución.** Solo recolección: **no se corrió el resumidor, no se llenaron tablas y no se cerró la iteración. El cierre pasa a ser la pasada 2E.**
+- **Agente:** Claude Code (Sonnet 5.5).
+- **Hora de Chile (UTC−3):** **inicio 22:32** y **término 22:41** del 2026-12-17.
+- **Pedido del desarrollador (2026-12-17):** repetir las 10 celdas (R y V1 a V4, en claro y en oscuro) con el equipo quieto. Motivo [dicho]: el desarrollador usó el equipo en las pasadas 2B y 2C, y M9 lo trata como motivo de descarte. **Esas series no se borran:** quedan como **«serie con uso del equipo»** (archivos sin sufijo y `-r2`). La nueva es la **«serie con equipo quieto»** (sufijo `-r3`). No es una tanda M7 ni cambia el método (S7).
+- **Declaración [dicho]:** el desarrollador no toca el equipo hasta el reporte final del agente. El agente no puede comprobarlo desde dentro de la sesión; se anota como declaración, no como observación.
+- **Método congelado (S7):** el M8 exacto de la pasada 2B (el texto de arriba, sin cambios) y la secuencia de M6.
+
+## Comprobaciones previas (todas pasaron)
+
+| Comprobación | Resultado |
+| :----------- | :-------- |
+| `git status --short` | Vacío; `main` en `6f53413` (la pasada 2C ya estaba confirmada) |
+| Puerto 8001 antes de empezar | `000` |
+| Docker y MySQL | Respondieron (la lectura de la base funcionó) |
+| `playwright` conectado | Sí (`browser_tabs` respondió) |
+| Hora de Chile y fecha base | 22:32 del 2026-12-17: **el mismo día de la siembra** y antes de las 23:30; termina a las 22:41 |
+| Siembra | **5 críticos, 27 urgentes y 2 futuros** (selector real); 872 clientes, 55 productos y 54 pedidos |
+| Archivos `-r3` previos | Ninguno (búsqueda con la herramienta, sin comandos sobre `.playwright-mcp/`) |
+| Pedido de detalle | Identificado por su resumen («Pedido sembrado de detalle»): uno solo, terminado. **Su número no se anota** |
+
+## Recolección
+
+Servidor 8001 con `DATABASE_URL= DB_NAME=manzagrafica_e2e`; ventana de 1280 × 800; ingreso por `/accounts/login/?next=/pedidos/lista/` (nunca el panel). **Modo claro primero** (R, ingreso, V1, V2, V3 y V4) y **oscuro después** (R, V1, V2, V3 y V4), con `browser_resize` y `browser_emulate_media` al empezar cada modo y en cada pestaña nueva. No se cerró el navegador entre cargas. R se midió en una pestaña de contexto aislado y sin sesión, una por modo (`acceso` y `acceso-oscuro`), como en la 2B. Por celda: carga 0 (calentamiento) y cargas 1 a 5, cada una con un `browser_navigate` normal y M8 guardado con `filename`; y **una** lista de peticiones justo después de la carga 5.
+
+| Pantalla | Modo | Cargas guardadas | Lista de peticiones |
+| :------- | :--- | :--------------- | :------------------ |
+| R Acceso | claro | `m-R-claro-0-r3.json` a `m-R-claro-5-r3.json` | `p-R-claro-r3.txt` |
+| V1 Detalle de pedido | claro | `m-V1-claro-0-r3.json` a `m-V1-claro-5-r3.json` | `p-V1-claro-r3.txt` |
+| V2 Listado de pedidos | claro | `m-V2-claro-0-r3.json` a `m-V2-claro-5-r3.json` | `p-V2-claro-r3.txt` |
+| V3 Trabajo Semanal | claro | `m-V3-claro-0-r3.json` a `m-V3-claro-5-r3.json` | `p-V3-claro-r3.txt` |
+| V4 Nuevo pedido | claro | `m-V4-claro-0-r3.json` a `m-V4-claro-5-r3.json` | `p-V4-claro-r3.txt` |
+| R Acceso | oscuro | `m-R-oscuro-0-r3.json` a `m-R-oscuro-5-r3.json` | `p-R-oscuro-r3.txt` |
+| V1 Detalle de pedido | oscuro | `m-V1-oscuro-0-r3.json` a `m-V1-oscuro-5-r3.json` | `p-V1-oscuro-r3.txt` |
+| V2 Listado de pedidos | oscuro | `m-V2-oscuro-0-r3.json` a `m-V2-oscuro-5-r3.json` | `p-V2-oscuro-r3.txt` |
+| V3 Trabajo Semanal | oscuro | `m-V3-oscuro-0-r3.json` a `m-V3-oscuro-5-r3.json` | `p-V3-oscuro-r3.txt` |
+| V4 Nuevo pedido | oscuro | `m-V4-oscuro-0-r3.json` a `m-V4-oscuro-5-r3.json` | `p-V4-oscuro-r3.txt` |
+
+**Total: 60 archivos `m-*-r3.json` y 10 `p-*-r3.txt`**, comprobados con la herramienta de búsqueda (las series sin sufijo y `-r2` siguen intactas).
+
+### Confirmaciones del modo (primera carga de cada modo)
+
+| Modo | Carga leída | `esquema` | `claseDark` | `quietud` | Estado del documento |
+| :--- | :---------- | :-------- | :---------- | :-------- | :------------------- |
+| claro | `m-R-claro-0-r3` | claro | falso | verdadera | 200 |
+| oscuro | `m-R-oscuro-0-r3` | oscuro | verdadero | verdadera | 200 |
+
+### Cargas descartadas (M9) y topes de quietud
+
+- **Cargas descartadas: ninguna; nada se repitió.** No hubo error HTTP, ni red caída (ninguna navegación falló y todas las pantallas cargaron con su título), ni errores de consola (**0 errores** en cada carga).
+- **Topes de quietud: ninguno, y esta vez sobre las 60 cargas.** Con la herramienta de búsqueda (solo lectura, sin cifras copiadas) se contaron en los 60 archivos `m-*-r3.json`: `quietud` verdadera **60 de 60** y ninguna falsa; estado de la navegación 200 **60 de 60**; `esquema` y `claseDark` coherentes con el modo en las 30 cargas claras y en las 30 oscuras. En las 10 listas `p-*-r3.txt` **no hay ningún estado distinto de 200 y 302** (la redirección de Tailwind) ni fallos de red.
+- **No se descartó ninguna carga por salir lenta** (regla de M9).
+
+### Avisos de la consola
+
+- **2 avisos por carga en el acceso y 1 en las demás pantallas; 0 errores en todas** (los conteos que informa `browser_navigate`). Son los mismos conteos de las pasadas anteriores; no se releyó el texto.
+
+### Lo que difiere de lo escrito (anotado, no corregido)
+
+1. **El servidor se levantó con `--noreload`.** El pedido era el comando de `AGENTS.md` tal cual (`DATABASE_URL= DB_NAME=manzagrafica_e2e python manage.py runserver 127.0.0.1:8001`); agregué `--noreload` por mi cuenta, para que no quedara vivo el proceso hijo del recargador al detenerlo, y **no lo consulté**. No cambia lo que sirve el servidor, pero es una diferencia con las series 2B y 2C (que no lo traían) y, si el desarrollador la considera relevante, hay que decirlo al leer las tres. Al terminar, el puerto responde `000`.
+2. **Una lectura previa con un script de solo lectura** en la carpeta temporal de la sesión (fuera del repositorio; se niega a mirar otra base que no sea `manzagrafica_e2e`): dio las zonas, los recuentos y el identificador del pedido de detalle. No escribió nada.
+3. **Cada pestaña aislada nueva hace una navegación de apertura** que no se guarda; después se mide la carga 0 como siempre. Es igual que en la 2B.
+
+### Hallazgos (anotados, no corregidos)
+
+1. **La rareza de la fuente Inter de `p-R-claro.txt` (2B) no se repitió:** las 10 listas `-r3` traen `/s/inter/v21/…` y ninguna `/l/font?kit=…`.
+2. **Nombre de la serie en el resumidor:** el lector acepta el sufijo `-rN` como número de tanda (`-r3` = tanda 3), así que **leerá las tres series por celda** (sin sufijo = tanda 1, `-r2` = tanda 2, `-r3` = tanda 3) y las informará aparte, sin promediar. **No se corrió**; no se sabe cómo quedará la salida con tres tandas en V4 claro, V3 oscuro y V4 oscuro, ni si el resumidor distingue la «serie con equipo quieto» de la «serie con uso del equipo» (hoy solo las numera).
+3. **Archivos auxiliares:** cada navegación dejó otro `page-*.yml` y su `console-*.log` en `.playwright-mcp/` (unos 70 de cada uno en esta pasada); los borra el desarrollador al final.
+
+### Hoja de la sesión (tabla D): complemento de esta serie
+
+| Dato | Valor |
+| :--- | :---- |
+| Fecha y hora | 2026-12-17, de las 22:32 a las 22:41 (hora de Chile) |
+| Commit de `main` | `6f53413` (el método no cambió desde `fce1dd2`: solo documentos y recolecciones) |
+| `@playwright/mcp` · Edge | igual que en la 2B (`@playwright/mcp` no verificado; `HeadlessChrome/159.0.0.0` con `Edg/159.0.0.0`, visto en las cargas leídas) |
+| Equipo | quieto por declaración del desarrollador [dicho]; el agente no lo puede comprobar |
+| Servidor | `runserver 127.0.0.1:8001 --noreload` (diferencia 1) |
+| Fecha base de la siembra (= fecha de la medición) | 2026-12-17; zonas 5, 27 y 2 verificadas antes de medir |
+| Cargas descartadas · topes de quietud | 0 · 0 (verificado sobre las 60 con la herramienta de búsqueda) |
+
+### Cierre de la pasada 2D
+
+- **Servidor 8001 apagado** (el puerto responde `000`) y **navegador cerrado**. `git status`: sin cambios hasta estos documentos; `.playwright-mcp/` no entra a Git.
+- **Pendiente (pasada 2E, el cierre):** el desarrollador corre el resumidor sobre `.playwright-mcp/` (con `--a-mano recursos.json`) y decide qué serie vale como medición oficial (sin sufijo y `-r2`, «con uso del equipo»; `-r3`, «con equipo quieto»); luego M13, la caché real, las tablas A a E, las hipótesis H1 a H6, las notas de AUD-04-005, AUD-01-010 y AUD-03-005 y los pasos 14 a 18. **Los `page-*.yml` y `console-*.log` los borra el desarrollador.**
