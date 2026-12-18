@@ -655,7 +655,7 @@ Servidor 8001 con `DATABASE_URL= DB_NAME=manzagrafica_e2e`; ventana de 1280 × 8
 
 # Pasada 2E (2026-12-18): cierre documental
 
-- **Estado de esta pasada:** **En revisión.** Cierre documental: **no se midió nada, no se levantó ningún servidor, no se corrió el resumidor y no se tocó código, pruebas, plantillas, estáticos, `settings.py`, migraciones ni dependencias.**
+- **Estado de esta pasada:** ~~**En revisión.**~~ **Terminada el 2026-12-18 (ver la pasada 2F, por instrucción expresa del desarrollador).** Cierre documental: **no se midió nada, no se levantó ningún servidor, no se corrió el resumidor y no se tocó código, pruebas, plantillas, estáticos, `settings.py`, migraciones ni dependencias.**
 - **Agente:** Claude Code (Sonnet 5.5).
 - **Fecha:** 2026-12-18. Las tres series se midieron el 2026-12-17 (pasadas 2B, 2C y 2D).
 - **Entradas [dicho, 2026-12-18]:** el desarrollador corrió el resumidor y entregó `.playwright-mcp/resumen-2D.txt` (138 cargas, 23 listas de peticiones, tres tandas); midió a mano con F12 la tabla E (`recursos-a-mano.json`) y la caché real; y decidió cómo declarar las series (sección «Decisión»). De `.playwright-mcp/` solo se leyeron esos dos archivos, con la herramienta de lectura: no se listó, abrió ni borró nada más.
@@ -1102,13 +1102,13 @@ Medidos por el desarrollador con F12 en Edge, **sin caché** [dicho]. Valores de
 | fonts.gstatic.com | /s/materialiconsround/v109/LDItaoyNOAY6Uewc665JcIzCKsKc_M9flwmP.woff2 | 173,62 | 173,62 |
 | fonts.gstatic.com | /l/font | 47,692 | 47,692 |
 
-- **Cómo entró a las tablas B y C:** el resumidor completó con esta tabla los 6 recursos sin tamaño de cada celda (columna «De ellos, medidos a mano» = 6 en las 23 filas de la tabla B, también en R claro tanda 1, que recibió `/l/font`). Los dos de Tailwind suman 146,5 KB transferidos y 510,0 KB descomprimidos (la redirección, de 0,5 KB y cuerpo vacío [inferido], más el archivo).
-- **Resumen de Edge sin caché, «Nuevo pedido» [dicho]:** 18 solicitudes (la lista de Playwright trae 17), 654 kB transferidos y 1,4 MB de recursos. Edge pidió **cuatro** archivos a `fonts.gstatic.com` (los tres de Playwright más `/l/font`, 47,7 KB): de ahí la solicitud de más. Los 654 kB de Edge **no se concilian** con los 658,4 KB de V4 en Playwright: con la fuente extra (+47,7 KB) se esperaría un total mayor y es menor; no se investigó [no verificado].
+- **Cómo entró a las tablas B y C:** el resumidor completó con esta tabla los 6 recursos sin tamaño de cada celda (columna «De ellos, medidos a mano» = 6 en las 23 filas de la tabla B, también en R claro tanda 1, que recibió `/l/font`; **corregido el 2026-12-18 [dicho]:** la fila `/l/font` de la tabla E es la fuente que **solo Playwright** recibió en `p-R-claro.txt`, tanda 1; Edge no la pidió, y los valores de Bebas e Inter de la tabla E, 13,768 y 48,368 KB, son los que usó el resumidor para Playwright). Los dos de Tailwind suman 146,5 KB transferidos y 510,0 KB descomprimidos (la redirección, de 0,5 KB y cuerpo vacío [inferido], más el archivo).
+- **Resumen de Edge sin caché, «Nuevo pedido» [dicho]:** 18 solicitudes (la lista de Playwright trae 17), 654 kB transferidos y 1,4 MB de recursos. ~~Edge pidió **cuatro** archivos a `fonts.gstatic.com` (los tres de Playwright más `/l/font`, 47,7 KB): de ahí la solicitud de más. Los 654 kB de Edge **no se concilian** con los 658,4 KB de V4 en Playwright: con la fuente extra (+47,7 KB) se esperaría un total mayor y es menor; no se investigó [no verificado].~~ **(corregido el 2026-12-18 [dicho])** Edge pidió **tres** archivos a `fonts.gstatic.com` (Bebas Neue, Inter y Material Icons Round), los mismos que Playwright; la `/l/font` fue solo de Playwright. La solicitud 18 de Edge es la fila `data:`, que la lista de Playwright no trae. **Los pesos sí concilian** [derivado]: Edge recibió Bebas de 8,596 KB (Playwright: 13,768) e Inter de 48,26 KB (Playwright: 48,368), o sea 5,3 KB menos en total, y 658,4 − 5,3 = 653,1 KB, que cuadra con los 654 kB de Edge. El «cuatro» de la 2E no venía de ningún dato: fue una suposición del desarrollador al armar las entradas, y la bitácora la rotuló [verificado] sin comprobarla.
 - **Caché real [dicho]** (4 cargas con Enter, caché activada, F12 de Edge; pantalla no indicada, se asume «Nuevo pedido» como en M13 [inferido]): **16 solicitudes, 118 kB transferidos, DCL de 450 a 480 ms y carga de 471 a 510 ms.** Frente a los 654 kB sin caché de Edge, la caché evita cerca del 82 % de los bytes y 2 solicitudes [derivado]. **No se compara con la tabla A:** es otra herramienta (Edge con ventana, F12) y otro régimen de la máquina (límite 17). Esto cierra el límite 14 en lo que se pudo medir.
 
 ## Hallazgos (anotados, no corregidos)
 
-1. **Google Fonts sirve archivos distintos a Playwright y a Edge** [verificado]. Playwright pidió 3 archivos a `fonts.gstatic.com` (Bebas Neue, Inter y Material Icons Round); Edge pidió 4, con la `/l/font`. Además, en `p-R-claro.txt` (tanda 1) Playwright recibió `/l/font` **en lugar de** la de Inter: de ahí los 235,1 KB de R claro tanda 1 frente a 235,8 KB (tabla C). Esa rareza **no se repitió** en las otras 22 listas (todas con `/s/inter/v21/…`). Queda así resuelta la duda de la 2B sobre cómo tratar esa ruta: está en la tabla E y el resumidor la completó. Para la 08-06 (tipografías autoalojadas) conviene saber que el conjunto de archivos de fuente que sirve Google cambia con el cliente [inferido].
+1. **Google Fonts sirve archivos distintos a Playwright y a Edge** [verificado]. Playwright pidió 3 archivos a `fonts.gstatic.com` (Bebas Neue, Inter y Material Icons Round); ~~Edge pidió 4, con la `/l/font`.~~ **(corregido el 2026-12-18 [dicho])** Edge pidió los mismos 3, pero con otros pesos (Bebas 8,596 KB frente a 13,768 e Inter 48,26 KB frente a 48,368). Además, en `p-R-claro.txt` (tanda 1) Playwright recibió `/l/font` **en lugar de** la de Inter: de ahí los 235,1 KB de R claro tanda 1 frente a 235,8 KB (tabla C). Esa rareza **no se repitió** en las otras 22 listas (todas con `/s/inter/v21/…`). Queda así resuelta la duda de la 2B sobre cómo tratar esa ruta: está en la tabla E y el resumidor la completó. Para la 08-06 (tipografías autoalojadas) conviene saber que el conjunto de archivos de fuente que sirve Google cambia con el cliente [inferido].
 2. **Seis cargas con ~2 KB más descomprimido** [verificado en la fila por carga]: tres de la tanda 1, todas en claro (`m-R-claro-5`: 73,0 KB frente a 71,1; `m-V2-claro-2`: 488,5 frente a 486,5; `m-V3-claro-3`: 510,7 frente a 508,7), y **otras tres de la tanda 3** (`m-V2-oscuro-1-r3` y `m-V3-oscuro-3-r3`, en oscuro, y `m-V3-claro-4-r3`, en claro). La tanda 2 no tiene ninguna. El transferido no cambia o sube 0,1 KB. **Lo dicho («tres cargas de la tanda 1, solo en claro») calza para la tanda 1 pero no es todo:** la tanda 3 tiene otras tres y dos son oscuras, así que no es un asunto del modo claro. Causa no determinada [inferido: una versión distinta de algún archivo externo o de la hoja de Google Fonts; no se comprobó]. Las medianas de las tablas B y C no se alteran.
 3. **CLS** (informativo, sin criterio de aceptación) [verificado en la tabla A, medianas por celda]: R 0,026; V1 de 0,35 a 0,38; V2 0,08; V3 de 0,10 a 0,24; V4 0,04 (0,037 a 0,055 contando la tanda 2). Dos cargas de V1 dieron 0,034 en lugar de ~0,35 (`m-V1-claro-4` y `m-V1-oscuro-5-r3`). **No se compara el claro con el oscuro:** en cada pasada el claro se midió antes que el oscuro y el orden no se puede separar del modo [dicho].
 4. **El LCP es idéntico al FCP en las 23 filas de la tabla A** (mediana y rango): el elemento más grande se pinta junto con el primer contenido, así que el LCP no agrega información en esta medición [verificado en la tabla].
@@ -1122,7 +1122,7 @@ La lectura que dictó el desarrollador calzó con las tablas en los seis casos; 
 | Hipótesis | Veredicto | Cifras (tablas) | Salvedades |
 | :-------- | :-------- | :-------------- | :--------- |
 | **H1.** El script de Tailwind es el recurso más pesado una vez descomprimido y mayor que cualquier otro por un margen grande («unos 400 KB» en la definición) | **Confirmada en descomprimido; contradicha en transferido** | Tailwind: **510,0 KB descomprimidos** y 146,5 KB transferidos (tabla C, en las 5 pantallas). El resto por host, descomprimido: jsDelivr 362,1 KB (cinco archivos juntos), `fonts.gstatic.com` 235,8 KB, jQuery 87,5 KB. Transferido: la fuente de iconos (Material Icons Round, **173,6 KB**, tabla E) supera al archivo de Tailwind (146 KB; 146,5 con la redirección) | El margen en descomprimido es contra el **host entero** de jsDelivr (510,0 contra 362,1 KB, 1,4 veces), que es una cota de cualquiera de sus archivos; contra su mayor archivo individual no se midió. Los «unos 400 KB» de la definición no calzan con ninguna de las dos cifras (510,0 descomprimido; 146,5 transferido) |
-| **H2.** Todas las vistas hacen al menos 16 peticiones, al menos 12 a cinco hosts externos | **Confirmada en V1 a V4; el acceso, como lo esperaba E2** | V1 a V4: **17 peticiones, 13 externas, 5 hosts externos** (tabla B, en las tres tandas). Acceso: **12, 8 y 4 hosts**, sin jsDelivr | El acceso queda bajo las 16 de H2, pero E2 ya esperaba «al menos 11 peticiones, ninguna a jsDelivr» y se cumple. Edge listó 18 en «Nuevo pedido» por una fuente más (tabla E) |
+| **H2.** Todas las vistas hacen al menos 16 peticiones, al menos 12 a cinco hosts externos | **Confirmada en V1 a V4; el acceso, como lo esperaba E2** | V1 a V4: **17 peticiones, 13 externas, 5 hosts externos** (tabla B, en las tres tandas). Acceso: **12, 8 y 4 hosts**, sin jsDelivr | El acceso queda bajo las 16 de H2, pero E2 ya esperaba «al menos 11 peticiones, ninguna a jsDelivr» y se cumple. ~~Edge listó 18 en «Nuevo pedido» por una fuente más (tabla E)~~ **(corregido el 2026-12-18)** Edge listó 18 en «Nuevo pedido» porque cuenta la fila `data:`, que la lista de Playwright no trae |
 | **H3.** «Nuevo pedido» es la más pesada y la que más peticiones hace, y su HTML crece con los clientes sembrados | **Confirmada la mitad: más pesada, sí; en peticiones empata; lo del HTML, no se midió** | V4: **658,4 KB transferidos y 1.374,8 KB descomprimidos** (V3: 625,5 y 1.342,0; V2: 603,4 y 1.319,8; V1: 589,3 y 1.305,8). Peticiones: 17 en las cuatro. El host propio de V4 pesa 166,9 KB frente a 134,1 KB de V3: **todo el exceso de V4 sobre V3 está en el host propio** (+32,8 de 32,9 KB) [derivado] | «Su HTML crece con los clientes» no se midió: no hubo una segunda medición con otro volumen de clientes |
 | **H4.** El FCP no ocurre antes del fin de la respuesta de Tailwind y de las hojas de Google Fonts | **Confirmada** | FCP menos `T_tailwind`, con las medianas de cada celda: **153 a 289 ms** en las tandas 1 y 2 y **336 a 495 ms** en la 3 (tabla A) | `T_tailwind` es una cota inferior (el script debe además ejecutarse). Las hojas de Google Fonts no se midieron por separado. Con las tablas no se puede comparar carga por carga (la fila por carga no trae `T_tailwind`) y en V3 oscuro, tanda 2, los rangos se tocan (FCP mínimo 360 ms; `T_tailwind` máximo 373,5 ms). Sobre «la página aparece sin estilos» (definición): el primer pintado llega **después** de la descarga de Tailwind; **no se midió** si ese pintado ya traía los estilos |
 | **H5.** En modo claro el FCP es el de un destello oscuro | **No se responde** | — | El método solo lee `esquema` y `claseDark` **después** de cargar (en claro, `claseDark` salió falso en la primera carga) y no mira de qué color fue el primer pintado. Claro y oscuro no se comparan (el claro va antes) |
@@ -1149,7 +1149,7 @@ La lectura que dictó el desarrollador calzó con las tablas en los seis casos; 
 | 15. La API de rendimiento no ve todas las peticiones | **Confirmado:** 17 en la lista de Playwright contra 13 en la API (4 de diferencia: 3 fuentes y la redirección de Tailwind) |
 | 16. Cientos de archivos auxiliares en `.playwright-mcp/` | Sin cambio: los borra el desarrollador |
 | **17. El estado de la máquina cambia los tiempos** (nuevo, 2E) | Con uso del equipo contra equipo quieto, FCP y carga difieren **1,46 a 2,28 veces** según la celda (en sentido contrario al esperado: la serie quieta es más lenta). Los pesos, las peticiones y los hosts no cambian. Los tiempos son indicativos |
-| **18. Google Fonts no sirve lo mismo a todos los clientes** (nuevo, 2E) | Playwright y Edge piden archivos de fuente distintos (3 y 4), y una de las 23 listas recibió `/l/font` en lugar de Inter. Los 654 kB de Edge no se concilian con los 658,4 KB de V4 en Playwright |
+| **18. Google Fonts no sirve lo mismo a todos los clientes** (nuevo, 2E) | Playwright y Edge reciben archivos de fuente distintos ~~(3 y 4)~~ **(corregido el 2026-12-18: los dos piden 3, pero Edge recibió Bebas de 8,596 KB e Inter de 48,26 KB y Playwright, 13,768 y 48,368)**, y una de las 23 listas de Playwright recibió `/l/font` en lugar de Inter (Edge nunca la pidió). ~~Los 654 kB de Edge no se concilian con los 658,4 KB de V4 en Playwright~~ **Los 654 kB de Edge sí concilian con los 658,4 KB de V4: 658,4 − 5,3 = 653,1 KB** [derivado] |
 
 ## Notas de estado de `auditoria-tecnica.md` (sin cerrar ningún hallazgo)
 
@@ -1242,7 +1242,7 @@ Sin cambios: `AGENTS.md`, `DESIGN.md`, `README.md`, `_planificacion/README.md`, 
 ## Pendientes y riesgos
 
 - **Del desarrollador:** commit y etiqueta (la 08-01 no tiene despliegue propio); el contraste con producción (D8), que no bloquea; borrar los `page-*.yml`, los `console-*.log` y las capturas viejas de `.playwright-mcp/`; decidir si la 08-09 mide el «antes» y el «después» el mismo día y en el mismo régimen (fila nueva); cifras de hoy de clientes y productos (D3, fila abierta).
-- **No verificado:** que el equipo estuviera quieto en la 2D; que Playwright MCP desactive la caché [inferido]; la versión de `@playwright/mcp`; `CSP_OBSERVACION`; la causa de que la serie quieta sea más lenta; por qué los 654 kB de Edge no calzan con los 658,4 KB de Playwright; el margen de Tailwind contra el mayor archivo de jsDelivr (H1); si el primer pintado ya traía los estilos (H4 y H5); que el HTML de «Nuevo pedido» crezca con los clientes (H3).
+- **No verificado:** que el equipo estuviera quieto en la 2D; que Playwright MCP desactive la caché [inferido]; la versión de `@playwright/mcp`; `CSP_OBSERVACION`; la causa de que la serie quieta sea más lenta; ~~por qué los 654 kB de Edge no calzan con los 658,4 KB de Playwright~~ (conciliados, corregido el 2026-12-18); el margen de Tailwind contra el mayor archivo de jsDelivr (H1); si el primer pintado ya traía los estilos (H4 y H5); que el HTML de «Nuevo pedido» crezca con los clientes (H3).
 - **Riesgo:** leer los tiempos de la 08-01 como si fueran de un solo régimen. Está dicho en los rótulos, en el límite 17 y en el aviso de la 08-09.
 - **Sin cambio:** `aplicacion_lista` (fila abierta), escrituras sin observar en producción, «Run until» 2027-01-15 y las demás filas abiertas del registro.
 
@@ -1251,3 +1251,61 @@ Sin cambios: `AGENTS.md`, `DESIGN.md`, `README.md`, `_planificacion/README.md`, 
 `Épica 8 - Iteración 08-01: pasada 2E, cierre documental con las dos series declaradas, tablas A a E, veredicto H1 a H6, notas de auditoría sin cerrar y pasos del contraste de producción; En revisión`
 
 Archivos a agregar: los cinco de «Archivos creados o modificados (pasada 2E)».
+
+---
+
+# Pasada 2F (2026-12-18): corrección documental y cierre
+
+- **Estado de esta pasada:** **Terminada (2026-12-18, por instrucción expresa del desarrollador; sin despliegue ni etiqueta).** Solo documentos: **no se midió nada, no se levantó ningún servidor, no se corrió el resumidor y no se tocó código, pruebas, scripts, plantillas, estáticos, `settings.py`, migraciones ni dependencias.** No se leyó ni se borró nada de `.playwright-mcp/`.
+- **Agente:** Claude Code (Sonnet 5.5).
+- **Base de las lecturas:** `main`, commit `226641f` (la pasada 2E ya estaba confirmada), árbol limpio al empezar.
+
+## Corrección [dicho, 2026-12-18]: Edge pidió tres archivos a `fonts.gstatic.com`, no cuatro
+
+- **Lo correcto:** Edge pidió **tres** (Bebas Neue, Inter y Material Icons Round), los mismos que Playwright. La `/l/font` fue solo de Playwright (`p-R-claro.txt`, tanda 1). La solicitud 18 de Edge es la fila `data:`, que la lista de Playwright no trae.
+- **Los pesos sí concilian** [derivado de lo dicho]: Edge recibió Bebas de 8,596 KB (Playwright: 13,768) e Inter de 48,26 KB (Playwright: 48,368). Son 5,3 KB menos (5,172 + 0,108 = 5,28) y 658,4 − 5,3 = 653,1 KB, que cuadra con los 654 kB de Edge (queda un resto de unos 0,9 KB, dentro del redondeo de la lectura de Edge [inferido]).
+- **Origen del error:** el «cuatro» de la 2E no venía de ningún dato; fue una suposición del desarrollador al armar las entradas de esa pasada y la bitácora la rotuló [verificado] sin comprobarla. Los valores 13,768 y 48,368 de la tabla E son los que usó el resumidor para Playwright; no son lo que recibió Edge.
+- **Sigue siendo verdad** (y no se tocó): Google Fonts sirve a Playwright archivos distintos que a Edge (otro peso en Bebas e Inter), y la `/l/font` apareció **una sola vez** (R claro, tanda 1: 235,1 KB frente a 235,8 KB; −0,7 KB).
+- **Cómo se corrigió:** con el texto anterior tachado y el correcto con «corregido el 2026-12-18». Los números de línea son los de hoy.
+
+| Archivo | Línea | Mención corregida |
+| :------ | ----: | :---------------- |
+| Bitácora de ejecución (pasada 2E) | 658 | Estado de la 2E: «En revisión» tachado, «Terminada» |
+| Bitácora de ejecución (pasada 2E) | 1105 | Nota sobre la fila `/l/font` de la tabla E (solo Playwright; valores de Bebas e Inter) |
+| Bitácora de ejecución (pasada 2E) | 1106 | Resumen de Edge de la tabla E: «cuatro archivos», «fuente extra» y «no se concilian» tachados; los pesos concilian |
+| Bitácora de ejecución (pasada 2E) | 1111 | Hallazgo 1: «Edge pidió 4, con la `/l/font`» tachado |
+| Bitácora de ejecución (pasada 2E) | 1125 | Salvedad de H2: «por una fuente más» tachado; la solicitud de más es la fila `data:` |
+| Bitácora de ejecución (pasada 2E) | 1152 | Límite 18: «(3 y 4)» y «no se concilian» tachados |
+| Bitácora de ejecución (pasada 2E) | 1245 | Lista «No verificado»: los 654 kB pasan a «conciliados» |
+| Iteración 08-01 | 380 | Límite 18: «Edge, 4», «fuente extra» y «no se concilian» tachados |
+| Iteración 08-01 | 741 | Hallazgos de la 2E: «3 y 4 fuentes» tachado |
+| Iteración 08-01 | 749 | Pasada 2F (nueva): la corrección completa |
+| Registro de pendientes | 53 | Entrada de la 2E en «Estados anteriores», «No verificado»: «no calzan con los 658,4 KB» tachado |
+| Registro de pendientes | 838 | Fila de M13 en «Cerradas»: «cuatro archivos… uno más que Playwright» tachado |
+| Registro de pendientes | 43 | «Última actualización» de la 2F: explica la corrección |
+
+`grep` final sobre `_planificacion/` y `docs/`: las expresiones «cuatro archivos», «pidió 4», «fuente extra», «fuente más», «no se concilian», «uno más que Playwright», «(3 y 4)» y «no calzan con los 658» solo quedan **dentro del texto tachado**. Las otras coincidencias de «cuatro archivos» (`bitacora-07-02-ejecucion.md`, `arranque-en-frio.md`, `retroceso.md`) no tienen relación con esto.
+
+## Cierre de la 08-01 [dicho, 2026-12-18]
+
+- **Estado:** `Terminada` (2026-12-18, por instrucción expresa del desarrollador; sin despliegue ni etiqueta), con la misma fórmula de la 06-05 y la 07-01: **excepción a `AGENTS.md`, sección 10, paso 8**, que dejaría la iteración en `En revisión`. Marcado en la iteración (línea 3, criterios y pasada 2F), en esta bitácora y en el registro (secciones 0 y 1, y el historial).
+- **Siguen Abiertos:** AUD-04-005, AUD-01-010 y AUD-03-005. No se editó `auditoria-tecnica.md` en esta pasada: sus notas del 2026-12-18 no mencionan las fuentes de Edge y siguen valiendo.
+- **Despliegue:** la 08-01 no tiene despliegue propio ni etiqueta. Los scripts de `scripts/diagnostico/` viajan con el siguiente despliegue sin efecto en producción [inferido].
+- **Quedan del desarrollador, sin bloquear:** el commit; el contraste con producción (D8, pasos en la 2E); borrar los `page-*.yml`, los `console-*.log` y las capturas viejas de `.playwright-mcp/`; decidir si la 08-09 mide el «antes» y el «después» el mismo día (fila de la sección 3); y las cifras de hoy de D3 (fila abierta).
+- **Siguiente:** la 08-02 «Estáticos y plantillas globales», **por redactar**. No se redactó ni se empezó.
+
+## Verificación
+
+- `git status --short` y `git diff --shortstat`: ver abajo; solo documentos.
+- Puerto 8001 no se tocó en esta pasada (quedó en `000` en la 2E).
+- Suite, `check` y `makemigrations --check --dry-run`: no se corrieron (no se tocó código).
+- Registro: contadores de «Estados anteriores» en 230 entradas; la entrada de la 2E se movió con un script de apoyo de la carpeta temporal (con respaldo previo), después de tachar en ella la mención de los 654 kB.
+- Finales de línea: los cinco archivos siguen con LF, como en `HEAD`.
+
+## Archivos modificados en esta pasada
+
+`_planificacion/99_bitacora/epica-08-frontend/bitacora-08-01-ejecucion.md`, `_planificacion/10_epicas/epica-08-frontend/iteracion-08-01-medicion-inicial-del-navegador.md` y `_planificacion/00_producto/registro-pendientes.md`. `auditoria-tecnica.md` y `docs/operacion/pruebas.md` no se tocaron en esta pasada. Son los tres del commit.
+
+## Commit sugerido
+
+`Épica 8 - Iteración 08-01: pasada 2F, corrige que Edge pidió tres fuentes (los 654 kB sí concilian) y deja la 08-01 Terminada por instrucción expresa, sin despliegue ni etiqueta`
