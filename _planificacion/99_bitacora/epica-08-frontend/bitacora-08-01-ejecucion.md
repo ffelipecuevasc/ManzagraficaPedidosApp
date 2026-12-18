@@ -650,3 +650,604 @@ Servidor 8001 con `DATABASE_URL= DB_NAME=manzagrafica_e2e`; ventana de 1280 × 8
 
 - **Servidor 8001 apagado** (el puerto responde `000`) y **navegador cerrado**. `git status`: sin cambios hasta estos documentos; `.playwright-mcp/` no entra a Git.
 - **Pendiente (pasada 2E, el cierre):** el desarrollador corre el resumidor sobre `.playwright-mcp/` (con `--a-mano recursos.json`) y decide qué serie vale como medición oficial (sin sufijo y `-r2`, «con uso del equipo»; `-r3`, «con equipo quieto»); luego M13, la caché real, las tablas A a E, las hipótesis H1 a H6, las notas de AUD-04-005, AUD-01-010 y AUD-03-005 y los pasos 14 a 18. **Los `page-*.yml` y `console-*.log` los borra el desarrollador.**
+
+---
+
+# Pasada 2E (2026-12-18): cierre documental
+
+- **Estado de esta pasada:** **En revisión.** Cierre documental: **no se midió nada, no se levantó ningún servidor, no se corrió el resumidor y no se tocó código, pruebas, plantillas, estáticos, `settings.py`, migraciones ni dependencias.**
+- **Agente:** Claude Code (Sonnet 5.5).
+- **Fecha:** 2026-12-18. Las tres series se midieron el 2026-12-17 (pasadas 2B, 2C y 2D).
+- **Entradas [dicho, 2026-12-18]:** el desarrollador corrió el resumidor y entregó `.playwright-mcp/resumen-2D.txt` (138 cargas, 23 listas de peticiones, tres tandas); midió a mano con F12 la tabla E (`recursos-a-mano.json`) y la caché real; y decidió cómo declarar las series (sección «Decisión»). De `.playwright-mcp/` solo se leyeron esos dos archivos, con la herramienta de lectura: no se listó, abrió ni borró nada más.
+- **Base de las lecturas:** `main`, commit `aafdcda` (las pasadas 2A a 2D ya estaban confirmadas), árbol limpio al empezar.
+
+## Cómo se rotulan las series
+
+El resumidor numera las tandas por el sufijo del archivo (sin sufijo = tanda 1, `-r2` = tanda 2, `-r3` = tanda 3) y no sabe en qué condiciones se midió cada una. Los rótulos son de esta bitácora:
+
+| Tanda | Pasada | Archivos | Rótulo | Condición [dicho] |
+| :---- | :----- | :------- | :----- | :---------------- |
+| 1 | 2B | sin sufijo; las 10 celdas | **serie con uso del equipo** | El desarrollador usó el equipo mientras se medía. M9 lo trata como motivo de descarte; se informa igual. Qué tenía abierto en la 2B: **no informado** |
+| 2 | 2C | `-r2`; solo V4 claro, V3 oscuro y V4 oscuro (repetición por ruido, M7) | **serie con uso del equipo** | Igual que la tanda 1: usó el equipo |
+| 3 | 2D | `-r3`; las 10 celdas | **serie con equipo quieto** | Cerró todo salvo Docker con MySQL y PyCharm y no tocó el equipo. El servidor se levantó con `--noreload` (la 2B y la 2C no lo traían). La quietud es declaración del desarrollador: el agente no la puede comprobar desde dentro de la sesión |
+
+Ninguna carga se descartó (0 descartadas, 0 con tope de quietud, 0 archivos ilegibles y 0 pantallas sin lista de peticiones, según el resumidor). Las tres tandas se informan completas y con su rótulo.
+
+## Decisión del desarrollador: cerrar y declarar las dos series [dicho, 2026-12-18]
+
+- **Se cierra la iteración con las dos series declaradas.** No se elige una como oficial y **no se promedian**: son dos regímenes de la misma máquina (con uso del equipo y con el equipo quieto).
+- **Son firmes:** los pesos, el número de peticiones y los hosts. Son idénticos en las tres tandas, con una sola excepción [verificado en las tablas B y C]: R claro, tanda 1, transfiere 472,6 KB frente a 473,3 KB de las otras tandas (−0,7 KB), porque Google Fonts le sirvió la fuente `/l/font` (47,7 KB) en lugar de la de Inter (48,4 KB). Las medianas de peso no cambian por las seis cargas con ~2 KB más descomprimido (hallazgo 2).
+- **Son indicativos:** todos los tiempos (TTFB, FCP, LCP, DCL, carga, listo y `T_tailwind`). Sirven para comparar celdas dentro de una misma serie; entre series cambian con el estado de la máquina.
+- Con esto queda **resuelta** la decisión «qué serie vale como medición oficial», que la pasada 2D dejó pendiente.
+
+## Qué resultó: la serie con equipo quieto salió más lenta, no más rápida [derivado; verificado contra la tabla A]
+
+Razón = mediana de la tanda 3 ÷ mediana de la tanda 1, por celda (10 celdas, a dos decimales). La calculé a mano con las cifras de la tabla A copiada más abajo: un intento de recalcularla con un script que leía `resumen-2D.txt` fue denegado y no lo repetí.
+
+| Celda | FCP | Carga | TTFB | T_tailwind |
+| :---- | --: | ----: | ---: | ---------: |
+| R Acceso · claro | 1,82 | 1,75 | 0,89 | 1,11 |
+| R Acceso · oscuro | 1,59 | 1,59 | 0,88 | 1,14 |
+| V1 Detalle de pedido · claro | 1,46 | 1,47 | 0,99 | 0,96 |
+| V1 Detalle de pedido · oscuro | 1,84 | 1,88 | 1,14 | 1,15 |
+| V2 Listado de pedidos · claro | 1,76 | 1,76 | 1,18 | 1,12 |
+| V2 Listado de pedidos · oscuro | 1,84 | 2,06 | 1,16 | 1,19 |
+| V3 Trabajo Semanal · claro | 1,53 | 1,74 | 1,48 | 1,13 |
+| V3 Trabajo Semanal · oscuro | 1,92 | 2,28 | 1,12 | 1,09 |
+| V4 Nuevo pedido · claro | 1,50 | 1,94 | 1,13 | 1,06 |
+| V4 Nuevo pedido · oscuro | 1,49 | 1,95 | 1,13 | 1,28 |
+| **Mediana de las 10 razones** | **1,67** | **1,82** | **1,13** | **1,13** |
+| Mínimo a máximo | 1,46 a 1,92 | 1,47 a 2,28 | 0,88 a 1,48 | 0,96 a 1,28 |
+
+- **La tanda 3 es más lenta en FCP y en carga en las 10 celdas** (ninguna razón bajo 1,46). El TTFB casi no cambia (1,13 de mediana) y `T_tailwind` sube poco (1,13): lo que más crece es lo que pasa **después** de la descarga, no el servidor ni la red hacia el CDN [derivado]. Entre el fin de la descarga de Tailwind y el primer pintado pasan 153 a 289 ms en las tandas 1 y 2 y 336 a 495 ms en la 3 (H4).
+- **Sin ruido M7 en la tanda 3:** ninguna celda `-r3` aparece en la lista de ruido; el ruido estuvo en las tandas 1 y 2 (lista abajo).
+- **Causa no determinada.** Posible ahorro de energía del equipo en reposo [inferido, sin probar]. `--noreload` es improbable [inferido: el TTFB casi no cambió]. No se hizo nada para probar ninguna de las dos.
+- **Diferencias con lo dicho:** las medianas de las razones me dan **1,67** para el FCP (lo dicho: 1,68) y **1,13** para `T_tailwind` (lo dicho: 1,12). Con 10 celdas la mediana es el promedio de las dos del medio: 1,672 y 1,128 sin redondear. Los demás valores y todos los rangos coinciden.
+
+## Tablas A a C del resumidor (copiadas tal cual de `resumen-2D.txt`; ninguna cifra se calculó a mano)
+
+Salida del resumidor (M12) que corrió el desarrollador: «Archivos de carga leídos: 138 (válidos 115); listas de peticiones: 23. Una sola serie por pantalla y modo (Playwright MCP no usa la caché). Cada celda muestra `mediana (mín–máx)`; los tiempos van en ms desde el inicio de la navegación; 1 KB = 1.000 bytes.» Las 138 cargas son 78 de las tandas 1 y 2 y 60 de la 3; las 23 que no son «válidas» son los calentamientos (n = 0). **Rótulos:** tanda 1 y tanda 2 = «serie con uso del equipo»; tanda 3 = «serie con equipo quieto», servidor con `--noreload`. **Sin caché** en todas (límite 14).
+
+### Tabla A · Tiempos
+
+| Vista | Modo | TTFB | FCP | LCP | DCL | Carga | Listo | Q | T_tailwind | CLS |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| R Acceso | claro · tanda 1 | 13,1 (7,9–14,8) | 292 (264–328) | 292 (264–328) | 276,8 (250,8–301) | 337,4 (327,2–372,6) | 358,3 (346,6–393,9) | 5/5 | 139,3 (126,9–159,7) | 0,026 (0,026–0,026) |
+| R Acceso | claro · tanda 3 | 11,6 (11–20,5) | 532 (512–628) | 532 (512–628) | 517 (500–624,1) | 590,2 (561,1–726,4) | 644,2 (617,9–764,5) | 5/5 | 155,3 (142,5–186,8) | 0,026 (0,026–0,027) |
+| R Acceso | oscuro · tanda 1 | 13,9 (10,3–29,2) | 312 (280–328) | 312 (280–328) | 283,8 (270–303,9) | 349,7 (334,9–375,6) | 364,1 (352,7–394) | 5/5 | 140,9 (138,9–157,7) | 0,026 (0,026–0,026) |
+| R Acceso | oscuro · tanda 3 | 12,2 (9,9–15,8) | 496 (364–532) | 496 (364–532) | 475,5 (351,8–518,6) | 556,5 (406,6–607,1) | 578 (431,1–641,6) | 5/5 | 160,2 (137,2–167,6) | 0,026 (0,026–0,026) |
+| V1 Detalle de pedido | claro · tanda 1 | 51,6 (36–72,5) | 476 (340–520) | 476 (340–520) | 483,7 (332,4–514,8) | 570,5 (394,8–605,1) | 644 (440,2–668,1) | 5/5 | 225,9 (170,3–267,3) | 0,348 (0,034–0,378) |
+| V1 Detalle de pedido | claro · tanda 3 | 50,9 (48,5–52,5) | 696 (672–772) | 696 (672–772) | 770,4 (666,9–820) | 840 (756,3–927,5) | 926,9 (819–1031,7) | 5/5 | 217,1 (208,3–237,6) | 0,376 (0,348–0,378) |
+| V1 Detalle de pedido | oscuro · tanda 1 | 37,9 (35,8–43,4) | 368 (360–404) | 368 (360–404) | 351,7 (347–398,9) | 416,7 (413,7–475,4) | 444,7 (440,2–510,1) | 5/5 | 177,7 (170,3–193,5) | 0,347 (0,347–0,347) |
+| V1 Detalle de pedido | oscuro · tanda 3 | 43,3 (42–50,9) | 676 (596–716) | 676 (596–716) | 675,9 (612,9–729,1) | 783 (720,7–847,2) | 850,4 (818,3–934,6) | 5/5 | 204,3 (180,4–244,5) | 0,347 (0,034–0,377) |
+| V2 Listado de pedidos | claro · tanda 1 | 34 (28,6–43,3) | 392 (360–460) | 392 (360–460) | 426,6 (371–492,6) | 476,4 (428,1–567,6) | 521,5 (479,2–643,4) | 5/5 | 180,9 (173–208,5) | 0,082 (0,067–0,119) |
+| V2 Listado de pedidos | claro · tanda 3 | 40,2 (39,9–47,8) | 688 (604–724) | 688 (604–724) | 720,2 (663,4–790,2) | 837,6 (778,5–901,7) | 867,2 (824,6–935,1) | 5/5 | 203 (192,9–228,8) | 0,080 (0,080–0,082) |
+| V2 Listado de pedidos | oscuro · tanda 1 | 33,1 (28,4–45,8) | 368 (356–380) | 368 (356–380) | 376,8 (362,7–411,1) | 422,2 (389,1–458,4) | 457,4 (440,5–495,7) | 5/5 | 182,5 (164,8–189,2) | 0,081 (0,067–0,144) |
+| V2 Listado de pedidos | oscuro · tanda 3 | 38,4 (36,2–49,8) | 676 (664–724) | 676 (664–724) | 786,1 (705,6–865,1) | 871,1 (793,3–899,2) | 906,9 (817,1–924) | 5/5 | 217,1 (186,4–219,4) | 0,081 (0,058–0,095) |
+| V3 Trabajo Semanal | claro · tanda 1 | 41,6 (40,5–44,1) | 372 (348–404) | 372 (348–404) | 375,6 (363,1–436) | 438,8 (426,2–532,5) | 484,4 (474,3–556) | 5/5 | 182,2 (165,5–189) | 0,236 (0,101–0,236) |
+| V3 Trabajo Semanal | claro · tanda 3 | 61,5 (49,3–63,5) | 568 (512–716) | 568 (512–716) | 622,7 (546,1–938,5) | 765,3 (660,4–1017,6) | 812,1 (685,6–1051) | 5/5 | 206,6 (192–219,2) | 0,101 (0,101–0,161) |
+| V3 Trabajo Semanal | oscuro · tanda 1 | 41,4 (35,7–42,5) | 352 (340–424) | 352 (340–424) | 361 (352,2–466,6) | 419 (415,3–749,6) | 458,1 (450,1–779,1) | 5/5 | 166,4 (158,5–173,2) | 0,177 (0,102–0,237) |
+| V3 Trabajo Semanal | oscuro · tanda 2 | 56,7 (39,7–98,8) | 420 (360–812) | 420 (360–812) | 440,9 (381,8–835,1) | 540,6 (499,9–942,5) | 583 (531,9–985,4) | 5/5 | 217 (183,3–373,5) | 0,177 (0,177–0,179) |
+| V3 Trabajo Semanal | oscuro · tanda 3 | 46,4 (46,2–51,6) | 676 (644–748) | 676 (644–748) | 804,1 (704,3–919) | 953,4 (846,7–1022,6) | 1020,9 (884,8–1056,8) | 5/5 | 181,5 (177,7–209,5) | 0,102 (0,102–0,170) |
+| V4 Nuevo pedido | claro · tanda 1 | 102,2 (100,5–143,2) | 476 (436–648) | 476 (436–648) | 549 (473,2–739,3) | 602,2 (516–829,7) | 629 (533,8–858,5) | 5/5 | 260 (233,2–320,1) | 0,037 (0,037–0,044) |
+| V4 Nuevo pedido | claro · tanda 2 | 101,4 (95,7–128,8) | 496 (416–548) | 496 (416–548) | 523,7 (444,8–761,9) | 591,1 (526,8–792,4) | 640,8 (574,8–820) | 5/5 | 273,7 (228,5–299,1) | 0,049 (0,037–0,054) |
+| V4 Nuevo pedido | claro · tanda 3 | 115 (113,3–130,4) | 712 (676–764) | 712 (676–764) | 1125,3 (992–1183,4) | 1166,4 (1025,5–1229,8) | 1211,7 (1069,8–1275) | 5/5 | 275,6 (241,5–332,7) | 0,039 (0,039–0,039) |
+| V4 Nuevo pedido | oscuro · tanda 1 | 98,7 (92,9–131,7) | 432 (396–552) | 432 (396–552) | 453,1 (435,1–701,9) | 497,8 (479,9–720,5) | 514,4 (496,5–753,9) | 5/5 | 232 (219,3–318,6) | 0,038 (0,038–0,043) |
+| V4 Nuevo pedido | oscuro · tanda 2 | 152,8 (93,4–170,7) | 620 (428–800) | 620 (428–800) | 698,4 (444,6–894,3) | 765,2 (537,5–984,4) | 800,7 (565,1–1013) | 5/5 | 331,1 (236,4–378,1) | 0,055 (0,038–0,055) |
+| V4 Nuevo pedido | oscuro · tanda 3 | 111,2 (106–186,7) | 644 (620–824) | 644 (620–824) | 929,7 (691,3–1084,3) | 971,4 (757–1103,9) | 1014 (783,2–1140,7) | 5/5 | 296,7 (247,1–433,5) | 0,039 (0,038–0,039) |
+
+### Tabla B · Peso y peticiones por pantalla y modo (mediana de las cargas)
+
+| Vista | Modo | Peticiones (lista de Playwright) | Peticiones (API) | Externas | Hosts externos | Transferido (KB) | Comprimido (KB) | Descomprimido (KB) | Recursos sin tamaño (n) | De ellos, medidos a mano |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| R Acceso | claro · tanda 1 | 12 | 8 | 8 | 4 | 472,6 | 470,8 | 903,7 | 6 | 6 |
+| R Acceso | claro · tanda 3 | 12 | 8 | 8 | 4 | 473,3 | 471,5 | 904,3 | 6 | 6 |
+| R Acceso | oscuro · tanda 1 | 12 | 8 | 8 | 4 | 473,3 | 471,5 | 904,3 | 6 | 6 |
+| R Acceso | oscuro · tanda 3 | 12 | 8 | 8 | 4 | 473,3 | 471,5 | 904,3 | 6 | 6 |
+| V1 Detalle de pedido | claro · tanda 1 | 17 | 13 | 13 | 5 | 589,3 | 586,0 | 1.305,8 | 6 | 6 |
+| V1 Detalle de pedido | claro · tanda 3 | 17 | 13 | 13 | 5 | 589,3 | 586,0 | 1.305,8 | 6 | 6 |
+| V1 Detalle de pedido | oscuro · tanda 1 | 17 | 13 | 13 | 5 | 589,3 | 586,0 | 1.305,8 | 6 | 6 |
+| V1 Detalle de pedido | oscuro · tanda 3 | 17 | 13 | 13 | 5 | 589,3 | 586,0 | 1.305,8 | 6 | 6 |
+| V2 Listado de pedidos | claro · tanda 1 | 17 | 13 | 13 | 5 | 603,4 | 600,1 | 1.319,8 | 6 | 6 |
+| V2 Listado de pedidos | claro · tanda 3 | 17 | 13 | 13 | 5 | 603,4 | 600,1 | 1.319,8 | 6 | 6 |
+| V2 Listado de pedidos | oscuro · tanda 1 | 17 | 13 | 13 | 5 | 603,4 | 600,1 | 1.319,8 | 6 | 6 |
+| V2 Listado de pedidos | oscuro · tanda 3 | 17 | 13 | 13 | 5 | 603,4 | 600,1 | 1.319,8 | 6 | 6 |
+| V3 Trabajo Semanal | claro · tanda 1 | 17 | 13 | 13 | 5 | 625,5 | 622,2 | 1.342,0 | 6 | 6 |
+| V3 Trabajo Semanal | claro · tanda 3 | 17 | 13 | 13 | 5 | 625,5 | 622,2 | 1.342,0 | 6 | 6 |
+| V3 Trabajo Semanal | oscuro · tanda 1 | 17 | 13 | 13 | 5 | 625,5 | 622,2 | 1.342,0 | 6 | 6 |
+| V3 Trabajo Semanal | oscuro · tanda 2 | 17 | 13 | 13 | 5 | 625,5 | 622,2 | 1.342,0 | 6 | 6 |
+| V3 Trabajo Semanal | oscuro · tanda 3 | 17 | 13 | 13 | 5 | 625,5 | 622,2 | 1.342,0 | 6 | 6 |
+| V4 Nuevo pedido | claro · tanda 1 | 17 | 13 | 13 | 5 | 658,4 | 655,1 | 1.374,8 | 6 | 6 |
+| V4 Nuevo pedido | claro · tanda 2 | 17 | 13 | 13 | 5 | 658,4 | 655,1 | 1.374,8 | 6 | 6 |
+| V4 Nuevo pedido | claro · tanda 3 | 17 | 13 | 13 | 5 | 658,4 | 655,1 | 1.374,8 | 6 | 6 |
+| V4 Nuevo pedido | oscuro · tanda 1 | 17 | 13 | 13 | 5 | 658,4 | 655,1 | 1.374,8 | 6 | 6 |
+| V4 Nuevo pedido | oscuro · tanda 2 | 17 | 13 | 13 | 5 | 658,4 | 655,1 | 1.374,8 | 6 | 6 |
+| V4 Nuevo pedido | oscuro · tanda 3 | 17 | 13 | 13 | 5 | 658,4 | 655,1 | 1.374,8 | 6 | 6 |
+
+### Tabla C · Reparto por host (mediana de las cargas)
+
+| Vista | Modo | Host | Peticiones | Transferido (KB) | Descomprimido (KB) |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| R Acceso | claro · tanda 1 | 127.0.0.1:8001 | 4 | 58,5 | 57,3 |
+| R Acceso | claro · tanda 1 | cdn.tailwindcss.com | 2 | 146,5 | 510,0 |
+| R Acceso | claro · tanda 1 | code.jquery.com | 1 | 30,7 | 87,5 |
+| R Acceso | claro · tanda 1 | fonts.googleapis.com | 2 | 1,8 | 13,8 |
+| R Acceso | claro · tanda 1 | fonts.gstatic.com | 3 | 235,1 | 235,1 |
+| R Acceso | claro · tanda 3 | 127.0.0.1:8001 | 4 | 58,5 | 57,3 |
+| R Acceso | claro · tanda 3 | cdn.tailwindcss.com | 2 | 146,5 | 510,0 |
+| R Acceso | claro · tanda 3 | code.jquery.com | 1 | 30,7 | 87,5 |
+| R Acceso | claro · tanda 3 | fonts.googleapis.com | 2 | 1,8 | 13,8 |
+| R Acceso | claro · tanda 3 | fonts.gstatic.com | 3 | 235,8 | 235,8 |
+| R Acceso | oscuro · tanda 1 | 127.0.0.1:8001 | 4 | 58,5 | 57,3 |
+| R Acceso | oscuro · tanda 1 | cdn.tailwindcss.com | 2 | 146,5 | 510,0 |
+| R Acceso | oscuro · tanda 1 | code.jquery.com | 1 | 30,7 | 87,5 |
+| R Acceso | oscuro · tanda 1 | fonts.googleapis.com | 2 | 1,8 | 13,8 |
+| R Acceso | oscuro · tanda 1 | fonts.gstatic.com | 3 | 235,8 | 235,8 |
+| R Acceso | oscuro · tanda 3 | 127.0.0.1:8001 | 4 | 58,5 | 57,3 |
+| R Acceso | oscuro · tanda 3 | cdn.tailwindcss.com | 2 | 146,5 | 510,0 |
+| R Acceso | oscuro · tanda 3 | code.jquery.com | 1 | 30,7 | 87,5 |
+| R Acceso | oscuro · tanda 3 | fonts.googleapis.com | 2 | 1,8 | 13,8 |
+| R Acceso | oscuro · tanda 3 | fonts.gstatic.com | 3 | 235,8 | 235,8 |
+| V1 Detalle de pedido | claro · tanda 1 | 127.0.0.1:8001 | 4 | 97,9 | 96,7 |
+| V1 Detalle de pedido | claro · tanda 1 | cdn.jsdelivr.net | 5 | 76,7 | 362,1 |
+| V1 Detalle de pedido | claro · tanda 1 | cdn.tailwindcss.com | 2 | 146,5 | 510,0 |
+| V1 Detalle de pedido | claro · tanda 1 | code.jquery.com | 1 | 30,7 | 87,5 |
+| V1 Detalle de pedido | claro · tanda 1 | fonts.googleapis.com | 2 | 1,8 | 13,8 |
+| V1 Detalle de pedido | claro · tanda 1 | fonts.gstatic.com | 3 | 235,8 | 235,8 |
+| V1 Detalle de pedido | claro · tanda 3 | 127.0.0.1:8001 | 4 | 97,9 | 96,7 |
+| V1 Detalle de pedido | claro · tanda 3 | cdn.jsdelivr.net | 5 | 76,7 | 362,1 |
+| V1 Detalle de pedido | claro · tanda 3 | cdn.tailwindcss.com | 2 | 146,5 | 510,0 |
+| V1 Detalle de pedido | claro · tanda 3 | code.jquery.com | 1 | 30,7 | 87,5 |
+| V1 Detalle de pedido | claro · tanda 3 | fonts.googleapis.com | 2 | 1,8 | 13,8 |
+| V1 Detalle de pedido | claro · tanda 3 | fonts.gstatic.com | 3 | 235,8 | 235,8 |
+| V1 Detalle de pedido | oscuro · tanda 1 | 127.0.0.1:8001 | 4 | 97,9 | 96,7 |
+| V1 Detalle de pedido | oscuro · tanda 1 | cdn.jsdelivr.net | 5 | 76,7 | 362,1 |
+| V1 Detalle de pedido | oscuro · tanda 1 | cdn.tailwindcss.com | 2 | 146,5 | 510,0 |
+| V1 Detalle de pedido | oscuro · tanda 1 | code.jquery.com | 1 | 30,7 | 87,5 |
+| V1 Detalle de pedido | oscuro · tanda 1 | fonts.googleapis.com | 2 | 1,8 | 13,8 |
+| V1 Detalle de pedido | oscuro · tanda 1 | fonts.gstatic.com | 3 | 235,8 | 235,8 |
+| V1 Detalle de pedido | oscuro · tanda 3 | 127.0.0.1:8001 | 4 | 97,9 | 96,7 |
+| V1 Detalle de pedido | oscuro · tanda 3 | cdn.jsdelivr.net | 5 | 76,7 | 362,1 |
+| V1 Detalle de pedido | oscuro · tanda 3 | cdn.tailwindcss.com | 2 | 146,5 | 510,0 |
+| V1 Detalle de pedido | oscuro · tanda 3 | code.jquery.com | 1 | 30,7 | 87,5 |
+| V1 Detalle de pedido | oscuro · tanda 3 | fonts.googleapis.com | 2 | 1,8 | 13,8 |
+| V1 Detalle de pedido | oscuro · tanda 3 | fonts.gstatic.com | 3 | 235,8 | 235,8 |
+| V2 Listado de pedidos | claro · tanda 1 | 127.0.0.1:8001 | 4 | 111,9 | 110,7 |
+| V2 Listado de pedidos | claro · tanda 1 | cdn.jsdelivr.net | 5 | 76,7 | 362,1 |
+| V2 Listado de pedidos | claro · tanda 1 | cdn.tailwindcss.com | 2 | 146,5 | 510,0 |
+| V2 Listado de pedidos | claro · tanda 1 | code.jquery.com | 1 | 30,7 | 87,5 |
+| V2 Listado de pedidos | claro · tanda 1 | fonts.googleapis.com | 2 | 1,8 | 13,8 |
+| V2 Listado de pedidos | claro · tanda 1 | fonts.gstatic.com | 3 | 235,8 | 235,8 |
+| V2 Listado de pedidos | claro · tanda 3 | 127.0.0.1:8001 | 4 | 111,9 | 110,7 |
+| V2 Listado de pedidos | claro · tanda 3 | cdn.jsdelivr.net | 5 | 76,7 | 362,1 |
+| V2 Listado de pedidos | claro · tanda 3 | cdn.tailwindcss.com | 2 | 146,5 | 510,0 |
+| V2 Listado de pedidos | claro · tanda 3 | code.jquery.com | 1 | 30,7 | 87,5 |
+| V2 Listado de pedidos | claro · tanda 3 | fonts.googleapis.com | 2 | 1,8 | 13,8 |
+| V2 Listado de pedidos | claro · tanda 3 | fonts.gstatic.com | 3 | 235,8 | 235,8 |
+| V2 Listado de pedidos | oscuro · tanda 1 | 127.0.0.1:8001 | 4 | 111,9 | 110,7 |
+| V2 Listado de pedidos | oscuro · tanda 1 | cdn.jsdelivr.net | 5 | 76,7 | 362,1 |
+| V2 Listado de pedidos | oscuro · tanda 1 | cdn.tailwindcss.com | 2 | 146,5 | 510,0 |
+| V2 Listado de pedidos | oscuro · tanda 1 | code.jquery.com | 1 | 30,7 | 87,5 |
+| V2 Listado de pedidos | oscuro · tanda 1 | fonts.googleapis.com | 2 | 1,8 | 13,8 |
+| V2 Listado de pedidos | oscuro · tanda 1 | fonts.gstatic.com | 3 | 235,8 | 235,8 |
+| V2 Listado de pedidos | oscuro · tanda 3 | 127.0.0.1:8001 | 4 | 111,9 | 110,7 |
+| V2 Listado de pedidos | oscuro · tanda 3 | cdn.jsdelivr.net | 5 | 76,7 | 362,1 |
+| V2 Listado de pedidos | oscuro · tanda 3 | cdn.tailwindcss.com | 2 | 146,5 | 510,0 |
+| V2 Listado de pedidos | oscuro · tanda 3 | code.jquery.com | 1 | 30,7 | 87,5 |
+| V2 Listado de pedidos | oscuro · tanda 3 | fonts.googleapis.com | 2 | 1,8 | 13,8 |
+| V2 Listado de pedidos | oscuro · tanda 3 | fonts.gstatic.com | 3 | 235,8 | 235,8 |
+| V3 Trabajo Semanal | claro · tanda 1 | 127.0.0.1:8001 | 4 | 134,1 | 132,9 |
+| V3 Trabajo Semanal | claro · tanda 1 | cdn.jsdelivr.net | 5 | 76,7 | 362,1 |
+| V3 Trabajo Semanal | claro · tanda 1 | cdn.tailwindcss.com | 2 | 146,5 | 510,0 |
+| V3 Trabajo Semanal | claro · tanda 1 | code.jquery.com | 1 | 30,7 | 87,5 |
+| V3 Trabajo Semanal | claro · tanda 1 | fonts.googleapis.com | 2 | 1,8 | 13,8 |
+| V3 Trabajo Semanal | claro · tanda 1 | fonts.gstatic.com | 3 | 235,8 | 235,8 |
+| V3 Trabajo Semanal | claro · tanda 3 | 127.0.0.1:8001 | 4 | 134,1 | 132,9 |
+| V3 Trabajo Semanal | claro · tanda 3 | cdn.jsdelivr.net | 5 | 76,7 | 362,1 |
+| V3 Trabajo Semanal | claro · tanda 3 | cdn.tailwindcss.com | 2 | 146,5 | 510,0 |
+| V3 Trabajo Semanal | claro · tanda 3 | code.jquery.com | 1 | 30,7 | 87,5 |
+| V3 Trabajo Semanal | claro · tanda 3 | fonts.googleapis.com | 2 | 1,8 | 13,8 |
+| V3 Trabajo Semanal | claro · tanda 3 | fonts.gstatic.com | 3 | 235,8 | 235,8 |
+| V3 Trabajo Semanal | oscuro · tanda 1 | 127.0.0.1:8001 | 4 | 134,1 | 132,9 |
+| V3 Trabajo Semanal | oscuro · tanda 1 | cdn.jsdelivr.net | 5 | 76,7 | 362,1 |
+| V3 Trabajo Semanal | oscuro · tanda 1 | cdn.tailwindcss.com | 2 | 146,5 | 510,0 |
+| V3 Trabajo Semanal | oscuro · tanda 1 | code.jquery.com | 1 | 30,7 | 87,5 |
+| V3 Trabajo Semanal | oscuro · tanda 1 | fonts.googleapis.com | 2 | 1,8 | 13,8 |
+| V3 Trabajo Semanal | oscuro · tanda 1 | fonts.gstatic.com | 3 | 235,8 | 235,8 |
+| V3 Trabajo Semanal | oscuro · tanda 2 | 127.0.0.1:8001 | 4 | 134,1 | 132,9 |
+| V3 Trabajo Semanal | oscuro · tanda 2 | cdn.jsdelivr.net | 5 | 76,7 | 362,1 |
+| V3 Trabajo Semanal | oscuro · tanda 2 | cdn.tailwindcss.com | 2 | 146,5 | 510,0 |
+| V3 Trabajo Semanal | oscuro · tanda 2 | code.jquery.com | 1 | 30,7 | 87,5 |
+| V3 Trabajo Semanal | oscuro · tanda 2 | fonts.googleapis.com | 2 | 1,8 | 13,8 |
+| V3 Trabajo Semanal | oscuro · tanda 2 | fonts.gstatic.com | 3 | 235,8 | 235,8 |
+| V3 Trabajo Semanal | oscuro · tanda 3 | 127.0.0.1:8001 | 4 | 134,1 | 132,9 |
+| V3 Trabajo Semanal | oscuro · tanda 3 | cdn.jsdelivr.net | 5 | 76,7 | 362,1 |
+| V3 Trabajo Semanal | oscuro · tanda 3 | cdn.tailwindcss.com | 2 | 146,5 | 510,0 |
+| V3 Trabajo Semanal | oscuro · tanda 3 | code.jquery.com | 1 | 30,7 | 87,5 |
+| V3 Trabajo Semanal | oscuro · tanda 3 | fonts.googleapis.com | 2 | 1,8 | 13,8 |
+| V3 Trabajo Semanal | oscuro · tanda 3 | fonts.gstatic.com | 3 | 235,8 | 235,8 |
+| V4 Nuevo pedido | claro · tanda 1 | 127.0.0.1:8001 | 4 | 166,9 | 165,8 |
+| V4 Nuevo pedido | claro · tanda 1 | cdn.jsdelivr.net | 5 | 76,7 | 362,1 |
+| V4 Nuevo pedido | claro · tanda 1 | cdn.tailwindcss.com | 2 | 146,5 | 510,0 |
+| V4 Nuevo pedido | claro · tanda 1 | code.jquery.com | 1 | 30,7 | 87,5 |
+| V4 Nuevo pedido | claro · tanda 1 | fonts.googleapis.com | 2 | 1,8 | 13,8 |
+| V4 Nuevo pedido | claro · tanda 1 | fonts.gstatic.com | 3 | 235,8 | 235,8 |
+| V4 Nuevo pedido | claro · tanda 2 | 127.0.0.1:8001 | 4 | 166,9 | 165,8 |
+| V4 Nuevo pedido | claro · tanda 2 | cdn.jsdelivr.net | 5 | 76,7 | 362,1 |
+| V4 Nuevo pedido | claro · tanda 2 | cdn.tailwindcss.com | 2 | 146,5 | 510,0 |
+| V4 Nuevo pedido | claro · tanda 2 | code.jquery.com | 1 | 30,7 | 87,5 |
+| V4 Nuevo pedido | claro · tanda 2 | fonts.googleapis.com | 2 | 1,8 | 13,8 |
+| V4 Nuevo pedido | claro · tanda 2 | fonts.gstatic.com | 3 | 235,8 | 235,8 |
+| V4 Nuevo pedido | claro · tanda 3 | 127.0.0.1:8001 | 4 | 166,9 | 165,8 |
+| V4 Nuevo pedido | claro · tanda 3 | cdn.jsdelivr.net | 5 | 76,7 | 362,1 |
+| V4 Nuevo pedido | claro · tanda 3 | cdn.tailwindcss.com | 2 | 146,5 | 510,0 |
+| V4 Nuevo pedido | claro · tanda 3 | code.jquery.com | 1 | 30,7 | 87,5 |
+| V4 Nuevo pedido | claro · tanda 3 | fonts.googleapis.com | 2 | 1,8 | 13,8 |
+| V4 Nuevo pedido | claro · tanda 3 | fonts.gstatic.com | 3 | 235,8 | 235,8 |
+| V4 Nuevo pedido | oscuro · tanda 1 | 127.0.0.1:8001 | 4 | 166,9 | 165,8 |
+| V4 Nuevo pedido | oscuro · tanda 1 | cdn.jsdelivr.net | 5 | 76,7 | 362,1 |
+| V4 Nuevo pedido | oscuro · tanda 1 | cdn.tailwindcss.com | 2 | 146,5 | 510,0 |
+| V4 Nuevo pedido | oscuro · tanda 1 | code.jquery.com | 1 | 30,7 | 87,5 |
+| V4 Nuevo pedido | oscuro · tanda 1 | fonts.googleapis.com | 2 | 1,8 | 13,8 |
+| V4 Nuevo pedido | oscuro · tanda 1 | fonts.gstatic.com | 3 | 235,8 | 235,8 |
+| V4 Nuevo pedido | oscuro · tanda 2 | 127.0.0.1:8001 | 4 | 166,9 | 165,8 |
+| V4 Nuevo pedido | oscuro · tanda 2 | cdn.jsdelivr.net | 5 | 76,7 | 362,1 |
+| V4 Nuevo pedido | oscuro · tanda 2 | cdn.tailwindcss.com | 2 | 146,5 | 510,0 |
+| V4 Nuevo pedido | oscuro · tanda 2 | code.jquery.com | 1 | 30,7 | 87,5 |
+| V4 Nuevo pedido | oscuro · tanda 2 | fonts.googleapis.com | 2 | 1,8 | 13,8 |
+| V4 Nuevo pedido | oscuro · tanda 2 | fonts.gstatic.com | 3 | 235,8 | 235,8 |
+| V4 Nuevo pedido | oscuro · tanda 3 | 127.0.0.1:8001 | 4 | 166,9 | 165,8 |
+| V4 Nuevo pedido | oscuro · tanda 3 | cdn.jsdelivr.net | 5 | 76,7 | 362,1 |
+| V4 Nuevo pedido | oscuro · tanda 3 | cdn.tailwindcss.com | 2 | 146,5 | 510,0 |
+| V4 Nuevo pedido | oscuro · tanda 3 | code.jquery.com | 1 | 30,7 | 87,5 |
+| V4 Nuevo pedido | oscuro · tanda 3 | fonts.googleapis.com | 2 | 1,8 | 13,8 |
+| V4 Nuevo pedido | oscuro · tanda 3 | fonts.gstatic.com | 3 | 235,8 | 235,8 |
+
+### Ruido, topes, descartadas y archivos ilegibles (misma salida)
+
+**Ruido (M7: (máx − mín) / mediana > 0,5 en FCP, LCP, Carga o Listo):**
+
+- V3 Trabajo Semanal · oscuro (tanda 1): Carga 419 (415,3–749,6)
+- V3 Trabajo Semanal · oscuro (tanda 1): Listo 458,1 (450,1–779,1)
+- V3 Trabajo Semanal · oscuro (tanda 2): FCP 420 (360–812)
+- V3 Trabajo Semanal · oscuro (tanda 2): LCP 420 (360–812)
+- V3 Trabajo Semanal · oscuro (tanda 2): Carga 540,6 (499,9–942,5)
+- V3 Trabajo Semanal · oscuro (tanda 2): Listo 583 (531,9–985,4)
+- V4 Nuevo pedido · claro (tanda 1): Carga 602,2 (516–829,7)
+- V4 Nuevo pedido · claro (tanda 1): Listo 629 (533,8–858,5)
+- V4 Nuevo pedido · oscuro (tanda 1): Listo 514,4 (496,5–753,9)
+- V4 Nuevo pedido · oscuro (tanda 2): FCP 620 (428–800)
+- V4 Nuevo pedido · oscuro (tanda 2): LCP 620 (428–800)
+- V4 Nuevo pedido · oscuro (tanda 2): Carga 765,2 (537,5–984,4)
+- V4 Nuevo pedido · oscuro (tanda 2): Listo 800,7 (565,1–1013)
+
+Ninguna celda de la tanda 3 figura aquí. Cargas que alcanzaron el tope de quietud (entran a todas las medianas menos a «Listo»): **0**. Cargas descartadas (M9): **0**. Sin lista de peticiones de Playwright (el conteo salió de la API): **0**. Archivos ilegibles (no son una carga de M8 ni una lista de peticiones): **0**.
+
+### Fila por carga (copiada tal cual; permite rehacer cualquier mediana)
+
+Sufijo del archivo: sin sufijo = tanda 1 (serie con uso del equipo), `-r2` = tanda 2 (serie con uso del equipo), `-r3` = tanda 3 (serie con equipo quieto).
+
+| Archivo | Situación | Quietud | Espera (ms) | TTFB | FCP | LCP | DCL | Carga | Listo | Peticiones (API) | Transferido (KB) | Descomprimido (KB) | CLS |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| m-R-claro-0-r3.json | calentamiento (no cuenta) | sí | 107,2 | 13 | 528 | 528 | 511,5 | 592,6 | 628,3 | 8 | 60,3 | 71,1 | 0,026 |
+| m-R-claro-0.json | calentamiento (no cuenta) | sí | 107,6 | 14 | 276 | 276 | 272,4 | 348 | 367,3 | 8 | 60,3 | 71,1 | 0,026 |
+| m-R-claro-1-r3.json | válida | sí | 100,2 | 11,3 | 548 | 548 | 536,5 | 633,7 | 671,2 | 8 | 60,3 | 71,1 | 0,026 |
+| m-R-claro-1.json | válida | sí | 109,8 | 14,8 | 328 | 328 | 301 | 372,6 | 393,9 | 8 | 60,3 | 71,1 | 0,026 |
+| m-R-claro-2-r3.json | válida | sí | 100,8 | 20,5 | 512 | 512 | 508,6 | 561,1 | 644,2 | 8 | 60,3 | 71,1 | 0,027 |
+| m-R-claro-2.json | válida | sí | 109,3 | 13,1 | 292 | 292 | 286,9 | 352,6 | 369,4 | 8 | 60,3 | 71,1 | 0,026 |
+| m-R-claro-3-r3.json | válida | sí | 111,6 | 14,1 | 628 | 628 | 624,1 | 726,4 | 764,5 | 8 | 60,3 | 71,1 | 0,026 |
+| m-R-claro-3.json | válida | sí | 111,8 | 13,2 | 292 | 292 | 276,8 | 337,4 | 358,3 | 8 | 60,3 | 71,1 | 0,026 |
+| m-R-claro-4-r3.json | válida | sí | 105,2 | 11 | 512 | 512 | 500 | 577,8 | 617,9 | 8 | 60,3 | 71,1 | 0,026 |
+| m-R-claro-4.json | válida | sí | 109,1 | 7,9 | 264 | 264 | 250,8 | 327,2 | 346,6 | 8 | 60,3 | 71,1 | 0,026 |
+| m-R-claro-5-r3.json | válida | sí | 104,7 | 11,6 | 532 | 532 | 517 | 590,2 | 621,7 | 8 | 60,3 | 71,1 | 0,026 |
+| m-R-claro-5.json | válida | sí | 108,2 | 9,2 | 268 | 268 | 260,8 | 334,4 | 348,5 | 8 | 60,4 | 73,0 | 0,026 |
+| m-R-oscuro-0-r3.json | calentamiento (no cuenta) | sí | 114,4 | 13,2 | 504 | 504 | 487,2 | 595,3 | 637,2 | 8 | 60,3 | 71,1 | 0,026 |
+| m-R-oscuro-0.json | calentamiento (no cuenta) | sí | 101,7 | 12,4 | 344 | 344 | 322,8 | 388,1 | 407,1 | 8 | 60,3 | 71,1 | 0,026 |
+| m-R-oscuro-1-r3.json | válida | sí | 106,4 | 10,5 | 532 | 532 | 518,6 | 607,1 | 641,6 | 8 | 60,3 | 71,1 | 0,026 |
+| m-R-oscuro-1.json | válida | sí | 111,9 | 16,4 | 328 | 328 | 303,9 | 375,6 | 394 | 8 | 60,3 | 71,1 | 0,026 |
+| m-R-oscuro-2-r3.json | válida | sí | 103,7 | 15,8 | 504 | 504 | 475,5 | 556,5 | 578 | 8 | 60,3 | 71,1 | 0,026 |
+| m-R-oscuro-2.json | válida | sí | 101,9 | 29,2 | 316 | 316 | 288,4 | 352 | 364,1 | 8 | 60,3 | 71,1 | 0,026 |
+| m-R-oscuro-3-r3.json | válida | sí | 109,3 | 14,1 | 424 | 424 | 416,5 | 500,4 | 533,9 | 8 | 60,3 | 71,1 | 0,026 |
+| m-R-oscuro-3.json | válida | sí | 105,8 | 10,3 | 284 | 284 | 270 | 348,2 | 362,5 | 8 | 60,3 | 71,1 | 0,026 |
+| m-R-oscuro-4-r3.json | válida | sí | 100,8 | 12,2 | 364 | 364 | 351,8 | 406,6 | 431,1 | 8 | 60,3 | 71,1 | 0,026 |
+| m-R-oscuro-4.json | válida | sí | 112,5 | 13,9 | 280 | 280 | 272 | 334,9 | 352,7 | 8 | 60,3 | 71,1 | 0,026 |
+| m-R-oscuro-5-r3.json | válida | sí | 112,7 | 9,9 | 496 | 496 | 480,6 | 566,1 | 593 | 8 | 60,3 | 71,1 | 0,026 |
+| m-R-oscuro-5.json | válida | sí | 107,3 | 11,8 | 312 | 312 | 283,8 | 349,7 | 367,5 | 8 | 60,3 | 71,1 | 0,026 |
+| m-V1-claro-0-r3.json | calentamiento (no cuenta) | sí | 104,8 | 93,3 | 896 | 896 | 857,5 | 984,1 | 1092,4 | 13 | 176,4 | 472,5 | 0,378 |
+| m-V1-claro-0.json | calentamiento (no cuenta) | sí | 110,2 | 121,2 | 636 | 636 | 618,8 | 714,1 | 789,3 | 13 | 176,4 | 472,5 | 0,348 |
+| m-V1-claro-1-r3.json | válida | sí | 100,7 | 52,5 | 772 | 772 | 770,4 | 888,8 | 989,3 | 13 | 176,4 | 472,5 | 0,348 |
+| m-V1-claro-1.json | válida | sí | 115,7 | 51,6 | 476 | 476 | 483,7 | 576,1 | 644 | 13 | 176,4 | 472,5 | 0,348 |
+| m-V1-claro-2-r3.json | válida | sí | 100,3 | 48,5 | 696 | 696 | 820 | 835,2 | 917,3 | 13 | 176,4 | 472,5 | 0,376 |
+| m-V1-claro-2.json | válida | sí | 114,7 | 64 | 504 | 504 | 513,2 | 605,1 | 668,1 | 13 | 176,4 | 472,5 | 0,378 |
+| m-V1-claro-3-r3.json | válida | sí | 111,4 | 48,8 | 672 | 672 | 666,9 | 756,3 | 819 | 13 | 176,4 | 472,5 | 0,378 |
+| m-V1-claro-3.json | válida | sí | 113,2 | 40,7 | 364 | 364 | 356,4 | 440,8 | 491,5 | 13 | 176,4 | 472,5 | 0,348 |
+| m-V1-claro-4-r3.json | válida | sí | 115,1 | 50,9 | 772 | 772 | 788,1 | 927,5 | 1031,7 | 13 | 176,4 | 472,5 | 0,378 |
+| m-V1-claro-4.json | válida | sí | 112,8 | 72,5 | 520 | 520 | 514,8 | 570,5 | 654,4 | 13 | 176,4 | 472,5 | 0,034 |
+| m-V1-claro-5-r3.json | válida | sí | 111,7 | 51 | 688 | 688 | 701,5 | 840 | 926,9 | 13 | 176,4 | 472,5 | 0,348 |
+| m-V1-claro-5.json | válida | sí | 100,5 | 36 | 340 | 340 | 332,4 | 394,8 | 440,2 | 13 | 176,4 | 472,5 | 0,358 |
+| m-V1-oscuro-0-r3.json | calentamiento (no cuenta) | sí | 104,3 | 53 | 752 | 752 | 825,6 | 826 | 876,2 | 13 | 176,4 | 472,5 | 0,377 |
+| m-V1-oscuro-0.json | calentamiento (no cuenta) | sí | 109 | 43 | 396 | 396 | 380,5 | 451,2 | 482 | 13 | 176,4 | 472,5 | 0,347 |
+| m-V1-oscuro-1-r3.json | válida | sí | 114,7 | 47,3 | 676 | 676 | 675,9 | 783 | 850,4 | 13 | 176,4 | 472,5 | 0,347 |
+| m-V1-oscuro-1.json | válida | sí | 112,9 | 35,8 | 360 | 360 | 350,3 | 416,7 | 440,2 | 13 | 176,4 | 472,5 | 0,347 |
+| m-V1-oscuro-2-r3.json | válida | sí | 100,7 | 43,3 | 664 | 664 | 673,5 | 790,3 | 851,1 | 13 | 176,4 | 472,5 | 0,377 |
+| m-V1-oscuro-2.json | válida | sí | 111,6 | 37,3 | 368 | 368 | 351,7 | 414 | 444,7 | 13 | 176,4 | 472,5 | 0,347 |
+| m-V1-oscuro-3-r3.json | válida | sí | 106,5 | 42,1 | 596 | 596 | 612,9 | 750 | 818,3 | 13 | 176,4 | 472,5 | 0,347 |
+| m-V1-oscuro-3.json | válida | sí | 108,4 | 37,9 | 380 | 380 | 380,3 | 453,2 | 481,6 | 13 | 176,4 | 472,5 | 0,347 |
+| m-V1-oscuro-4-r3.json | válida | sí | 100,9 | 42 | 716 | 716 | 729,1 | 847,2 | 934,6 | 13 | 176,4 | 472,5 | 0,347 |
+| m-V1-oscuro-4.json | válida | sí | 112,4 | 43,4 | 404 | 404 | 398,9 | 475,4 | 510,1 | 13 | 176,4 | 472,5 | 0,347 |
+| m-V1-oscuro-5-r3.json | válida | sí | 114,8 | 50,9 | 692 | 692 | 697,5 | 720,7 | 827,6 | 13 | 176,4 | 472,5 | 0,034 |
+| m-V1-oscuro-5.json | válida | sí | 103,6 | 38,8 | 364 | 364 | 347 | 413,7 | 444,3 | 13 | 176,4 | 472,5 | 0,347 |
+| m-V2-claro-0-r3.json | calentamiento (no cuenta) | sí | 102,7 | 44,5 | 664 | 664 | 756,1 | 875,3 | 904,3 | 13 | 190,4 | 486,5 | 0,082 |
+| m-V2-claro-0.json | calentamiento (no cuenta) | sí | 114,7 | 46,4 | 416 | 416 | 422 | 466,9 | 510,2 | 13 | 190,4 | 486,5 | 0,078 |
+| m-V2-claro-1-r3.json | válida | sí | 106,8 | 40,2 | 716 | 716 | 758,7 | 871,4 | 912,7 | 13 | 190,4 | 486,5 | 0,080 |
+| m-V2-claro-1.json | válida | sí | 102,1 | 43,3 | 444 | 444 | 458,4 | 491,8 | 571,6 | 13 | 190,4 | 486,5 | 0,067 |
+| m-V2-claro-2-r3.json | válida | sí | 109,6 | 40,1 | 724 | 724 | 790,2 | 901,7 | 935,1 | 13 | 190,4 | 486,5 | 0,082 |
+| m-V2-claro-2.json | válida | sí | 110,9 | 28,6 | 380 | 380 | 384,8 | 450,9 | 511,8 | 13 | 190,5 | 488,5 | 0,078 |
+| m-V2-claro-3-r3.json | válida | sí | 103,1 | 40,4 | 648 | 648 | 705,2 | 827,7 | 855,8 | 13 | 190,4 | 486,5 | 0,080 |
+| m-V2-claro-3.json | válida | sí | 114 | 34,9 | 360 | 360 | 371 | 428,1 | 479,2 | 13 | 190,4 | 486,5 | 0,082 |
+| m-V2-claro-4-r3.json | válida | sí | 106,7 | 47,8 | 604 | 604 | 663,4 | 778,5 | 824,6 | 13 | 190,4 | 486,5 | 0,080 |
+| m-V2-claro-4.json | válida | sí | 112,8 | 34 | 460 | 460 | 492,6 | 567,6 | 643,4 | 13 | 190,4 | 486,5 | 0,119 |
+| m-V2-claro-5-r3.json | válida | sí | 108,9 | 39,9 | 688 | 688 | 720,2 | 837,6 | 867,2 | 13 | 190,4 | 486,5 | 0,080 |
+| m-V2-claro-5.json | válida | sí | 102 | 30,4 | 392 | 392 | 426,6 | 476,4 | 521,5 | 13 | 190,4 | 486,5 | 0,119 |
+| m-V2-oscuro-0-r3.json | calentamiento (no cuenta) | sí | 106 | 36,6 | 628 | 628 | 664,3 | 754,8 | 787,1 | 13 | 190,4 | 486,5 | 0,081 |
+| m-V2-oscuro-0.json | calentamiento (no cuenta) | sí | 100,2 | 30,6 | 384 | 384 | 395,5 | 443,5 | 477,2 | 13 | 190,4 | 486,5 | 0,078 |
+| m-V2-oscuro-1-r3.json | válida | sí | 106,3 | 36,3 | 668 | 668 | 705,6 | 793,3 | 817,1 | 13 | 190,5 | 488,5 | 0,081 |
+| m-V2-oscuro-1.json | válida | sí | 114 | 31,2 | 356 | 356 | 364,8 | 389,1 | 443,8 | 13 | 190,4 | 486,5 | 0,067 |
+| m-V2-oscuro-2-r3.json | válida | sí | 114,7 | 36,2 | 676 | 676 | 748,7 | 842 | 887,6 | 13 | 190,4 | 486,5 | 0,081 |
+| m-V2-oscuro-2.json | válida | sí | 112,1 | 33,1 | 376 | 376 | 376,8 | 422,2 | 457,4 | 13 | 190,4 | 486,5 | 0,082 |
+| m-V2-oscuro-3-r3.json | válida | sí | 114 | 49,8 | 724 | 724 | 865,1 | 886,2 | 924 | 13 | 190,4 | 486,5 | 0,058 |
+| m-V2-oscuro-3.json | válida | sí | 115,4 | 28,4 | 380 | 380 | 395,1 | 425,4 | 495,7 | 13 | 190,4 | 486,5 | 0,144 |
+| m-V2-oscuro-4-r3.json | válida | sí | 110,8 | 39,7 | 684 | 684 | 786,1 | 899,2 | 921,7 | 13 | 190,4 | 486,5 | 0,082 |
+| m-V2-oscuro-4.json | válida | sí | 110,9 | 33,5 | 368 | 368 | 411,1 | 458,4 | 479,6 | 13 | 190,4 | 486,5 | 0,081 |
+| m-V2-oscuro-5-r3.json | válida | sí | 114 | 38,4 | 664 | 664 | 828,3 | 871,1 | 906,9 | 13 | 190,4 | 486,5 | 0,095 |
+| m-V2-oscuro-5.json | válida | sí | 113,7 | 45,8 | 364 | 364 | 362,7 | 408 | 440,5 | 13 | 190,4 | 486,5 | 0,078 |
+| m-V3-claro-0-r3.json | calentamiento (no cuenta) | sí | 105,7 | 54 | 1016 | 1016 | 896,5 | 925,8 | 1256,9 | 13 | 212,6 | 508,7 | 0,101 |
+| m-V3-claro-0.json | calentamiento (no cuenta) | sí | 104 | 49,6 | 572 | 572 | 516,8 | 595 | 675,3 | 13 | 212,6 | 508,7 | 0,236 |
+| m-V3-claro-1-r3.json | válida | sí | 102,1 | 63 | 692 | 692 | 918,4 | 978,8 | 1024,8 | 13 | 212,6 | 508,7 | 0,161 |
+| m-V3-claro-1.json | válida | sí | 106,7 | 41,6 | 400 | 400 | 436 | 532,5 | 556 | 13 | 212,6 | 508,7 | 0,101 |
+| m-V3-claro-2-r3.json | válida | sí | 102,6 | 51,1 | 512 | 512 | 546,1 | 660,4 | 685,6 | 13 | 212,6 | 508,7 | 0,101 |
+| m-V3-claro-2.json | válida | sí | 101 | 40,5 | 404 | 404 | 421,8 | 493,3 | 547,5 | 13 | 212,6 | 508,7 | 0,236 |
+| m-V3-claro-3-r3.json | válida | sí | 108,6 | 61,5 | 544 | 544 | 595,3 | 765,3 | 812,1 | 13 | 212,6 | 508,7 | 0,101 |
+| m-V3-claro-3.json | válida | sí | 101,2 | 41,8 | 348 | 348 | 363,1 | 428,3 | 478,3 | 13 | 212,6 | 510,7 | 0,236 |
+| m-V3-claro-4-r3.json | válida | sí | 107,2 | 49,3 | 716 | 716 | 938,5 | 1017,6 | 1051 | 13 | 212,6 | 510,7 | 0,161 |
+| m-V3-claro-4.json | válida | sí | 114,5 | 40,6 | 372 | 372 | 375,6 | 438,8 | 484,4 | 13 | 212,6 | 508,7 | 0,236 |
+| m-V3-claro-5-r3.json | válida | sí | 106,1 | 63,5 | 568 | 568 | 622,7 | 714,8 | 738,8 | 13 | 212,6 | 508,7 | 0,101 |
+| m-V3-claro-5.json | válida | sí | 104,3 | 44,1 | 352 | 352 | 365,4 | 426,2 | 474,3 | 13 | 212,6 | 508,7 | 0,236 |
+| m-V3-oscuro-0-r2.json | calentamiento (no cuenta) | sí | 102,4 | 53,4 | 516 | 516 | 454,5 | 554,2 | 597,4 | 13 | 212,6 | 508,7 | 0,236 |
+| m-V3-oscuro-0-r3.json | calentamiento (no cuenta) | sí | 110,6 | 46,2 | 736 | 736 | 899 | 942,8 | 973,8 | 13 | 212,6 | 508,7 | 0,161 |
+| m-V3-oscuro-0.json | calentamiento (no cuenta) | sí | 101,9 | 40,5 | 412 | 412 | 431,1 | 492,8 | 537,9 | 13 | 212,6 | 508,7 | 0,236 |
+| m-V3-oscuro-1-r2.json | válida | sí | 112,2 | 39,7 | 360 | 360 | 381,8 | 499,9 | 531,9 | 13 | 212,6 | 508,7 | 0,179 |
+| m-V3-oscuro-1-r3.json | válida | sí | 105,9 | 46,4 | 748 | 748 | 848,3 | 1022,6 | 1056,8 | 13 | 212,6 | 508,7 | 0,102 |
+| m-V3-oscuro-1.json | válida | sí | 109,1 | 42,5 | 352 | 352 | 356,9 | 425,4 | 460,6 | 13 | 212,6 | 508,7 | 0,177 |
+| m-V3-oscuro-2-r2.json | válida | sí | 108,6 | 66,1 | 420 | 420 | 440,9 | 540,6 | 583 | 13 | 212,6 | 508,7 | 0,177 |
+| m-V3-oscuro-2-r3.json | válida | sí | 102,3 | 46,2 | 644 | 644 | 919 | 953,4 | 1020,9 | 13 | 212,6 | 508,7 | 0,170 |
+| m-V3-oscuro-2.json | válida | sí | 103,1 | 41,4 | 360 | 360 | 361 | 419 | 458,1 | 13 | 212,6 | 508,7 | 0,177 |
+| m-V3-oscuro-3-r2.json | válida | sí | 100,9 | 98,8 | 812 | 812 | 835,1 | 942,5 | 985,4 | 13 | 212,6 | 508,7 | 0,177 |
+| m-V3-oscuro-3-r3.json | válida | sí | 102,5 | 46,2 | 652 | 652 | 704,3 | 846,7 | 884,8 | 13 | 212,6 | 510,7 | 0,102 |
+| m-V3-oscuro-3.json | válida | sí | 110,9 | 39,8 | 424 | 424 | 466,6 | 749,6 | 779,1 | 13 | 212,6 | 508,7 | 0,102 |
+| m-V3-oscuro-4-r2.json | válida | sí | 103,2 | 45,3 | 396 | 396 | 405,2 | 515,8 | 550,4 | 13 | 212,6 | 508,7 | 0,179 |
+| m-V3-oscuro-4-r3.json | válida | sí | 102 | 50,2 | 724 | 724 | 804,1 | 980,4 | 1023,5 | 13 | 212,6 | 508,7 | 0,102 |
+| m-V3-oscuro-4.json | válida | sí | 109 | 42,2 | 352 | 352 | 364,7 | 418,6 | 454,4 | 13 | 212,6 | 508,7 | 0,236 |
+| m-V3-oscuro-5-r2.json | válida | sí | 103,4 | 56,7 | 508 | 508 | 524,3 | 636 | 687,9 | 13 | 212,6 | 508,7 | 0,177 |
+| m-V3-oscuro-5-r3.json | válida | sí | 105,8 | 51,6 | 676 | 676 | 736,4 | 902,8 | 952,1 | 13 | 212,6 | 508,7 | 0,102 |
+| m-V3-oscuro-5.json | válida | sí | 101,1 | 35,7 | 340 | 340 | 352,2 | 415,3 | 450,1 | 13 | 212,6 | 508,7 | 0,237 |
+| m-V4-claro-0-r2.json | calentamiento (no cuenta) | sí | 113,5 | 128,6 | 576 | 576 | 635,1 | 677 | 701,6 | 13 | 245,5 | 541,6 | 0,055 |
+| m-V4-claro-0-r3.json | calentamiento (no cuenta) | sí | 111,3 | 159,3 | 828 | 828 | 1324,9 | 1367,8 | 1423,1 | 13 | 245,5 | 541,6 | 0,043 |
+| m-V4-claro-0.json | calentamiento (no cuenta) | sí | 101,1 | 105,9 | 476 | 476 | 540,3 | 590,6 | 611,3 | 13 | 245,5 | 541,6 | 0,037 |
+| m-V4-claro-1-r2.json | válida | sí | 105,8 | 101,4 | 416 | 416 | 444,8 | 526,8 | 574,8 | 13 | 245,5 | 541,6 | 0,049 |
+| m-V4-claro-1-r3.json | válida | sí | 104,1 | 119,9 | 676 | 676 | 1039,7 | 1083,4 | 1115,9 | 13 | 245,5 | 541,6 | 0,039 |
+| m-V4-claro-1.json | válida | sí | 105,4 | 100,6 | 436 | 436 | 473,2 | 516 | 533,8 | 13 | 245,5 | 541,6 | 0,037 |
+| m-V4-claro-2-r2.json | válida | sí | 104,6 | 95,7 | 496 | 496 | 523,7 | 591,1 | 640,8 | 13 | 245,5 | 541,6 | 0,051 |
+| m-V4-claro-2-r3.json | válida | sí | 106,7 | 113,3 | 712 | 712 | 1125,3 | 1166,4 | 1211,7 | 13 | 245,5 | 541,6 | 0,039 |
+| m-V4-claro-2.json | válida | sí | 110,5 | 102,2 | 472 | 472 | 549 | 602,2 | 629 | 13 | 245,5 | 541,6 | 0,037 |
+| m-V4-claro-3-r2.json | válida | sí | 102,7 | 127 | 548 | 548 | 761,9 | 792,4 | 820 | 13 | 245,5 | 541,6 | 0,037 |
+| m-V4-claro-3-r3.json | válida | sí | 112,2 | 130,4 | 756 | 756 | 1133,6 | 1173,1 | 1216,7 | 13 | 245,5 | 541,6 | 0,039 |
+| m-V4-claro-3.json | válida | sí | 102,3 | 100,5 | 476 | 476 | 526,3 | 572,3 | 593,1 | 13 | 245,5 | 541,6 | 0,037 |
+| m-V4-claro-4-r2.json | válida | sí | 106,3 | 128,8 | 528 | 528 | 574,1 | 659,5 | 713,8 | 13 | 245,5 | 541,6 | 0,049 |
+| m-V4-claro-4-r3.json | válida | sí | 107,6 | 113,9 | 764 | 764 | 1183,4 | 1229,8 | 1275 | 13 | 245,5 | 541,6 | 0,039 |
+| m-V4-claro-4.json | válida | sí | 108,9 | 143,2 | 648 | 648 | 739,3 | 829,7 | 858,5 | 13 | 245,5 | 541,6 | 0,037 |
+| m-V4-claro-5-r2.json | válida | sí | 114,5 | 100,5 | 444 | 444 | 491,1 | 566,4 | 622 | 13 | 245,5 | 541,6 | 0,054 |
+| m-V4-claro-5-r3.json | válida | sí | 109,4 | 115 | 684 | 684 | 992 | 1025,5 | 1069,8 | 13 | 245,5 | 541,6 | 0,039 |
+| m-V4-claro-5.json | válida | sí | 114,6 | 141,6 | 524 | 524 | 634,3 | 649,8 | 677,4 | 13 | 245,5 | 541,6 | 0,044 |
+| m-V4-oscuro-0-r2.json | calentamiento (no cuenta) | sí | 101,6 | 146,1 | 608 | 608 | 655,5 | 734,9 | 783,4 | 13 | 245,5 | 541,6 | 0,049 |
+| m-V4-oscuro-0-r3.json | calentamiento (no cuenta) | sí | 115,2 | 122,3 | 736 | 736 | 1037,5 | 1069,8 | 1120,3 | 13 | 245,5 | 541,6 | 0,040 |
+| m-V4-oscuro-0.json | calentamiento (no cuenta) | sí | 104,6 | 106,1 | 440 | 440 | 481,6 | 528,8 | 555,3 | 13 | 245,5 | 541,6 | 0,038 |
+| m-V4-oscuro-1-r2.json | válida | sí | 102,3 | 170,7 | 800 | 800 | 894,3 | 984,4 | 1013 | 13 | 245,5 | 541,6 | 0,038 |
+| m-V4-oscuro-1-r3.json | válida | sí | 113,9 | 186,7 | 632 | 632 | 691,3 | 757 | 783,2 | 13 | 245,5 | 541,6 | 0,038 |
+| m-V4-oscuro-1.json | válida | sí | 100,2 | 95,7 | 396 | 396 | 435,1 | 479,9 | 496,5 | 13 | 245,5 | 541,6 | 0,038 |
+| m-V4-oscuro-2-r2.json | válida | sí | 111,1 | 136,5 | 660 | 660 | 762,9 | 843,9 | 903,6 | 13 | 245,5 | 541,6 | 0,055 |
+| m-V4-oscuro-2-r3.json | válida | sí | 101 | 114,6 | 824 | 824 | 1045,2 | 1077,3 | 1140,7 | 13 | 245,5 | 541,6 | 0,039 |
+| m-V4-oscuro-2.json | válida | sí | 108,7 | 98,7 | 432 | 432 | 453,1 | 497,8 | 514,4 | 13 | 245,5 | 541,6 | 0,038 |
+| m-V4-oscuro-3-r2.json | válida | sí | 113,4 | 152,8 | 568 | 568 | 649,6 | 721,7 | 766 | 13 | 245,5 | 541,6 | 0,055 |
+| m-V4-oscuro-3-r3.json | válida | sí | 110,6 | 111,2 | 696 | 696 | 1084,3 | 1103,9 | 1134,5 | 13 | 245,5 | 541,6 | 0,039 |
+| m-V4-oscuro-3.json | válida | sí | 108,9 | 116,2 | 528 | 528 | 603,1 | 661,5 | 683,4 | 13 | 245,5 | 541,6 | 0,038 |
+| m-V4-oscuro-4-r2.json | válida | sí | 110,1 | 167,9 | 620 | 620 | 698,4 | 765,2 | 800,7 | 13 | 245,5 | 541,6 | 0,055 |
+| m-V4-oscuro-4-r3.json | válida | sí | 100,8 | 110 | 620 | 620 | 911,1 | 956 | 1010,9 | 13 | 245,5 | 541,6 | 0,039 |
+| m-V4-oscuro-4.json | válida | sí | 101,7 | 92,9 | 400 | 400 | 437,8 | 481,2 | 498,5 | 13 | 245,5 | 541,6 | 0,038 |
+| m-V4-oscuro-5-r2.json | válida | sí | 109,9 | 93,4 | 428 | 428 | 444,6 | 537,5 | 565,1 | 13 | 245,5 | 541,6 | 0,049 |
+| m-V4-oscuro-5-r3.json | válida | sí | 108,3 | 106 | 644 | 644 | 929,7 | 971,4 | 1014 | 13 | 245,5 | 541,6 | 0,039 |
+| m-V4-oscuro-5.json | válida | sí | 105,4 | 131,7 | 552 | 552 | 701,9 | 720,5 | 753,9 | 13 | 245,5 | 541,6 | 0,043 |
+
+## Tabla D · Hoja de la sesión (M11), con las tres series
+
+| Dato | Tanda 1 · pasada 2B (serie con uso del equipo) | Tanda 2 · pasada 2C (serie con uso del equipo) | Tanda 3 · pasada 2D (serie con equipo quieto) |
+| :--- | :--------------------------------------------- | :--------------------------------------------- | :-------------------------------------------- |
+| Fecha y hora (Chile) | 2026-12-17, de las 20:41 a las 20:52 | 2026-12-17, de las 21:51 a las 21:55 | 2026-12-17, de las 22:32 a las 22:41 |
+| Commit de `main` | `fce1dd2` | `e85a2fe` | `6f53413` |
+| `@playwright/mcp` · Edge | `@playwright/mcp` no verificado (`0.0.86` según `pruebas.md`) · `HeadlessChrome/159.0.0.0` con `Edg/159.0.0.0` | igual | igual |
+| `navigator.connection` (tipo · rtt · bajada) | `4g` · 100 y 50 (cambió entre cargas) · 1,6 | `4g` · 100 y 50 · 1,45 | no se anotó |
+| Servidor | `runserver 127.0.0.1:8001` | igual | `runserver 127.0.0.1:8001 --noreload` |
+| Equipo | con uso [dicho]; qué tenía abierto: no informado | con uso [dicho] | quieto [dicho]: solo Docker con MySQL y PyCharm abiertos, sin tocarlos |
+| Alcance | las 10 celdas (R y V1 a V4, claro y oscuro) | V4 claro, V3 oscuro y V4 oscuro | las 10 celdas |
+| Archivos | 60 `m-*.json` y 10 `p-*.txt` | 18 `m-*-r2.json` y 3 `p-*-r2.txt` | 60 `m-*-r3.json` y 10 `p-*-r3.txt` |
+| Fecha base de la siembra (= fecha de la medición) | 2026-12-17 | 2026-12-17 | 2026-12-17 |
+| Volumen sembrado (clientes · productos · pedidos totales · críticos · urgentes · futuros · terminados · sin fecha) | 872 · 55 · 54 · 5 · 27 · 2 · 20 · 0 | igual (zonas verificadas antes y después) | igual (zonas verificadas antes de medir) |
+| Ítems y pagos del pedido de detalle | 4 y 2 | — (V1 no se repitió) | 4 y 2 |
+| Cargas descartadas · cargas que alcanzaron el tope de quietud | 0 · 0 | 0 · 0 | 0 · 0 |
+| `CSP_OBSERVACION` | no se sabe (el `.env` no se lee); ningún aviso de política de contenido | igual | igual |
+
+Común a las tres: 1280 × 800, modo claro primero y oscuro después, una carga de calentamiento y cinco medidas por celda, sin cerrar el navegador entre cargas, R en pestaña aislada y sin sesión, nunca el panel. Las cifras de clientes y productos **no son de hoy** (D3, fila abierta). Que la caché no se usa es [inferido]: Playwright MCP la desactiva, no verificado.
+
+## Tabla E · Recursos medidos a mano (M13), copiada tal cual de `recursos-a-mano.json`
+
+Medidos por el desarrollador con F12 en Edge, **sin caché** [dicho]. Valores del archivo con coma decimal; el archivo no trae el estado de cada petición.
+
+| Host | Ruta | Transferido (KB) | Tamaño (KB) |
+| :--- | :--- | :--------------: | :---------: |
+| cdn.tailwindcss.com | / | 0,5 | 0,0 |
+| cdn.tailwindcss.com | /3.4.17 | 146 | 510 |
+| code.jquery.com | /jquery-3.7.1.min.js | 30,7 | 87,5 |
+| fonts.gstatic.com | /s/bebasneue/v16/JTUSjIg69CK48gW7PXoo9Wlhyw.woff2 | 13,768 | 13,768 |
+| fonts.gstatic.com | /s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2 | 48,368 | 48,368 |
+| fonts.gstatic.com | /s/materialiconsround/v109/LDItaoyNOAY6Uewc665JcIzCKsKc_M9flwmP.woff2 | 173,62 | 173,62 |
+| fonts.gstatic.com | /l/font | 47,692 | 47,692 |
+
+- **Cómo entró a las tablas B y C:** el resumidor completó con esta tabla los 6 recursos sin tamaño de cada celda (columna «De ellos, medidos a mano» = 6 en las 23 filas de la tabla B, también en R claro tanda 1, que recibió `/l/font`). Los dos de Tailwind suman 146,5 KB transferidos y 510,0 KB descomprimidos (la redirección, de 0,5 KB y cuerpo vacío [inferido], más el archivo).
+- **Resumen de Edge sin caché, «Nuevo pedido» [dicho]:** 18 solicitudes (la lista de Playwright trae 17), 654 kB transferidos y 1,4 MB de recursos. Edge pidió **cuatro** archivos a `fonts.gstatic.com` (los tres de Playwright más `/l/font`, 47,7 KB): de ahí la solicitud de más. Los 654 kB de Edge **no se concilian** con los 658,4 KB de V4 en Playwright: con la fuente extra (+47,7 KB) se esperaría un total mayor y es menor; no se investigó [no verificado].
+- **Caché real [dicho]** (4 cargas con Enter, caché activada, F12 de Edge; pantalla no indicada, se asume «Nuevo pedido» como en M13 [inferido]): **16 solicitudes, 118 kB transferidos, DCL de 450 a 480 ms y carga de 471 a 510 ms.** Frente a los 654 kB sin caché de Edge, la caché evita cerca del 82 % de los bytes y 2 solicitudes [derivado]. **No se compara con la tabla A:** es otra herramienta (Edge con ventana, F12) y otro régimen de la máquina (límite 17). Esto cierra el límite 14 en lo que se pudo medir.
+
+## Hallazgos (anotados, no corregidos)
+
+1. **Google Fonts sirve archivos distintos a Playwright y a Edge** [verificado]. Playwright pidió 3 archivos a `fonts.gstatic.com` (Bebas Neue, Inter y Material Icons Round); Edge pidió 4, con la `/l/font`. Además, en `p-R-claro.txt` (tanda 1) Playwright recibió `/l/font` **en lugar de** la de Inter: de ahí los 235,1 KB de R claro tanda 1 frente a 235,8 KB (tabla C). Esa rareza **no se repitió** en las otras 22 listas (todas con `/s/inter/v21/…`). Queda así resuelta la duda de la 2B sobre cómo tratar esa ruta: está en la tabla E y el resumidor la completó. Para la 08-06 (tipografías autoalojadas) conviene saber que el conjunto de archivos de fuente que sirve Google cambia con el cliente [inferido].
+2. **Seis cargas con ~2 KB más descomprimido** [verificado en la fila por carga]: tres de la tanda 1, todas en claro (`m-R-claro-5`: 73,0 KB frente a 71,1; `m-V2-claro-2`: 488,5 frente a 486,5; `m-V3-claro-3`: 510,7 frente a 508,7), y **otras tres de la tanda 3** (`m-V2-oscuro-1-r3` y `m-V3-oscuro-3-r3`, en oscuro, y `m-V3-claro-4-r3`, en claro). La tanda 2 no tiene ninguna. El transferido no cambia o sube 0,1 KB. **Lo dicho («tres cargas de la tanda 1, solo en claro») calza para la tanda 1 pero no es todo:** la tanda 3 tiene otras tres y dos son oscuras, así que no es un asunto del modo claro. Causa no determinada [inferido: una versión distinta de algún archivo externo o de la hoja de Google Fonts; no se comprobó]. Las medianas de las tablas B y C no se alteran.
+3. **CLS** (informativo, sin criterio de aceptación) [verificado en la tabla A, medianas por celda]: R 0,026; V1 de 0,35 a 0,38; V2 0,08; V3 de 0,10 a 0,24; V4 0,04 (0,037 a 0,055 contando la tanda 2). Dos cargas de V1 dieron 0,034 en lugar de ~0,35 (`m-V1-claro-4` y `m-V1-oscuro-5-r3`). **No se compara el claro con el oscuro:** en cada pasada el claro se midió antes que el oscuro y el orden no se puede separar del modo [dicho].
+4. **El LCP es idéntico al FCP en las 23 filas de la tabla A** (mediana y rango): el elemento más grande se pinta junto con el primer contenido, así que el LCP no agrega información en esta medición [verificado en la tabla].
+5. **El resumidor leyó tres tandas sin problema**, pero no distingue la «serie con equipo quieto» de la «con uso del equipo»: solo las numera. El rótulo es de esta bitácora. No se cambió el resumidor.
+6. **Archivos auxiliares:** cada navegación dejó un `page-*.yml` y un `console-*.log` en `.playwright-mcp/`; los borra el desarrollador. No se tocó nada de esa carpeta.
+
+## Lectura de las hipótesis H1 a H6 (verificada contra las tablas A a C y E)
+
+La lectura que dictó el desarrollador calzó con las tablas en los seis casos; abajo van las cifras y las salvedades que encontré al contrastarla. Lo que solo se puede inferir lleva [inferido].
+
+| Hipótesis | Veredicto | Cifras (tablas) | Salvedades |
+| :-------- | :-------- | :-------------- | :--------- |
+| **H1.** El script de Tailwind es el recurso más pesado una vez descomprimido y mayor que cualquier otro por un margen grande («unos 400 KB» en la definición) | **Confirmada en descomprimido; contradicha en transferido** | Tailwind: **510,0 KB descomprimidos** y 146,5 KB transferidos (tabla C, en las 5 pantallas). El resto por host, descomprimido: jsDelivr 362,1 KB (cinco archivos juntos), `fonts.gstatic.com` 235,8 KB, jQuery 87,5 KB. Transferido: la fuente de iconos (Material Icons Round, **173,6 KB**, tabla E) supera al archivo de Tailwind (146 KB; 146,5 con la redirección) | El margen en descomprimido es contra el **host entero** de jsDelivr (510,0 contra 362,1 KB, 1,4 veces), que es una cota de cualquiera de sus archivos; contra su mayor archivo individual no se midió. Los «unos 400 KB» de la definición no calzan con ninguna de las dos cifras (510,0 descomprimido; 146,5 transferido) |
+| **H2.** Todas las vistas hacen al menos 16 peticiones, al menos 12 a cinco hosts externos | **Confirmada en V1 a V4; el acceso, como lo esperaba E2** | V1 a V4: **17 peticiones, 13 externas, 5 hosts externos** (tabla B, en las tres tandas). Acceso: **12, 8 y 4 hosts**, sin jsDelivr | El acceso queda bajo las 16 de H2, pero E2 ya esperaba «al menos 11 peticiones, ninguna a jsDelivr» y se cumple. Edge listó 18 en «Nuevo pedido» por una fuente más (tabla E) |
+| **H3.** «Nuevo pedido» es la más pesada y la que más peticiones hace, y su HTML crece con los clientes sembrados | **Confirmada la mitad: más pesada, sí; en peticiones empata; lo del HTML, no se midió** | V4: **658,4 KB transferidos y 1.374,8 KB descomprimidos** (V3: 625,5 y 1.342,0; V2: 603,4 y 1.319,8; V1: 589,3 y 1.305,8). Peticiones: 17 en las cuatro. El host propio de V4 pesa 166,9 KB frente a 134,1 KB de V3: **todo el exceso de V4 sobre V3 está en el host propio** (+32,8 de 32,9 KB) [derivado] | «Su HTML crece con los clientes» no se midió: no hubo una segunda medición con otro volumen de clientes |
+| **H4.** El FCP no ocurre antes del fin de la respuesta de Tailwind y de las hojas de Google Fonts | **Confirmada** | FCP menos `T_tailwind`, con las medianas de cada celda: **153 a 289 ms** en las tandas 1 y 2 y **336 a 495 ms** en la 3 (tabla A) | `T_tailwind` es una cota inferior (el script debe además ejecutarse). Las hojas de Google Fonts no se midieron por separado. Con las tablas no se puede comparar carga por carga (la fila por carga no trae `T_tailwind`) y en V3 oscuro, tanda 2, los rangos se tocan (FCP mínimo 360 ms; `T_tailwind` máximo 373,5 ms). Sobre «la página aparece sin estilos» (definición): el primer pintado llega **después** de la descarga de Tailwind; **no se midió** si ese pintado ya traía los estilos |
+| **H5.** En modo claro el FCP es el de un destello oscuro | **No se responde** | — | El método solo lee `esquema` y `claseDark` **después** de cargar (en claro, `claseDark` salió falso en la primera carga) y no mira de qué color fue el primer pintado. Claro y oscuro no se comparan (el claro va antes) |
+| **H6.** Las tres vistas que no usan Select2 ni Summernote descargan igual esas librerías | **Confirmada** | V1, V2 y V3: **5 archivos de jsDelivr, 76,7 KB transferidos y 362,1 KB descomprimidos**, y jQuery (30,7 y 87,5 KB), igual que V4 (tabla C). El acceso no pide jsDelivr | Que solo «Nuevo pedido» usa Select2 y Summernote viene de E1 (revisión de las plantillas), no de esta medición |
+
+## Límites 1 a 16 al cierre, con los que cambiaron
+
+| Límite | Al cierre |
+| :----- | :-------- |
+| 1. Medir en local no es medir producción | Sin cambio. El contraste con producción (D8) queda en manos del desarrollador (pasos abajo) |
+| 2. No reproduce el «unos 10 s» de AUD-04-005 | Sin cambio: AUD-04-005 **sigue abierto** |
+| 3. Los CDN dependen de internet | Sin cambio. `navigator.connection` de las tandas 1 y 2: `4g`, rtt 100 y 50, bajada 1,45 a 1,6; la tanda 3 no lo anotó |
+| 4. Los CDN pueden no informar su tamaño | **Confirmado:** 6 recursos sin tamaño por pantalla (Tailwind ×2, jQuery ×1, `fonts.gstatic.com` ×3); los 6 se completaron a mano (tabla E) |
+| 5. Sin limitación de red ni de procesador | Sin cambio |
+| 6. ~~Caché fría reconstruida~~ | Superado antes (una sola serie sin caché) |
+| 7. Una sola máquina, un navegador, una jornada | Sin cambio en lo esencial: las tres series son del mismo día y la misma máquina, y **difieren entre sí** (límite 17) |
+| 8. No se mide el panel ni `/base_datos/` | Sin cambio |
+| 9. ~~Estáticos locales con peticiones condicionales~~ | Superado antes |
+| 10. La API no ve lo que Playwright bloquea ni una petición en curso | Sin cambio. Las 138 cargas terminaron con quietud (0 topes) |
+| 11. Las filas de V4 y V3 dependen de D3 | Sin cambio: clientes y productos **no son de hoy** (fila abierta); las zonas 5, 27 y 2 se verificaron antes y después |
+| 12. Trabajo Semanal muestra todos los pedidos activos | Sin cambio |
+| 13. El detector de quietud solo ve recursos terminados | Sin cambio; no se observó ningún caso |
+| 14. La caché real no se mide aquí | **Cambió:** la midió el desarrollador con F12 (4 cargas con Enter: 16 solicitudes, 118 kB, DCL 450 a 480 ms, carga 471 a 510 ms). Sigue sin medirse con Playwright MCP |
+| 15. La API de rendimiento no ve todas las peticiones | **Confirmado:** 17 en la lista de Playwright contra 13 en la API (4 de diferencia: 3 fuentes y la redirección de Tailwind) |
+| 16. Cientos de archivos auxiliares en `.playwright-mcp/` | Sin cambio: los borra el desarrollador |
+| **17. El estado de la máquina cambia los tiempos** (nuevo, 2E) | Con uso del equipo contra equipo quieto, FCP y carga difieren **1,46 a 2,28 veces** según la celda (en sentido contrario al esperado: la serie quieta es más lenta). Los pesos, las peticiones y los hosts no cambian. Los tiempos son indicativos |
+| **18. Google Fonts no sirve lo mismo a todos los clientes** (nuevo, 2E) | Playwright y Edge piden archivos de fuente distintos (3 y 4), y una de las 23 listas recibió `/l/font` en lugar de Inter. Los 654 kB de Edge no se concilian con los 658,4 KB de V4 en Playwright |
+
+## Notas de estado de `auditoria-tecnica.md` (sin cerrar ningún hallazgo)
+
+Agregadas en la sección «Notas del 2026-12-18 · cierre de la 08-01 (medición inicial del navegador)» del archivo (después de las de la 06-05). **Estado de los tres: sigue Abierto.**
+
+- **AUD-04-005:** la parte del navegador de «se demora unos 10 s» ya tiene línea base (carga de 0,3 a 1,2 s en local, sin red real ni arranque en frío); eso **no explica** los 10 s. Queda abierto: contraste de producción (D8) y la 08-09.
+- **AUD-01-010:** línea base del compilador de Tailwind en el navegador: 510,0 KB descomprimidos y 146,5 KB transferidos por página, y su descarga termina entre 139 y 331 ms (medianas de las celdas, según la pantalla y la serie) después del inicio de la navegación. La acción de la fila dice «Iteración 05-04»; hoy es la **08-05** (RDA-014). **No se editó la fila**, solo se anotó.
+- **AUD-03-005:** línea base de las librerías sin `integrity`: 5 archivos de jsDelivr (76,7 KB transferidos) y jQuery (30,7 KB) en V1 a V4, y ninguno en el acceso. Sigue en la 08-07 y la 08-08.
+
+## Pasos del contraste de producción (D8): los hace el desarrollador, el agente nunca toca producción
+
+**Para qué:** ver si lo medido en local se parece a lo que vive el cliente en «Nuevo pedido»: si producción comprime, qué protocolo usa, si los CDN informan su tamaño y cuánto pesa el HTML con los clientes reales. **No bloquea ningún paso**, mide tu red y se repite igual en la 08-09. **No se compara celda a celda con la tabla A** (otro navegador, otro servidor y otro régimen de la máquina): sirve para el orden de magnitud y las diferencias de estructura.
+
+1. **Prepara el equipo.** Edge con ventana normal; cierra lo que no uses. Anota si usaste o no el equipo durante la medición (límite 17).
+2. **Entra sin abrir el panel:** `https://manzagrafica.pythonanywhere.com/accounts/login/?next=/pedidos/nuevo/`, con tu usuario. Así no corre la mantención diaria.
+3. **Abre F12 → pestaña Red.** Activa la columna **Protocolo** (clic derecho en el encabezado) y deja visibles «Tamaño» y «Tiempo».
+4. **Calentamiento (no cuenta).** Si la aplicación estaba hibernando, la primera carga incluye el arranque en frío (5,00 a 7,97 s [consola], AUD-05-032). Haz una carga y anota solo si fue lenta; no entra a las cifras.
+5. **3 cargas sin caché.** Marca **Deshabilitar caché** y recarga con **Ctrl + R**, tres veces. Espera unos 3 segundos tras cada una.
+6. **3 cargas con caché.** Desmarca **Deshabilitar caché**, haz una carga más de calentamiento (llena la caché) y después tres cargas con **Enter** en la barra de direcciones.
+7. **En cada una de las 6 cargas, anota la línea resumen** al pie de la pestaña Red: solicitudes, kB transferidos, kB de recursos, Finalizar, DOMContentLoaded y Carga.
+8. **En cada carga, corre el script de M8 en la pestaña Consola** (es el de la «Pasada 2B» de esta bitácora, copiado tal cual; si Edge pide escribir `allow pasting`, escríbelo). Pégalo entre el `=` y el `;` de la primera línea de este envoltorio, que imprime solo cifras:
+
+   ```javascript
+   var m8 = /* pega aquí la función completa: async () => { ... } */;
+   var r = JSON.parse(await m8());
+   console.log(JSON.stringify({ ttfb: r.navegacion.ttfb, fcp: r.pintura['first-contentful-paint'], lcp: r.lcp, dcl: r.navegacion.dcl, carga: r.navegacion.carga, listo: r.listo, quietud: r.quietud, cls: r.cls, doc_kB: Math.round(r.navegacion.red / 100) / 10, doc_desc_kB: Math.round(r.navegacion.descomprimido / 100) / 10 }));
+   ```
+
+9. **Una sola vez, en una carga sin caché:** en la fila del documento (`/pedidos/nuevo/`), anota el **Protocolo** (`http/1.1`, `h2`…) y, en los encabezados de respuesta, si trae `content-encoding` (responde «gzip», «br» o «no»). Y en la consola: `({tipo: navigator.connection.effectiveType, rtt: navigator.connection.rtt, bajada: navigator.connection.downlink})`.
+10. **Qué me entregas:** una tabla de 6 filas (caché sí o no; número de carga) con TTFB, FCP, LCP, DCL, carga, listo, quietud, CLS, solicitudes, kB transferidos y kB de recursos; más protocolo, `content-encoding`, `navigator.connection`, la hora (Chile), si hubo arranque en frío y si usaste el equipo. **Solo cifras: sin capturas, sin copiar el HTML y sin nombres, teléfonos ni montos de clientes** (`AGENTS.md`, sección 7, regla 4). Pégala en el chat; el agente la consolida en una bitácora nueva, `bitacora-08-01-produccion.md` (`_planificacion/README.md`, 5.5).
+
+## Aviso para la 08-09 (paso 18)
+
+- **Qué repite la 08-09, tal cual:** el método congelado en la «Pasada 2B» (M8 exacto, la secuencia de M6, claro primero y oscuro después, a 1280 × 800, R en pestaña aislada), la misma siembra (`scripts/diagnostico/sembrar_base_e2e.py`, el mismo día de la medición), el mismo resumidor (`scripts/diagnostico/resumir_medicion_navegador.py`, que corre el desarrollador) y M13 para cualquier recurso que siga sin tamaño (se espera ninguno). Cambia lo que ya estaba previsto: `T_tailwind` no existirá («no aplica») y `fonts.gstatic.com` y los CDN desaparecen.
+- **Anota el régimen en cada tanda** (equipo con uso o quieto, servidor con o sin `--noreload`) y declara las series por separado, como aquí.
+- **Los regímenes de la 08-01 difieren 1,46 a 2,28 veces en FCP y carga** [derivado: razones de la tabla de arriba], del mismo orden que la mejora que se espera mostrar (la definición de la épica pide una «reducción medida» y no fija una cifra). Si la 08-09 se mide en un régimen y la 08-01 en el otro, **la diferencia de régimen se puede confundir con la mejora**. Pesos, peticiones y hosts no tienen ese problema.
+- **Propuesta, sin decidir (es del desarrollador):** medir el «antes» y el «después» **el mismo día y en el mismo régimen** de la máquina, en vez de comparar solo contra las cifras de esta iteración. Haría falta poder volver a medir el «antes» en la 08-09 (otro commit sobre el mismo método); eso lo haría el desarrollador, porque el agente no cambia de rama.
+- **Si Trabajo Semanal se filtra por semana** antes de la 08-09 (límite 12), V3 deja de ser comparable y se avisa.
+
+## Archivos creados o modificados (pasada 2E)
+
+| Archivo | Cambio |
+| :------ | :----- |
+| `_planificacion/99_bitacora/epica-08-frontend/bitacora-08-01-ejecucion.md` | Esta pasada: tablas A a E, fila por carga, razones entre series, hallazgos, veredicto de H1 a H6, límites al cierre, pasos del contraste de producción y aviso para la 08-09 |
+| `_planificacion/10_epicas/epica-08-frontend/iteracion-08-01-medicion-inicial-del-navegador.md` | Estado `En revisión`; límites 17 y 18; veredictos bajo las hipótesis; encabezado de las tablas de plantilla (las llenas están en la bitácora); criterios de aceptación marcados; «Resultado de la ejecución» con las pasadas 2D y 2E |
+| `_planificacion/00_producto/registro-pendientes.md` | Sección 0 (resumen y «Última actualización»; la anterior pasa sin cambios a «Estados anteriores», 229 entradas), sección 1 (filas de la 08-01 y de la 08-09), sección 3 (cinco filas de la 08-01 a «Cerradas» y dos filas nuevas; contadores 128 y 169), sección 4 (fila de la orden de siembra «Resuelto») y una línea de «Diciembre 2026» |
+| `_planificacion/00_producto/auditoria-tecnica.md` | Sección «Notas del 2026-12-18 · cierre de la 08-01» con las notas de AUD-04-005, AUD-01-010 y AUD-03-005; ninguno cerrado |
+| `docs/operacion/pruebas.md` | 11.3, paso 4: la siembra reemplaza la carga a mano |
+
+Sin cambios: `AGENTS.md`, `DESIGN.md`, `README.md`, `_planificacion/README.md`, `scripts/`, `pedidos/`, `.env`, `.claude/` y `.mcp.json` (no se leyeron).
+
+## Verificación
+
+- `git status --short`: solo los cinco documentos de arriba (`M`), sin archivos nuevos. `git diff --shortstat`: unas 680 inserciones (la cifra exacta cambia al escribir esta misma línea) y 27 eliminaciones. Ningún cambio en código, pruebas, scripts, migraciones ni dependencias.
+- Puerto 8001: `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8001/accounts/login/` → **`000`** (apagado). No se levantó ningún servidor ni se abrió el navegador en esta pasada.
+- `python manage.py test pedidos`, `check` y `makemigrations --check --dry-run`: **no se corrieron** (la pasada no toca código). La última suite completa fue la de la pasada 2B-0: 1.173 pruebas `OK`.
+- **Fidelidad de las tablas copiadas:** las tablas A a C, la lista de ruido y la fila por carga se copiaron de `resumen-2D.txt` sin cambiar cifras. Con la herramienta de búsqueda se comprobó que los conteos coinciden (138 filas por carga y 134 filas de la tabla C en ambos archivos) y que 10 filas elegidas de las tablas A y de la fila por carga son idénticas en los dos. **El resto no se comparó línea por línea:** un script que leía `.playwright-mcp/` fue denegado y no se repitió.
+- **Razones entre series:** calculadas a mano con la tabla A (ver arriba); difieren en dos medianas de lo dicho (1,67 y 1,13).
+- Finales de línea: los cinco archivos siguen con finales LF, como en `HEAD`. Git avisa de que los convertirá a CRLF la próxima vez que los toque (configuración que ya existía).
+- Revisión de pantallas: no aplica (no se tocó ninguna plantilla ni estilo).
+
+## Migraciones
+
+- Ninguna.
+
+## Criterios de aceptación de la iteración (estado al cierre de la pasada 2E)
+
+- [x] Aprobación de inicio, S8 y D1 a D8 resueltas; método sin cambios respecto de lo aprobado.
+- [x] La siembra existe y Trabajo Semanal muestra 5, 27 y 2 (pasadas 1 y 2A; verificado antes y después de cada serie).
+- [x] El resumidor existe, G3 pasa y las medianas salen de su salida, que corrió el desarrollador.
+- [x] Sondeo del paso 6 hecho y método congelado (pasadas 2A, 2B-0 y 2B).
+- [x] Tablas A a E llenas, con la columna Q, 0 descartadas y 0 topes contados. Lo que no se sabe está dicho (`CSP_OBSERVACION`, versión de `@playwright/mcp`, `navigator.connection` de la tanda 3).
+- [x] H1 a H6 con su veredicto (H5, «no se responde», con su razón).
+- [x] Límites 1 a 16 al cierre, con los que cambiaron, más los límites 17 y 18.
+- [x] Servidor apagado (`000`) y navegador cerrado; ninguna captura de esta iteración en `.playwright-mcp/` (las que hay son de revisiones anteriores).
+- [x] Notas de estado en AUD-04-005, AUD-01-010 y AUD-03-005, sin cerrar ninguno; fila de la siembra «Resuelto».
+- [x] Pasos del contraste de producción entregados.
+- [x] Documentos protegidos sin editar; sin migraciones ni dependencias; `.env`, `.claude/` y `.mcp.json` sin leer.
+- [x] Bitácora y registro al día; estado `En revisión`; commit sugerido de una línea y de 198 caracteres.
+
+## Decisiones tomadas por el agente (revisables)
+
+1. **Dónde van las tablas.** La iteración (S3) decía que las tablas A a E se llenan en su sección «Resultado de la ejecución». Las copié completas **solo en la bitácora** (el desarrollador pidió «a la bitácora») para no duplicar unas 330 líneas que podrían divergir, y dejé en la iteración el resumen, los veredictos y un puntero; las tablas de plantilla de la iteración quedan vacías para la 08-09.
+2. **Fecha.** La pasada y las notas llevan 2026-12-18 (hoy); las mediciones, 2026-12-17.
+3. **Registro.** Para pasar sin cambios la «Última actualización» anterior a «Estados anteriores» y mover cinco filas largas de «Abiertas» a «Cerradas» usé un script de apoyo en la carpeta temporal de la sesión (no está en el repositorio), con comprobaciones y con respaldo previo del archivo; el resto de los cambios de ese archivo, con la herramienta de edición. Resultado verificado: contadores 128 y 169, 229 entradas anteriores.
+4. **Filas nuevas en la sección 3** (`PENDIENTE_DESARROLLADOR`): el contraste de producción (D8) y la comparabilidad de la 08-09 (propuesta sin decidir). Ninguna bloquea.
+5. **Veredicto de H5:** «no se responde», porque M8 solo lee el modo después de la carga y no el color del primer pintado.
+6. **Dos diferencias con lo dicho**, anotadas arriba: las medianas de las razones (1,67 y 1,13) y las seis cargas con ~2 KB más (no solo tres de la tanda 1).
+
+## Pendientes y riesgos
+
+- **Del desarrollador:** commit y etiqueta (la 08-01 no tiene despliegue propio); el contraste con producción (D8), que no bloquea; borrar los `page-*.yml`, los `console-*.log` y las capturas viejas de `.playwright-mcp/`; decidir si la 08-09 mide el «antes» y el «después» el mismo día y en el mismo régimen (fila nueva); cifras de hoy de clientes y productos (D3, fila abierta).
+- **No verificado:** que el equipo estuviera quieto en la 2D; que Playwright MCP desactive la caché [inferido]; la versión de `@playwright/mcp`; `CSP_OBSERVACION`; la causa de que la serie quieta sea más lenta; por qué los 654 kB de Edge no calzan con los 658,4 KB de Playwright; el margen de Tailwind contra el mayor archivo de jsDelivr (H1); si el primer pintado ya traía los estilos (H4 y H5); que el HTML de «Nuevo pedido» crezca con los clientes (H3).
+- **Riesgo:** leer los tiempos de la 08-01 como si fueran de un solo régimen. Está dicho en los rótulos, en el límite 17 y en el aviso de la 08-09.
+- **Sin cambio:** `aplicacion_lista` (fila abierta), escrituras sin observar en producción, «Run until» 2027-01-15 y las demás filas abiertas del registro.
+
+## Commit sugerido
+
+`Épica 8 - Iteración 08-01: pasada 2E, cierre documental con las dos series declaradas, tablas A a E, veredicto H1 a H6, notas de auditoría sin cerrar y pasos del contraste de producción; En revisión`
+
+Archivos a agregar: los cinco de «Archivos creados o modificados (pasada 2E)».

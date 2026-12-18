@@ -322,7 +322,15 @@ Playwright usa el Microsoft Edge que ya trae Windows (`channel: msedge`), así q
 
    Usa una clave inventada, que no uses en ninguna otra parte.
 
-4. Carga datos inventados a mano (mientras no exista la orden de siembra que propone el registro): levanta el servidor de pruebas (11.5), entra con `prueba_e2e` en tu navegador y crea unos pocos clientes, productos, pedidos con pagos y una cotización. Nombres, RUT y teléfonos ficticios (por ejemplo «Cliente de Prueba 1», `+56 9 0000 0001`). Ningún dato copiado de la réplica.
+4. Carga los datos inventados con la siembra (iteración 08-01, D3). Va en Git Bash, con el contenedor encendido y la base ya migrada, y **siempre con la base de pruebas explícita** (el script se niega a correr contra cualquier otra base):
+
+   **[Git Bash]**
+
+   ```bash
+   DATABASE_URL= DB_NAME=manzagrafica_e2e python scripts/diagnostico/sembrar_base_e2e.py
+   ```
+
+   Vacía las tablas de negocio de `manzagrafica_e2e` (pagos, ítems, pedidos, cotizaciones, clientes y productos; no toca usuarios) y las vuelve a llenar sin azar: 872 clientes, 55 productos y 54 pedidos con ítems y pagos (5 críticos, 27 urgentes, 2 futuros y 20 terminados), con fechas relativas a hoy en hora de Chile. **No siembra cotizaciones**: si una revisión las necesita, créalas a mano. Siémbrala el mismo día que mides, porque si pasa la medianoche de Chile las zonas de Trabajo Semanal se corren un día. Los nombres y teléfonos son ficticios («Cliente de Prueba N», `+56 9 0000 NNNN`); ningún dato viene de la réplica. Antes de la siembra, la base inventada tenía solo unos pocos registros creados a mano.
 
 5. Crea el archivo de credenciales **fuera del repositorio**, junto al proyecto (igual que `../respaldos/`):
 
