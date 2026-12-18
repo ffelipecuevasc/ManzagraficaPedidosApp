@@ -26,7 +26,14 @@
 - **Para qué:** confirmar que `/static/` apunta a `staticfiles/` (y no a una carpeta fuente). Riesgo «el mapeo de `/static/` no apunta a `staticfiles`» de la iteración.
 - **Cómo obtenerlo:** en PythonAnywhere, pestaña **Web**, sección «Static files». Copia las filas tal cual: la columna URL y la columna Directory (con `<usuario>` y `<proyecto>` en lugar de los reales).
 - **Esperado:** `/static/` → `/home/<usuario>/<proyecto>/staticfiles` y `/media/` → `/home/<usuario>/<proyecto>/media`. **Si `/static/` apunta a otra carpeta** (por ejemplo a la fuente de un estático): detente. El destino debe ser siempre `staticfiles/`; apuntarlo a `static/` rompería el admin, que solo existe copiado en `staticfiles/admin/`.
-- **Respuesta:**
+- **Respuesta (2026-12-18) [captura]:** conforme con lo esperado. Tabla «Static files» de la pestaña Web, con `v7.5-deuda-tecnica-menor` desplegada:
+
+  | URL | Directory |
+  | :-- | :-------- |
+  | `/static/` | `/home/<usuario>/<proyecto>/staticfiles` |
+  | `/media/` | `/home/<usuario>/<proyecto>/media` |
+
+  No hay más filas. `/static/` apunta a `staticfiles/` (el destino de `collectstatic`), no a una carpeta fuente.
 
 ### 2. P2 · Qué hay hoy en `staticfiles/` (consola, antes del checkout)
 
@@ -40,7 +47,18 @@
   ```
 
 - **Esperado:** `admin` y `pedidos` (y, dentro de `pedidos`, `css img js`). Pega las tres salidas.
-- **Respuesta:**
+- **Respuesta (2026-12-18) [consola]:** conforme con lo esperado. El prompt mostraba `HEAD detached at v7.5-deuda-tecnica-menor` (la etiqueta de partida):
+
+  ```text
+  $ ls "$PROYECTO/staticfiles"
+  admin  pedidos
+  $ ls "$PROYECTO/staticfiles/pedidos"
+  css  img  js
+  $ du -sh "$PROYECTO/staticfiles"
+  1.9M    /home/<usuario>/<proyecto>/staticfiles
+  ```
+
+  La carpeta huérfana `staticfiles/pedidos/` existe hoy (decisión D6-B: se borra a mano después de cerrar el día 0).
 
 ### 3. P3 · Después del `collectstatic` y antes del Reload
 
