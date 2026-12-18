@@ -68,7 +68,13 @@
   2. `ls "$PROYECTO/staticfiles/css" "$PROYECTO/staticfiles/js" "$PROYECTO/staticfiles/img"` → `index.css`, `index.js` y `favicon.svg`.
   3. `test -f "$PROYECTO/staticfiles/pedidos/css/index.css" && echo huerfano-presente` → `huerfano-presente`.
   4. La línea `plantillas OK` del comando de 3.25, apartado B, paso 5.
-- **Respuesta:**
+- **Respuesta (2026-12-18) [consola]:** conforme con lo esperado. Checkout de `v8.1-estaticos-plantillas` hacia las 11:49 (hora de Chile) y, **antes del Reload**:
+
+  1. `python manage.py collectstatic --noinput` terminó con **`3 static files copied`** y **130 unmodified** (los 3 propios nuevos y los 130 del admin que ya estaban: justo la cifra que se esperaba).
+  2. En `staticfiles/` están `css/index.css`, `js/index.js` e `img/favicon.svg`.
+  3. `test -f "$PROYECTO/staticfiles/pedidos/css/index.css" && echo huerfano-presente` → **`huerfano-presente`** (la carpeta huérfana seguía, como describía D6).
+  4. El comando de `get_template` sobre `base.html`, `404.html`, `500.html` y `registration/login.html` imprimió **`plantillas OK`**.
+  5. Las comprobaciones del paso 6 del orden de despliegue: `makemigrations --check --dry-run` → **`No changes detected`**; `migrate --plan` → **sin operaciones planificadas**, solo con la advertencia `mysql.W002`, que ya se conocía (modo estricto de MySQL, AUD-02-020 [dicho]); `check --deploy` → **solo `W005` y `W021`**.
 
 ### 4. P4 · Después del Reload, en una ventana privada del navegador
 
@@ -77,22 +83,52 @@
   - `https://manzagrafica.pythonanywhere.com/static/css/index.css`, `…/static/js/index.js` y `…/static/img/favicon.svg` → **200**.
   - `…/static/admin/css/base.css` → **200** (confirma que el mapeo sirve todo `staticfiles/`).
   - `…/static/pedidos/css/index.css` → **200** mientras exista la carpeta huérfana (**404** si ya la borraste: es lo esperado con D6-B).
-- **Respuesta:**
+- **Respuesta (2026-12-18) [dicho; la última, también [captura]]:** conforme con lo esperado. Un solo `Starting uWSGI` a las **11:54:14** (hora de Chile), con `aplicacion_lista` **0,49 s** y `ready_in` **1 s** [consola]. En una ventana privada:
+
+  | Dirección | Código |
+  | :-------- | :----- |
+  | `https://manzagrafica.pythonanywhere.com/static/css/index.css` | **200** |
+  | `…/static/js/index.js` | **200** |
+  | `…/static/img/favicon.svg` | **200** |
+  | `…/static/admin/css/base.css` | **200** (el mapeo sirve todo `staticfiles/`) |
+  | `…/static/pedidos/css/index.css`, **con** la carpeta huérfana | **200** |
+  | `…/static/pedidos/css/index.css`, **después de borrar** la huérfana (D6-B, ~12:16) | **404** (la página de error del servidor se vio en una captura; el código lo informó el desarrollador) |
+
+  La comprobación de la dirección vieja confirma las dos cosas que decía D6: mientras la huérfana existió, el mapeo la siguió sirviendo; al borrarla, desapareció.
 
 ### 5. P5 · Las pantallas
 
 - **Para qué:** ver con los ojos lo que el 8001 no puede mostrar (la 404 propia) y confirmar que nada perdió sus estilos.
 - **Cómo obtenerlo:** el acceso (`/accounts/login/`) con estilos; el listado de pedidos y «Nuevo pedido» con estilos y botones que responden; el admin con estilos; y una dirección que no existe (`/ruta-que-no-existe/`) con sesión iniciada: debe mostrar la página 404 de la aplicación con su navegación. **Sin datos de clientes** en lo que pegues.
-- **Respuesta:**
+- **Respuesta (2026-12-18):** conforme con lo esperado.
+  - **La 404 propia** (`/ruta-que-no-existe/`, con sesión iniciada): se mostró **con estilos y con la navegación de la aplicación** [captura]. Es lo que el servidor de pruebas (8001) no podía mostrar (con `DEBUG` activo, Django enseña su página técnica); queda así comprobado, por primera vez, que `404.html` se carga desde `templates/` en producción.
+  - **El acceso, el listado de pedidos, «Nuevo pedido» y el admin:** con estilos [dicho]. No se informó el detalle punto por punto (botones, selectores ni modo oscuro): es una confirmación visual del desarrollador, sin medición.
+  - Sin datos de clientes en lo informado.
 
 ### 6. P6 · Registros
 
 - **Para qué:** cero `TemplateDoesNotExist` y ningún error nuevo.
 - **Cómo obtenerlo:** desde el último `Starting uWSGI` (`despliegue.md`, 3.12 B, paso 6.3, o el conteo de 3.24): número de `TemplateDoesNotExist` (**0** esperado) y de `nivel=ERROR` antes y después.
-- **Respuesta:**
+- **Respuesta (2026-12-18) [consola]:** conforme con lo esperado. Desde el último `Starting uWSGI` (11:54:14):
+  - **0 coincidencias** de `TemplateDoesNotExist`, `Traceback`, `OperationalError`, `IntegrityError` y «gone away».
+  - **`nivel=ERROR` en `server.log`: 7 antes y 7 después** (la misma cifra del día 0 de la `v7.5`; ningún error nuevo).
+  - **`error.log`:** sin líneas nuevas después del Reload.
+
+**D6-B ejecutada [consola, sin error]:** hacia las 12:16 (hora de Chile), ya cerrado el día 0, el desarrollador corrió `rm -r "$PROYECTO/staticfiles/pedidos"` (solo esa carpeta). **Consecuencia que queda por escrito:** desde ahora, un retroceso a `v7.5-deuda-tecnica-menor` **exige** `python manage.py collectstatic --noinput` **antes** del Reload, porque `staticfiles/` ya no tiene la copia vieja (`despliegue.md`, 3.25, apartado C).
+
+## Conclusión
+
+**P1 a P6, conformes** (2026-12-18). Se cumplió lo que pedía el último criterio de la iteración: un solo `Starting uWSGI`, cero `TemplateDoesNotExist` y ningún `nivel=ERROR` nuevo. Lo que se dedujo en local queda ahora confirmado en producción: el mapeo apunta a `staticfiles/`, `collectstatic` copia exactamente 3 archivos, las tres direcciones nuevas responden 200 y la 404 propia se ve con estilos y navegación.
+
+**Advertencias, sin bloquear:**
+
+1. **Parte de la evidencia es del desarrollador y no la vio el agente:** P4 (los códigos) y P5 (acceso, listado, «Nuevo pedido» y admin) son [dicho]; P3 y P6, [consola]; P1, [captura]. El agente nunca tocó producción.
+2. **El arranque (`aplicacion_lista` 0,49 s, `ready_in` 1 s) está dentro del rango conocido (0,28 a 0,69 s) y por debajo de los 0,68 s y 0,67 s de la `v7.4` y la `v7.5`.** Es **una sola muestra**: no explica el borde alto de las dos anteriores ni lo descarta; la fila abierta del registro sigue abierta. Esta iteración no cambia modelos, vistas ni dependencias [derivado].
+3. **La 500 propia no se provoca en producción:** solo la cubren las pruebas.
 
 ## Lo que no se pudo verificar
 
-- **Todo lo de PythonAnywhere:** el mapeo actual (P1), el contenido de `staticfiles/` (P2), que `collectstatic` copie 3 archivos (P3), que el servidor responda las direcciones nuevas (P4) y las pantallas con sus estilos (P5).
-- **La página 404 y la 500 propias, en el servidor de pruebas del 8001:** con `DEBUG` activo Django muestra su página técnica (comprobado el 2026-12-18: título «Page not found at /ruta-que-no-existe/»). Las cubre la suite (`assertTemplateUsed` de `404.html` y `500.html`) y, la 404, P5. La 500 no se provoca en producción.
+- ~~**Todo lo de PythonAnywhere:** el mapeo actual (P1), el contenido de `staticfiles/` (P2), que `collectstatic` copie 3 archivos (P3), que el servidor responda las direcciones nuevas (P4) y las pantallas con sus estilos (P5).~~ **(2026-12-18)** Respondido con P1 a P6; los datos de producción son de la consola o de las capturas del desarrollador, no del agente.
+- ~~**La página 404 y la 500 propias, en el servidor de pruebas del 8001:** con `DEBUG` activo Django muestra su página técnica (comprobado el 2026-12-18: título «Page not found at /ruta-que-no-existe/»). Las cubre la suite (`assertTemplateUsed` de `404.html` y `500.html`) y, la 404, P5. La 500 no se provoca en producción.~~ La 404 propia se vio en producción (P5); en el 8001 sigue sin verse (`DEBUG` activo, comprobado el 2026-12-18). **La 500 propia no se provoca en producción:** la cubren las pruebas (`assertTemplateUsed` de `500.html`).
 - **Si el servidor responde una cabecera de caché larga a los estáticos:** no consta en ningún documento. No afecta a esta iteración porque las direcciones son nuevas.
+- **No constan en lo entregado:** `git describe --tags` y el diff de la etiqueta en el servidor, ni el contador de CPU de las consolas.

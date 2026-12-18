@@ -1,14 +1,14 @@
 # Iteración 08-02 · Estáticos y plantillas globales
 
-- **Estado:** **En revisión** (ejecutada en local el 2026-12-18, pasos 0 a 22; sin commit, etiqueta ni despliegue). ~~**Pendiente** (redactada el 2026-12-18; solo documentos, sin ejecutar). Las decisiones D1 a D4 están resueltas; D5 a D7 están abiertas. No empieza hasta que el desarrollador apruebe el inicio y dé la consulta previa de `AGENTS.md`, sección 6 (mover archivos y editar `settings.py`).~~ **D1 a D7 resueltas** (D1 a D4 y D5 a D7 [dicho, 2026-12-18]); el desarrollador aprobó el inicio y dio la consulta previa (mover los siete archivos con `git mv` y editar solo `DIRS` y `STATICFILES_DIRS` de `settings.py`) y confirmó S1 a S5. Resultado en «Resultado de la ejecución» y en la [bitácora de ejecución](../../99_bitacora/epica-08-frontend/bitacora-08-02-ejecucion.md). **No pasa a `Terminada` sin el despliegue y la evidencia P1 a P6** ([evidencia-08-02](evidencia-08-frontend/evidencia-08-02.md)).
+- **Estado:** **Terminada (2026-12-18).** Desplegada como `v8.1-estaticos-plantillas` (etiqueta anotada con objeto `04e3259` sobre `f03b5c8`; partida y retroceso `v7.5-deuda-tecnica-menor`, **no usado**) y verificada en producción [consola, captura, dicho]: P1 a P6 conformes ([evidencia-08-02](evidencia-08-frontend/evidencia-08-02.md)), un solo `Starting uWSGI` (11:54:14), cero `TemplateDoesNotExist` y ningún `nivel=ERROR` nuevo. Resultado en «Resultado del día 0 en producción», al final, en [`despliegue.md`, 3.25 y sección 5](../../../docs/operacion/despliegue.md) y en la [bitácora de cierre](../../99_bitacora/epica-08-frontend/bitacora-08-02-cierre.md). ~~**En revisión** (ejecutada en local el 2026-12-18, pasos 0 a 22; sin commit, etiqueta ni despliegue).~~ ~~**Pendiente** (redactada el 2026-12-18; solo documentos, sin ejecutar). Las decisiones D1 a D4 están resueltas; D5 a D7 están abiertas. No empieza hasta que el desarrollador apruebe el inicio y dé la consulta previa de `AGENTS.md`, sección 6 (mover archivos y editar `settings.py`).~~ **D1 a D7 resueltas** (D1 a D4 y D5 a D7 [dicho, 2026-12-18]); el desarrollador aprobó el inicio y dio la consulta previa (mover los siete archivos con `git mv` y editar solo `DIRS` y `STATICFILES_DIRS` de `settings.py`) y confirmó S1 a S5. Resultado de la ejecución en local en «Resultado de la ejecución» y en la [bitácora de ejecución](../../99_bitacora/epica-08-frontend/bitacora-08-02-ejecucion.md). ~~**No pasa a `Terminada` sin el despliegue y la evidencia P1 a P6**~~ (cumplido el 2026-12-18).
 - **Épica:** 08 · Frontend ([definición](definicion-epica-08.md), alcance 2). Es la **segunda** iteración de la épica; la primera (08-01) ya está `Terminada`.
 - **Fase del plan:** nueva en la reorganización del 2026-10-27 (RDA-014): no viene de una subfase del plan original.
 - **Hallazgos que cierra:** ninguno. **Completa** la decisión D1 de la 04-05: AUD-02-016 (`TEMPLATES['DIRS']`) quedó «resuelto» dejando `DIRS` vacío «hasta la 08-02»; aquí `DIRS` pasa a apuntar a una carpeta que existe de verdad.
 - **Clase de migración:** ninguna. No se crea, edita ni aplica una migración.
-- **Requiere respaldo previo al despliegue:** **no** (ver «Respaldo previo»). No cambia el esquema ni los datos.
+- **Requiere respaldo previo al despliegue:** **no** (ver «Respaldo previo»). No cambia el esquema ni los datos. **(2026-12-18) No se hizo** [dicho].
 - **Depende de:** 08-01 (`Terminada`) y 04-05 (D1, `DIRS` vacío hasta esta iteración).
 - **La esperan:** las iteraciones 08-03, 08-05, 08-06 y 08-07 de la definición, que escriben en `templates/partials/`, `static/css/`, `static/icons/`, `static/fonts/` y `static/js/` [verificado en documentos: `definicion-epica-08.md`, alcances 3, 5, 6 y 7].
-- **Etiqueta propuesta:** `v8.1-estaticos-plantillas` (D5, abierta). Partida y retroceso: `v7.5-deuda-tecnica-menor`.
+- **Etiqueta:** `v8.1-estaticos-plantillas` (D5, resuelta [dicho]; ~~propuesta~~ confirmada al etiquetar el 2026-12-18: etiqueta anotada con objeto `04e3259` sobre `f03b5c8` [verificado con `git rev-parse`, solo lectura]). Partida y retroceso: `v7.5-deuda-tecnica-menor`.
 - **Redactada:** 2026-12-18 ([bitácora de redacción](../../99_bitacora/epica-08-frontend/bitacora-08-02-redaccion.md)). **Base de las lecturas:** `main`, commit `a56e5a2`, árbol limpio.
 
 ## Objetivo
@@ -345,6 +345,8 @@ Los cuatro documentos protegidos **no los edito**. Los edita el desarrollador **
 
 **No corresponde.** `despliegue.md`, sección 2, punto 5, exige respaldo verificado «si el despliegue toca datos o esquema»: éste no cambia ninguna tabla ni dato (sin migraciones). El respaldo automático de los días 1 y 15 sigue su curso. *Precedente distinto:* la 14-05 (que también cambió un estático) hizo uno «de rutina» por decisión suya (`despliegue.md`, 3.18 B, paso 1); si prefieres repetirlo aquí, no estorba.
 
+**Resultado (2026-12-18): no se hizo respaldo previo** [dicho]. Es lo previsto: no hubo migraciones ni cambios de datos [derivado].
+
 ### Orden del despliegue (lo hace el desarrollador; texto base de 3.25 B)
 
 Desde la consola Bash de PythonAnywhere, en la raíz del proyecto y con el entorno virtual activo (variables `PROYECTO` y `VENV` de `despliegue.md`, sección 0).
@@ -364,6 +366,7 @@ Desde la consola Bash de PythonAnywhere, en la raíz del proyecto y con el entor
 - `retroceso.md`, **caso 1** (sin migraciones; con estáticos): `git checkout v7.5-deuda-tecnica-menor`, `python manage.py collectstatic --noinput` (**obligatorio si ya borraste la carpeta huérfana; inofensivo si no**), `python manage.py check` y un Reload.
 - **Se retrocede** ante una aplicación que no levanta, un `TemplateDoesNotExist` en cualquier pantalla, la pantalla de acceso o la lista de pedidos sin estilos, un `/static/css/index.css` o `/static/js/index.js` que no responde 200 tras el Reload, o `makemigrations --check` distinto de `No changes detected`.
 - **No hay datos que deshacer.** Con el checkout de vuelta, Git borra `static/` y `templates/` del servidor; los archivos de `staticfiles/css|js|img` quedan sin uso y sin daño.
+- **Resultado (2026-12-18): el retroceso no se usó.** **Cambio por D6-B:** como la carpeta huérfana `staticfiles/pedidos/` se borró hacia las 12:16 [consola], retroceder a `v7.5-deuda-tecnica-menor` **exige `collectstatic --noinput` antes del Reload** (`despliegue.md`, 3.25, apartado C, y `retroceso.md`, caso 1).
 
 ### Evidencia de producción (la responde el desarrollador, en `evidencia-08-02.md`)
 
@@ -426,7 +429,7 @@ PATRON_STATIC = re.compile(r"""\{%\s*static\s+(['"])(?P<ruta>[^'"]+)\1\s*%\}""")
 - [x] Pantallas de D7 a 360 × 800 y 1280 × 800, en claro y oscuro: mismas peticiones y 200, ninguna a `/static/pedidos/`, misma altura, consola sin errores propios; servidor apagado (`000`) y navegador cerrado.
 - [x] `despliegue.md` 3.5 corregido y 3.25 escrita; textos para `AGENTS.md`, `DESIGN.md` y `README.md` entregados **sin editar** esos archivos; `.env`, `.claude/` y `.mcp.json` sin leer ni tocar.
 - [x] `evidencia-08-02.md` creada con P1 a P6; bitácora de ejecución y registro al día; estado `En revisión`; commit sugerido de una línea y 200 caracteres o menos.
-- [ ] **Del desarrollador, tras el despliegue (día 0):** P1 a P6 respondidas y conformes; un solo `Starting uWSGI`; cero `TemplateDoesNotExist`. Con eso pasa a `Terminada`.
+- [x] **Del desarrollador, tras el despliegue (día 0):** P1 a P6 respondidas y conformes; un solo `Starting uWSGI` (11:54:14); cero `TemplateDoesNotExist` (y 0 `Traceback`, `OperationalError`, `IntegrityError` y «gone away»); `nivel=ERROR` 7 y 7 [consola]. Con eso pasa a `Terminada` (2026-12-18).
 
 ## Riesgos
 
@@ -483,4 +486,33 @@ PATRON_STATIC = re.compile(r"""\{%\s*static\s+(['"])(?P<ruta>[^'"]+)\1\s*%\}""")
 
 ### Criterios de aceptación: estado al entregar
 
-Todos los de local, cumplidos; el último, del desarrollador tras el despliegue, **pendiente**. Marca de cada uno: ver los pasos de arriba.
+~~Todos los de local, cumplidos; el último, del desarrollador tras el despliegue, **pendiente**.~~ Todos los de local, cumplidos al entregar; el último, del desarrollador tras el despliegue, **cumplido el 2026-12-18** (ver «Resultado del día 0 en producción»). Marca de cada uno: ver los pasos de arriba.
+
+## Resultado del día 0 en producción (2026-12-18) [consola, dicho, captura; no lo vio el agente]
+
+Todo lo de producción es [consola], [dicho] o [captura], pegado o dicho por el desarrollador; el agente no vio el servidor. Las cifras de `git` marcadas [verificado] las comprobó el agente en local, solo lectura. Detalle en [`despliegue.md`, 3.25 (apartado D) y sección 5](../../../docs/operacion/despliegue.md), la [evidencia 08-02](evidencia-08-frontend/evidencia-08-02.md) y la [bitácora de cierre](../../99_bitacora/epica-08-frontend/bitacora-08-02-cierre.md).
+
+| Qué | Resultado |
+| :-- | :-------- |
+| **Tag (etiqueta)** | `v8.1-estaticos-plantillas`, **anotada, objeto `04e3259` sobre `f03b5c8`**, publicada [dicho; [verificado] con `git rev-parse`]. `f03b5c8` es el commit que agrega las respuestas P1 y P2 a la evidencia, después del commit de la ejecución (`19844e5`) y del que edita `AGENTS.md`, `DESIGN.md` y `README.md` (`6c53ab6`). Partida y retroceso `v7.5-deuda-tecnica-menor` (`472e5ee`), **no usado**. Sin migraciones ni `pip`; con `collectstatic` |
+| **Respaldo** | **Sin respaldo previo** [dicho]: no cambia el esquema ni los datos (`despliegue.md`, sección 2, punto 5) |
+| **Qué viajó** | 16 commits desde la `v7.5`; fuera de `_planificacion/` y `docs/`, **50 archivos (+1.878 −54)** [verificado con `git diff --shortstat`]: siete renombres, 28 plantillas, `errores.py`, `settings.py`, `AGENTS.md`, `DESIGN.md`, `README.md`, cinco pruebas actualizadas, la guardia nueva y los cuatro archivos de la 08-01. Diffs de `requirements.txt`, `pedidos/migrations` y `pedidos/models` **vacíos** [verificado] |
+| **Antes del Reload** | `collectstatic` → **`3 static files copied`, 130 unmodified**; los tres archivos nuevos en `staticfiles/`; la huérfana presente; `plantillas OK`; `makemigrations --check --dry-run` → `No changes detected`; `migrate --plan` sin operaciones (solo `mysql.W002`, AUD-02-020); `check --deploy` solo con `W005` y `W021` [consola] |
+| **Arranque** | Checkout hacia las 11:49; un solo `Starting uWSGI` a las **11:54:14** (hora de Chile); `aplicacion_lista` **0,49 s**; `ready_in` 1 s [consola]. Dentro del rango previo (0,28 a 0,69 s) y por debajo de la `v7.4` (0,68 s) y la `v7.5` (0,67 s); **una sola muestra** |
+| **Direcciones** | Las tres nuevas y `/static/admin/css/base.css`: **200**. `/static/pedidos/css/index.css`: **200** con la huérfana y **404** sin ella (página de error en una captura; código dicho) [dicho, captura] |
+| **Pantallas** | La 404 propia (`/ruta-que-no-existe/`) con estilos y navegación [captura]; acceso, listado de pedidos, «Nuevo pedido» y admin con estilos [dicho] |
+| **Registros** | Desde el último `Starting uWSGI`: **0** coincidencias de `TemplateDoesNotExist`, `Traceback`, `OperationalError`, `IntegrityError` y «gone away»; `nivel=ERROR` **7 antes y 7 después** en `server.log`; `error.log` sin líneas nuevas [consola] |
+| **D6-B** | Hecha hacia las 12:16: `rm -r "$PROYECTO/staticfiles/pedidos"`, sin error [consola] |
+| **Retroceso** | **No se usó.** Desde D6-B, retroceder a `v7.5` **exige** `collectstatic --noinput` antes del Reload |
+
+**Advertencias (ninguna bloquea):**
+
+1. **El arranque es una sola muestra:** 0,49 s no explica el borde alto de la `v7.4` y la `v7.5` ni lo descarta; la fila abierta del registro sigue abierta.
+2. **Las pantallas y las direcciones son del desarrollador, no del agente:** P4 y P5 son [dicho] (con una captura de la 404 propia y otra de la página de error de la dirección vieja); no se informó el detalle punto por punto (botones, selectores ni modo oscuro).
+3. **La 500 propia no se provoca en producción:** solo la cubren las pruebas (`assertTemplateUsed('500.html')`).
+4. **No se informaron** `git describe --tags` ni el diff de la etiqueta en el servidor, ni el contador de CPU de las consolas.
+
+## Avisos para la 08-03 (no se hacen aquí)
+
+- **Ya no existe `extends 'pedidos/base.html'`:** toda plantilla nueva extiende `'base.html'`. Las guardias G2 (`{% extends %}` literal resuelve) y G4 (`pedidos/static/` y `pedidos/templates/pedidos/errors/` sin archivos) lo vigilan en la suite; **ninguna cubre `{% include %}`**: la 08-03, que introduce los parciales en `templates/partials/`, debe ampliar G1 y G2 con una línea.
+- **`README.md`, sección 3, aún dice que `pedidos` contiene plantillas y estáticos** (ver la propuesta de texto en la [bitácora de cierre](../../99_bitacora/epica-08-frontend/bitacora-08-02-cierre.md), «Propuesta para el desarrollador»). Los de la sección 4 (árbol del repositorio) ya los editó el desarrollador en `6c53ab6`.
