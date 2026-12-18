@@ -38,7 +38,7 @@ Funciones principales:
 
 ## 3. Cómo está construido
 
-Es un **monolito** de Django con el patrón Modelo-Vista-Plantilla: una sola aplicación, `pedidos`, contiene los modelos, las vistas, los formularios, las plantillas y los archivos estáticos.
+Es un **monolito** de Django con el patrón Modelo-Vista-Plantilla: una sola aplicación, `pedidos`, contiene los modelos, las vistas, los formularios y las plantillas de cada pantalla; la plantilla base, las páginas de error, el acceso y los archivos estáticos propios viven en `templates/` y `static/`, en la raíz del proyecto.
 
 - Los **modelos** describen el negocio: clientes, pedidos con sus ítems, cotizaciones con sus ítems, productos, pagos y un historial diario del peso de la base de datos.
 - Las **vistas** reciben cada petición, consultan los modelos y entregan una plantilla renderizada en el servidor. Las estadísticas y los gráficos se calculan en Python y se dibujan como SVG, sin bibliotecas de gráficos en el navegador.
@@ -55,7 +55,7 @@ ManzagraficaPedidosApp/
 ├── pedidos/             La aplicación: modelos, vistas, formularios, rutas, migraciones,
 │   │                    utilidades de respaldo y métricas
 │   └── templates/       Plantillas HTML de cada pantalla y del PDF
-├── templates/           Plantillas globales: la base, las páginas de error y el acceso
+├── templates/           Plantillas globales (la base, las páginas de error y el acceso) y sus parciales (`partials/`)
 ├── static/              Hoja de estilos, JavaScript propio e ícono del sitio
 ├── backups/             Respaldos generados en el servidor (su contenido nunca se versiona)
 ├── docs/operacion/      Procedimientos de respaldo, réplica local, despliegue y retroceso

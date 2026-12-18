@@ -99,6 +99,9 @@ Reglas:
 | Selectores con búsqueda | Select2 para clientes, pedidos y productos. |
 | Editor de texto enriquecido | Summernote solo en los campos de detalle técnico. |
 | Modal de confirmación | Toda acción irreversible (eliminar, reabrir, restaurar la base) se confirma en un modal que explica la consecuencia antes de ejecutarla. La acción confirmada se envía como formulario POST. |
+| Paginación | Un pie de listado con «Página X de Y» y enlaces a la página anterior y siguiente, que conservan la búsqueda y el estado del listado (con la búsqueda codificada para la dirección). Hoy conviven cuatro presentaciones (íconos, texto, texto con conteo y texto corto); su unificación es de la Épica 15. |
+| Mensajes | Los errores de una acción se muestran en una caja roja con `role="alert"` arriba del contenido; los mensajes de éxito no se muestran (la excepción es el resultado de restaurar la base). |
+| Estado vacío | Cuando una lista no tiene filas, una fila con un ícono y una frase que dice qué hacer («Comienza agregando…»); en los listados con búsqueda, el texto apunta a cambiar la búsqueda. |
 | Página de error | Mensaje comprensible, sin detalles técnicos, con un identificador del error que el usuario puede informar y un enlace al panel de control. |
 
 ### 5.1 Botones
