@@ -1,14 +1,14 @@
 # Iteración 08-03 · Parciales de plantilla
 
-- **Estado:** **En revisión** (ejecutada en local el 2026-12-18, pasos 0 a 25; sin commit, etiqueta ni despliegue). ~~**Pendiente** (redactada el 2026-12-18; solo documentos, sin ejecutar). Las decisiones D1 a D7 están abiertas (`PENDIENTE_DESARROLLADOR`; ninguna está tomada). No empieza hasta que el desarrollador apruebe el inicio y dé la consulta previa de `AGENTS.md`, sección 6.~~ **D1 a D7 resueltas [dicho, 2026-12-18]:** D1 B, D2 B, D3 A, D4 `v8.2-parciales-plantilla` desplegada sola, D5 A (diez pantallas), D6 B (`|urlencode`, sin `orden`) y D7 A (`restaurar_bd.html` no se toca); el desarrollador aprobó el inicio, dio la consulta previa (editar `templates/base.html` y `templates/registration/login.html` y crear `templates/partials/`) y confirmó S1 a S8. Resultado en «Resultado de la ejecución» y en la [bitácora de ejecución](../../99_bitacora/epica-08-frontend/bitacora-08-03-ejecucion.md). **No pasa a `Terminada` sin el despliegue y la evidencia P1 a P6** ([evidencia-08-03](evidencia-08-frontend/evidencia-08-03.md)).
+- **Estado:** **Terminada** (2026-12-19), tras el día 0 de `v8.2-parciales-plantilla`: P1 a P5 conformes, P6 (opcional) sin hacer, un solo `Starting uWSGI` (08:41:09), cero `TemplateDoesNotExist` y el cierre de sesión sin 403 ([resultado del día 0](#resultado-del-día-0-en-producción-2026-12-19), [bitácora de cierre](../../99_bitacora/epica-08-frontend/bitacora-08-03-cierre.md)). ~~**En revisión** (ejecutada en local el 2026-12-18, pasos 0 a 25; sin commit, etiqueta ni despliegue).~~ ~~**Pendiente** (redactada el 2026-12-18; solo documentos, sin ejecutar). Las decisiones D1 a D7 están abiertas (`PENDIENTE_DESARROLLADOR`; ninguna está tomada). No empieza hasta que el desarrollador apruebe el inicio y dé la consulta previa de `AGENTS.md`, sección 6.~~ **D1 a D7 resueltas [dicho, 2026-12-18]:** D1 B, D2 B, D3 A, D4 `v8.2-parciales-plantilla` desplegada sola, D5 A (diez pantallas), D6 B (`|urlencode`, sin `orden`) y D7 A (`restaurar_bd.html` no se toca); el desarrollador aprobó el inicio, dio la consulta previa (editar `templates/base.html` y `templates/registration/login.html` y crear `templates/partials/`) y confirmó S1 a S8. Resultado en «Resultado de la ejecución» y en la [bitácora de ejecución](../../99_bitacora/epica-08-frontend/bitacora-08-03-ejecucion.md). ~~**No pasa a `Terminada` sin el despliegue y la evidencia P1 a P6**~~ (cumplido el 2026-12-19; [evidencia-08-03](evidencia-08-frontend/evidencia-08-03.md)).
 - **Épica:** 08 · Frontend ([definición](definicion-epica-08.md), alcance 3). Es la **tercera** iteración de la épica; la 08-01 y la 08-02 ya están `Terminadas`.
 - **Fase del plan:** nueva en la reorganización del 2026-10-27 (RDA-014): no viene de una subfase del plan original.
 - **Hallazgos que cierra:** ninguno. **Avanza, sin cerrar:** AUD-05-004 (la tarjeta de «Base de datos restaurada» que puede pintarse por error; depende de D7). **Absorbe** una propuesta del registro (sección 4, 2026-12-17): unificar el marcado de la paginación y codificar la búsqueda con `|urlencode` (depende de D6).
 - **Clase de migración:** ninguna. No se crea, edita ni aplica una migración.
-- **Requiere respaldo previo al despliegue:** **no** (ver «Respaldo previo»). No cambia el esquema ni los datos.
+- **Requiere respaldo previo al despliegue:** **no** (ver «Respaldo previo»). No cambia el esquema ni los datos. **Resultado (2026-12-19): no se hizo respaldo previo** [dicho], como correspondía.
 - **Depende de:** 08-02 (`Terminada`, desplegada como `v8.1-estaticos-plantillas`: es la que crea `templates/` y deja `DIRS` apuntando a ella).
 - **La esperan:** 08-04 (mueve las 28 plantillas de `pedidos/` a carpetas por dominio; los parciales no cambian de nombre ni de lugar), 08-05 (saca la configuración de Tailwind del `<head>`), 08-06 (íconos: tocará `_nav.html` y `_head.html`), 08-07 (scripts), 08-08 (`nonce` en los scripts en línea que queden), la Épica 15 (15-02 hace el menú móvil sobre `_nav.html`) y las Épicas 09 a 12 (sus pantallas nuevas usan los parciales) [verificado en documentos: `definicion-epica-08.md`, alcances 3 a 8 y «Fuera de alcance»; AUD-06-001].
-- **Etiqueta:** `v8.2-parciales-plantilla` (D4, resuelta [dicho]; se confirma al etiquetar). Partida y retroceso: `v8.1-estaticos-plantillas`.
+- **Etiqueta:** `v8.2-parciales-plantilla` (D4, resuelta [dicho]) ~~(se confirma al etiquetar)~~ **(confirmada: etiqueta anotada con objeto `cbd968c` sobre `cc6d246` [verificado con `git rev-parse` y `git cat-file -t`, solo lectura])**. Partida y retroceso: `v8.1-estaticos-plantillas`; el retroceso **no se usó**.
 - **Redactada:** 2026-12-18 ([bitácora de redacción](../../99_bitacora/epica-08-frontend/bitacora-08-03-redaccion.md)). **Base de las lecturas:** `main`, commit `5afb100`, árbol limpio.
 
 ## Objetivo
@@ -399,7 +399,7 @@ Los edita el desarrollador **en el mismo commit que la ejecución** (no antes: d
 
 ### Respaldo previo
 
-**No corresponde.** `despliegue.md`, sección 2, punto 5, exige respaldo verificado «si el despliegue toca datos o esquema»: éste no cambia ninguna tabla ni dato (sin migraciones). El respaldo automático de los días 1 y 15 sigue su curso.
+**No corresponde.** `despliegue.md`, sección 2, punto 5, exige respaldo verificado «si el despliegue toca datos o esquema»: éste no cambia ninguna tabla ni dato (sin migraciones). El respaldo automático de los días 1 y 15 sigue su curso. **Resultado (2026-12-19): sin respaldo previo** [dicho], como correspondía.
 
 ### Orden del despliegue (lo hace el desarrollador; texto base de 3.26 B)
 
@@ -424,6 +424,7 @@ Desde la consola Bash de PythonAnywhere, en la raíz del proyecto y con el entor
 - `retroceso.md`, **caso 1** (sin migraciones): `git checkout v8.1-estaticos-plantillas`, `python manage.py check` y un Reload. **No hace falta `collectstatic`**: esta iteración no cambia `static/`, así que `staticfiles/` es la misma que la de la `v8.1` [derivado]. (**Ojo:** un retroceso aún más atrás, a `v7.5-deuda-tecnica-menor`, **sí** lo exige, porque `staticfiles/pedidos/` se borró el 2026-12-18.)
 - **Se retrocede** ante una aplicación que no levanta, un `TemplateDoesNotExist` en cualquier pantalla, el acceso o el listado de pedidos sin estilos, el menú ausente o con el acordeón equivocado, un **`403` al cerrar sesión o al enviar un formulario** (señal de un `csrf_token` perdido por un `only`), o `makemigrations --check` distinto de `No changes detected`.
 - **No hay datos que deshacer.** Con el checkout de vuelta, Git borra `templates/partials/` del servidor.
+- **Resultado (2026-12-19): el retroceso no se usó** [inferido: no se informó ninguno y la iteración se cierra `Terminada`]. Ninguna de las señales de retroceso apareció.
 
 ### Evidencia de producción (la responde el desarrollador, en `evidencia-08-03.md`)
 
@@ -510,7 +511,7 @@ PATRON_INCLUDE_VARIABLE = re.compile(r"""\{%\s*include\s+(?!['"])""")
 - [x] Consultas por pantalla sin cambio; tiempo de dibujo anotado (ruido).
 - [x] `despliegue.md` 3.26 escrita; los cinco textos para `AGENTS.md`, `DESIGN.md` y `README.md` entregados **sin editar** esos archivos; `.env`, `.claude/` y `.mcp.json` sin leer ni tocar.
 - [x] `evidencia-08-03.md` creada con P1 a P6; bitácora de ejecución y registro al día; estado `En revisión`; commit sugerido de una línea y 200 caracteres o menos.
-- [ ] **Del desarrollador, tras el despliegue (día 0):** P1 a P6 respondidas y conformes; un solo `Starting uWSGI`; cero `TemplateDoesNotExist`; el cierre de sesión funciona. Con eso pasa a `Terminada`.
+- [x] **Del desarrollador, tras el despliegue (día 0):** P1 a P5 respondidas y conformes (P6 era opcional y no se hizo); un solo `Starting uWSGI` (08:41:09); cero `TemplateDoesNotExist` (0 y 0); el cierre de sesión funciona (sin 403) [consola, dicho]. Con eso pasa a `Terminada` (2026-12-19).
 
 ## Riesgos
 
@@ -569,4 +570,24 @@ PATRON_INCLUDE_VARIABLE = re.compile(r"""\{%\s*include\s+(?!['"])""")
 
 ### Criterios de aceptación: estado al entregar
 
-Todos los de local, cumplidos; el último, del desarrollador tras el despliegue, **pendiente**.
+Todos los de local, cumplidos; el último, del desarrollador tras el despliegue, ~~**pendiente**~~ **cumplido el 2026-12-19** (ver más abajo).
+
+## Resultado del día 0 en producción (2026-12-19)
+
+**`Terminada` (2026-12-19).** Desplegada como `v8.2-parciales-plantilla` (etiqueta anotada con objeto `cbd968c` sobre `cc6d246`; partida y retroceso `v8.1-estaticos-plantillas`, **no usado**; sin migraciones, `pip`, `collectstatic` ni respaldo previo). Marcas: [consola] salida pegada por el desarrollador; [dicho] lo afirmó él; [verificado] lo comprobé en local, con `git` de solo lectura. **El agente no vio producción.** Detalle en [`despliegue.md`, 3.26 D y sección 5](../../../docs/operacion/despliegue.md), la [evidencia 08-03](evidencia-08-frontend/evidencia-08-03.md) y la [bitácora de cierre](../../99_bitacora/epica-08-frontend/bitacora-08-03-cierre.md).
+
+- **Antes del Reload (P1) [consola]:** `git describe --tags` → `v8.2-parciales-plantilla`; `git status --short` vacío; el diff de `static` y `pedidos/static` contra la `v8.1` sin salida (sin `collectstatic`); `plantillas OK` (11 plantillas); `makemigrations --check --dry-run` → `No changes detected`; `migrate --plan` sin operaciones; `check --deploy` solo con `W005` y `W021`.
+- **Arranque (P2) [consola]:** un solo `Starting uWSGI` el 2026-12-19 a las 08:41:09 (Chile); `aplicacion_lista` **0,62 s** y `ready_in` 2 s (rango 0,28 a 0,69 s; `v8.1`: 0,49 s y 1 s). **Una sola muestra**, no atribuida al cambio.
+- **Pantallas (P3 y P4) [dicho]:** los seis puntos de P3 conformes, **sin 403 al cerrar sesión** y sin errores 500; P4: la búsqueda «xxxxxx» en pedidos mostró el ícono y el texto de «no hay nada». P6 **no se hizo**.
+- **Registros (P5) [consola]:** `TemplateDoesNotExist` 0 y 0; 0 coincidencias desde el Reload; `nivel=ERROR` 7 y 7; `error.log` sin entradas nuevas.
+- **Suite sobre el código de la etiqueta [consola, en el PC]:** 1.224 `OK`, 2 omitidas, 2.127 s.
+- **Los cinco textos de `AGENTS.md`, `DESIGN.md` y `README.md`** (y la línea 41 del `README.md`, de la 08-02) **ya estaban aplicados** en `cc6d246` [verificado con `git log`]: resueltos.
+
+**Tres advertencias, sin bloquear:** (1) **desfase** de unas 13 horas entre el checkout (2026-12-18, tarde) y el Reload (2026-12-19, 08:41:09); (2) el arranque es una sola muestra y las pantallas de P3 y P4 son lo que **dijo** el desarrollador, sin capturas; (3) **la 500 propia, «Nuevo pedido», el detalle de un pedido y el celular (P6) quedan sin ver con datos reales.**
+
+### Avisos para la 08-04 (no se hacen aquí)
+
+- **`pedidos/tests/test_mutaciones_post.py:21`** fija la carpeta `pedidos/templates/pedidos/` (`PLANTILLAS`) y lee cada plantilla por su nombre con `_plantilla(nombre)` [verificado]: al mover las 28 plantillas a carpetas por dominio, esa ruta y esos nombres dejan de encontrarlas (hay que cambiarlos en el mismo commit).
+- **Los `assertTemplateUsed('pedidos/…')`** de las pruebas siguen nombrando las plantillas que se moverán: cambian con ellas. Los parciales no cambian de nombre ni de lugar.
+- **G10** (que lista `pedidos/templates/pedidos/*.html` para exigir que ningún listado use `next_page_number`) debe ampliarse a las carpetas por dominio; G2 y G5 detectan un nombre roto.
+- **Propuestas abiertas del registro, sección 4 (sin cambio):** la paginación de pedidos y cotizaciones oculta bajo 640 px, el `orden` que se pierde al paginar, el `aria-label="Pagination"` en inglés y «modal» en `DESIGN.md` frente a las páginas de confirmación.

@@ -74,7 +74,7 @@
 
 - **Para qué:** el parcial de «no hay nada» con datos reales.
 - **Cómo obtenerlo:** busca en el listado de pedidos un texto que no exista; debe verse el ícono y «No se encontraron pedidos. Intenta con otra búsqueda o crea uno nuevo.».
-- **Respuesta:** **No se verificó en producción.** Esta búsqueda sin resultados no se hizo en el día 0. En local lo cubren la prueba del parcial de estado vacío y la revisión con Playwright (40 pares, sin diferencias) [consola, de la bitácora]. Queda como no verificado con datos reales.
+- **Respuesta:** (2026-12-19) Lo dice el desarrollador [dicho]: buscó «xxxxxx» en el listado de pedidos y vio el ícono y el texto «No se encontraron pedidos. Intenta con otra búsqueda o crea uno nuevo.»: **conforme**, con datos reales. No hay captura. ~~**No se verificó en producción.** Esta búsqueda sin resultados no se hizo en el día 0. En local lo cubren la prueba del parcial de estado vacío y la revisión con Playwright (40 pares, sin diferencias) [consola, de la bitácora]. Queda como no verificado con datos reales.~~ *(Texto anterior, escrito al entregar la ejecución, cuando la búsqueda aún no se había hecho.)*
 
 ### 5. P5 · Registros
 
@@ -94,6 +94,16 @@
 
 ## Lo que no se pudo verificar
 
-- **Todo lo de PythonAnywhere:** que los parciales se carguen, que el cierre de sesión funcione con el parcial del menú, que las pantallas se vean bien con datos reales y el costo de dibujar la primera página en frío.
-- **La 404 y la 500 propias en el servidor de pruebas del 8001:** con `DEBUG` activo Django muestra su página técnica (comprobado en la 08-02). Las cubre la suite (el menú y los mensajes se dibujan en la 404 y la 500 porque extienden la base) y, la 404, P3.
-- **Que el desarrollador abra «Nuevo pedido» y el detalle de un pedido con datos reales:** no se pide, pero son las pantallas con más piezas; si las ves, anótalo.
+- ~~**Todo lo de PythonAnywhere:** que los parciales se carguen, que el cierre de sesión funcione con el parcial del menú, que las pantallas se vean bien con datos reales y el costo de dibujar la primera página en frío.~~ **(Resuelto el 2026-12-19, salvo el último punto.)** Los parciales se cargaron (P1: `plantillas OK`) [consola]; el cierre de sesión no dio 403 (P3, punto 6) [dicho]; las pantallas del listado, la página 2, la de eliminar, la 404 y el listado vacío se vieron bien con datos reales (P3 y P4) [dicho]. **Sigue sin conocerse** el costo de dibujar la primera página en frío: solo hay `aplicacion_lista` (0,62 s, una muestra), que no mide el dibujo de una página.
+- ~~**La 404 y la 500 propias en el servidor de pruebas del 8001:** con `DEBUG` activo Django muestra su página técnica (comprobado en la 08-02). Las cubre la suite (el menú y los mensajes se dibujan en la 404 y la 500 porque extienden la base) y, la 404, P3.~~ **(La 404, resuelta en producción por P3, punto 5 [dicho].)** **La 500 propia sigue sin verse en pantalla**: no se provoca en producción y el 8001 corre con `DEBUG` activo; solo la cubre la suite, porque extiende la base.
+- **Que el desarrollador abra «Nuevo pedido» y el detalle de un pedido con datos reales:** **no se vieron** (no se anotó). Son las pantallas con más piezas (el menú, los mensajes y, en «Nuevo pedido», el cotizador, que no se tocó); quedan sin verificar con datos reales; en local las cubren las 40 revisiones con Playwright (diez pantallas, entre ellas «Nuevo pedido» y el detalle de un pedido) [consola, de la bitácora].
+- **P6 (el celular):** no se hizo (era opcional). El defecto de los controles de página bajo 640 px sigue **medido solo en el servidor de pruebas** (2 enlaces y 0 visibles a 360 px) y sin confirmar con datos reales; queda como propuesta del registro.
+- **Cuál listado se usó en P3, punto 3, y si se miraron los dos modos en el punto 1:** no se anotó. No hay capturas.
+
+## Conclusión
+
+**P1 a P5 respondidas y conformes; P6, opcional, sin hacer.** Los siete parciales llegaron al servidor, el único Reload (2026-12-19, 08:41:09, Chile) dio `aplicacion_lista` 0,62 s, dentro del rango conocido pero en su parte alta (una sola muestra, no atribuida al cambio), el cierre de sesión funcionó sin 403 y los registros no muestran errores nuevos (`TemplateDoesNotExist` 0 y 0, `nivel=ERROR` 7 y 7). El criterio del día 0 de la iteración queda cumplido y la 08-03 pasa a `Terminada`.
+
+**Tres advertencias, sin bloquear:** (1) **desfase** de unas 13 horas entre el checkout (2026-12-18, tarde) y el Reload (2026-12-19, mañana): la aplicación siguió con el código viejo en memoria y los registros no muestran errores en ese tramo; (2) el arranque es **una sola muestra** y las pantallas de P3 y P4 son lo que **dijo el desarrollador**, sin capturas ni detalle punto por punto; (3) **la 500 propia, «Nuevo pedido», el detalle de un pedido y el celular quedan sin ver con datos reales.**
+
+**La suite sobre el código de la etiqueta** (1.224 `OK`, 2 omitidas, 2.127 s) la corrió el desarrollador en su PC [consola]; el agente no la repitió en este cierre.
