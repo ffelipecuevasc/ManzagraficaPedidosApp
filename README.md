@@ -54,7 +54,7 @@ ManzagraficaPedidosApp/
 ├── PedidosApp/          Configuración del proyecto Django: ajustes, rutas principales y punto de entrada WSGI
 ├── pedidos/             La aplicación: modelos, vistas, formularios, rutas, migraciones,
 │   │                    utilidades de respaldo y métricas
-│   └── templates/       Plantillas HTML de cada pantalla y del PDF
+│   └── templates/       Plantillas HTML de cada pantalla y del PDF, en una carpeta por dominio
 ├── templates/           Plantillas globales (la base, las páginas de error y el acceso) y sus parciales (`partials/`)
 ├── static/              Hoja de estilos, JavaScript propio e ícono del sitio
 ├── backups/             Respaldos generados en el servidor (su contenido nunca se versiona)
