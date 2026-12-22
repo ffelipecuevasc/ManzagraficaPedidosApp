@@ -6,7 +6,7 @@ cotización (`exportar_cotizacion_pdf`, `pedidos/views/cotizaciones.py` desde la
     1. Vista completa: `GET /cotizaciones/<id>/pdf/` con el cliente de pruebas de Django.
     2. Por partes, repitiendo los pasos de la vista en el mismo orden:
        a. consultas a la base (número y tiempo, con `CaptureQueriesContext`);
-       b. render de la plantilla `pedidos/cotizacion_pdf.html` (sin el tiempo de sus consultas);
+       b. render de la plantilla `pedidos/pdf/cotizacion_pdf.html` (sin el tiempo de sus consultas);
        c. generación del PDF (`weasyprint.HTML(...).write_pdf()`).
     3. Importación de WeasyPrint: se mide una sola vez, la primera en este proceso.
 
@@ -112,7 +112,7 @@ def medir_cotizacion(cliente, pk):
         with CaptureQueriesContext(connection) as cap:
             inicio = time.perf_counter()
             cotizacion = get_object_or_404(Cotizacion, pk=pk)
-            html_string = render_to_string('pedidos/cotizacion_pdf.html', {'cotizacion': cotizacion})
+            html_string = render_to_string('pedidos/pdf/cotizacion_pdf.html', {'cotizacion': cotizacion})
             t_render_con_consultas = time.perf_counter() - inicio
         t_consultas = tiempo_consultas(cap.captured_queries)
         n_consultas_partes = len(cap.captured_queries)

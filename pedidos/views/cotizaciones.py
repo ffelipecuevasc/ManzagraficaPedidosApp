@@ -59,7 +59,7 @@ def lista_cotizaciones(request):
         'estado_filter': estado_filter,
         'is_paginated': page_obj.has_other_pages(),
     }
-    return render(request, 'pedidos/cotizacion_list.html', context)
+    return render(request, 'pedidos/cotizaciones/cotizacion_list.html', context)
 
 
 @login_required
@@ -99,7 +99,7 @@ def crear_cotizacion(request):
     else:
         form = CotizacionForm(initial={'fecha_emision': timezone.localdate()})
 
-    return render(request, 'pedidos/cotizacion_form.html', {
+    return render(request, 'pedidos/cotizaciones/cotizacion_form.html', {
         'form': form,
         'cliente_form': cliente_form,
         'productos_disponibles': productos_disponibles,
@@ -153,7 +153,7 @@ def editar_cotizacion(request, pk):
     # (03-04, decisión 4-A). Sin ítems en el envío, quedan los de la base.
     items_json = request.POST.get('items_json') or json.dumps(items_list)
 
-    return render(request, 'pedidos/cotizacion_form.html', {
+    return render(request, 'pedidos/cotizaciones/cotizacion_form.html', {
         'form': form,
         'productos_disponibles': productos_disponibles,
         'fecha_hoy': timezone.localdate().isoformat(),
@@ -164,7 +164,7 @@ def editar_cotizacion(request, pk):
 @login_required
 def detalle_cotizacion(request, pk):
     cotizacion = get_object_or_404(Cotizacion, pk=pk)
-    return render(request, 'pedidos/cotizacion_detail.html', {'cotizacion': cotizacion})
+    return render(request, 'pedidos/cotizaciones/cotizacion_detail.html', {'cotizacion': cotizacion})
 
 
 @login_required
@@ -173,7 +173,7 @@ def eliminar_cotizacion(request, pk):
     if request.method == 'POST':
         cotizacion.delete()
         return redirect('lista_cotizaciones')
-    return render(request, 'pedidos/cotizacion_confirm_delete.html', {'cotizacion': cotizacion})
+    return render(request, 'pedidos/cotizaciones/cotizacion_confirm_delete.html', {'cotizacion': cotizacion})
 
 
 @login_required
@@ -207,7 +207,7 @@ def convertir_a_pedido(request, pk):
         'form': form,
         'fecha_sugerida': timezone.localdate() + timedelta(days=7)
     }
-    return render(request, 'pedidos/cotizacion_convertir.html', context)
+    return render(request, 'pedidos/cotizaciones/cotizacion_convertir.html', context)
 
 
 @login_required
@@ -216,7 +216,7 @@ def exportar_cotizacion_pdf(request, pk):
     cotizacion = get_object_or_404(Cotizacion, pk=pk)
 
     # 2. Renderizar el HTML con los datos
-    html_string = render_to_string('pedidos/cotizacion_pdf.html', {
+    html_string = render_to_string('pedidos/pdf/cotizacion_pdf.html', {
         'cotizacion': cotizacion
     })
 

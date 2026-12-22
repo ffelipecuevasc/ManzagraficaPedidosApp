@@ -96,7 +96,7 @@ def estadisticas_pedidos(request):
         'mitad_y_label': int(max_y / 2)
     }
 
-    return render(request, 'pedidos/estadisticas_pedidos.html', context)
+    return render(request, 'pedidos/estadisticas/estadisticas_pedidos.html', context)
 
 
 @login_required
@@ -171,4 +171,4 @@ def estadisticas_pagos(request):
         'hoy': hoy,
     }
 
-    return render(request, 'pedidos/estadisticas_pagos.html', context)
+    return render(request, 'pedidos/estadisticas/estadisticas_pagos.html', context)

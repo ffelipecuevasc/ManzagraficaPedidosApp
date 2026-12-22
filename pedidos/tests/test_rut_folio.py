@@ -271,7 +271,7 @@ class FolioCaminosTests(TestCase):
     def test_plantilla_del_pdf_con_folio_y_rut(self):
         from django.template.loader import render_to_string
         cotizacion = crear_cotizacion(cliente=self.cliente)
-        html = render_to_string('pedidos/cotizacion_pdf.html', {'cotizacion': cotizacion})
+        html = render_to_string('pedidos/pdf/cotizacion_pdf.html', {'cotizacion': cotizacion})
         self.assertIn('1234', html)
         self.assertNotIn('1\xa0234', html)
         self.assertIn(RUT_A, html)

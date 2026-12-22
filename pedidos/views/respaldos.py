@@ -62,7 +62,7 @@ def respaldar_bd(request):
 
     # 2. Listar la carpeta 'backups': por la fecha del nombre, con origen y lugar en la rotación.
     backup_dir = os.path.join(settings.BASE_DIR, 'backups')
-    return render(request, 'pedidos/respaldar_bd.html', {
+    return render(request, 'pedidos/base_de_datos/respaldar_bd.html', {
         'metricas': metricas,
         'backups': filas_de_respaldos(backup_dir, timezone.localdate()),
         'respaldos_recientes': RESPALDOS_RECIENTES,
@@ -233,7 +233,7 @@ def restaurar_bd(request):
         return redirect('restaurar_bd')
 
     # Si es GET, solo mostramos el formulario
-    return render(request, 'pedidos/restaurar_bd.html')
+    return render(request, 'pedidos/base_de_datos/restaurar_bd.html')
 
 
 @login_required
@@ -245,4 +245,4 @@ def estadisticas_bd(request):
     mantención diaria, que dispara el panel (06-02, RDA-026). Toda `HistorialBD` sale de una sola
     consulta; el disco, de una sola medición (`pedidos/base_datos.py`).
     """
-    return render(request, 'pedidos/estadisticas_bd.html', base_datos.contexto_estadisticas())
+    return render(request, 'pedidos/base_de_datos/estadisticas_bd.html', base_datos.contexto_estadisticas())

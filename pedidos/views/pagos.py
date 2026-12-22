@@ -30,7 +30,7 @@ def lista_pagos(request):
     page_obj = paginator.get_page(page_number)
 
     # 3. Renderizado
-    return render(request, 'pedidos/pago_list.html', {'pagos': page_obj})
+    return render(request, 'pedidos/pagos/pago_list.html', {'pagos': page_obj})
 
 
 @login_required
@@ -72,7 +72,7 @@ def ingresar_pago(request, pedido_id=None):
     else:
         form = PagoForm(initial=initial_data)
 
-    return render(request, 'pedidos/pago_form.html', {
+    return render(request, 'pedidos/pagos/pago_form.html', {
         'form': form,
         'pedido_obj': pedido_obj,
         'token_envio': token if estado_envio == envio_unico.NUEVO else envio_unico.emitir(request, 'pago'),
@@ -103,7 +103,7 @@ def editar_pago(request, pk):
     else:
         form = PagoForm(instance=pago)
 
-    return render(request, 'pedidos/pago_form.html', {
+    return render(request, 'pedidos/pagos/pago_form.html', {
         'form': form,
         'pedido_obj': pedido_asociado,
         'titulo': f'Editar Pago #{pago.id}'  # Para cambiar el título en el HTML
@@ -127,7 +127,7 @@ def eliminar_pago(request, pk):
         messages.warning(request, f'Se eliminó el pago de ${monto_eliminado}. El saldo del pedido ha sido actualizado.')
         return redirect('detalle_pedido', pedido.id)
 
-    return render(request, 'pedidos/pago_confirm_delete.html', {'pago': pago})
+    return render(request, 'pedidos/pagos/pago_confirm_delete.html', {'pago': pago})
 
 
 @login_required
@@ -139,4 +139,4 @@ def detalle_pago(request, pk):
     # 05-02: se deja en `pago.pedido` el pedido anotado, para que la plantilla lea `saldo_db`
     # sin una consulta por cada lectura del saldo.
     pago.pedido = con_saldos(Pedido.objects.all()).get(pk=pago.pedido_id)
-    return render(request, 'pedidos/pago_detail.html', {'pago': pago})
+    return render(request, 'pedidos/pagos/pago_detail.html', {'pago': pago})

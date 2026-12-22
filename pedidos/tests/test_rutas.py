@@ -26,7 +26,7 @@ class DetalleDelPedidoTests(TestCase):
         respuesta = self.client.get(f'/pedidos/{pedido.pk}/')
 
         self.assertEqual(respuesta.status_code, 200)
-        self.assertTemplateUsed(respuesta, 'pedidos/pedido_detail.html')
+        self.assertTemplateUsed(respuesta, 'pedidos/pedidos/pedido_detail.html')
 
     def test_la_direccion_antigua_redirige_de_forma_permanente(self):
         pedido = factorias.crear_pedido()

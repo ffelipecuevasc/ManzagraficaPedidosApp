@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 from django.conf import settings
+from django.template import engines
 from django.test import TestCase
 from django.urls import reverse
 
@@ -18,11 +19,9 @@ from pedidos.models import Pago, Pedido
 from . import ayudas
 from .factorias import crear_pago, crear_pedido, crear_superusuario, crear_usuario
 
-PLANTILLAS = Path(settings.BASE_DIR) / 'pedidos' / 'templates' / 'pedidos'
-
-
 def _plantilla(nombre):
-    return (PLANTILLAS / nombre).read_text(encoding='utf-8')
+    """Texto de la plantilla, buscada por su nombre como lo hace Django: no depende de su carpeta."""
+    return Path(engines['django'].get_template(nombre).origin.name).read_text(encoding='utf-8')
 
 
 class CambiarEstadoPostTests(TestCase):
@@ -64,7 +63,7 @@ class EliminarPagoConfirmacionTests(TestCase):
         respuesta = self.client.get(f'/pagos/eliminar/{pago.pk}/')
 
         self.assertEqual(respuesta.status_code, 200)
-        self.assertTemplateUsed(respuesta, 'pedidos/pago_confirm_delete.html')
+        self.assertTemplateUsed(respuesta, 'pedidos/pagos/pago_confirm_delete.html')
         self.assertContains(respuesta, 'method="post"')
         self.assertContains(respuesta, 'name="csrfmiddlewaretoken"')
         self.assertContains(respuesta, 'data-bloquear-envio')
@@ -122,7 +121,7 @@ class PlantillasConFormularioPostTests(TestCase):
         self.assertNotIn(f'action="{ruta}"', html)
 
     def test_respaldo_es_formulario_post_sin_recarga(self):
-        texto = _plantilla('respaldar_bd.html')
+        texto = _plantilla('pedidos/base_de_datos/respaldar_bd.html')
 
         self.assertNotIn('location.reload', texto)
         self.assertNotIn("href=\"{% url 'generar_respaldo_bd' %}\"", texto)

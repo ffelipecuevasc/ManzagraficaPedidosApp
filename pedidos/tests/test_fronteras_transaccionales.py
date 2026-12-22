@@ -121,7 +121,7 @@ class EditarPedidoItemFallidoTests(CasosDeItemFallido, FronteraBase):
                 with self.assertLogs(level='ERROR'):
                     respuesta = self.ejecutar('post', self.ruta, self.datos(items_json))
 
-                self.assertFormularioDevuelto(respuesta, 'pedidos/pedido_form.html', items_json)
+                self.assertFormularioDevuelto(respuesta, 'pedidos/pedidos/pedido_form.html', items_json)
                 self.pedido.refresh_from_db()
                 self.assertEqual((self.pedido.resumen_pedido, self.pedido.valor_venta), (resumen, 10_000))
                 self.assertEqual(self.items_actuales(), [(self.viejo.pk, Decimal('2.00'), 5_000)])
@@ -185,7 +185,7 @@ class CrearCotizacionItemFallidoTests(CasosDeItemFallido, FronteraBase):
                 with self.assertLogs(level='ERROR'):
                     respuesta = self.ejecutar('post', '/cotizaciones/nueva/', self.datos(items_json))
 
-                self.assertFormularioDevuelto(respuesta, 'pedidos/cotizacion_form.html', items_json)
+                self.assertFormularioDevuelto(respuesta, 'pedidos/cotizaciones/cotizacion_form.html', items_json)
                 # Sigue siendo el formulario de creación, aunque el guardado llegó a asignar un pk.
                 self.assertContains(respuesta, 'Crear Cotización')
                 self.assertEqual((Cotizacion.objects.count(), ItemCotizacion.objects.count(),
@@ -231,7 +231,7 @@ class EditarCotizacionItemFallidoTests(CasosDeItemFallido, FronteraBase):
                 with self.assertLogs(level='ERROR'):
                     respuesta = self.ejecutar('post', self.ruta, self.datos(items_json))
 
-                self.assertFormularioDevuelto(respuesta, 'pedidos/cotizacion_form.html', items_json)
+                self.assertFormularioDevuelto(respuesta, 'pedidos/cotizaciones/cotizacion_form.html', items_json)
                 self.cotizacion.refresh_from_db()
                 self.assertEqual((self.cotizacion.resumen, self.cotizacion.valor_total), (resumen, 10_000))
                 self.assertEqual(
@@ -454,7 +454,7 @@ class ConversionFormularioTests(ConversionBase):
                 respuesta = self.ejecutar('post', self.ruta, datos)
 
                 self.assertEqual(respuesta.status_code, 200)
-                self.assertTemplateUsed(respuesta, 'pedidos/cotizacion_convertir.html')
+                self.assertTemplateUsed(respuesta, 'pedidos/cotizaciones/cotizacion_convertir.html')
                 self.assertIn(campo, respuesta.context['form'].errors)
                 self.nada_creado()
 

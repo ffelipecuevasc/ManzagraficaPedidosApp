@@ -104,7 +104,7 @@ class FechaTests(ReabrirBase):
     def assertRechaza(self, fecha):
         respuesta = self.reabrir(fecha)
         self.assertEqual(respuesta.status_code, 200)
-        self.assertTemplateUsed(respuesta, 'pedidos/pedido_duplicar.html')
+        self.assertTemplateUsed(respuesta, 'pedidos/pedidos/pedido_duplicar.html')
         self.assertContains(respuesta, 'role="alert"')
         self.assertFalse(self.nuevos().exists())
         self.assertFalse(ItemPedido.objects.exclude(pedido=self.original).exists())
@@ -136,7 +136,7 @@ class PaginaTests(ReabrirBase):
             respuesta = self.client.get(ruta(self.original))
 
         self.assertEqual(respuesta.status_code, 200)
-        self.assertTemplateUsed(respuesta, 'pedidos/pedido_duplicar.html')
+        self.assertTemplateUsed(respuesta, 'pedidos/pedidos/pedido_duplicar.html')
         html = respuesta.content.decode()
         self.assertIn('<label for="id_fecha_entrega"', html)
         self.assertIn('data-bloquear-envio', html)

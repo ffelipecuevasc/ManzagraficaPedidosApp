@@ -129,7 +129,7 @@ class FormulariosConservanLoEscritoTests(TestCase):
                 'cliente': self.cliente.pk, 'resumen_pedido': '', 'valor_venta': 12_000,
                 'abono_inicial': 4_000, 'metodo_pago': 'TRANSFERENCIA', 'items_json': ITEMS_DEL_USUARIO}))
 
-        self.assertConservaItems(respuesta, 'pedidos/pedido_form.html')
+        self.assertConservaItems(respuesta, 'pedidos/pedidos/pedido_form.html')
         self.assertContains(respuesta, '<option value="TRANSFERENCIA" selected>Transferencia</option>', html=True)
         self.assertContains(respuesta, 'Crear Pedido')
         self.assertNotContains(respuesta, ayudas.TEXTO_IMAGEN)
@@ -212,7 +212,7 @@ class FormulariosConservanLoEscritoTests(TestCase):
             'cliente': pedido.cliente.pk, 'resumen_pedido': '', 'valor_venta': 12_000,
             'items_json': ITEMS_DEL_USUARIO})
 
-        self.assertConservaItems(respuesta, 'pedidos/pedido_form.html')
+        self.assertConservaItems(respuesta, 'pedidos/pedidos/pedido_form.html')
         self.assertEqual(pedido.items.count(), 1)
 
     def test_editar_pedido_invalido_sin_items_en_el_envio_muestra_los_de_la_base(self):
@@ -229,7 +229,7 @@ class FormulariosConservanLoEscritoTests(TestCase):
             'cliente': self.cliente.pk, 'resumen': '', 'detalles': 'd', 'valor_total': 12_000,
             'validez': 15, 'fecha_emision': '2026-10-15', 'items_json': ITEMS_DEL_USUARIO}))
 
-        self.assertConservaItems(respuesta, 'pedidos/cotizacion_form.html')
+        self.assertConservaItems(respuesta, 'pedidos/cotizaciones/cotizacion_form.html')
         self.assertContains(respuesta, 'Crear Cotización')
 
     def test_editar_cotizacion_invalida_devuelve_los_items_del_usuario(self):
@@ -239,7 +239,7 @@ class FormulariosConservanLoEscritoTests(TestCase):
             'cliente': cotizacion.cliente.pk, 'resumen': '', 'detalles': 'd', 'valor_total': 12_000,
             'validez': 15, 'fecha_emision': '2026-10-15', 'items_json': ITEMS_DEL_USUARIO})
 
-        self.assertConservaItems(respuesta, 'pedidos/cotizacion_form.html')
+        self.assertConservaItems(respuesta, 'pedidos/cotizaciones/cotizacion_form.html')
 
     def test_el_aviso_de_la_imagen_solo_sale_si_el_formulario_traia_una(self):
         datos = {'cliente': self.cliente.pk, 'resumen_pedido': '', 'valor_venta': 12_000}

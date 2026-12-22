@@ -142,7 +142,7 @@ class EnvioSinTokenValidoTests(EnvioBase):
     def test_pedido_sin_token_no_crea_nada_y_conserva_lo_escrito(self):
         respuesta = self.client.post('/pedidos/nuevo/', self.datos_pedido(resumen_pedido='Lo que escribí'))
 
-        self.assertRechazado(respuesta, 'pedidos/pedido_form.html', '')
+        self.assertRechazado(respuesta, 'pedidos/pedidos/pedido_form.html', '')
         self.assertEqual(Pedido.objects.exclude(pk=self.pedido.pk).count(), 0)
         self.assertContains(respuesta, 'Lo que escribí')
         self.assertEqual(respuesta.context['items_json'], self.items())
@@ -168,7 +168,7 @@ class EnvioSinTokenValidoTests(EnvioBase):
         for token in ('', 'inventado', 'x' * 32):
             with self.subTest(token=token):
                 respuesta = self.client.post('/pedidos/nuevo/', self.datos_pedido(token_envio=token))
-                self.assertRechazado(respuesta, 'pedidos/pedido_form.html', token)
+                self.assertRechazado(respuesta, 'pedidos/pedidos/pedido_form.html', token)
         self.assertEqual(Pedido.objects.exclude(pk=self.pedido.pk).count(), 0)
 
     def test_token_de_otro_formulario_se_rechaza(self):
@@ -176,7 +176,7 @@ class EnvioSinTokenValidoTests(EnvioBase):
 
         respuesta = self.client.post('/pedidos/nuevo/', self.datos_pedido(token_envio=token_de_cotizacion))
 
-        self.assertRechazado(respuesta, 'pedidos/pedido_form.html', token_de_cotizacion)
+        self.assertRechazado(respuesta, 'pedidos/pedidos/pedido_form.html', token_de_cotizacion)
         self.assertEqual(Pedido.objects.exclude(pk=self.pedido.pk).count(), 0)
 
     def test_token_de_otra_sesion_se_rechaza(self):
@@ -186,14 +186,14 @@ class EnvioSinTokenValidoTests(EnvioBase):
 
         respuesta = self.client.post('/pedidos/nuevo/', self.datos_pedido(token_envio=token_ajeno))
 
-        self.assertRechazado(respuesta, 'pedidos/pedido_form.html', token_ajeno)
+        self.assertRechazado(respuesta, 'pedidos/pedidos/pedido_form.html', token_ajeno)
 
     def test_cotizacion_y_pago_sin_token_tambien_se_rechazan(self):
         cotizacion = self.client.post('/cotizaciones/nueva/', self.datos_cotizacion())
         pago = self.client.post(f'/pagos/ingresar/{self.pedido.pk}/', self.datos_pago())
 
-        self.assertRechazado(cotizacion, 'pedidos/cotizacion_form.html', '')
-        self.assertRechazado(pago, 'pedidos/pago_form.html', '')
+        self.assertRechazado(cotizacion, 'pedidos/cotizaciones/cotizacion_form.html', '')
+        self.assertRechazado(pago, 'pedidos/pagos/pago_form.html', '')
         self.assertEqual((Cotizacion.objects.count(), Pago.objects.count()), (0, 0))
 
     def test_el_pago_rechazado_conserva_el_pedido_y_el_monto(self):
@@ -208,7 +208,7 @@ class EnvioSinTokenValidoTests(EnvioBase):
 
         respuesta = self.client.post('/pedidos/nuevo/', self.datos_pedido(token_envio=primero))
 
-        self.assertRechazado(respuesta, 'pedidos/pedido_form.html', primero)
+        self.assertRechazado(respuesta, 'pedidos/pedidos/pedido_form.html', primero)
 
 
 class TokenNoSeGastaSiNoSeGuardaTests(EnvioBase):

@@ -111,7 +111,7 @@ def crear_pedido(request):
         'token_envio': token if estado_envio == envio_unico.NUEVO else envio_unico.emitir(request, 'pedido'),
     }
 
-    return render(request, 'pedidos/pedido_form.html', context)
+    return render(request, 'pedidos/pedidos/pedido_form.html', context)
 
 
 @login_required
@@ -163,7 +163,7 @@ def editar_pedido(request, pk):
     # (03-04, decisión 4-A). Sin ítems en el envío, quedan los de la base.
     items_json = request.POST.get('items_json') or json.dumps(items_list)
 
-    return render(request, 'pedidos/pedido_form.html', {
+    return render(request, 'pedidos/pedidos/pedido_form.html', {
         'form': form,
         'productos_disponibles': productos_disponibles,
         'items_json': items_json,  # ¡Aquí enviamos los datos al HTML!
@@ -188,14 +188,14 @@ def eliminar_pedido(request, pk):
         pedido = resultado.pedido
     else:
         pedido = get_object_or_404(pedido_con_pagos(), pk=pk)
-    return render(request, 'pedidos/pedido_confirm_delete.html', {'pedido': pedido, 'error': error})
+    return render(request, 'pedidos/pedidos/pedido_confirm_delete.html', {'pedido': pedido, 'error': error})
 
 
 @login_required
 def detalle_pedido(request, pk):
     # 05-02: el pagado y el saldo vienen anotados en la misma consulta (antes, 3 consultas extra).
     pedido = get_object_or_404(con_saldos(Pedido.objects.all()), pk=pk)
-    return render(request, 'pedidos/pedido_detail.html', {'pedido': pedido})
+    return render(request, 'pedidos/pedidos/pedido_detail.html', {'pedido': pedido})
 
 
 @login_required
@@ -241,7 +241,7 @@ def lista_pedidos(request):
         'is_paginated': page_obj.has_other_pages(),
     }
 
-    return render(request, 'pedidos/pedido_list.html', context)
+    return render(request, 'pedidos/pedidos/pedido_list.html', context)
 
 
 @login_required
@@ -265,4 +265,4 @@ def duplicar_pedido(request, pk):
         nuevo_pedido = servicios_pedidos.duplicar_pedido(original, form.cleaned_data['fecha_entrega'], request.user)
         return redirect('detalle_pedido', pk=nuevo_pedido.pk)
 
-    return render(request, 'pedidos/pedido_duplicar.html', {'pedido': original, 'form': form})
+    return render(request, 'pedidos/pedidos/pedido_duplicar.html', {'pedido': original, 'form': form})

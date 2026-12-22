@@ -35,7 +35,7 @@ def lista_clientes(request):
         'top_cliente': top_cliente,
         'busqueda': busqueda,
     }
-    return render(request, 'pedidos/cliente_list.html', context)
+    return render(request, 'pedidos/clientes/cliente_list.html', context)
 
 
 @login_required
@@ -48,7 +48,7 @@ def crear_cliente(request):
     else:
         form = ClienteForm()
 
-    return render(request, 'pedidos/cliente_form.html', {'form': form})
+    return render(request, 'pedidos/clientes/cliente_form.html', {'form': form})
 
 
 @login_required
@@ -62,7 +62,7 @@ def editar_cliente(request, pk):
     else:
         form = ClienteForm(instance=cliente)
 
-    return render(request, 'pedidos/cliente_form.html', {'form': form})
+    return render(request, 'pedidos/clientes/cliente_form.html', {'form': form})
 
 
 @login_required
@@ -81,7 +81,7 @@ def eliminar_cliente(request, pk):
         else:
             registrar_evento('cliente_eliminado', request.user, 'cliente', pk, f'Cliente #{pk} eliminado')
             return redirect('lista_clientes')
-    return render(request, 'pedidos/cliente_confirm_delete.html', {'cliente': cliente, 'error': error})
+    return render(request, 'pedidos/clientes/cliente_confirm_delete.html', {'cliente': cliente, 'error': error})
 
 
 @login_required

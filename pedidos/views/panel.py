@@ -90,4 +90,4 @@ def dashboard(request):
         'max_pedidos': max_pedidos,
     }
 
-    return render(request, 'pedidos/dashboard.html', context)
+    return render(request, 'pedidos/panel/dashboard.html', context)

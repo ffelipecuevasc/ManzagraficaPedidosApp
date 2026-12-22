@@ -46,4 +46,4 @@ def trabajo_semanal(request):
         'hoy': hoy,
     }
 
-    return render(request, 'pedidos/trabajo_semanal.html', context)
+    return render(request, 'pedidos/trabajo_semanal/trabajo_semanal.html', context)

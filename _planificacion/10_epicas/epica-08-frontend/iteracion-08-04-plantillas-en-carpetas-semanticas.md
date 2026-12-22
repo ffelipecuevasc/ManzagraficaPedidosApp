@@ -1,6 +1,6 @@
 # Iteración 08-04 · Plantillas en carpetas semánticas
 
-- **Estado:** **Pendiente** (redactada el 2026-12-19; solo documentos, sin ejecutar). Las decisiones D1 a D6 están abiertas (`PENDIENTE_DESARROLLADOR`; ninguna está tomada). No empieza hasta que el desarrollador apruebe el inicio y dé la consulta previa de `AGENTS.md`, sección 6 («Eliminar o mover archivos»).
+- **Estado:** **En revisión** (ejecutada en local el 2026-12-22; sin commit, etiqueta ni despliegue; [bitácora de ejecución](../../99_bitacora/epica-08-frontend/bitacora-08-04-ejecucion.md)). El desarrollador aprobó el inicio, dio la consulta previa («Eliminar o mover archivos»), confirmó S1 a S8 y resolvió D1 a D6 el 2026-12-19 con las opciones recomendadas (D1 A, D2 A, D3 A, D4 A, D5 A y D6 A); el apartado «Decisiones» conserva el análisis como se redactó. ~~**Pendiente** (redactada el 2026-12-19; solo documentos, sin ejecutar).~~
 - **Épica:** 08 · Frontend ([definición](definicion-epica-08.md), alcance 4). Es la **cuarta** iteración de la épica; la 08-01, la 08-02 y la 08-03 ya están `Terminadas`.
 - **Fase del plan:** nueva en la reorganización del 2026-10-27 (RDA-014): no viene de una subfase del plan original.
 - **Hallazgos que cierra:** ninguno. **Cumple**, al terminar, el criterio de término de la épica «`pedidos/templates/pedidos/` organizado por dominio» (`definicion-epica-08.md:100`).

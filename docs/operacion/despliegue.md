@@ -1422,6 +1422,49 @@ El detalle está en la fila de la sección 5, en la [evidencia 08-03](../../_pla
 - **Retroceso:** no se usó.
 - **Sin observar o no informado:** la 500 propia (no se provoca en producción; solo la cubren las pruebas), «Nuevo pedido» y el detalle de un pedido con datos reales, el celular (P6: el defecto de los controles de página bajo 640 px sigue medido solo a 360 px en el servidor de pruebas), el costo de dibujar la primera página en frío y el contador de CPU de las consolas.
 
+### 3.27 Despliegue de la 08-04 (`v8.3-plantillas-carpetas`): plantillas en carpetas por dominio
+
+La 08-04 pasa las 29 plantillas de pantalla de `pedidos/templates/pedidos/` a diez carpetas de dominio (`pedidos/`, `clientes/`, `cotizaciones/`, `productos/`, `pagos/`, `base_de_datos/`, `estadisticas/`, `trabajo_semanal/`, `panel/` y `pdf/`), **sin cambiar ni una línea de su contenido**. Cambian los nombres con que las vistas las piden (por ejemplo, `pedidos/cliente_list.html` pasa a `pedidos/clientes/cliente_list.html`). **Ninguna pantalla cambia. Sin migraciones, sin `pip`, sin `collectstatic` y sin respaldo previo obligatorio** (no toca datos, esquema ni `static/`; el respaldo de los días 1 y 15 sigue su curso). Detalle en la [iteración 08-04](../../_planificacion/10_epicas/epica-08-frontend/iteracion-08-04-plantillas-en-carpetas-semanticas.md), la [bitácora de ejecución](../../_planificacion/99_bitacora/epica-08-frontend/bitacora-08-04-ejecucion.md) y la [evidencia 08-04](../../_planificacion/10_epicas/epica-08-frontend/evidencia-08-frontend/evidencia-08-04.md) (P1 a P5). **Etiqueta** `v8.3-plantillas-carpetas` (D4). Partida y retroceso: `v8.2-parciales-plantilla`.
+
+**El Reload es obligatorio y va justo después del checkout.** El proceso que sigue corriendo tiene en memoria el código viejo y pide las plantillas en su lugar anterior: entre el checkout y el Reload, falla toda pantalla que todavía no haya dibujado desde que arrancó (`TemplateDoesNotExist`).
+
+**Estado (2026-12-22): hecho en local, `En revisión`; sin commit, etiqueta ni despliegue.** El día 0 queda para después del despliegue (apartado D).
+
+#### A. Antes (en tu PC)
+
+1. `python manage.py test pedidos` en verde; `makemigrations --check --dry-run` → `No changes detected`; `check` sin problemas; `check --deploy` (con `DEBUG=False`, `SEGURIDAD_PRODUCCION=True` y una clave generada) solo con `W005` y `W021`. **El agente no corrió esta última variante** (un hook le impide armar la clave): córrela tú.
+2. `git log --oneline v8.2-parciales-plantilla..main`: lo que viaja con la etiqueta. Si una iteración de la Épica 14 entró a `main`, viaja junta y se decide antes (RDA-007).
+3. `git diff -M --stat v8.2-parciales-plantilla HEAD -- . ":(exclude)_planificacion" ":(exclude)docs"` debe mostrar **solo**: 29 renombrados sin cambios de contenido en `pedidos/templates/pedidos/`; los nueve módulos de `pedidos/views/`; `scripts/diagnostico/tiempo_pdf_cotizacion.py`; nueve archivos de `pedidos/tests/`; y `AGENTS.md` y `README.md` si el desarrollador los edita en el mismo commit. Los diffs de `static/`, `templates/`, `PedidosApp/`, `requirements.txt`, `pedidos/migrations`, `pedidos/models` y `pedidos/urls.py` salen **vacíos**.
+
+#### B. Orden del despliegue (día 0, sin escribir datos de prueba)
+
+Desde la consola de PythonAnywhere (Bash), parado en la raíz del proyecto y con el entorno virtual activo (variables `PROYECTO` y `VENV` de la sección 0). **Los pasos 2 a 5 se hacen seguidos, en pocos minutos. Anota la hora del checkout y la del Reload.**
+
+1. Etiqueta anotada y `git push` (sección 1); en el PC, el diff de A.
+2. **Checkout** (3.2): `git fetch origin --tags` y `git checkout v8.3-plantillas-carpetas` (nunca `git pull`); `git describe --tags` → `v8.3-plantillas-carpetas`; `git status --short` **vacío**.
+3. **Sin `collectstatic`.** `git diff --stat v8.2-parciales-plantilla v8.3-plantillas-carpetas -- static pedidos/static` no muestra nada. **Si muestra algo, no es esta iteración: detente y avisa.**
+4. **Antes del Reload, comprobar que cada plantilla se carga** desde su carpeta:
+
+   ```bash
+   python manage.py shell -c "from pathlib import Path; from django.template.loader import get_template as g; n=[p.relative_to(b).as_posix() for b in (Path('templates'), Path('pedidos/templates')) for p in sorted(b.rglob('*.html'))]; [g(x) for x in n]; print(len(n), 'plantillas OK')"
+   ```
+
+   imprime `40 plantillas OK` (11 globales y parciales más 29 de pantalla; medido así en local). Además, `find pedidos/templates -maxdepth 2 -name '*.html' | wc -l` → `0` (ninguna suelta). *(Comprueba que los archivos existen y compilan; no que cada vista pida el nombre correcto: eso lo cubre la guardia G13 en tu PC y el día 0 en pantalla.)* **Si algo falla, no recargues:** `git checkout v8.2-parciales-plantilla`.
+5. `python manage.py makemigrations --check --dry-run` → `No changes detected`; `migrate --plan` → `No planned migration operations.`; `check --deploy` → solo `W005` y `W021`. Luego, **de inmediato, un solo Reload** (3.6), con una sola línea `Starting uWSGI`; anota su hora y el `aplicacion_lista` de `arranque-en-frio.md` (referencia de la `v8.2`: 0,62 s y `ready_in` 2 s, una sola muestra).
+6. **Día 0** (P2 a P5 de la evidencia), **sin escribir datos de prueba**: una pantalla por carpeta y, además, las que casi nadie abre («Estadísticas BD», «Respaldar BD», «Restaurar BD», convertir una cotización y duplicar un pedido), **solo para mirarlas, sin enviar nada**. El panel (`/`) corre la mantención diaria del día: es lo normal. `server.log` desde el último `Starting uWSGI`: **cero** `TemplateDoesNotExist` y **ningún** `nivel=ERROR` nuevo.
+7. Cierra el día 0 antes de la fecha de «Run until» de la web app (**2027-01-15** [dicho por el desarrollador, 2026-12-15]) o renueva antes.
+
+#### C. Retroceso
+
+- `retroceso.md`, **caso 1** (sin migraciones): `git checkout v8.2-parciales-plantilla`, `python manage.py check` y un Reload. **No hace falta `collectstatic`**: esta iteración no cambia `static/`. Git devuelve las 29 plantillas a su lugar anterior.
+- **Se retrocede** ante una aplicación que no levanta, un `TemplateDoesNotExist` en **cualquier** pantalla (incluida una que se usa poco, como «Restaurar BD» o «Convertir») o `makemigrations --check` distinto de `No changes detected`.
+- **Si se hizo el checkout y no el Reload:** basta `git checkout v8.2-parciales-plantilla`; el proceso que sigue corriendo vuelve a encontrar sus plantillas.
+- **No hay datos que deshacer.**
+
+#### D. Resultado del día 0
+
+Pendiente: se completa después del despliegue.
+
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
 El paso a paso exacto, con las salidas que hay que anotar, está en `../../_planificacion/10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-05.md`, parte B. Resume lo propio de este despliegue (punto 8 de la lista):

@@ -40,7 +40,7 @@ def lista_productos(request):
         'total_productos': Producto.objects.count(),
         'is_paginated': page_obj.has_other_pages(),
     }
-    return render(request, 'pedidos/producto_list.html', context)
+    return render(request, 'pedidos/productos/producto_list.html', context)
 
 
 @login_required
@@ -53,7 +53,7 @@ def crear_producto(request):
     else:
         form = ProductoForm()
 
-    return render(request, 'pedidos/producto_form.html', {'form': form})
+    return render(request, 'pedidos/productos/producto_form.html', {'form': form})
 
 
 @login_required
@@ -67,7 +67,7 @@ def editar_producto(request, pk):
     else:
         form = ProductoForm(instance=producto)
 
-    return render(request, 'pedidos/producto_form.html', {'form': form})
+    return render(request, 'pedidos/productos/producto_form.html', {'form': form})
 
 
 @login_required
@@ -84,7 +84,7 @@ def eliminar_producto(request, pk):
             # Aquí capturamos el bloqueo de seguridad
             error_message = "No se puede eliminar este producto porque ya forma parte de Pedidos o Cotizaciones históricas. Para mantener la integridad de los datos, no está permitido borrarlo."
 
-    return render(request, 'pedidos/producto_confirm_delete.html', {
+    return render(request, 'pedidos/productos/producto_confirm_delete.html', {
         'producto': producto,
         'error': error_message  # Pasamos el error al HTML
     })
@@ -93,7 +93,7 @@ def eliminar_producto(request, pk):
 @login_required
 def detalle_producto(request, pk):
     producto = get_object_or_404(Producto, pk=pk)
-    return render(request, 'pedidos/producto_detail.html', {'producto': producto})
+    return render(request, 'pedidos/productos/producto_detail.html', {'producto': producto})
 
 
 @login_required

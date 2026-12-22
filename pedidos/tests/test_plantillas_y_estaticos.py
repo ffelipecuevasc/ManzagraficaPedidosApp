@@ -12,8 +12,10 @@ Por qué existen
 
 Las guardias leen las plantillas **como texto** con expresiones regulares: no necesitan datos ni base de
 datos. Cada una exige un mínimo de coincidencias para no pasar en vacío si la expresión se rompe.
-Los `{% include %}` los cubren G5 a G11 (08-03), al final de este archivo.
+Los `{% include %}` los cubren G5 a G11 (08-03) y las carpetas por dominio de las pantallas, con los nombres
+que piden las vistas, G12 a G14 (08-04), al final de este archivo.
 """
+import ast
 import re
 from pathlib import Path
 
@@ -26,6 +28,15 @@ BASE_DIR = Path(settings.BASE_DIR)
 PLANTILLAS_GLOBALES = BASE_DIR / 'templates'
 CARPETAS_DE_PLANTILLAS = (PLANTILLAS_GLOBALES, BASE_DIR / 'pedidos' / 'templates')
 
+# Las pantallas: una carpeta por dominio y ninguna plantilla suelta (08-04). Una pantalla de un dominio
+# nuevo obliga a declarar aquí su carpeta: la carpeta se decide, no se improvisa.
+PANTALLAS = BASE_DIR / 'pedidos' / 'templates' / 'pedidos'
+DOMINIOS = {
+    'base_de_datos', 'clientes', 'cotizaciones', 'estadisticas', 'pagos', 'panel', 'pdf', 'pedidos',
+    'productos', 'trabajo_semanal',
+}
+MINIMO_LISTADOS = 5    # pedidos, cotizaciones, clientes, productos y pagos
+
 # Las cuatro plantillas globales de D1 y D4 (la 403 queda con la 09-01).
 NOMBRES_GLOBALES = ('base.html', '404.html', '500.html', 'registration/login.html')
 
@@ -36,7 +47,7 @@ PATRON_STATIC_VARIABLE = re.compile(r"""\{%\s*static\s+(?!['"])""")
 PATRON_EXTENDS_VARIABLE = re.compile(r"""\{%\s*extends\s+(?!['"])""")
 
 MINIMO_STATIC = 4    # desde la 08-03: el ícono y index.css en _head.html, más index.js en base.html y login.html
-MINIMO_EXTENDS = 30  # 28 plantillas de pedidos/templates/pedidos/ más 404.html y 500.html
+MINIMO_EXTENDS = 30  # 28 pantallas de pedidos/templates/pedidos/<dominio>/ más 404.html y 500.html
 
 
 def _plantillas():
@@ -273,11 +284,15 @@ class GuardiaDeParcialesTests(SimpleTestCase):
                     self.assertNotIn(recurso, texto, f'{relativa} repite el recurso {recurso} de la cabeza')
 
     def test_g10_la_paginacion_vive_solo_en_su_parcial(self):
+        # `rglob` (08-04): las pantallas viven en carpetas por dominio. El mínimo evita que pase en vacío.
         fuera = []
-        for ruta in sorted((BASE_DIR / 'pedidos' / 'templates' / 'pedidos').glob('*.html')):
+        listados = 0
+        for ruta in sorted(PANTALLAS.rglob('*.html')):
+            listados += ruta.name.endswith('_list.html')
             texto = ruta.read_text(encoding='utf-8')
             if 'next_page_number' in texto or 'previous_page_number' in texto:
                 fuera.append(ruta.name)
+        self.assertGreaterEqual(listados, MINIMO_LISTADOS, f'solo se revisaron {listados} listados')
         self.assertEqual(fuera, [], 'estos listados repiten el marcado de la paginación')
 
 
@@ -319,3 +334,118 @@ class GuardiaDeParcialesDibujablesTests(SimpleTestCase):
             with self.subTest(parcial=nombre):
                 html = render_to_string(f'partials/{nombre}', contexto, request=peticion)
                 self.assertTrue(html.strip(), f'{nombre} se dibujó vacío')
+
+
+# ---------------------------------------------------------------------------------------------------
+# 08-04 · Plantillas por dominio (G12 a G14)
+#
+# El nombre de una plantilla incluye su carpeta, y ni Python ni Django lo validan al cargar una vista: un
+# nombre mal escrito falla recién al abrir la pantalla. G12 fija las carpetas, G13 resuelve cada nombre que
+# piden las vistas y G14 detecta las plantillas que nadie pide.
+# ---------------------------------------------------------------------------------------------------
+VISTAS = BASE_DIR / 'pedidos' / 'views'
+MINIMO_LLAMADAS = 36    # 34 pantallas de `pedidos/` (cinco formularios se piden dos veces), la 404 y la 500
+MINIMO_PANTALLAS = 29
+# Donde estaban las 29 antes de la 08-04: todas sueltas en la raíz de `pedidos/templates/pedidos/`.
+PANTALLAS_ANTES_SUELTAS = (
+    'cliente_confirm_delete', 'cliente_form', 'cliente_list', 'cotizacion_confirm_delete',
+    'cotizacion_convertir', 'cotizacion_detail', 'cotizacion_form', 'cotizacion_list', 'cotizacion_pdf',
+    'dashboard', 'estadisticas_bd', 'estadisticas_pagos', 'estadisticas_pedidos', 'pago_confirm_delete',
+    'pago_detail', 'pago_form', 'pago_list', 'pedido_confirm_delete', 'pedido_detail', 'pedido_duplicar',
+    'pedido_form', 'pedido_list', 'producto_confirm_delete', 'producto_detail', 'producto_form',
+    'producto_list', 'respaldar_bd', 'restaurar_bd', 'trabajo_semanal',
+)
+# Función que dibuja una plantilla -> posición del argumento con su nombre.
+FUNCIONES_QUE_DIBUJAN = {'render': 1, 'render_to_string': 0}
+
+
+def _llamadas_de_las_vistas():
+    """Lista de (módulo:línea, nombre) de cada `render` o `render_to_string` de las vistas.
+
+    El nombre es None si no es un texto literal: la guardia no puede resolverlo.
+    """
+    llamadas = []
+    for ruta in sorted(VISTAS.glob('*.py')):
+        for nodo in ast.walk(ast.parse(ruta.read_text(encoding='utf-8'))):
+            if not (isinstance(nodo, ast.Call) and isinstance(nodo.func, ast.Name)
+                    and nodo.func.id in FUNCIONES_QUE_DIBUJAN):
+                continue
+            posicion = FUNCIONES_QUE_DIBUJAN[nodo.func.id]
+            argumento = nodo.args[posicion] if len(nodo.args) > posicion else None
+            literal = isinstance(argumento, ast.Constant) and isinstance(argumento.value, str)
+            llamadas.append((f'{ruta.name}:{nodo.lineno}', argumento.value if literal else None))
+    return llamadas
+
+
+def _usos_de_template_name():
+    """Vistas que nombran la plantilla con `template_name` (las basadas en clases), que G13 no resuelve."""
+    usos = []
+    for ruta in sorted(VISTAS.glob('*.py')):
+        for nodo in ast.walk(ast.parse(ruta.read_text(encoding='utf-8'))):
+            es_atributo = isinstance(nodo, ast.Name) and nodo.id == 'template_name'
+            es_argumento = isinstance(nodo, ast.keyword) and nodo.arg == 'template_name'
+            if es_atributo or es_argumento:
+                usos.append(f'{ruta.name}:{nodo.lineno}')
+    return usos
+
+
+class GuardiaDeCarpetasDePantallasTests(SimpleTestCase):
+    """G12: ninguna pantalla suelta, las carpetas declaradas y nada en su lugar viejo."""
+
+    def test_no_hay_plantillas_sueltas(self):
+        sueltas = sorted(ruta.name for ruta in PANTALLAS.glob('*.html'))
+        self.assertEqual(sueltas, [], 'cada pantalla va en la carpeta de su dominio')
+
+    def test_las_carpetas_son_exactamente_las_declaradas(self):
+        # Solo cuentan las carpetas con archivos: Git no versiona las vacías.
+        carpetas = {ruta.relative_to(PANTALLAS).parts[0] for ruta in PANTALLAS.rglob('*')
+                    if ruta.is_file() and ruta.parent != PANTALLAS}
+        self.assertEqual(carpetas, DOMINIOS, 'una carpeta nueva se declara en DOMINIOS')
+
+    def test_las_pantallas_ya_no_estan_en_su_lugar_viejo(self):
+        self.assertGreaterEqual(len(PANTALLAS_ANTES_SUELTAS), MINIMO_PANTALLAS)
+        for nombre in PANTALLAS_ANTES_SUELTAS:
+            with self.subTest(plantilla=nombre):
+                self.assertFalse((PANTALLAS / f'{nombre}.html').exists(), f'{nombre}.html debía moverse')
+
+
+class GuardiaDeNombresEnVistasTests(SimpleTestCase):
+    """G13: cada nombre de plantilla que pide una vista existe."""
+
+    def test_cada_plantilla_que_pide_una_vista_se_resuelve(self):
+        llamadas = _llamadas_de_las_vistas()
+
+        self.assertGreaterEqual(
+            len(llamadas), MINIMO_LLAMADAS,
+            f'solo se encontraron {len(llamadas)} llamadas: la guardia no estaría revisando nada')
+        motor = engines['django']
+        for lugar, nombre in llamadas:
+            if nombre is None:
+                continue  # lo informa la prueba de abajo
+            with self.subTest(lugar=lugar, nombre=nombre):
+                try:
+                    motor.get_template(nombre)
+                except (TemplateDoesNotExist, TemplateSyntaxError) as error:
+                    self.fail(f'{lugar}: «{nombre}» no se puede cargar ({type(error).__name__})')
+
+    def test_ninguna_vista_nombra_la_plantilla_de_otra_forma(self):
+        con_variable = [lugar for lugar, nombre in _llamadas_de_las_vistas() if nombre is None]
+        self.assertEqual(con_variable, [], 'nombre que no es un texto literal: amplía G13 antes de usarlo')
+        self.assertEqual(_usos_de_template_name(), [], 'vista con `template_name`: amplía G13 antes de usarlo')
+
+
+class GuardiaSinPantallasHuerfanasTests(SimpleTestCase):
+    """G14: cada pantalla la pide una vista o una etiqueta `extends` o `include`."""
+
+    def test_ninguna_pantalla_queda_sin_quien_la_pida(self):
+        raiz = BASE_DIR / 'pedidos' / 'templates'
+        pantallas = sorted(ruta.relative_to(raiz).as_posix() for ruta in PANTALLAS.rglob('*.html'))
+        self.assertGreaterEqual(
+            len(pantallas), MINIMO_PANTALLAS,
+            f'solo se encontraron {len(pantallas)} pantallas: la guardia no estaría revisando nada')
+        pedidas = {nombre for _, nombre in _llamadas_de_las_vistas()}
+        pedidas |= {nombre for patron in (PATRON_EXTENDS, PATRON_INCLUDE)
+                    for _, nombre in _referencias(patron, 'nombre')}
+        for nombre in pantallas:
+            with self.subTest(plantilla=nombre):
+                self.assertIn(nombre, pedidas, f'«{nombre}» no la pide nadie')
