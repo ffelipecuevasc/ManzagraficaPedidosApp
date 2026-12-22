@@ -17,7 +17,7 @@ DOMINIO_PRODUCCION = 'manzagrafica.pythonanywhere.com'
 NOMBRES = [
     'SEGURIDAD_PRODUCCION', 'SESSION_COOKIE_SECURE', 'CSRF_COOKIE_SECURE',
     'SECURE_SSL_REDIRECT', 'SECURE_HSTS_SECONDS', 'SECURE_HSTS_INCLUDE_SUBDOMAINS',
-    'SECURE_HSTS_PRELOAD', 'CSRF_TRUSTED_ORIGINS',
+    'SECURE_HSTS_PRELOAD', 'CSRF_TRUSTED_ORIGINS', 'STORAGES',  # STORAGES: G22 (08-05)
 ]
 CODIGO_HIJO = (
     # Se lee a través de django.conf para obtener también los valores por defecto de Django.

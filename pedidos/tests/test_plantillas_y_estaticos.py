@@ -13,16 +13,27 @@ Por qué existen
 Las guardias leen las plantillas **como texto** con expresiones regulares: no necesitan datos ni base de
 datos. Cada una exige un mínimo de coincidencias para no pasar en vacío si la expresión se rompe.
 Los `{% include %}` los cubren G5 a G11 (08-03) y las carpetas por dominio de las pantallas, con los nombres
-que piden las vistas, G12 a G14 (08-04), al final de este archivo.
+que piden las vistas, G12 a G14 (08-04). La compilación local de Tailwind y los estáticos con huella, G15 a
+G22 (08-05), al final de este archivo; G22 es la única que usa la base de datos, porque dibuja pantallas.
 """
 import ast
+import importlib.util
+import json
 import re
+import tempfile
 from pathlib import Path
+from unittest import mock
 
 from django.conf import settings
 from django.contrib.staticfiles import finders
+from django.core.management import call_command
 from django.template import TemplateDoesNotExist, TemplateSyntaxError, engines
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase, override_settings
+
+from .factorias import (
+    crear_cliente, crear_cotizacion, crear_pago, crear_pedido, crear_producto, crear_superusuario,
+)
+from .test_seguridad_produccion import valores
 
 BASE_DIR = Path(settings.BASE_DIR)
 PLANTILLAS_GLOBALES = BASE_DIR / 'templates'
@@ -449,3 +460,256 @@ class GuardiaSinPantallasHuerfanasTests(SimpleTestCase):
         for nombre in pantallas:
             with self.subTest(plantilla=nombre):
                 self.assertIn(nombre, pedidas, f'«{nombre}» no la pide nadie')
+
+
+# ---------------------------------------------------------------------------------------------------
+# 08-05 · Compilación local de Tailwind (G15 a G21)
+#
+# Tailwind deja de generarse en el navegador (CDN) y pasa a un archivo versionado, static/css/tailwind.css.
+# La herramienta solo escribe las clases que encuentra escritas completas en los archivos de `content`, así
+# que estas guardias vigilan tres riesgos: que vuelva el CDN, que el archivo quede desactualizado y que una
+# clase quede fuera del barrido. La suite nunca ejecuta Node: lee los archivos como texto.
+# ---------------------------------------------------------------------------------------------------
+CONFIGURACION_TAILWIND = BASE_DIR / 'tailwind.config.js'
+CSS_COMPILADO = BASE_DIR / 'static' / 'css' / 'tailwind.css'
+GUION_DE_COMPILACION = BASE_DIR / 'scripts' / 'compilar_css.py'
+INDEX_JS = BASE_DIR / 'static' / 'js' / 'index.js'
+VERSIONES_DE_TAILWIND = {
+    'tailwindcss': '3.4.17',
+    '@tailwindcss/forms': '0.5.10',
+    '@tailwindcss/typography': '0.5.16',
+}
+# Uno por cada fuente de clases que se puede perder: color del tema, modo oscuro, los dos complementos y
+# las clases que solo están escritas en Python (pedidos/base_datos.py).
+SELECTORES_TESTIGO = (
+    r'\.bg-primary(?![\w\\-])', r'\.dark\\:', r'\.prose(?![\w\\-])', r'\.form-select(?![\w\\-])',
+    r'\.fill-green-600(?![\w\\-])', r'\.bg-green-50(?![\w\\-])',
+)
+PATRON_HUELLA = re.compile(r'/\*! huella-fuentes: (?P<huella>[0-9a-f]{64}) \*/\s*$')
+
+_UTILIDADES_DE_COLOR = r'(?:bg|text|border(?:-[trblxyse])?|ring|fill|stroke|from|via|to|outline|divide|decoration|shadow)'
+_FAMILIAS = (r'(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|'
+             r'indigo|violet|purple|fuchsia|pink|rose)')
+PATRON_CLASE_DE_COLOR = re.compile(
+    rf'(?<![\w-]){_UTILIDADES_DE_COLOR}-(?:{_FAMILIAS}-\d{{2,3}}|white|black|primary|background-light|'
+    r'background-dark|card-dark|border-dark)(?![\w-])')
+# Armada por partes: el color o el tono llegan desde una etiqueta de plantilla o desde JavaScript.
+PATRONES_DE_CLASE_POR_PARTES = (
+    re.compile(rf"""(?<![\w-]){_UTILIDADES_DE_COLOR}-(?:{_FAMILIAS}-)?(?:\{{\{{|\{{%|\$\{{|['"]\s*\+)"""),
+    re.compile(r'(?:\}\}|%\})-(?:50|[1-9]00|950)(?![\w-])'),
+)
+MINIMO_CLASES_DE_COLOR = 200
+
+
+def _relativa(ruta):
+    return ruta.relative_to(BASE_DIR).as_posix()
+
+
+class GuardiaSinCompiladorDelCdnTests(SimpleTestCase):
+    """G15: ninguna plantilla pide el compilador de internet ni repite su configuración."""
+
+    def test_ninguna_plantilla_nombra_el_compilador_ni_su_configuracion(self):
+        plantillas = _plantillas()
+        self.assertGreaterEqual(len(plantillas), MINIMO_EXTENDS, 'no se estarían revisando las plantillas')
+        for marca in ('cdn.tailwindcss.com', 'tailwind.config'):
+            con_marca = [_relativa(ruta) for ruta in plantillas if marca in ruta.read_text(encoding='utf-8')]
+            with self.subTest(marca=marca):
+                self.assertEqual(con_marca, [], f'«{marca}»: los estilos salen de static/css/tailwind.css')
+
+
+class GuardiaDeOrdenDeLaCascadaTests(SimpleTestCase):
+    """G16: el CSS compilado se enlaza después de index.css, donde hoy queda el <style> del CDN."""
+
+    def test_tailwind_css_se_enlaza_despues_de_index_css(self):
+        texto = (PARCIALES / '_head.html').read_text(encoding='utf-8')
+        rutas = [c.group('ruta') for c in PATRON_STATIC.finditer(texto)]
+        self.assertIn('css/index.css', rutas)
+        self.assertIn('css/tailwind.css', rutas, '_head.html no enlaza el CSS compilado')
+        self.assertGreater(rutas.index('css/tailwind.css'), rutas.index('css/index.css'),
+                           'tailwind.css va después de index.css para conservar quién gana')
+
+
+class GuardiaDelCssCompiladoTests(SimpleTestCase):
+    """G17: el CSS compilado existe, trae los selectores testigo y corresponde a las fuentes de hoy."""
+
+    def _css(self):
+        self.assertTrue(CSS_COMPILADO.is_file(), 'falta static/css/tailwind.css: python scripts/compilar_css.py')
+        return CSS_COMPILADO.read_text(encoding='utf-8')
+
+    def test_contiene_los_selectores_testigo(self):
+        css = self._css()
+        for patron in SELECTORES_TESTIGO:
+            with self.subTest(selector=patron):
+                self.assertRegex(css, patron, 'falta una fuente de clases en `content` o un complemento')
+
+    def test_la_huella_coincide_con_las_fuentes(self):
+        coincidencia = PATRON_HUELLA.search(self._css())
+        self.assertIsNotNone(coincidencia, 'el CSS no termina con su huella: compila con el guion, sin --observar')
+        self.assertTrue(GUION_DE_COMPILACION.is_file(), 'falta scripts/compilar_css.py')
+        especificacion = importlib.util.spec_from_file_location('compilar_css', GUION_DE_COMPILACION)
+        guion = importlib.util.module_from_spec(especificacion)
+        especificacion.loader.exec_module(guion)
+        # La regla de la huella vive solo en el guion: huella_de_fuentes(raiz) -> texto hexadecimal.
+        self.assertEqual(
+            coincidencia.group('huella'), guion.huella_de_fuentes(BASE_DIR),
+            'cambiaron las fuentes y no se volvió a compilar: python scripts/compilar_css.py')
+
+
+def _archivos_de_content():
+    """Archivos que barre Tailwind, según el arreglo `content` de tailwind.config.js."""
+    texto = CONFIGURACION_TAILWIND.read_text(encoding='utf-8')
+    arreglo = re.search(r'\bcontent\s*:\s*\[(?P<rutas>.*?)\]\s*,', texto, re.DOTALL)
+    archivos = set()
+    for patron in re.findall(r"""['"]([^'"]+)['"]""", arreglo.group('rutas') if arreglo else ''):
+        archivos.update(ruta.resolve() for ruta in BASE_DIR.glob(patron.removeprefix('./')) if ruta.is_file())
+    return archivos
+
+
+class GuardiaDePythonConClasesTests(SimpleTestCase):
+    """G18: todo .py de la aplicación que escribe clases de color está en `content`."""
+
+    def test_cada_py_con_clases_de_color_esta_en_content(self):
+        con_clases = []
+        for carpeta in ('pedidos', 'PedidosApp', 'scripts'):
+            for ruta in sorted((BASE_DIR / carpeta).rglob('*.py')):
+                if {'tests', 'migrations'} & set(ruta.relative_to(BASE_DIR).parts):
+                    continue
+                if PATRON_CLASE_DE_COLOR.search(ruta.read_text(encoding='utf-8')):
+                    con_clases.append(ruta)
+        self.assertIn(BASE_DIR / 'pedidos' / 'base_datos.py', con_clases, 'la guardia no estaría revisando nada')
+        self.assertTrue(CONFIGURACION_TAILWIND.is_file(), 'falta tailwind.config.js')
+        barridos = _archivos_de_content()
+        for ruta in con_clases:
+            with self.subTest(archivo=_relativa(ruta)):
+                self.assertIn(ruta.resolve(), barridos, f'agrega {_relativa(ruta)} a `content`')
+
+
+class GuardiaDeVersionesDeTailwindTests(SimpleTestCase):
+    """G19: package.json fija Tailwind y sus complementos en las versiones que hoy sirve el CDN."""
+
+    def test_las_tres_dependencias_estan_fijadas_con_version_exacta(self):
+        paquete = json.loads((BASE_DIR / 'package.json').read_text(encoding='utf-8'))
+        declaradas = paquete.get('devDependencies', {})
+        for nombre, version in VERSIONES_DE_TAILWIND.items():
+            with self.subTest(paquete=nombre):
+                self.assertEqual(declaradas.get(nombre), version, f'{nombre} debe ser «{version}», sin ^ ni ~')
+
+
+class GuardiaDeEstilosDeLaCabezaTests(SimpleTestCase):
+    """G20: ningún <style> queda después del parcial de la cabeza (le ganaría el CSS compilado al revés)."""
+
+    def test_ninguna_plantilla_pone_un_style_despues_del_parcial(self):
+        revisadas = 0
+        for ruta in _plantillas():
+            cabeza = re.search(r'<head[\s>].*?</head>', ruta.read_text(encoding='utf-8'), re.DOTALL)
+            if not cabeza or 'partials/_head.html' not in cabeza.group(0):
+                continue
+            revisadas += 1
+            despues = cabeza.group(0).split('partials/_head.html', 1)[1]
+            with self.subTest(plantilla=_relativa(ruta)):
+                self.assertNotIn('<style', despues, f'{_relativa(ruta)}: el <style> va antes del include')
+        self.assertGreaterEqual(revisadas, 2, 'se esperaban al menos base.html y registration/login.html')
+
+
+class GuardiaSinClasesPorPartesTests(SimpleTestCase):
+    """G21: las clases de color se escriben completas; la herramienta no arma las que llegan por partes."""
+
+    def test_los_patrones_reconocen_las_formas_armadas_y_no_las_completas(self):
+        for armada in ('text-{{ tono }}-500', 'bg-red-{{ n }}', 'bg-${color}-100', "'text-' + color",
+                       'border-t-{% if x %}', '{{ color }}-700'):
+            with self.subTest(armada=armada):
+                self.assertTrue(any(p.search(armada) for p in PATRONES_DE_CLASE_POR_PARTES))
+        for completa in ('{% endif %}text-red-500', 'photo-${id}', 'class="bg-primary {{ extra }}"'):
+            with self.subTest(completa=completa):
+                self.assertFalse(any(p.search(completa) for p in PATRONES_DE_CLASE_POR_PARTES))
+
+    def test_ninguna_plantilla_ni_index_js_arma_clases_de_color(self):
+        revisadas = 0
+        for ruta in [*_plantillas(), INDEX_JS]:
+            texto = ruta.read_text(encoding='utf-8')
+            revisadas += len(PATRON_CLASE_DE_COLOR.findall(texto))
+            armadas = [c.group(0) for p in PATRONES_DE_CLASE_POR_PARTES for c in p.finditer(texto)]
+            with self.subTest(archivo=_relativa(ruta)):
+                self.assertEqual(armadas, [], f'{_relativa(ruta)}: escribe la clase completa')
+        self.assertGreaterEqual(revisadas, MINIMO_CLASES_DE_COLOR, 'la guardia no estaría revisando nada')
+
+
+# ---------------------------------------------------------------------------------------------------
+# 08-05 · Estáticos con huella en producción (G22, decisión D5 = B)
+#
+# Con SEGURIDAD_PRODUCCION=True, `collectstatic` le pone a cada archivo un nombre con la huella de su
+# contenido y `{% static %}` escribe ese nombre. Sin la variable (local y pruebas) no cambia nada.
+# ---------------------------------------------------------------------------------------------------
+PATRON_ESTATICO_EN_HTML = re.compile(r"""(?:src|href)=["'](?P<url>/static/[^"']+)["']""")
+PATRON_ESTATICO_CON_HUELLA = re.compile(r'^/static/[\w./-]+\.[0-9a-f]{12}\.\w+$')
+ALMACENAMIENTO_CON_HUELLA = 'django.contrib.staticfiles.storage.ManifestStaticFilesStorage'
+MINIMO_PANTALLAS_CON_RUTA = 33    # además: acceso, panel, 404 y 500
+
+
+class GuardiaDeEstaticosConHuellaTests(TestCase):
+    """G22: con la configuración de producción, los estáticos propios salen con huella en toda pantalla."""
+
+    def test_sin_la_variable_los_estaticos_no_cambian(self):
+        # Nace en verde: fija que local y las pruebas sigan igual. Su mutación es sacar STORAGES del `if`.
+        self.assertFalse(settings.SEGURIDAD_PRODUCCION)
+        self.assertNotEqual(settings.STORAGES['staticfiles']['BACKEND'], ALMACENAMIENTO_CON_HUELLA)
+
+    def test_las_pantallas_se_dibujan_y_piden_estaticos_con_huella(self):
+        almacenamiento = valores(SEGURIDAD_PRODUCCION='True')['STORAGES']
+        with tempfile.TemporaryDirectory() as temporal:
+            (Path(temporal) / 'backups').mkdir()
+            # BASE_DIR temporal: las pantallas de la base de datos nunca leen el backups/ real.
+            with override_settings(STORAGES=almacenamiento, STATIC_ROOT=Path(temporal) / 'staticfiles',
+                                   BASE_DIR=Path(temporal), DEBUG=False):
+                call_command('collectstatic', interactive=False, verbosity=0)
+                self._comprobar_pantallas()
+
+    def _comprobar(self, url, estado=200, minimo=2):
+        respuesta = self.client.get(url)
+        self.assertEqual(respuesta.status_code, estado, url)
+        estaticos = PATRON_ESTATICO_EN_HTML.findall(respuesta.content.decode('utf-8'))
+        self.assertGreaterEqual(len(estaticos), minimo, f'{url}: no se encontraron estáticos')
+        sin_huella = [e for e in estaticos if not PATRON_ESTATICO_CON_HUELLA.match(e)]
+        self.assertEqual(sin_huella, [], f'{url}: estáticos sin huella')
+
+    def _comprobar_pantallas(self):
+        cliente = crear_cliente()
+        producto = crear_producto()
+        items = [{'producto': producto}]
+        pedido = crear_pedido(cliente=cliente, items=items, valor_venta=11_900)
+        cotizacion = crear_cotizacion(cliente=cliente, items=items, valor_total=11_900)
+        pago = crear_pago(pedido=pedido, monto=1_000)
+
+        urls = [
+            '/pedidos/nuevo/', '/pedidos/lista/', f'/pedidos/{pedido.pk}/', f'/pedido/duplicar/{pedido.pk}/',
+            f'/pedido/editar/{pedido.pk}/', f'/pedido/eliminar/{pedido.pk}/', '/pedidos/trabajo-semanal/',
+            '/pedidos/estadisticas/',
+            '/clientes/lista/', '/clientes/nuevo/', f'/clientes/editar/{cliente.pk}/',
+            f'/clientes/eliminar/{cliente.pk}/',
+            '/cotizaciones/lista/', '/cotizaciones/nueva/', f'/cotizaciones/detalle/{cotizacion.pk}/',
+            f'/cotizaciones/editar/{cotizacion.pk}/', f'/cotizaciones/eliminar/{cotizacion.pk}/',
+            f'/cotizaciones/convertir/{cotizacion.pk}/',
+            '/productos/lista/', '/productos/nuevo/', f'/productos/editar/{producto.pk}/',
+            f'/productos/eliminar/{producto.pk}/', f'/productos/{producto.pk}/',
+            '/base_datos/respaldar_bd/', '/base_datos/restaurar_bd/', '/base_datos/estadisticas_bd/',
+            '/pagos/lista/', '/pagos/ingresar/', f'/pagos/ingresar/{pedido.pk}/', f'/pagos/detalle/{pago.pk}/',
+            f'/pagos/editar/{pago.pk}/', f'/pagos/eliminar/{pago.pk}/', '/pagos/estadisticas/',
+        ]
+        with self.subTest(pantalla='acceso'):
+            self._comprobar('/accounts/login/')
+        self.client.force_login(crear_superusuario())
+        for url in urls:
+            with self.subTest(pantalla=url):
+                self._comprobar(url)
+        with self.subTest(pantalla='panel'):
+            # La mantención diaria no corre aquí: la prueba solo dibuja.
+            with mock.patch('pedidos.views.panel.mantencion_si_corresponde'):
+                self._comprobar('/')
+        with self.subTest(pantalla='404'):
+            self._comprobar('/no-existe/', estado=404)
+        with self.subTest(pantalla='500'):
+            self.client.raise_request_exception = False
+            with mock.patch('pedidos.views.pagos.Paginator', side_effect=RuntimeError('forzado por G22')):
+                with self.assertLogs('django.request', 'ERROR'):
+                    self._comprobar('/pagos/lista/', estado=500)
+        self.assertGreaterEqual(len(urls), MINIMO_PANTALLAS_CON_RUTA, 'faltan pantallas por dibujar')

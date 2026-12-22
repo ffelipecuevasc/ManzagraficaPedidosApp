@@ -1,6 +1,6 @@
 # Iteración 08-05 · Compilación local de Tailwind con pnpm
 
-- **Estado:** **Pendiente** (redactada el 2026-12-22; solo documentos, sin ejecutar, sin instalar ni compilar nada).
+- **Estado:** **En ejecución** (primer tramo, pasos 3 a 9, el 2026-12-22; [bitácora de ejecución](../../99_bitacora/epica-08-frontend/bitacora-08-05-ejecucion.md)). El desarrollador aprobó el inicio, dio la consulta previa (instalar las tres dependencias y crear o editar los archivos de configuración) y resolvió D1 a D10 [dicho]; ver «Decisiones». ~~**Pendiente** (redactada el 2026-12-22; solo documentos, sin ejecutar, sin instalar ni compilar nada).~~
 - **Épica:** 08 · Frontend ([definición](definicion-epica-08.md), alcance 5). Es la **quinta** iteración de la épica; la 08-01 a la 08-04 están `Terminadas`.
 - **Fase del plan:** subfase 5.4 (antes 05-04; `plan-de-trabajo.md`, «Compilación local de estilos»).
 - **RDA relacionadas:** RDA-010 (Tailwind v3 compilado en local), RDA-025 (Playwright), RDA-007 (etiqueta antes de desplegar).
@@ -58,7 +58,14 @@ Que el navegador deje de descargar y ejecutar el **compilador** de Tailwind desd
 5. **Plugins.** `forms` da un estilo base a campos y agrega clases como `form-select`; `typography` agrega `prose`, que da formato a texto largo sin clases propias. El CDN los pide con `?plugins=forms,typography`; en local se declaran en la configuración.
 6. **Versiones exactas y archivo de bloqueo.** `package.json` dice qué pides (`"tailwindcss": "3.4.17"`, sin `^`); `pnpm-lock.yaml` fija además cada dependencia indirecta con su huella de integridad.
 7. **Estáticos y `collectstatic`.** En producción, PythonAnywhere sirve `staticfiles/`, no `static/`. `collectstatic` copia de uno a otro. Si no lo corres, el servidor sigue entregando el archivo viejo (o ninguno).
-8. **Caché del navegador.** El navegador puede guardar un archivo y no volver a pedirlo. Si cambia el contenido pero no la dirección, alguien puede ver HTML nuevo con CSS viejo. Se evita cambiando la dirección cuando cambia el contenido (`tailwind.css?v=1a2b3c`, ejemplo que no es código del proyecto).
+8. **Caché del navegador.** El navegador puede guardar un archivo y no volver a pedirlo. Si cambia el contenido pero no la dirección, alguien puede ver HTML nuevo con CSS viejo. Se evita cambiando la dirección cuando cambia el contenido ~~(`tailwind.css?v=1a2b3c`, ejemplo que no es código del proyecto)~~. Con D5 = B cambia el **nombre** del archivo:
+
+   ```text
+   Ejemplo que NO es código del proyecto:
+   css/index.css  →  /static/css/index.3f9c1a2b4d5e.css
+   ```
+
+9. **Manifiesto (`ManifestStaticFilesStorage`).** Al correr `collectstatic`, Django copia cada archivo también con una **huella** de su contenido en el nombre y anota la correspondencia en `staticfiles.json`. `{% static %}` busca ahí el nombre. Tres consecuencias: (a) cada proceso lee el manifiesto **una sola vez** (`django/contrib/staticfiles/storage.py:470` en Django 6.0.1), así que `collectstatic` va **antes** del Reload; (b) si una plantilla pide un archivo que no está anotado, lanza `ValueError` y la página da **error 500**; (c) con `DEBUG=True` las direcciones salen sin huella.
 
 ## Qué pasa hoy (estado verificado)
 
@@ -91,7 +98,7 @@ Que el navegador deje de descargar y ejecutar el **compilador** de Tailwind desd
 - **`login.html:11-26` tiene un `<style>` propio después del parcial**, con `.material-icons-round { display: inline-block; font-size: 24px; … }`. Hoy el CSS del CDN queda **después** y le gana.
 - Si el CSS compilado se enlaza dentro de `_head.html`, ese `<style>` quedará **después** y ganará él: `text-2xl` (`:49`, `:59`), `text-lg` (`:79`, `:93`, `:106`, `:107`) y `text-base` (`:123`) dejarían de cambiar el tamaño del ícono, y `hidden` (`:107`, el ícono «procesando») **dejaría de ocultarlo** [derivado de la cascada; se comprueba en la captura del paso 17].
 - `base.html` no tiene ese caso. El otro `<style>` con Tailwind cerca, `trabajo_semanal/trabajo_semanal.html:7-12`, está en el cuerpo y ya queda después hoy. `pdf/cotizacion_pdf.html` no usa Tailwind (WeasyPrint).
-- El orden exacto de los `<style>` que hoy agregan el CDN y SweetAlert2 **no está verificado**: se anota en el paso 3.
+- ~~El orden exacto de los `<style>` que hoy agregan el CDN y SweetAlert2 **no está verificado**: se anota en el paso 3.~~ **[verificado el 2026-12-22 en el navegador, 8001]** En las pantallas con librerías: enlaces de Select2 y Summernote, `index.css`, `<style>` del CDN y, **al final**, `<style>` de SweetAlert2. En el acceso: `index.css`, el `<style>` propio y el del CDN. Con el enlace de `tailwind.css` después de `index.css`, SweetAlert2 sigue quedando después.
 
 ### E5. Clases que no están en una plantilla [verificado en documentos]
 
@@ -120,7 +127,18 @@ Que el navegador deje de descargar y ejecutar el **compilador** de Tailwind desd
 
 ### E9. Estáticos [verificado en documentos]
 
-`PedidosApp/settings.py:251-253`: `STATIC_URL`, `STATICFILES_DIRS = [BASE_DIR / "static"]` y `STATIC_ROOT`. No hay `STORAGES`: los archivos se publican **con su nombre, sin huella**. **No verificado:** qué cabeceras de caché envía PythonAnywhere para `/static/`.
+`PedidosApp/settings.py:251-253`: `STATIC_URL`, `STATICFILES_DIRS = [BASE_DIR / "static"]` y `STATIC_ROOT`. No hay `STORAGES`: los archivos se publican **con su nombre, sin huella**. ~~**No verificado:** qué cabeceras de caché envía PythonAnywhere para `/static/`.~~
+
+**Cabeceras medidas el 2026-12-22 en `/static/css/index.css` de producción** [consola, pegada por el desarrollador]: **sin `Cache-Control`, `Expires` ni `ETag`; con `Last-Modified`**. Sin instrucciones de caché, el navegador decide por su cuenta cuánto guardar el archivo [inferido], así que la dirección debe cambiar cuando cambia el contenido.
+
+**Disco medido en local** (2026-12-22, `collectstatic` a carpetas temporales) [consola]:
+
+| Almacenamiento | Archivos | Bytes |
+| :------------- | -------: | ----: |
+| El de hoy | 133 | 1.482.449 |
+| Con manifiesto | 267 (133 originales, 133 copias con huella y `staticfiles.json`, de 10.744 bytes) | 2.976.255 |
+
+Suma **1.493.806 bytes (1,42 MiB)**, el 0,28 % de los 512 MiB de la cuota [derivado]. Repetir `collectstatic` sin cambios no agrega archivos. **Cada vez que un archivo cambia queda además su copia anterior** (una por versión) hasta que alguien limpie `staticfiles/`.
 
 ### E10. Pruebas que hoy exigen el CDN [verificado en documentos]
 
@@ -137,6 +155,7 @@ static/css/tailwind.css          nuevo: generado, minificado y versionado; no se
 scripts/compilar_css.py          nuevo: compila y deja la huella de las fuentes
 templates/partials/_head.html    sin el script ni la configuración; enlaza tailwind.css después de index.css
 templates/registration/login.html  su <style> pasa antes del parcial
+PedidosApp/settings.py           STORAGES con manifiesto, solo si SEGURIDAD_PRODUCCION es True (D5 = B)
 ```
 
 (Las ubicaciones se deciden en D2.)
@@ -149,7 +168,7 @@ templates/registration/login.html  su <style> pasa antes del parcial
 2. Trasladar el tema y el modo oscuro a `tailwind.config.js`.
 3. Compilar y versionar `static/css/tailwind.css`.
 4. Quitar el compilador del `<head>` y conservar el orden de la cascada.
-5. Protegerse de un CSS desactualizado (prueba, lista de despliegue y caché).
+5. Protegerse de un CSS desactualizado (prueba, lista de despliegue y caché: nombres con huella en producción, D5 = B).
 6. Comprobar que se ve igual y comparar peso y carga.
 
 **Parte B · Accesibilidad** (otro despliegue, `v8.5`, después del día 0 de A): AUD-02-017 y AUD-02-018.
@@ -166,16 +185,31 @@ templates/registration/login.html  su <style> pasa antes del parcial
 
 | Tarea | Quién | Por qué |
 | :---- | :---- | :------ |
-| Instalar paquetes, compilar, comparar capturas, commit, etiqueta, despliegue y evidencia | **Desarrollador** | `AGENTS.md`, sección 6: las dependencias exigen consulta y el agente no ejecuta `node` ni `pnpm exec`. Un script que llame a `node` tampoco lo puede correr el agente: sería hacer lo mismo por otro camino |
+| Instalar paquetes, compilar, ~~comparar capturas,~~ commit, etiqueta, despliegue y evidencia | **Desarrollador** | `AGENTS.md`, sección 6: las dependencias exigen consulta y el agente no ejecuta `node` ni `pnpm exec`. Un script que llame a `node` tampoco lo puede correr el agente: sería hacer lo mismo por otro camino |
 | Quitar `cdn.tailwindcss.com` de `.claude/mcp/playwright.config.json` | **Desarrollador** | `.claude/` no la editan los agentes |
 | Editar `AGENTS.md`, `DESIGN.md` y `README.md` | **Desarrollador** | Documentos protegidos (textos propuestos abajo) |
-| Pruebas, plantillas, configuración (con consulta previa), script, capturas con Playwright, `despliegue.md`, `pruebas.md` y bitácoras | **Agente** | Sin `node`: escribe los archivos y corre la suite |
+| Pruebas, plantillas, configuración (con consulta previa), script, capturas con Playwright, comparación de capturas (Python, sin `node`; corrección del 2026-12-22), `despliegue.md`, `pruebas.md` y bitácoras | **Agente** | Sin `node`: escribe los archivos y corre la suite |
 
 Consecuencia práctica: cuando el agente agregue o quite una clase, **la suite quedará en rojo hasta que tú compiles**. Es intencional.
 
 ## Decisiones (`PENDIENTE_DESARROLLADOR`)
 
-Ninguna está tomada. La primera opción de cada una es la recomendada.
+~~Ninguna está tomada.~~ La primera opción de cada una es la recomendada. **Resueltas todas el 2026-12-22** [dicho]; el análisis queda como se redactó:
+
+| Decisión | Elegida |
+| :------- | :------ |
+| D1, D2, D3, D4, D6, D7 y D10 | **A** (la recomendada) |
+| D5 · caché del navegador | **B**, `ManifestStaticFilesStorage` (**no** la recomendada). Con una condición del desarrollador: solo con `SEGURIDAD_PRODUCCION=True`, para que local y las pruebas sigan igual |
+| D8 · AUD-02-017 y AUD-02-018 | **A**: parte B con su propio despliegue |
+| D9 · color y forma | **A**, `#854D0E` en el color de texto `primary` |
+
+**Comprobación de que D5 = B se sostiene (2026-12-22):**
+
+- El servidor define `SEGURIDAD_PRODUCCION=True` en su `.env` y sin ella no arranca con el dominio de producción (`settings.py:56-64`) [verificado en documentos].
+- Ese `.env` lo carga `settings.py:25`, así que la consola donde se corre `collectstatic` y la web app leen **la misma** variable [derivado; el archivo WSGI del servidor no define otras, `archivo-wsgi-servidor.md:51`]. Si la consola no la viera, `collectstatic` no escribiría el manifiesto y la web app daría 500.
+- La suite corre con la variable apagada (`test_seguridad_produccion.py:105-107`): local y pruebas no cambian.
+- `STORAGES` reemplaza **entero** el valor por defecto de Django: hay que declarar `default` además de `staticfiles`.
+- Las hojas propias no usan `url()` ni `sourceMappingURL`; `collectstatic` con manifiesto terminó bien en local («133 post-processed») [consola].
 
 ### D1 · Versiones
 
@@ -282,7 +316,7 @@ Forma de aplicarlo:
 - **S2.** La lista blanca de Playwright se ajusta después de la captura del «antes».
 - **S3.** No se agrega `cssnano`, `autoprefixer` ni `postcss` como dependencias directas.
 - **S4.** `static/css/tailwind.css` se guarda con fin de línea LF (`.gitattributes`).
-- **S5.** `index.js` no necesita `?v=` en esta iteración (propuesta aparte).
+- ~~**S5.** `index.js` no necesita `?v=` en esta iteración (propuesta aparte).~~ Sin efecto con D5 = B: el manifiesto cubre todos los estáticos, `index.js` incluido.
 
 ## Pasos
 
@@ -295,19 +329,20 @@ Forma de aplicarlo:
    ```
 
    Anota `Cache-Control`, `Expires`, `Last-Modified`, `ETag` y `Content-Encoding`.
-2. Comprueba que la etiqueta de partida existe y que no hay cambios sueltos:
+2. ~~Comprueba que la etiqueta de partida existe y que~~ La etiqueta `v8.3-plantillas-carpetas` ya existe [dicho, 2026-12-22]. Comprueba que no hay cambios sueltos:
 
    ```powershell
-   git tag --list 'v8.3*'
    git status --short
    ```
+
+   ~~`git tag --list 'v8.3*'`~~
 
 ### Bloque 1 · Foto del «antes», con el CDN todavía puesto (agente)
 
 3. Suite en verde y conteo anotado (último conocido: 1.230 `OK`, 2 omitidas).
 4. Levanta el servidor de pruebas (8001). Crea una cotización inventada (la base tiene 0).
 5. Por pantalla, a 360 × 800 y 1280 × 800, en claro y oscuro, guarda dentro de `.playwright-mcp/`: estilos calculados de cada elemento (`browser_evaluate`, solo lectura), los selectores del `<style>` del CDN y el orden de los hijos de `<head>`. **Pantallas:** acceso; listado, detalle, nuevo, editar y duplicar pedido; clientes (listado y formulario); productos (listado y detalle); cotizaciones (listado, nueva y detalle); pagos (listado y formulario); las dos de estadísticas; Trabajo Semanal; y «Estadísticas de la base de datos» con el superusuario temporal (`pruebas.md`, 11.9). El panel, solo si lo autorizas cuando pregunte el hook.
-6. Con las ventanas abiertas: Select2, Summernote, un SweetAlert2 (sin confirmar) y el modal de alerta.
+6. Con las ventanas abiertas: Select2, Summernote, un SweetAlert2 (sin confirmar) y el modal de alerta. (2026-12-22: el SweetAlert2 **no se capturó**; solo aparece en «Restaurar BD» después de elegir un archivo, y el agente no puede subir archivos. Lo mira el desarrollador en el paso 20.)
 7. Mide peticiones y pesos, y los tiempos según D7.
 
 ### Bloque 2 · Pruebas en rojo (agente)
@@ -340,7 +375,7 @@ Forma de aplicarlo:
     git status --short
     ```
 
-    Esperado: las tres versiones sin `^` ni `~`, y solo `package.json` y `pnpm-lock.yaml` cambiados. **Detente y avisa** si aparece `pnpm-workspace.yaml` o un aviso de scripts de instalación ignorados.
+    Esperado: las tres versiones sin `^` ni `~`, ~~y solo `package.json` y `pnpm-lock.yaml` cambiados~~ y que `package.json` y `pnpm-lock.yaml` aparezcan cambiados **además** de lo que ya dejaron los pasos anteriores sin commit (las pruebas de los pasos 8 y 9 y, si no los confirmaste, los documentos). Este paso no debe tocar ningún otro archivo. **Detente y avisa** si aparece `pnpm-workspace.yaml` o un aviso de scripts de instalación ignorados.
 
 ### Bloque 4 · Configuración y compilación
 
@@ -381,7 +416,20 @@ Forma de aplicarlo:
     - **solo si terminó bien**, agrega al final `/*! huella-fuentes: <sha256> */`;
     - la huella cubre los archivos de `content`, `tailwind.config.js`, `frontend/entrada.css` y `package.json`, ordenados y con `CRLF` normalizado a `LF`;
     - con `--observar` compila en continuo, sin huella (lo que deja no se versiona).
-15. (Agente) Plantillas: en `_head.html`, quita las líneas 16 a 36 y enlaza `css/tailwind.css` **después** de `css/index.css`. En `login.html`, sube el `<style>` para que quede **antes** del `include`. Con D5 = A, escribe la etiqueta en `pedidos/templatetags/`. Ajusta `HEAD_BASE`, `HEAD_ACCESO`, la prueba de `test_parciales.py:154`, G8, G9 y `MINIMO_STATIC` (pasa a 5).
+    - (2026-12-22) expone `huella_de_fuentes(raiz)`, que devuelve el sha256 en hexadecimal: **G17 la importa** desde este archivo, así la regla vive en un solo lugar.
+15. (Agente) **Antes de tocar `_head.html`**, vuelve a medir los tiempos de «antes» en la misma sesión en que medirá el «después» (D7; los del primer tramo son solo de referencia). Plantillas: en `_head.html`, quita las líneas 16 a 36 y enlaza `css/tailwind.css` **después** de `css/index.css`, con `{% static %}` como los demás. En `login.html`, sube el `<style>` para que quede **antes** del `include`. ~~Con D5 = A, escribe la etiqueta en `pedidos/templatetags/`.~~ Ajusta `HEAD_BASE`, `HEAD_ACCESO`, la prueba de `test_parciales.py:154`, G8, G9 y `MINIMO_STATIC` (pasa a 5).
+
+15 bis. (Agente, D5 = B) En `PedidosApp/settings.py`, después de `STATIC_ROOT`:
+
+    ```python
+    if SEGURIDAD_PRODUCCION:
+        STORAGES = {
+            'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+            'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.ManifestStaticFilesStorage'},
+        }
+    ```
+
+    Sin la variable no se define nada y Django usa el almacenamiento de siempre.
 16. (Desarrollador) Compila y revisa:
 
     ```powershell
@@ -394,7 +442,7 @@ Forma de aplicarlo:
 ### Bloque 5 · Comparar (agente captura, desarrollador ejecuta el script)
 
 18. (Agente) Repite los pasos 4 a 7.
-19. (Desarrollador) `python scripts/diagnostico/comparar_estilos.py` sobre las capturas. El script (lo escribe el agente) informa: (a) selectores del CDN que **no** están en `tailwind.css`, comparados uno a uno y normalizados por el navegador, porque el minificador une reglas; (b) propiedades calculadas distintas por elemento. **Esperado en la parte A: ninguna diferencia.** Cada diferencia se explica o se corrige.
+19. ~~(Desarrollador)~~ (Agente; corrección del 2026-12-22: es Python, sin `node`) `python scripts/diagnostico/comparar_estilos.py` sobre las capturas. Si las reglas de permisos bloquean el comando, se detiene y lo ejecuta el desarrollador: no se busca otro camino. El script (lo escribe el agente) informa: (a) selectores del CDN que **no** están en `tailwind.css`, comparados uno a uno y normalizados por el navegador, porque el minificador une reglas; (b) propiedades calculadas distintas por elemento. **Esperado en la parte A: ninguna diferencia.** Cada diferencia se explica o se corrige.
 20. (Desarrollador) Mira con tus datos reales (réplica, puerto 8000) las pantallas de la lista y el PDF de una cotización.
 
 ### Bloque 6 · Cierre de la parte A
@@ -416,6 +464,7 @@ Forma de aplicarlo:
   > | 6 | Estilos compilados | PC | `python scripts/compilar_css.py`; luego `python manage.py test pedidos` en verde (falla si el CSS quedó desactualizado) y `git status --short` sin `static/css/tailwind.css` pendiente. |
 
 - **Sección 3.28** (`v8.4`) y **3.29** (`v8.5`), con los comandos de «Despliegue».
+- **Sección 3.5** (D5 = B): desde la `v8.4`, `collectstatic` es obligatorio antes del Reload **siempre que cambie cualquier estático**, y también la primera vez aunque `git diff` no muestre cambios en `static/`: sin el manifiesto, **todas** las páginas dan error 500.
 - **`pruebas.md`** `:394` y `:404`: «cinco CDN» pasa a cuatro.
 
 ## Textos propuestos para documentos protegidos (los editas tú)
@@ -471,7 +520,15 @@ git checkout v8.4-tailwind-local
 python manage.py collectstatic --noinput
 ```
 
-y **Reload** en la pestaña Web, los tres seguidos. El orden importa: con `collectstatic` después del Reload, las pantallas quedarían sin estilos. Entre el `checkout` y el Reload el proceso viejo sigue en marcha, y una plantilla que no tenga en memoria se leería nueva y podría no conocer la etiqueta de D5 (error 500) [inferido]: por eso la ventana debe ser corta. En la parte A se espera que `collectstatic` copie un solo archivo [inferido].
+y **Reload** en la pestaña Web, los tres seguidos. ~~El orden importa: con `collectstatic` después del Reload, las pantallas quedarían sin estilos. Entre el `checkout` y el Reload el proceso viejo sigue en marcha, y una plantilla que no tenga en memoria se leería nueva y podría no conocer la etiqueta de D5 (error 500) [inferido]: por eso la ventana debe ser corta. En la parte A se espera que `collectstatic` copie un solo archivo [inferido].~~
+
+**Con D5 = B el orden no se negocia:**
+
+- **Sin `collectstatic` antes del Reload, todo da error 500**, incluidos el acceso y la propia página 404 o 500: la excepción (`ValueError: Missing staticfiles manifest entry`) escapa incluso del manejador de errores y se ve la página genérica del servidor [consola, comprobado en local].
+- **Si corres `collectstatic` después del Reload, haz otro Reload:** el proceso ya leyó el manifiesto.
+- **Antes del Reload, lee la salida:** debe terminar con «… static files copied …, N post-processed» y sin `Traceback`. Si falla a la mitad (por ejemplo, disco lleno), queda el manifiesto anterior o ninguno [derivado del código de Django].
+- El proceso viejo, con la configuración anterior, sigue usando los nombres sin huella, que `collectstatic` conserva: la ventana entre el `checkout` y el Reload no da 500 [derivado]. Entre el `checkout` y el `collectstatic`, una plantilla que no tenga en memoria podría pedir un `tailwind.css` que aún no existe (pantalla sin estilos) y un reinicio espontáneo de la web app en ese instante sí daría 500 [inferido]: los comandos van seguidos.
+- En la parte A se espera que `collectstatic` copie los archivos nuevos o cambiados y **procese los 134** (los 133 de hoy más `tailwind.css`) [inferido].
 
 ### Día 0
 
@@ -488,13 +545,15 @@ python manage.py collectstatic --noinput
 
 y Reload. La `v8.3` vuelve a pedir el CDN; el `tailwind.css` que queda en `staticfiles/` no lo usa nadie. Desde la `v8.5` se vuelve a la `v8.4` igual, con `collectstatic` (cambian `index.css` y `tailwind.css`). No hay datos que revertir.
 
+Con D5 = B: la `v8.3` no define `STORAGES`, así que vuelve a servir los nombres sin huella, que siguen en `staticfiles/`; `staticfiles.json` y las copias con huella quedan sin uso (1,42 MiB) y no molestan. En cambio, de la `v8.5` a la `v8.4` el `collectstatic` es **obligatorio** y va antes del Reload: regenera el manifiesto.
+
 ### Preguntas de evidencia (sin nombres ni montos)
 
 - **P1.** Salida de `git status --short` en el servidor antes del `checkout`, y horas del `checkout` y del Reload.
-- **P2.** La línea final de `collectstatic`.
+- **P2.** La línea final de `collectstatic`, y `du -sh staticfiles` antes y después.
 - **P3.** ¿Alguna pantalla del día 0 se ve distinta? ¿Cuál, en qué modo y ancho?
 - **P4.** Red del navegador en «Nuevo pedido» con la caché desactivada: cantidad de solicitudes, KB transferidos y tamaño de `tailwind.css`. ¿Alguna petición al CDN?
-- **P5.** `curl.exe -sI` de `/static/css/tailwind.css`: `Cache-Control`, `Last-Modified`, `ETag`, `Content-Encoding`.
+- **P5.** La dirección que usa la página para `tailwind.css` (debe llevar la huella) y `curl.exe -sI` de esa dirección: `Cache-Control`, `Last-Modified`, `ETag`, `Content-Encoding`.
 - **P6.** Del registro de errores: `Starting uWSGI`, `aplicacion_lista` y `nivel=ERROR` antes y después.
 - **P7.** Tras borrar las cookies del sitio y volver a entrar, ¿siguen apareciendo las dos cookies `_ga` con dominio de Tailwind (AUD-05-020)?
 
@@ -511,7 +570,7 @@ En `pedidos/tests/test_plantillas_y_estaticos.py` (nombres propuestos):
 | G19 | `package.json` fija los tres paquetes con versión exacta | Roja |
 | G20 | Ninguna plantilla pone un `<style>` en el `<head>` después del parcial | Roja (`login.html`) |
 | G21 | Ninguna plantilla ni `index.js` arma clases de color por partes | Verde (se prueba con una mutación) |
-| G22 | El enlace lleva `?v=` y la etiqueta no falla si el archivo no está (D5 = A) | Roja |
+| G22 | ~~El enlace lleva `?v=` y la etiqueta no falla si el archivo no está (D5 = A)~~ **D5 = B:** con la configuración de `SEGURIDAD_PRODUCCION=True` y `collectstatic` a una carpeta temporal, los `{% static %}` propios salen con huella y las pantallas, incluidas acceso, 404 y 500, se dibujan | Roja |
 | G23 (parte B) | Sin `cursive` en `index.css`; color de texto `primary` distinto en claro y oscuro | Roja |
 
 **Mutaciones para comprobar que las guardias sirven:** M1, agregar una clase a una plantilla sin compilar (G17 roja); M2, escribir `text-{{ x }}-500` (G21 roja); M3, devolver el `<style>` del acceso a su lugar (G20 roja); M4, quitar `base_datos.py` de `content` (G18 roja); M5, poner `^` en una versión (G19 roja).
@@ -526,7 +585,9 @@ En `pedidos/tests/test_plantillas_y_estaticos.py` (nombres propuestos):
 - [ ] La comparación del paso 19 no muestra selectores faltantes ni propiedades distintas sin explicación, en las pantallas de la lista, a 360 y 1280, en claro y oscuro.
 - [ ] En «Nuevo pedido» hay una petición menos que en la línea base (16 frente a 17) [derivado] y ninguna de Tailwind a un servidor externo; el peso nuevo queda anotado (transferido y descomprimido).
 - [ ] Suite en verde, `check` sin errores y sin migraciones nuevas.
-- [ ] `despliegue.md` incluye el paso de compilar.
+- [ ] `despliegue.md` incluye el paso de compilar y el `collectstatic` obligatorio antes del Reload.
+- [ ] (D5 = B) En producción, los estáticos propios se piden con huella (P5); en local y en las pruebas, sin ella. G22 en verde.
+- [ ] (D5 = B) El disco sumado en el servidor queda anotado (P2).
 - [ ] Día 0 conforme (P1 a P7).
 
 **Parte B**
@@ -541,15 +602,17 @@ En `pedidos/tests/test_plantillas_y_estaticos.py` (nombres propuestos):
 | :- | :----- | :--------------- |
 | 1 | Falta una clase en el CSS (archivo fuera de `content` o clase armada) | Comparación de selectores, G18 y G21 |
 | 2 | Se despliega un CSS desactualizado | G17, punto 6 de la lista y día 0 |
-| 3 | Se olvida `collectstatic` o se hace Reload antes | Orden fijo en 3.28; D5 = A no falla, pero la pantalla quedaría sin estilos |
+| 3 | Se olvida `collectstatic` o se hace Reload antes | Orden fijo en 3.28. ~~D5 = A no falla, pero la pantalla quedaría sin estilos~~ **Con D5 = B, todo el sitio da error 500** |
 | 4 | El orden de la cascada cambia (acceso, librerías) | Enlace después de `index.css`, G20 y comparación |
 | 5 | Una clase que solo pone una librería (`container`, `hidden`, `table`, `collapse`…) coincide con una utilidad: el CDN la estilaba porque estaba en la pantalla y el compilado puede no tenerla, o al revés, porque la palabra estaba en un archivo | Comparación en ambos sentidos con las librerías abiertas (paso 6) |
 | 6 | Al pintar antes, se nota un destello oscuro en modo claro (`<html class="dark">` hasta que corre `index.js`) [inferido] | Se observa en el paso 18; si aparece, se anota como propuesta |
 | 7 | Autoprefixer o el minificador dejan diferencias en Safari o Firefox | La comparación solo prueba Edge: **no verificado** en otros; míralo en tu teléfono |
-| 8 | Alguien ve CSS viejo en caché | D5 |
-| 9 | Error 500 en la ventana entre `checkout` y Reload | Comandos seguidos |
+| 8 | Alguien ve CSS viejo en caché | D5 = B: el nombre cambia con el contenido |
+| 9 | ~~Error 500 en la ventana entre `checkout` y Reload~~ Sin la etiqueta de D5 = A ya no aplica; queda la ventana corta descrita en «Despliegue» | Comandos seguidos |
+| 10 | (D5 = B) Un `{% static %}` nuevo que apunte a un archivo inexistente, o una referencia rota dentro de un CSS, da 500 o detiene `collectstatic` **solo en producción** (local no usa manifiesto) | G1 (existe el archivo), G22 (dibuja con manifiesto) y leer la salida de `collectstatic` |
+| 11 | (D5 = B) Las copias antiguas con huella se acumulan en `staticfiles/` | Medir en P2 y en las iteraciones que toquen estáticos; limpiar es una tarea aparte (`collectstatic --clear` deja un instante sin archivos) |
 
-El arranque en frío y el disco casi no cambian: el servidor no instala nada y suma un archivo CSS y, con D5 = A, una lectura por proceso [inferido]. El tamaño del CSS compilado **no se estima**: se mide.
+El arranque en frío casi no cambia: el servidor no instala nada y lee el manifiesto (10,7 KB) una vez por proceso [inferido]. El disco suma 1,42 MiB medidos en local más el CSS compilado, cuyo tamaño **no se estima**: se mide.
 
 ## Contradicciones y avisos
 
@@ -560,7 +623,7 @@ El arranque en frío y el disco casi no cambian: el servidor no instala nada y s
 5. **La definición junta** la compilación y los dos AUD; `AGENTS.md` pide un propósito por despliegue: ver D8.
 6. **`despliegue.md:99`** dice «no aplica» hasta que exista la compilación.
 7. **La 08-01 (E2)** describe el acceso con una configuración distinta de la base: ya no es así desde la 08-03.
-8. **La etiqueta `v8.3-plantillas-carpetas`** la tomo de los documentos y de tu mensaje: no pude listar las etiquetas (`git tag` está denegado para el agente). Compruébala en el paso 2.
+8. ~~**La etiqueta `v8.3-plantillas-carpetas`** la tomo de los documentos y de tu mensaje: no pude listar las etiquetas (`git tag` está denegado para el agente). Compruébala en el paso 2.~~ Confirmado: la etiqueta ya existe [dicho, 2026-12-22].
 9. **AUD-03-005** (librerías sin `integrity`) no se toca aquí: lo cierran la 08-07 y la 08-08.
 10. Las advertencias de consola sobre `cdn.tailwindcss.com` anotadas en el registro desaparecen con la parte A [inferido].
 
