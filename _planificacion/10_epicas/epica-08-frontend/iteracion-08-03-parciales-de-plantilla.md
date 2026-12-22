@@ -581,7 +581,7 @@ Todos los de local, cumplidos; el último, del desarrollador tras el despliegue,
 - **Pantallas (P3 y P4) [dicho]:** los seis puntos de P3 conformes, **sin 403 al cerrar sesión** y sin errores 500; P4: la búsqueda «xxxxxx» en pedidos mostró el ícono y el texto de «no hay nada». P6 **no se hizo**.
 - **Registros (P5) [consola]:** `TemplateDoesNotExist` 0 y 0; 0 coincidencias desde el Reload; `nivel=ERROR` 7 y 7; `error.log` sin entradas nuevas.
 - **Suite sobre el código de la etiqueta [consola, en el PC]:** 1.224 `OK`, 2 omitidas, 2.127 s.
-- **Los cinco textos de `AGENTS.md`, `DESIGN.md` y `README.md`** (y la línea 41 del `README.md`, de la 08-02) **ya estaban aplicados** en `cc6d246` [verificado con `git log`]: resueltos.
+- ~~**Los cinco textos de `AGENTS.md`, `DESIGN.md` y `README.md`** (y la línea 41 del `README.md`, de la 08-02) **ya estaban aplicados** en `cc6d246`~~ [verificado con `git log`]~~: resueltos~~. **Corrección (2026-12-22):** la frase era inexacta. Se aplicaron los otros cuatro textos y la línea 41, pero **no** el de `AGENTS.md`, línea 145 (agregar `templates/` y `static/` a «Permitido sin consulta»): el desarrollador decidió no aplicarlo y mantiene la consulta previa [dicho].
 
 **Tres advertencias, sin bloquear:** (1) **desfase** de unas 13 horas entre el checkout (2026-12-18, tarde) y el Reload (2026-12-19, 08:41:09); (2) el arranque es una sola muestra y las pantallas de P3 y P4 son lo que **dijo** el desarrollador, sin capturas; (3) **la 500 propia, «Nuevo pedido», el detalle de un pedido y el celular (P6) quedan sin ver con datos reales.**
 

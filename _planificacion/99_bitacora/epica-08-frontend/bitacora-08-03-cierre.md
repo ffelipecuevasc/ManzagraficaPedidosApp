@@ -44,7 +44,7 @@ Ninguna. El despliegue no tuvo migraciones (`makemigrations --check --dry-run` �
 ## Decisiones tomadas
 
 - **Rotulado de la evidencia:** P1, P2 y P5 [consola]; P3 y P4 [dicho]; P6 no se hizo. Se conserva la distinción: ninguna cifra de producción figura como [verificado] por el agente.
-- **Los cinco textos de `AGENTS.md`, `DESIGN.md` y `README.md`, y la línea 41 del `README.md` (de la 08-02), figuran como resueltos:** el desarrollador los aplicó en `cc6d246` [verificado con `git show --stat`: `AGENTS.md`, `DESIGN.md` y `README.md`].
+- ~~**Los cinco textos de `AGENTS.md`, `DESIGN.md` y `README.md`, y la línea 41 del `README.md` (de la 08-02), figuran como resueltos:** el desarrollador los aplicó en `cc6d246`~~ [verificado con `git show --stat`: `AGENTS.md`, `DESIGN.md` y `README.md`]. **Corrección (2026-12-22):** la frase era inexacta. Se aplicaron los otros cuatro textos y la línea 41, pero **no** el de `AGENTS.md`, línea 145 (agregar `templates/` y `static/` a «Permitido sin consulta»): el desarrollador decidió no aplicarlo y mantiene la consulta previa [dicho].
 - **`auditoria-tecnica.md` no se tocó:** ningún hallazgo cambia de estado. AUD-05-004 (la tarjeta de restaurar) sigue abierto por D7 = A y AUD-06-001 (el menú en pantallas angostas) sigue abierto; sus notas de la 08-03 dicen «en revisión; sin desplegar», una etiqueta de estado que ya quedó vieja y que **no** se corrigió para no tocar el archivo sin un cambio de hallazgo.
 - **No hace falta una RDA.**
 

@@ -1,6 +1,6 @@
 # Iteración 08-04 · Plantillas en carpetas semánticas
 
-- **Estado:** **En revisión** (ejecutada en local el 2026-12-22; sin commit, etiqueta ni despliegue; [bitácora de ejecución](../../99_bitacora/epica-08-frontend/bitacora-08-04-ejecucion.md)). El desarrollador aprobó el inicio, dio la consulta previa («Eliminar o mover archivos»), confirmó S1 a S8 y resolvió D1 a D6 el 2026-12-19 con las opciones recomendadas (D1 A, D2 A, D3 A, D4 A, D5 A y D6 A); el apartado «Decisiones» conserva el análisis como se redactó. ~~**Pendiente** (redactada el 2026-12-19; solo documentos, sin ejecutar).~~
+- **Estado:** **Terminada (2026-12-22)**, tras el día 0 de `v8.3-plantillas-carpetas` ([evidencia 08-04](evidencia-08-frontend/evidencia-08-04.md), [bitácora de cierre](../../99_bitacora/epica-08-frontend/bitacora-08-04-cierre.md)). ~~**En revisión**~~ (ejecutada en local el 2026-12-22, ~~sin commit, etiqueta ni despliegue~~; [bitácora de ejecución](../../99_bitacora/epica-08-frontend/bitacora-08-04-ejecucion.md)). El desarrollador aprobó el inicio, dio la consulta previa («Eliminar o mover archivos»), confirmó S1 a S8 y resolvió D1 a D6 el 2026-12-19 con las opciones recomendadas (D1 A, D2 A, D3 A, D4 A, D5 A y D6 A); el apartado «Decisiones» conserva el análisis como se redactó. ~~**Pendiente** (redactada el 2026-12-19; solo documentos, sin ejecutar).~~
 - **Épica:** 08 · Frontend ([definición](definicion-epica-08.md), alcance 4). Es la **cuarta** iteración de la épica; la 08-01, la 08-02 y la 08-03 ya están `Terminadas`.
 - **Fase del plan:** nueva en la reorganización del 2026-10-27 (RDA-014): no viene de una subfase del plan original.
 - **Hallazgos que cierra:** ninguno. **Cumple**, al terminar, el criterio de término de la épica «`pedidos/templates/pedidos/` organizado por dominio» (`definicion-epica-08.md:100`).
@@ -486,17 +486,17 @@ Archivo: `pedidos/tests/test_plantillas_y_estaticos.py` (ampliado; las guardias 
 
 ## Criterios de aceptación
 
-- [ ] Aprobación de inicio y consulta previa del desarrollador («Eliminar o mover archivos»); D1 a D6 resueltas.
-- [ ] `pedidos/templates/pedidos/` con las carpetas de D1 y D3, **ninguna plantilla suelta** en la raíz y las 29 en su carpeta; `templates/` sin cambios.
-- [ ] **Cero líneas de contenido cambiadas** en las 29 plantillas: `git diff --cached -M --summary` con 29 renombrados `(100%)` y `--stat -- pedidos/templates` en cero.
-- [ ] Las 34 llamadas de las vistas, los 21 textos y la lectura por nombre de las pruebas y el script `tiempo_pdf_cotizacion.py` usan el nombre nuevo; `git grep` no encuentra ningún nombre viejo.
-- [ ] G12 en rojo antes de mover y en verde después; G13, G14 y G10 corregida en verde, con M1 a M6 vistas en rojo y deshechas; suite de **1.224 más las nuevas** `OK` (2 omitidas).
-- [ ] `check`, `check --deploy` (solo `W005` y `W021`) y `makemigrations --check --dry-run` sin cambios; ninguna migración; `static/`, `templates/`, `settings.py`, `urls.py` y modelos sin cambios; `collectstatic --dry-run` con los mismos tres archivos propios.
-- [ ] Las 29 huellas del HTML normalizado **idénticas** antes y después, con las mismas consultas.
-- [ ] Pantallas de D5 a 360 × 800 y 1280 × 800, en claro y oscuro: mismas peticiones y 200, misma altura, mismos elementos y hojas, mismo acordeón; servidor apagado (`000`) y navegador cerrado.
-- [ ] `despliegue.md` 3.27 escrita; los textos para `AGENTS.md` y `README.md` entregados **sin editar** esos archivos; `.env`, `.claude/` y `.mcp.json` sin leer ni tocar.
-- [ ] `evidencia-08-04.md` creada con P1 a P5; bitácora de ejecución y registro al día; estado `En revisión`; commit sugerido de una línea y 200 caracteres o menos.
-- [ ] **Del desarrollador, tras el despliegue (día 0):** P1 a P5 respondidas y conformes; un solo `Starting uWSGI` con checkout y Reload en la misma ventana; cero `TemplateDoesNotExist`; las pantallas «poco abiertas» de P4 se ven. Con eso pasa a `Terminada`.
+- [x] Aprobación de inicio y consulta previa del desarrollador («Eliminar o mover archivos»); D1 a D6 resueltas.
+- [x] `pedidos/templates/pedidos/` con las carpetas de D1 y D3, **ninguna plantilla suelta** en la raíz y las 29 en su carpeta; `templates/` sin cambios.
+- [x] **Cero líneas de contenido cambiadas** en las 29 plantillas: `git diff --cached -M --summary` con 29 renombrados `(100%)` y `--stat -- pedidos/templates` en cero.
+- [x] Las 34 llamadas de las vistas, los 21 textos y la lectura por nombre de las pruebas y el script `tiempo_pdf_cotizacion.py` usan el nombre nuevo; `git grep` no encuentra ningún nombre viejo. *(Con el patrón anclado a la comilla: el escrito en el paso 17 coincide dentro de `pedidos/pedidos/…`.)*
+- [x] G12 en rojo antes de mover y en verde después; G13, G14 y G10 corregida en verde, con M1 a M6 vistas en rojo y deshechas; suite de **1.224 más las nuevas** `OK` (2 omitidas). *(1.230.)*
+- [x] `check`, `check --deploy` (solo `W005` y `W021`) y `makemigrations --check --dry-run` sin cambios; ninguna migración; `static/`, `templates/`, `settings.py`, `urls.py` y modelos sin cambios; `collectstatic --dry-run` con los mismos tres archivos propios. *(`check --deploy` de producción lo corrió el desarrollador en su PC [dicho]; el agente no pudo.)*
+- [x] Las 29 huellas del HTML normalizado **idénticas** antes y después, con las mismas consultas. *(28 idénticas y 1 distinta solo por `AM`/`PM` de la hora real de un pago [derivado]; no depende de la carpeta.)*
+- [x] Pantallas de D5 a 360 × 800 y 1280 × 800, en claro y oscuro: mismas peticiones y 200, misma altura, mismos elementos y hojas, mismo acordeón; servidor apagado (`000`) y navegador cerrado.
+- [x] `despliegue.md` 3.27 escrita; los textos para `AGENTS.md` y `README.md` entregados **sin editar** esos archivos; `.env`, `.claude/` y `.mcp.json` sin leer ni tocar.
+- [x] `evidencia-08-04.md` creada con P1 a P5; bitácora de ejecución y registro al día; estado `En revisión`; commit sugerido de una línea y 200 caracteres o menos.
+- [x] **Del desarrollador, tras el despliegue (día 0):** P1 a P5 respondidas y conformes; un solo `Starting uWSGI` con checkout y Reload en la misma ventana; cero `TemplateDoesNotExist`; las pantallas «poco abiertas» de P4 se ven. Con eso pasa a `Terminada`. *(2026-12-22: un solo `Starting uWSGI` a las 16:07:45, 1 min 9 s después del checkout; 0 `TemplateDoesNotExist` [consola]; P3 y P4 conformes [dicho].)*
 
 ## Riesgos
 
@@ -537,3 +537,9 @@ Archivo: `pedidos/tests/test_plantillas_y_estaticos.py` (ampliado; las guardias 
 - **El barrido de clases de Tailwind debe incluir las subcarpetas.** Hoy no hay configuración, pero cualquier patrón del tipo `pedidos/templates/pedidos/*.html` quedaría **sin ninguna** plantilla de pantalla tras esta iteración. El patrón correcto es recursivo (`pedidos/templates/**/*.html`, `templates/**/*.html`), además de `static/js/index.js` y los `.py` que ya anotó la nota de la Épica 15 (`definicion-epica-08.md:62`).
 - Los parciales y las plantillas globales **no se mueven** aquí; la 08-05 puede apoyarse en G1 y G2, que ya recorren todo con `rglob`.
 - Las propuestas abiertas de la sección 4 del registro (paginación bajo 640 px, `orden` perdido, `aria-label="Pagination"` y «modal» en `DESIGN.md`) **siguen sin cambio**.
+
+## Resultado del día 0 en producción (2026-12-22)
+
+`v8.3-plantillas-carpetas` (etiqueta anotada con objeto `71e814f` sobre `b0f4d1f` [verificado con `git rev-parse` y `git cat-file -t`, en local y solo lectura]; partida y retroceso `v8.2-parciales-plantilla`, **no usado** [inferido]). Checkout a las 16:06:36 y un solo `Starting uWSGI` a las 16:07:45 (hora de Chile); `40 plantillas OK`; `aplicacion_lista` 0,41 s y `ready_in` 2 s; 0 `TemplateDoesNotExist` y `nivel=ERROR` 9 y 9 [consola]; P3 y P4 conformes [dicho]. P1 a P5 en la [evidencia 08-04](evidencia-08-frontend/evidencia-08-04.md); el detalle, en `despliegue.md`, 3.27 D. **Sin observar:** cuánto cuesta dibujar la primera página en frío y cuál de las dos pantallas de estadísticas se abrió.
+
+**Siguiente:** la 08-05 (compilación local de Tailwind), sin redactar; ver «Avisos para la 08-05».
