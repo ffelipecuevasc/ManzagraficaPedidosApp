@@ -252,6 +252,16 @@ STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+# Solo en el servidor (08-05, D5 = B): collectstatic copia cada estático con la huella de su contenido en el
+# nombre y {% static %} escribe ese nombre, así ningún navegador se queda con una versión vieja. Por eso
+# collectstatic va ANTES del Reload: sin el manifiesto, todas las páginas dan error 500.
+# STORAGES reemplaza entero el valor de Django: `default` (los archivos subidos) se declara igual.
+if SEGURIDAD_PRODUCCION:
+    STORAGES = {
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"},
+    }
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/6.0/ref/settings/#default-auto-field
 

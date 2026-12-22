@@ -1,2 +1,4 @@
 # requirements.txt se guarda siempre en UTF-8 con fin de linea LF (AGENTS.md, regla tecnica 16).
 requirements.txt text eol=lf
+# El CSS compilado por Tailwind se guarda igual en el PC y en el servidor (08-05).
+static/css/tailwind.css text eol=lf

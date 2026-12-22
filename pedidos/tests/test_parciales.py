@@ -11,7 +11,9 @@ Las que dibujan la base o el acceso no usan base de datos: arman la petición co
 la ruta resuelta (de ahí sale el enlace activo del menú) y un usuario sin guardar.
 """
 import re
+from pathlib import Path
 
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib.messages.storage.base import Message
 from django.template.loader import render_to_string
@@ -44,16 +46,17 @@ MENU = {
 }
 
 # Recursos del <head>, en el orden de hoy (copiado de la salida del código de la 08-02, no deducido).
+# 08-05: sale el compilador de internet y entra la hoja compilada, al final, donde quedaban sus estilos.
 HEAD_BASE = [
     '/static/img/favicon.svg',
     'https://fonts.googleapis.com',
     'https://fonts.gstatic.com',
     'https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap',
     'https://fonts.googleapis.com/icon?family=Material+Icons+Round',
-    'https://cdn.tailwindcss.com?plugins=forms,typography',
     'https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css',
     'https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.css',
     '/static/css/index.css',
+    '/static/css/tailwind.css',
 ]
 HEAD_ACCESO = [recurso for recurso in HEAD_BASE if 'select2' not in recurso and 'summernote' not in recurso]
 SCRIPTS_BASE = [
@@ -151,14 +154,27 @@ class CabezaTests(SimpleTestCase):
         self.assertEqual(recursos_del_head(html), HEAD_ACCESO)
         self.assertEqual(scripts_del_cuerpo(html), SCRIPTS_ACCESO)
 
-    def test_cada_pagina_trae_su_configuracion_de_tailwind_despues_del_compilador(self):
+    def test_cada_pagina_pide_una_vez_los_estilos_compilados_con_el_tema_de_siempre(self):
+        # Antes (compilador en el navegador): una sola configuración por página, después del compilador y con
+        # los colores del tema. Desde la 08-05: la página pide una sola vez la hoja compilada, después de
+        # index.css, no trae compilador ni configuración, y el tema vive en tailwind.config.js. Que la hoja
+        # salga de esa configuración y traiga esos colores lo comprueba G17.
         for plantilla, ruta in (('base.html', 'lista_pedidos'), ('registration/login.html', 'login')):
             with self.subTest(plantilla=plantilla):
                 html = dibujar(plantilla, ruta)
-                self.assertEqual(html.count('tailwind.config'), 1)
-                self.assertLess(html.index('cdn.tailwindcss.com'), html.index('tailwind.config'))
-                for color in ('primary: "#FBBF24"', '"background-dark": "#0A0A0A"', '"card-dark": "#171717"'):
-                    self.assertIn(color, html)
+                self.assertNotIn('cdn.tailwindcss.com', html)
+                self.assertNotIn('tailwind.config', html)
+                self.assertEqual(html.count('/static/css/tailwind.css'), 1)
+                self.assertLess(html.index('/static/css/index.css'), html.index('/static/css/tailwind.css'))
+        configuracion = (Path(settings.BASE_DIR) / 'tailwind.config.js').read_text(encoding='utf-8')
+        for declaracion in (
+            "darkMode: 'class'", "primary: '#FBBF24'", "'background-light': '#F9FAFB'",
+            "'background-dark': '#0A0A0A'", "'card-dark': '#171717'", "'border-dark': '#262626'",
+            "display: ['Bebas Neue', 'sans-serif']", "sans: ['Inter', 'sans-serif']",
+            "require('@tailwindcss/forms')", "require('@tailwindcss/typography')",
+        ):
+            with self.subTest(declaracion=declaracion):
+                self.assertIn(declaracion, configuracion)
 
     def test_el_acceso_conserva_lo_suyo(self):
         html = dibujar('registration/login.html', 'login')

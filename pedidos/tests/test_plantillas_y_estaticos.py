@@ -57,7 +57,7 @@ PATRON_EXTENDS = re.compile(r"""\{%\s*extends\s+(['"])(?P<nombre>[^'"]+)\1\s*%\}
 PATRON_STATIC_VARIABLE = re.compile(r"""\{%\s*static\s+(?!['"])""")
 PATRON_EXTENDS_VARIABLE = re.compile(r"""\{%\s*extends\s+(?!['"])""")
 
-MINIMO_STATIC = 4    # desde la 08-03: el ícono y index.css en _head.html, más index.js en base.html y login.html
+MINIMO_STATIC = 5    # 08-05: el ícono, index.css y tailwind.css en _head.html, más index.js en base y acceso
 MINIMO_EXTENDS = 30  # 28 pantallas de pedidos/templates/pedidos/<dominio>/ más 404.html y 500.html
 
 
@@ -282,16 +282,23 @@ class GuardiaDeParcialesTests(SimpleTestCase):
                 self.assertIn(f'partials/{archivo.name}', incluidos, f'{archivo.name} no lo incluye nadie')
 
     def test_g8_la_configuracion_de_tailwind_aparece_una_sola_vez(self):
+        # 08-05: la configuración salió del <head>. Sigue habiendo una sola (un archivo), ninguna plantilla
+        # define la suya y la hoja compilada se enlaza en un solo lugar.
+        archivos = [ruta.name for carpeta in (BASE_DIR, BASE_DIR / 'frontend')
+                    for ruta in carpeta.glob('tailwind.config*')]
+        self.assertEqual(archivos, ['tailwind.config.js'])
         con_configuracion = [ruta.relative_to(BASE_DIR).as_posix() for ruta in _plantillas()
                              if 'tailwind.config' in ruta.read_text(encoding='utf-8')]
-        self.assertEqual(con_configuracion, ['templates/partials/_head.html'])
+        self.assertEqual(con_configuracion, [])
+        self.assertEqual([plantilla for plantilla, ruta in _referencias(PATRON_STATIC, 'ruta')
+                          if ruta == 'css/tailwind.css'], ['templates/partials/_head.html'])
 
     def test_g9_la_base_y_el_acceso_incluyen_la_misma_cabeza(self):
         for relativa in ('templates/base.html', 'templates/registration/login.html'):
             with self.subTest(plantilla=relativa):
                 texto = (BASE_DIR / relativa).read_text(encoding='utf-8')
                 self.assertIn("partials/_head.html", texto)
-                for recurso in ('fonts.googleapis.com', 'cdn.tailwindcss.com', 'index.css'):
+                for recurso in ('fonts.googleapis.com', 'cdn.tailwindcss.com', 'index.css', 'tailwind.css'):
                     self.assertNotIn(recurso, texto, f'{relativa} repite el recurso {recurso} de la cabeza')
 
     def test_g10_la_paginacion_vive_solo_en_su_parcial(self):
@@ -486,6 +493,13 @@ SELECTORES_TESTIGO = (
     r'\.fill-green-600(?![\w\\-])', r'\.bg-green-50(?![\w\\-])',
 )
 PATRON_HUELLA = re.compile(r'/\*! huella-fuentes: (?P<huella>[0-9a-f]{64}) \*/\s*$')
+# Los tres colores del tema que la prueba del <head> exigía en la página antes de la 08-05. La herramienta
+# los escribe como «R G B» (o en hexadecimal, si el minificador los acorta).
+COLORES_TESTIGO = {
+    'primary #FBBF24': r'(?i)(?<!\d)251 191 36(?!\d)|#fbbf24',
+    'background-dark #0A0A0A': r'(?i)(?<!\d)10 10 10(?!\d)|#0a0a0a',
+    'card-dark #171717': r'(?i)(?<!\d)23 23 23(?!\d)|#171717',
+}
 
 _UTILIDADES_DE_COLOR = r'(?:bg|text|border(?:-[trblxyse])?|ring|fill|stroke|from|via|to|outline|divide|decoration|shadow)'
 _FAMILIAS = (r'(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|'
@@ -541,6 +555,12 @@ class GuardiaDelCssCompiladoTests(SimpleTestCase):
         for patron in SELECTORES_TESTIGO:
             with self.subTest(selector=patron):
                 self.assertRegex(css, patron, 'falta una fuente de clases en `content` o un complemento')
+
+    def test_trae_los_colores_del_tema(self):
+        css = self._css()
+        for color, patron in COLORES_TESTIGO.items():
+            with self.subTest(color=color):
+                self.assertRegex(css, patron, f'la hoja compilada no trae {color}')
 
     def test_la_huella_coincide_con_las_fuentes(self):
         coincidencia = PATRON_HUELLA.search(self._css())

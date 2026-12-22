@@ -1,6 +1,6 @@
 # Iteración 08-05 · Compilación local de Tailwind con pnpm
 
-- **Estado:** **En ejecución** (primer tramo, pasos 3 a 9, el 2026-12-22; [bitácora de ejecución](../../99_bitacora/epica-08-frontend/bitacora-08-05-ejecucion.md)). El desarrollador aprobó el inicio, dio la consulta previa (instalar las tres dependencias y crear o editar los archivos de configuración) y resolvió D1 a D10 [dicho]; ver «Decisiones». ~~**Pendiente** (redactada el 2026-12-22; solo documentos, sin ejecutar, sin instalar ni compilar nada).~~
+- **Estado:** **En ejecución** (primer tramo, pasos 3 a 9, y segundo, 13 a 15 bis, el 2026-12-22; detenida antes del 16; [bitácora de ejecución](../../99_bitacora/epica-08-frontend/bitacora-08-05-ejecucion.md)). El desarrollador aprobó el inicio, dio la consulta previa (instalar las tres dependencias y crear o editar los archivos de configuración) y resolvió D1 a D10 [dicho]; ver «Decisiones». ~~**Pendiente** (redactada el 2026-12-22; solo documentos, sin ejecutar, sin instalar ni compilar nada).~~
 - **Épica:** 08 · Frontend ([definición](definicion-epica-08.md), alcance 5). Es la **quinta** iteración de la épica; la 08-01 a la 08-04 están `Terminadas`.
 - **Fase del plan:** subfase 5.4 (antes 05-04; `plan-de-trabajo.md`, «Compilación local de estilos»).
 - **RDA relacionadas:** RDA-010 (Tailwind v3 compilado en local), RDA-025 (Playwright), RDA-007 (etiqueta antes de desplegar).
@@ -430,6 +430,8 @@ Forma de aplicarlo:
     ```
 
     Sin la variable no se define nada y Django usa el almacenamiento de siempre.
+
+    **Ejecutados 13, 14, 15 y 15 bis el 2026-12-22** (detalle en la bitácora, «Segundo tramo»). Agregados a lo redactado: el script detiene la compilación si una ruta de `content` no encuentra archivos y no duplica la huella (la herramienta no reescribe una salida idéntica, `lib/cli/build/utils.js`); tiene sus propias pruebas (`test_script_compilar_css.py`); y G17 comprueba además los tres colores del tema en la hoja compilada. **Hasta compilar quedan en rojo G1, G17 y G22** (las tres esperan `static/css/tailwind.css`), y las pantallas locales se ven sin estilos.
 16. (Desarrollador) Compila y revisa:
 
     ```powershell

@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-12-22
 - **Agente:** Claude Code (Claude Sonnet 5.6)
-- **Estado final:** En ejecución. **Primer tramo (pasos 3 a 9) terminado**; detenida a propósito a la espera de los pasos 10 a 12 del desarrollador.
+- **Estado final:** En ejecución. ~~**Primer tramo (pasos 3 a 9) terminado**; detenida a propósito a la espera de los pasos 10 a 12 del desarrollador.~~ **Primer y segundo tramo (pasos 3 a 15 bis) terminados; detenida antes del paso 16**, a la espera de que el desarrollador compile. Ver «Segundo tramo», al final.
 
 ## Resumen
 
@@ -150,3 +150,91 @@ Ninguno se cierra en este tramo: exigen la compilación y el cambio de plantilla
 Solo `_planificacion/` (las pruebas en rojo quedan sin commit):
 
 `Épica 8 - Iteración 08-05: registra D1 a D10 (D5 = B, manifiesto en producción) y la ejecución del primer tramo, con la foto del antes y las guardias en rojo; solo documentos.`
+
+(Usado en `7563aad`, que además incluyó los dos archivos de prueba. Las dependencias quedaron en `095874d`.)
+
+---
+
+# Segundo tramo · pasos 13 a 15 y 15 bis
+
+- **Fecha:** 2026-12-22. **Base:** `095874d`, árbol limpio. Pasos 10 a 12 hechos por el desarrollador: `tailwindcss` 3.4.17, `@tailwindcss/forms` 0.5.10 y `@tailwindcss/typography` 0.5.16, sin `pnpm-workspace.yaml` ni avisos de scripts ignorados [dicho].
+- **No se ejecutó `node` ni `pnpm`, no se compiló y no existe `static/css/tailwind.css`.** Hasta el paso 16 las pantallas se ven **sin estilos** en local.
+
+## Tiempos de «antes» (D7), medidos antes de tocar plantillas
+
+Con el CDN todavía puesto. Mediana (mínimo a máximo), en ms.
+
+| Pantalla | TTFB | DOMContentLoaded | `load` | FCP = LCP | Último recurso |
+| :------- | :--: | :--------------: | :----: | :-------: | :------------: |
+| Listado | 35 (32–45) | 418 (387–452) | 467 (447–507) | 388 (384–436) | 520 (497–561) |
+| Nuevo pedido | 123 (108–169) | 593 (525–692) | 659 (577–711) | 516 (472–564) | 682 (603–740) |
+
+Las cinco medidas, en el orden `TTFB DCL load FCP LCP último`:
+
+- Listado: `45 431 481 420 420 521` · `33 418 467 388 388 497` · `35 388 456 384 384 520` · `32 452 507 436 436 561` · `40 387 447 388 388 504`.
+- Nuevo pedido: `140 565 624 516 516 651` · `169 629 683 564 564 709` · `123 692 711 520 520 740` · `111 593 659 512 512 682` · `108 525 577 472 472 603`.
+
+### Cómo repetirlo igual en el «después»
+
+1. `DATABASE_URL= DB_NAME=manzagrafica_e2e python manage.py runserver 127.0.0.1:8001`, con **los mismos datos** (no sembrar de nuevo).
+2. Playwright MCP (Edge sin ventana), 1280 × 800, `colorScheme: "light"`; entrar por `/accounts/login/?next=/pedidos/lista/` con `E2E_USUARIO` y `E2E_CLAVE`.
+3. **Nada más corriendo** en el equipo (sin la suite ni compilaciones).
+4. Por pantalla (primero el listado, `/pedidos/lista/`; después `/pedidos/nuevo/`): una carga de calentamiento que no se anota (en el listado, además, la del acceso) y **5 medidas**, cada una con `browser_navigate` y luego esta función en `browser_evaluate`:
+
+```javascript
+async () => { await document.fonts.ready; await new Promise((r) => setTimeout(r, 2500)); const n = performance.getEntriesByType('navigation')[0]; const lcp = await new Promise((r) => { let v = null; new PerformanceObserver((l) => { const e = l.getEntries(); v = e[e.length - 1].startTime; }).observe({ type: 'largest-contentful-paint', buffered: true }); setTimeout(() => r(v), 150); }); const fcp = performance.getEntriesByName('first-contentful-paint')[0]; const fin = Math.max(n.loadEventEnd, ...performance.getEntriesByType('resource').map((x) => x.responseEnd)); const t = performance.getEntriesByType('resource').some((x) => x.name.includes('tailwindcss.com')); return [n.responseStart, n.domContentLoadedEventEnd, n.loadEventEnd, fcp && fcp.startTime, lcp, fin].map((x) => Math.round(x)).join(' ') + (t ? ' cdn' : ' sin-cdn'); }
+```
+
+5. Control: cada línea del «antes» termina en `cdn`; las del «después» deben terminar en `sin-cdn`. El **TTFB es el testigo** (lo pone el servidor, no Tailwind): si cambia mucho, cambió el régimen del equipo y los tiempos no se comparan.
+
+**Límite:** D7 pide «antes» y «después» en la misma sesión, y el «después» recién se puede medir tras el paso 16. Si se quiere estricto, se puede medir alternando: el parcial antiguo (`git show`) servido desde una carpeta temporal con un módulo de ajustes fuera del repositorio, **antes** del paso 17 (que bloquea el CDN). No está decidido.
+
+## Archivos del segundo tramo
+
+| Archivo | Qué hace |
+| :------ | :------- |
+| `tailwind.config.js` (nuevo) | El tema (colores, fuentes, modo oscuro, complementos) y la lista `content` de archivos donde Tailwind busca clases. Reemplaza al `<script>` del `<head>` |
+| `frontend/entrada.css` (nuevo) | Las tres capas de Tailwind. Fuera de `static/`: el navegador no lo pide |
+| `scripts/compilar_css.py` (nuevo) | Llama a la herramienta, minifica y anota al final la huella de las fuentes. `huella_de_fuentes(raiz)` la usa G17 |
+| `pedidos/tests/test_script_compilar_css.py` (nuevo) | 11 pruebas del script, con `node` y `subprocess` simulados |
+| `.gitattributes` | `static/css/tailwind.css` con fin de línea LF |
+| `templates/partials/_head.html` | Sin compilador ni configuración; enlaza `tailwind.css` después de `index.css` |
+| `templates/registration/login.html` | Su `<style>` pasa antes del parcial |
+| `PedidosApp/settings.py` | `STORAGES` con manifiesto, solo con `SEGURIDAD_PRODUCCION` |
+| `pedidos/tests/test_parciales.py` y `test_plantillas_y_estaticos.py` | Pruebas ajustadas (abajo) y un testigo nuevo en G17 |
+
+## Pruebas que exigían el CDN: qué protegían y cómo sigue protegido
+
+| Prueba | Protegía | Ahora |
+| :----- | :------- | :---- |
+| `HEAD_BASE` y `HEAD_ACCESO` | La lista exacta y el orden de los recursos del `<head>` | Igual de exacta: sale el compilador y `tailwind.css` va al final |
+| `test_cada_pagina_trae_su_configuracion_…` (renombrada a `…_pide_una_vez_los_estilos_compilados_…`) | Una configuración por página, después del compilador, con tres colores del tema | Sin compilador ni configuración; `tailwind.css` una sola vez y después de `index.css`; en `tailwind.config.js`, **los cinco colores, las dos fuentes, el modo oscuro y los dos complementos**. Los tres colores en lo que recibe el navegador pasan al testigo nuevo de G17 |
+| G8 | Una sola configuración, en `_head.html` | Un solo archivo `tailwind.config*`, ninguna plantilla define la suya y la hoja se enlaza en un solo lugar |
+| G9 | La base y el acceso usan la misma cabeza sin repetir recursos | Igual, y además no pueden repetir `tailwind.css` |
+| `MINIMO_STATIC` | Que G1 no pase en vacío | De 4 a 5 |
+
+## Verificación
+
+- **Tema:** comparados los valores del parcial confirmado con `tailwind.config.js`: **8 de 8 iguales**.
+- **Script:** 11 pruebas en verde con la herramienta simulada; `--help` funciona. **No probado:** la compilación real, `--observar` real y que la herramienta termine bien en Windows.
+- **`collectstatic` con manifiesto** (la configuración real de `settings.py`, `STATIC_ROOT` en una carpeta temporal, clave de mentira porque la local no cumple la regla de producción): 133 copiados y 133 procesados; 267 archivos y 2.976.255 bytes (los mismos de la medición previa); 130 del administrador; ningún destino faltante. Carpeta borrada. Falta `css/tailwind.css`, que aún no existe.
+- **Con una hoja de mentira en una carpeta temporal** (fuera del repositorio): G1 y G22 en verde, y seis pantallas del administrador de Django responden 200 con todos sus estáticos con huella.
+- **Mutaciones, deshechas:** `STORAGES` fuera del `if` → falla la prueba «sin la variable»; quitar `base_datos.py` de `content` → falla G18. M1 (agregar una clase sin compilar) queda para después del paso 16.
+- `check` sin problemas; `makemigrations --check --dry-run`: sin cambios. Migraciones: ninguna.
+- **Suite:** `python manage.py test pedidos` → **1.253 pruebas** (1.241 más 11 del script y 1 de G17), 1.028 s, `FAILED (failures=4, errors=37, skipped=2)`. Todo en rojo depende de que exista `static/css/tailwind.css`:
+
+| Prueba | Fallas | Por qué |
+| :----- | -----: | :------ |
+| G1, `test_cada_static_literal_se_resuelve` | 1 falla | `_head.html` pide `css/tailwind.css` y el archivo no existe |
+| G17, `test_contiene_los_selectores_testigo` | 1 falla | No hay hoja donde buscar |
+| G17, `test_la_huella_coincide_con_las_fuentes` | 1 falla | No hay huella |
+| G17, `test_trae_los_colores_del_tema` | 1 falla | No hay hoja donde buscar |
+| G22, `test_las_pantallas_se_dibujan_y_piden_estaticos_con_huella` | 37 errores | `ValueError: Missing staticfiles manifest entry for 'css/tailwind.css'` en las 37 pantallas |
+
+En G22, las 406 líneas `ValueError` de la salida son ese mismo mensaje. **No falla ninguna otra prueba.** (En el primer tramo G22 daba fallas; ahora da errores porque la página no llega a dibujarse.)
+
+## Pendientes y riesgos del segundo tramo
+
+- **Los cambios de código no se deben confirmar hasta compilar y comparar (pasos 16 a 19):** sin `tailwind.css`, `main` quedaría con las pantallas sin estilos.
+- El paso 17 es del desarrollador (`.claude/`).
+- `despliegue.md` y `pruebas.md` se editan en el paso 21.

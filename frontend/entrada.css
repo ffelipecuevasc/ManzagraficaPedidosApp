@@ -1,0 +1,7 @@
+/*
+ * Entrada de Tailwind (08-05). De estas tres capas sale static/css/tailwind.css.
+ * Está fuera de static/ a propósito: el navegador nunca pide este archivo.
+ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

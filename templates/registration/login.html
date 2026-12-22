@@ -6,8 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Manza Gráfica</title>
 
-    {% include 'partials/_head.html' %}
-
+    {# Este bloque va ANTES del parcial: si queda después, le gana a las utilidades (tamaños y «hidden»). #}
     <style>
         .material-icons-round {
             font-family: 'Material Icons Round';
@@ -24,6 +23,8 @@
             -webkit-font-smoothing: antialiased;
         }
     </style>
+
+    {% include 'partials/_head.html' %}
 </head>
 <body class="bg-background-light dark:bg-background-dark min-h-screen flex items-center justify-center p-4 transition-colors duration-300">
 
