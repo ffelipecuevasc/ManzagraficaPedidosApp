@@ -66,9 +66,9 @@ Regla práctica: la clase `text-primary` pinta `#854D0E` en modo claro y `#FBBF2
 | Rol | Familia | Pesos | Uso |
 | :-- | :------ | :---- | :-- |
 | Display | Bebas Neue | 400 | Logotipo, títulos de página y cifras destacadas (clases `font-display` y `display-font`) |
-| Texto | Inter | 300, 400, 500, 600, 700 | Todo el resto de la interfaz |
+| Texto | Inter | 400, 500, 600, 700 | Todo el resto de la interfaz |
 
-Fallbacks: `sans-serif` para ambas familias. Bebas Neue no usa `cursive` como respaldo: si la fuente no carga, una cursiva del sistema rompe la lectura de títulos y cifras. Origen de las fuentes: PENDIENTE_DESARROLLADOR (autoalojadas o servicio externo, ver `registro-pendientes.md`).
+Fallbacks: `sans-serif` para ambas familias. Bebas Neue no usa `cursive` como respaldo: si la fuente no carga, una cursiva del sistema rompe la lectura de títulos y cifras. Las dos se sirven desde `static/fonts/` en `woff2`, con licencia SIL OFL 1.1, y se declaran en `index.css` con `font-display: swap`. No se piden a servicios externos. `font-black` se dibuja con el peso 700.
 
 ### 3.1 Escala tipográfica
 
