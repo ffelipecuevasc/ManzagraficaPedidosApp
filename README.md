@@ -32,7 +32,7 @@ Funciones principales:
 🔸 **Docker:** levanta en local un MySQL idéntico al de producción, para probar los cambios contra una copia real de los datos.\
 🔸 **WeasyPrint:** convierte una plantilla HTML en el PDF de una cotización.\
 🔸 **Tailwind CSS:** el sistema de clases utilitarias con que se escriben los estilos, con modo claro y oscuro.\
-🔸 **JavaScript, jQuery, Select2, Summernote y SweetAlert2:** la parte interactiva de los formularios: agregar ítems sin recargar la página, buscadores en los selectores, edición de texto enriquecido y avisos modales.\
+🔸 **JavaScript, jQuery, Select2 y Summernote, servidos por la propia aplicación:** la parte interactiva de los formularios: agregar ítems sin recargar la página, buscadores en los selectores, edición de texto enriquecido y avisos y confirmaciones propios.\
 🔸 **PythonAnywhere:** el servicio donde la aplicación está publicada.\
 🔸 **GitHub y PyCharm:** control de versiones y entorno de desarrollo.
 

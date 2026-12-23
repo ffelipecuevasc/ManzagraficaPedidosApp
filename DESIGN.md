@@ -98,7 +98,7 @@ Reglas:
 | :--------- | :------------------- |
 | Barra lateral | Navegación fija a la izquierda, con secciones en acordeón (Pedidos, Clientes, Cotizaciones, Productos, Pagos, Base de datos). El ítem activo se marca según la ruta actual. |
 | Inputs, selects y áreas de texto | Ancho completo, borde `#D1D5DB` de 1 px, radio `0.5rem`, texto `#111827` sobre blanco en modo claro, con su variante oscura en `index.css`. |
-| Selectores con búsqueda | Select2 para clientes, pedidos y productos. |
+| Selectores con búsqueda | Select2 para buscar clientes, pedidos y productos; las listas cortas usan el selector nativo. |
 | Editor de texto enriquecido | Summernote solo en los campos de detalle técnico. |
 | Modal de confirmación | Toda acción irreversible (eliminar, reabrir, restaurar la base) se confirma en un modal que explica la consecuencia antes de ejecutarla. La acción confirmada se envía como formulario POST. |
 | Paginación | Un pie de listado con «Página X de Y» y enlaces a la página anterior y siguiente, que conservan la búsqueda y el estado del listado (con la búsqueda codificada para la dirección). Hoy conviven cuatro presentaciones (íconos, texto, texto con conteo y texto corto); su unificación es de la Épica 15. |
