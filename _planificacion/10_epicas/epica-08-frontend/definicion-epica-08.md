@@ -1,10 +1,10 @@
 # Épica 08 · Frontend: estáticos, plantillas y estilos
 
-- **Estado:** Pendiente
+- **Estado:** En curso
 - **Fase del plan:** subfases 5.4 y 5.5 (`plan-de-trabajo.md`, «FASE 5») más trabajo nuevo; anexo del plan del 2026-10-27 (RDA-014)
 - **Objetivo:** que el navegador reciba una página liviana, sin compiladores ni librerías desde CDN, y que las plantillas tengan una estructura ordenada y reutilizable con el lenguaje de plantillas de Django (DTL).
 - **Precondición:** Épica 07 completa (las vistas ya están por dominio, así que mover plantillas toca módulos pequeños) y 04-09 desplegada (la política de seguridad de contenido en observación muestra qué recursos externos quedan).
-- **Última revisión:** 2026-12-23 (08-06 `Terminada`). Antes, 2026-12-23 (parte A de la 08-06 desplegada); 2026-12-23 (redacción de la 08-06); 2026-12-15 (nota sobre la Épica 15, RDA-032); 2026-11-28 (nota sobre la revisión y la medición con Playwright, RDA-025). Creada el 2026-10-27 a pedido del desarrollador.
+- **Última revisión:** 2026-12-23 (redacción de la 08-07; la épica pasa a `En curso`). Antes, 2026-12-23 (08-06 `Terminada`); 2026-12-23 (parte A de la 08-06 desplegada); 2026-12-23 (redacción de la 08-06); 2026-12-15 (nota sobre la Épica 15, RDA-032); 2026-11-28 (nota sobre la revisión y la medición con Playwright, RDA-025). Creada el 2026-10-27 a pedido del desarrollador.
 
 ## Por qué esta épica (contexto para quien llega)
 
@@ -77,7 +77,7 @@ La Épica 15 «Diseño visual» se ejecuta después de esta y antes de la 09. **
 | 08-04 | Plantillas en carpetas semánticas | Nueva |
 | 08-05 | Compilación local de Tailwind con pnpm | 5.4 (antes 05-04) |
 | 08-06 | [Tipografías e íconos autoalojados](iteracion-08-06-tipografias-e-iconos-autoalojados.md) (`Terminada` el 2026-12-23: parte A como `v8.6-fuentes-locales` y parte B como `v8.7-iconos-svg`; D1 a D12 = A) | 5.5 (antes 05-05, parte de recursos) |
-| 08-07 | Librerías JavaScript sin CDN | 5.5 (antes 05-05, parte de librerías) |
+| 08-07 | [Librerías JavaScript sin CDN](iteracion-08-07-librerias-javascript-sin-cdn.md) (`Pendiente`; redactada el 2026-12-23, D1 a D15 abiertas) | 5.5 (antes 05-05, parte de librerías) |
 | 08-08 | Política de seguridad de contenido estricta | Nueva (continúa la 04-09) |
 | 08-09 | Medición final del navegador | 5.6 (métricas del navegador) |
 
