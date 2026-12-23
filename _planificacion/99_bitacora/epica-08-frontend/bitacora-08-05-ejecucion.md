@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-12-22
 - **Agente:** Claude Code (Claude Sonnet 5.6)
-- **Estado final:** En ejecución. ~~**Primer tramo (pasos 3 a 9) terminado**; detenida a propósito a la espera de los pasos 10 a 12 del desarrollador.~~ ~~**Primer y segundo tramo (pasos 3 a 15 bis) terminados; detenida antes del paso 16**, a la espera de que el desarrollador compile.~~ ~~**Paso 16 hecho por el desarrollador (suite en verde) y tiempos D7 medidos; detenida antes del paso 18**, a la espera del paso 17.~~ ~~**Pasos 17 y 18 hechos y comparador escrito; falta que el desarrollador lo ejecute (paso 19).**~~ **Pasos 17 a 19 hechos, sin diferencias visibles; sigue el paso 20, del desarrollador.** Ver «Tercer tramo», al final.
+- **Estado final:** **En revisión** (parte A, 2026-12-22; ver «Cuarto tramo»). Historia: ~~En ejecución.~~ ~~**Primer tramo (pasos 3 a 9) terminado**; detenida a propósito a la espera de los pasos 10 a 12 del desarrollador.~~ ~~**Primer y segundo tramo (pasos 3 a 15 bis) terminados; detenida antes del paso 16**, a la espera de que el desarrollador compile.~~ ~~**Paso 16 hecho por el desarrollador (suite en verde) y tiempos D7 medidos; detenida antes del paso 18**, a la espera del paso 17.~~ ~~**Pasos 17 y 18 hechos y comparador escrito; falta que el desarrollador lo ejecute (paso 19).**~~ **Pasos 17 a 19 hechos, sin diferencias visibles; sigue el paso 20, del desarrollador.** Ver «Tercer tramo», al final.
 
 ## Resumen
 
@@ -372,3 +372,59 @@ La parte (a) del comparador solo cubre las clases que el CDN generó en las 24 p
 ## Observado al capturar
 
 - `pagos/ingresar/` deja `ReferenceError: $ is not defined`. Es anterior (ya anotado en el registro); también salió en el «antes».
+
+---
+
+# Cuarto tramo · paso 21: cierre de la parte A
+
+## Paso 20, del desarrollador [dicho, 2026-12-22]
+
+Con datos reales revisó el PDF de una cotización, el panel y la confirmación de «Restaurar BD», el menú del teléfono y «Modo Oscuro», los mensajes tras guardar y los formularios con errores, las filas amarillas y rojas, y los botones y enlaces al pasar el puntero o enfocarlos. **Todo bien, sin errores.** Cubre la lista de lo no capturado, salvo otros navegadores.
+
+## Commit que completa `main`
+
+`000af1e` (2026-12-22, ya en `origin/main`) agrega `static/css/tailwind.css` y el comparador, y quita el CDN de Playwright. Con él `main` queda completo tras `82493f1`: **la etiqueta `v8.4` va sobre `000af1e` o un commit posterior, nunca sobre `82493f1`.**
+
+## Revisiones
+
+- **Suite completa:** `python manage.py test pedidos` → **1.253 pruebas, `OK` (2 omitidas)**, 1.020,889 s.
+- `check`: sin problemas. `makemigrations --check --dry-run`: `No changes detected`. Migraciones: ninguna.
+- **Mutación M1, deshecha:** con una clase nueva en `404.html` sin compilar, `test_la_huella_coincide_con_las_fuentes` falla; al quitarla, las 3 pruebas de la guardia vuelven a `OK` y `git status` no muestra plantillas cambiadas.
+
+## Criterios de aceptación de la parte A
+
+| Criterio | Estado |
+| :------- | :----- |
+| Paquetes con versión exacta y `pnpm-lock.yaml` versionado, sin `node_modules/` | Cumplido |
+| Ninguna pantalla pide `cdn.tailwindcss.com` | Cumplido en local (G15, 96 `<head>` y red de 5 pantallas) |
+| `tailwind.css` versionado, con huella vigente | Cumplido (`000af1e`, G17) |
+| Comparación sin diferencias sin explicar | Cumplido (paso 19) |
+| Una petición menos en «Nuevo pedido» y peso anotado | Cumplido: 16 frente a 17; `tailwind.css` 85.699 bytes |
+| Suite en verde, `check` sin errores, sin migraciones | Cumplido |
+| `despliegue.md` con la compilación y el `collectstatic` obligatorio | Cumplido |
+| Estáticos con huella en producción (P5); sin ella en local | Local cumplido (G22); **falta P5** |
+| Disco sumado en el servidor (P2) | **Falta** |
+| Día 0 conforme (P1 a P7) | **Falta** |
+
+## Commit sugerido (paso 21)
+
+`Épica 8 - Iteración 08-05: documenta el despliegue de v8.4 y su retroceso, verifica el archivo WSGI y las variables de producción y deja la parte A en revisión; solo documentos.`
+
+## Documentos
+
+- `despliegue.md`: punto 6 de la lista, sección 3.5 (orden obligatorio) y sección 3.28 nueva (`v8.4`: orden, comprobación de la huella y retroceso a `v8.3-plantillas-carpetas`). La 3.29 (`v8.5`) queda para la parte B.
+- `pruebas.md`: «cinco CDN» pasa a cuatro.
+- `archivo-wsgi-servidor.md`: verificado contra el archivo real [captura, del desarrollador], tabla de variables de producción y nota del HSTS (manda el código, 604800).
+- `AGENTS.md`, `README.md` y `DESIGN.md`: textos de la parte A entregados en la conversación; los edita el desarrollador.
+
+## Bloqueos
+
+- `bloquear_lectura_env.py` frenó un guion temporal que iba a medir `collectstatic` en una carpeta fuera del repositorio. No se buscó otro camino: las cifras de `collectstatic` en `despliegue.md` van como inferidas.
+- `guardian.sh`, del complemento `arriendo-playbook@arriendo-vela` (de otro proyecto), impidió leer `.env.example`, que `AGENTS.md` permite. La tabla de variables salió de `settings.py`.
+
+## No verificado
+
+- Todo lo de producción (P1 a P7): huella en el servidor, cifras de `collectstatic`, disco, cabeceras y compresión de `/static/`.
+- Safari y Firefox.
+- `check --deploy` con `SEGURIDAD_PRODUCCION=True` (lo corre el desarrollador, paso 22). El agente solo lo corrió con la variable apagada: `W004`, `W008`, `W009`, `W012` y `W016`, los de siempre en local.
+- El nombre `tailwind.1e1745f07f60.css` es calculado (MD5 del archivo), no observado.

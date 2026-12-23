@@ -2,7 +2,9 @@
 
 Documenta el archivo que PythonAnywhere ejecuta para arrancar la aplicación y que **no está en el repositorio**. Creado el 2026-12-06.
 
-> **Origen de los datos.** El contenido y lo que sigue sobre el servidor son **[dicho]** por el desarrollador, que lo vio en producción el 2026-12-06. **El agente no lo verificó:** no puede ver el servidor (`AGENTS.md`, sección 6). Lo que sí comprobó en el repositorio va marcado **[código]**. Lo demás es **[inferido]**. Los comentarios en mayúsculas del archivo real no se reproducen palabra por palabra: dicen que el `.env` se carga antes de arrancar Django.
+> **Verificado contra el archivo real** el 2026-12-22 [captura, del desarrollador]: **coincide**. Solo cambia la forma: tiene dos líneas de `import`, y la ruta pasa por `expanduser` a una variable antes del `load_dotenv`. El agente no vio la captura ni el servidor.
+>
+> **Origen de los datos.** El contenido y lo que sigue sobre el servidor son **[dicho]** por el desarrollador, que lo vio en producción el 2026-12-06. ~~**El agente no lo verificó:**~~ El agente no puede ver el servidor (`AGENTS.md`, sección 6). Lo que sí comprobó en el repositorio va marcado **[código]**. Lo demás es **[inferido]**. Los comentarios en mayúsculas del archivo real no se reproducen palabra por palabra: dicen que el `.env` se carga antes de arrancar Django.
 
 ## 1. Qué es y dónde vive
 
@@ -68,7 +70,29 @@ Qué hace, línea por línea:
 
 Consecuencia para las mediciones: la de «archivo WSGI completo» de [arranque-en-frio.md](arranque-en-frio.md) (sección 3) se hizo con el `wsgi.py` del repositorio, no con este. La diferencia es pequeña (un `sys.path.append` y una lectura más del `.env`) [inferido, no medido].
 
-## 7. Pendiente
+## 7. Variables del `.env` de producción
+
+[dicho, 2026-12-22] El agente no leyó ningún `.env`. Los nombres de usuario y dominio no se copian.
+
+| Variable | Valor en producción | Para qué sirve ahí [código: `settings.py`] |
+| :------- | :------------------ | :----------------------------------------- |
+| `SECRET_KEY` | secreto | Firma las sesiones y los tokens. Sin ella, o si es débil, la aplicación no arranca. Cambiarla cierra las sesiones |
+| `DATABASE_URL` | secreto | Conexión a la base del servidor. Al estar definida, reemplaza a las `DB_*` y agrega conexión persistente con revisión |
+| `DEBUG` | `False` | Los errores muestran las páginas propias, sin detalles técnicos |
+| `ALLOWED_HOSTS` | `<dominio>` | El único nombre con el que responde; otro recibe error 400 |
+| `SEGURIDAD_PRODUCCION` | `True` | Enciende cookies seguras, redirección a HTTPS, HSTS y, desde la `v8.4`, los estáticos con huella (`collectstatic` obligatorio antes del Reload) |
+| `CSRF_TRUSTED_ORIGINS` | `https://<dominio>` | Origen desde el que se aceptan formularios |
+| `ACCESO_FALLOS_POR_DIRECCION` | `20` | Intentos fallidos desde una misma dirección antes de bloquear el acceso; `0` apaga solo ese contador |
+| `ACCESO_PROXIES_CONFIABLES` | `1` | Cuántos intermediarios hay delante de la web app, para leer la dirección real de quien intenta entrar |
+
+**No están definidas:**
+
+- `CSP_OBSERVACION`: sin ella, la cabecera de observación de la política de contenido queda **encendida** (no bloquea nada).
+- `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST` y `DB_PORT`: no hacen falta, porque manda `DATABASE_URL`.
+
+**Un comentario de ese `.env` dice HSTS de 3600 segundos; el código usa 604800** (una semana, `SECURE_HSTS_SECONDS` en `settings.py`). **Manda el código:** el valor no se lee del `.env`. El comentario quedó del primer escalón.
+
+## 8. Pendiente
 
 - **Evaluar que el archivo del servidor importe `PedidosApp.wsgi`** en lugar de armar la aplicación por su cuenta, para que haya un solo archivo versionado. **Sin decidir y sin cambiar nada ahora** (`PENDIENTE_DESARROLLADOR`; en `registro-pendientes.md`). Cualquier cambio sería en el servidor, lo hace el desarrollador, con respaldo del archivo actual y un solo Reload, y se verifica con `check --deploy` y con las pantallas.
-- **Verificar este documento contra el archivo real** la próxima vez que el desarrollador lo abra (sin pegar secretos): el agente solo tiene la transcripción dicha.
+- ~~**Verificar este documento contra el archivo real** la próxima vez que el desarrollador lo abra (sin pegar secretos): el agente solo tiene la transcripción dicha.~~ **Hecho el 2026-12-22** [captura]: coincide (ver el aviso del principio).

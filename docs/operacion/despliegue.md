@@ -96,7 +96,7 @@ Se completa **antes** de tocar el servidor. Cópiala en la evidencia del desplie
 | 3 | Sin cambios de modelo sin migración | PC | `makemigrations --check --dry-run` → `No changes detected`. |
 | 4 | Migraciones nuevas clasificadas | PC | Cada migración nueva con su clase según `sqlmigrate`. Ninguna de Clase 3. |
 | 5 | Respaldo verificado | PC | Si el despliegue toca datos o esquema (o es el primer despliegue de una fase): volcado descargado y `verificar_respaldo.py` con código `0` (`docs/operacion/respaldo.md`). |
-| 6 | Estilos compilados | PC | Cuando el proyecto compile Tailwind (08-05; antes 05-04, RDA-014). Hasta entonces: «no aplica». |
+| 6 | Estilos compilados | PC | `python scripts/compilar_css.py` (necesita `pnpm install` una vez); luego `python manage.py test pedidos` en verde (falla si el CSS quedó desactualizado) y `git status --short` sin `static/css/tailwind.css` pendiente. |
 | 7 | Etiqueta anotada creada y publicada | PC | Sección 1. `git ls-remote --tags origin <etiqueta>` devuelve una línea. |
 | 8 | Pasos propios del despliegue | PA | Los que indique la evidencia de la iteración (por ejemplo, la sección 4 para la 00-04). |
 
@@ -237,6 +237,8 @@ git diff --stat <etiqueta o commit anterior> <etiqueta> -- static pedidos/static
 ```
 
 Si muestra cambios: `python manage.py collectstatic --noinput`. Debe terminar con `N static files copied`. Si no muestra nada, salta el paso.
+
+**Desde la `v8.4` (08-05) el orden es obligatorio: checkout, `collectstatic` y recién Reload**, siempre que cambie cualquier estático, y también la primera vez. Con `SEGURIDAD_PRODUCCION=True`, `{% static %}` busca cada archivo en el manifiesto `staticfiles/staticfiles.json` y le pone la huella de su contenido en el nombre. **Sin `collectstatic`, todas las páginas dan error 500**, incluidos el acceso y las de error. La salida debe terminar con `… static files copied …, N post-processed` y sin `Traceback`. Si corriste `collectstatic` después del Reload, haz otro Reload: el proceso ya había leído el manifiesto.
 
 **Dónde están los estáticos (desde la 08-02, `v8.1-estaticos-plantillas`).** Los archivos fuente viven en `static/` (raíz del proyecto, en Git). `staticfiles/` es el **destino** que llena `collectstatic`, no está en Git y es la carpeta que sirve la pestaña **Web** (`/static/` → `staticfiles`). Son carpetas distintas: no copies a mano de una a otra. `pedidos/static` ya no existe, pero se deja en el comando para comparar bien contra etiquetas anteriores a la `v8.1`. Si solo cambia `static/`, este paso **no se puede saltar**: sin él, el servidor sigue sirviendo la copia vieja. Y si una plantilla cambia la ruta de un `{% static %}`, el archivo nuevo debe estar en `staticfiles/` **antes** del Reload (3.6).
 
@@ -1476,6 +1478,84 @@ El detalle está en la fila de la sección 5, en la [evidencia 08-04](../../_pla
 - **Registros** [consola]: 0 coincidencias de `Traceback`, `OperationalError`, `IntegrityError`, «gone away» y `TemplateDoesNotExist` desde el arranque; `nivel=ERROR` **9 antes y 9 después**; `TemplateDoesNotExist` 0 y 0 (repetidos cerca de las 16:17, tras abrir convertir y reabrir: 9 y 0); `error.log` sin entradas nuevas desde antes del Reload.
 - **Retroceso:** no se usó [inferido].
 - **Sin observar:** cuánto cuesta dibujar la primera página en frío en el servidor.
+
+### 3.28 Despliegue de la 08-05, parte A (`v8.4-tailwind-local`): estilos compilados
+
+Los estilos dejan de generarse en el navegador desde `cdn.tailwindcss.com`: viajan compilados en `static/css/tailwind.css`, versionado en Git. **El servidor no necesita Node.** En producción los estáticos propios pasan a pedirse con huella (`STORAGES` con manifiesto, solo con `SEGURIDAD_PRODUCCION=True`). Las pantallas se ven igual. Sin migraciones, sin `pip` y sin respaldo previo obligatorio; **con `collectstatic`**. Detalle en la [iteración 08-05](../../_planificacion/10_epicas/epica-08-frontend/iteracion-08-05-compilacion-local-de-tailwind-con-pnpm.md) y su [bitácora](../../_planificacion/99_bitacora/epica-08-frontend/bitacora-08-05-ejecucion.md). **Etiqueta** `v8.4-tailwind-local`; retroceso: `v8.3-plantillas-carpetas`.
+
+> **Orden: checkout, `collectstatic` y recién Reload.** Sin `collectstatic`, **todo el sitio da error 500** (`Missing staticfiles manifest entry`).
+>
+> **La etiqueta va sobre `000af1e` o un commit posterior. Nunca sobre `82493f1`:** trae el código sin `tailwind.css` y daría error 500 en todas las páginas.
+
+#### A. Antes (en tu PC)
+
+1. `python manage.py test pedidos` en verde; `makemigrations --check --dry-run` → `No changes detected`; `check` sin problemas.
+2. `check --deploy` con `DEBUG=False`, `SEGURIDAD_PRODUCCION=True` y una clave generada (sección 2): solo `W005` y `W021`.
+3. `git status --short` vacío; etiqueta anotada y `git push` (sección 1).
+4. `git diff --stat v8.3-plantillas-carpetas v8.4-tailwind-local -- static` muestra **solo** `static/css/tailwind.css`; el mismo comando con `-- requirements.txt pedidos/migrations` sale vacío.
+
+#### B. Orden del despliegue (día 0, sin escribir datos de prueba)
+
+Consola Bash de PythonAnywhere, en la raíz del proyecto y con el entorno virtual activo (sección 0).
+
+1. **Línea base:** `git describe --tags` → `v8.3-plantillas-carpetas`; `git status --short` vacío; `du -sh staticfiles`; conteo de `nivel=ERROR` (3.7).
+2. `grep -c "^SEGURIDAD_PRODUCCION=True$" .env` → `1`. Si da otra cosa, detente.
+
+**Los pasos 3 a 6 van seguidos, en pocos minutos. Anota la hora del checkout y la del Reload.**
+
+3. **Checkout** (3.2):
+
+   ```bash
+   git fetch origin --tags
+   git checkout v8.4-tailwind-local
+   git describe --tags
+   ```
+
+4. **`collectstatic`**, antes del Reload:
+
+   ```bash
+   python manage.py collectstatic --noinput
+   ```
+
+   Lee la salida: termina con `… static files copied …, N post-processed` y sin `Traceback`. Se espera 1 archivo copiado (`tailwind.css`) y los otros 133 sin cambios [inferido, no medido]; anota la línea real. **Si falla, no recargues:** vuelve a la `v8.3` (apartado C).
+
+5. **Comprobar la huella, antes del Reload:**
+
+   ```bash
+   test -f staticfiles/staticfiles.json && echo "manifiesto presente"
+   python manage.py shell -c "from django.templatetags.static import static; print(static('css/tailwind.css'))"
+   ```
+
+   Debe imprimir `/static/css/tailwind.1e1745f07f60.css`: el nombre lleva 12 caracteres sacados del contenido (valor calculado desde el archivo de `000af1e`; si vuelves a compilar, cambia). Si sale **sin** huella, la configuración de producción no está activa; si sale `ValueError`, falta `collectstatic`. En los dos casos, **no recargues**.
+
+6. **Un solo Reload** (3.6), con una sola línea `Starting uWSGI`.
+7. **Comprobar desde tu PC** (PowerShell 7), sin iniciar sesión:
+
+   ```powershell
+   curl.exe -s https://<dominio>/accounts/login/ | Select-String 'tailwind'
+   curl.exe -sI https://<dominio>/static/css/tailwind.1e1745f07f60.css
+   ```
+
+   La primera muestra `tailwind.<huella>.css` y ninguna línea con `cdn.tailwindcss.com`; la segunda responde `200`.
+
+8. **Día 0:**
+   - Acceso, listado, «Nuevo pedido», un detalle, Estadísticas y «Base de Datos» se ven como antes, en claro y oscuro.
+   - En las herramientas del navegador, pestaña Red: `tailwind.<huella>.css` responde 200 y no hay ninguna petición a `cdn.tailwindcss.com`.
+   - `server.log`: un solo `Starting uWSGI`, sin `TemplateDoesNotExist` ni `TemplateSyntaxError`, y el conteo de `nivel=ERROR` igual antes y después.
+9. `du -sh staticfiles` otra vez y responde las preguntas P1 a P7 de la iteración («Preguntas de evidencia»).
+
+#### C. Retroceso
+
+```bash
+git checkout v8.3-plantillas-carpetas
+git describe --tags
+python manage.py collectstatic --noinput
+python manage.py check
+```
+
+y **Reload**. La `v8.3` no define `STORAGES`: vuelve a pedir los nombres sin huella, que siguen en `staticfiles/`, y vuelve a pedir el CDN. El manifiesto y las copias con huella quedan sin uso (1,42 MiB medidos en local) y no molestan. No hay datos que deshacer.
+
+**Se retrocede** si la aplicación no levanta, si cualquier pantalla responde 500, se ve sin estilos o queda distinta al punto de impedir el trabajo.
 
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
