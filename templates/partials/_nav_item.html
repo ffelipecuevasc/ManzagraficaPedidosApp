@@ -3,9 +3,9 @@
     Parámetros: ruta (nombre de la URL), icono (nombre del ícono) y texto.
     Se incluye SIN `only`: usa `request` para marcar la ruta activa. La clase `text-primary` de la ruta activa es el
     contrato con index.js (`.accordion-content a.text-primary` abre el acordeón); no se cambia sin cambiar index.js.
-{% endcomment %}
+{% endcomment %}{% load iconos %}
                 <a href="{% url ruta %}"
                    class="flex items-center pl-8 pr-3 py-2 text-sm font-medium rounded-md hover:text-slate-900 dark:hover:text-white transition-colors group/item {% if request.resolver_match.url_name == ruta %}text-primary font-bold{% else %}text-slate-500 dark:text-slate-400{% endif %}">
-                    <span class="material-icons-round text-lg mr-2 opacity-70 group-hover/item:opacity-100">{{ icono }}</span>
+                    {% icono icono 'text-lg mr-2 opacity-70 group-hover/item:opacity-100' %}
                     {{ texto }}
                 </a>

@@ -1760,6 +1760,69 @@ El detalle, y lo que no se verificó, está en la [evidencia 08-06](../../_plani
 - **Sin verificar:** Safari y Firefox.
 - **Retroceso:** no se usó [inferido]. Desde aquí, el destino de retroceso del despliegue siguiente es `v8.6-fuentes-locales`.
 
+### 3.31 Despliegue de la 08-06, parte B (`v8.7-iconos-svg`): íconos SVG propios
+
+Los íconos dejan de ser una fuente de Google: cada uno se dibuja dentro de la página desde `static/icons/` con la etiqueta `{% icono %}` (`pedidos/templatetags/iconos.py`). Con esto no queda ninguna petición a Google. Sin migraciones, sin `pip`, sin Node en el servidor y sin respaldo previo obligatorio; **con `collectstatic`**. Detalle en la [iteración 08-06](../../_planificacion/10_epicas/epica-08-frontend/iteracion-08-06-tipografias-e-iconos-autoalojados.md). **Etiqueta** `v8.7-iconos-svg`; retroceso: `v8.6-fuentes-locales`.
+
+> **Orden: checkout, `collectstatic` y recién Reload.** La etiqueta lee los SVG desde `static/icons/` del código, así que los íconos se dibujan aunque `collectstatic` no haya corrido; lo que sí necesita es el `index.css` nuevo, que les da el tamaño.
+
+**Estado: sin desplegar.**
+
+#### A. Antes (en tu PC)
+
+1. `python scripts/compilar_css.py`; `python manage.py test pedidos` en verde; `makemigrations --check --dry-run` → `No changes detected`; `check` sin problemas.
+2. `check --deploy` con `DEBUG=False`, `SEGURIDAD_PRODUCCION=True` y una clave generada (sección 2): solo `W005` y `W021`.
+3. `git status --short` vacío; etiqueta anotada sobre el commit de la parte B y `git push` (sección 1).
+4. `git diff --stat v8.6-fuentes-locales v8.7-iconos-svg -- requirements.txt pedidos/migrations` sale vacío.
+
+#### B. Orden del despliegue (día 0, sin escribir datos de prueba)
+
+Consola Bash de PythonAnywhere, en la raíz del proyecto y con el entorno virtual activo (sección 0).
+
+1. **Línea base:** `git describe --tags` → `v8.6-fuentes-locales`; `git status --short` vacío; `du -sh staticfiles`; conteo de `nivel=ERROR` (3.7).
+
+**Los pasos 2 a 4 van seguidos. Anota la hora del checkout y la del Reload.** Entre ambos, el código que sigue en memoria puede leer plantillas nuevas que piden una etiqueta que todavía no conoce, y una pantalla respondería con error 500 [inferido].
+
+2. **Checkout** (3.2):
+
+   ```bash
+   git fetch origin --tags
+   git checkout v8.7-iconos-svg
+   git describe --tags
+   ```
+
+3. **`collectstatic`**, antes del Reload:
+
+   ```bash
+   python manage.py collectstatic --noinput
+   ```
+
+   Termina con `… static files copied …, N post-processed` y sin `Traceback`; anota la línea real. Se esperan copiados los archivos de `icons/` (los SVG y su licencia), `index.css`, `tailwind.css` e `index.js` [inferido]. **Si falla, no recargues:** vuelve a la `v8.6` (apartado C).
+
+4. **Un solo Reload** (3.6), con una sola línea `Starting uWSGI`.
+5. **Día 0:**
+   - Acceso, listado (con el menú abierto), «Nuevo pedido» (agrega y quita un ítem, **sin guardar**), un detalle, Trabajo semanal, Estadísticas y «Base de Datos», en claro y oscuro y en el teléfono: cada ícono se ve y nada se corre de lugar.
+   - Las flechas de paginación, las de ordenar del listado y las de los acordeones del menú responden como antes.
+   - En las herramientas del navegador, pestaña Red: **ninguna petición a `fonts.googleapis.com` ni a `fonts.gstatic.com`**.
+   - `server.log`: un solo `Starting uWSGI`, sin `TemplateSyntaxError`, sin `Missing staticfiles` y sin líneas de `pedidos.templatetags.iconos` (avisaría que falta un SVG); el conteo de `nivel=ERROR` igual antes y después.
+6. `du -sh staticfiles` otra vez y anota la evidencia, sin nombres ni montos:
+   - **P1.** `git status --short` antes; horas del checkout y del Reload.
+   - **P2.** Línea final de `collectstatic`; `du -sh staticfiles` antes y después.
+   - **P3.** ¿Algo se ve distinto? Pantalla, modo y ancho.
+   - **P4.** Red en «Nuevo pedido» sin caché: solicitudes, KB transferidos, tamaño del documento y si viene comprimido (`Content-Encoding`). ¿Alguna petición a Google?
+   - **P5.** `aplicacion_lista`, `Starting uWSGI` y `nivel=ERROR`.
+
+#### C. Retroceso
+
+```bash
+git checkout v8.6-fuentes-locales
+git describe --tags
+python manage.py collectstatic --noinput
+python manage.py check
+```
+
+y **Reload**. El `collectstatic` es **obligatorio** y va antes del Reload: regenera el manifiesto. No hay datos que deshacer. Vuelve la fuente de íconos de Google, con sus dos peticiones.
+
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
 El paso a paso exacto, con las salidas que hay que anotar, está en `../../_planificacion/10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-05.md`, parte B. Resume lo propio de este despliegue (punto 8 de la lista):

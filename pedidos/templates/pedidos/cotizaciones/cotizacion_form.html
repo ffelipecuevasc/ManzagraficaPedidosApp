@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% load widget_tweaks %}
-{% load l10n %}
+{% load l10n iconos %}
 
 {% block title %}
     {% if form.instance.pk %}Editar Cotización #{{ form.instance.folio|unlocalize }}{% else %}Nueva Cotización{% endif %} - Manza
@@ -21,7 +21,7 @@
         </div>
         <a href="{% url 'lista_cotizaciones' %}"
            class="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-white transition-colors flex items-center text-sm font-medium">
-            <span class="material-icons-round mr-1 text-lg">arrow_back</span>
+            {% icono 'arrow-back-outline' 'mr-1 text-lg' %}
             Cancelar
         </a>
     </div>
@@ -35,7 +35,7 @@
 
                 {% if form.errors %}
                     <div class="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg flex items-start gap-3">
-                        <span class="material-icons-round text-red-600 dark:text-red-400 text-xl mt-0.5">error_outline</span>
+                        {% icono 'error-outline' 'text-red-600 dark:text-red-400 text-xl mt-0.5' %}
                         <div>
                             <h3 class="text-red-800 dark:text-red-400 font-bold text-sm">Hay errores en el
                                 formulario</h3>
@@ -66,7 +66,7 @@
 
                                 {% if form.cliente.errors %}
                                     <p id="error-cliente" role="alert" class="text-red-600 dark:text-red-400 text-xs mt-1 font-bold flex items-center">
-                                        <span class="material-icons-round text-sm mr-1">warning</span> {{ form.cliente.errors.0 }}
+                                        {% icono 'warning-outline' 'text-sm mr-1' %} {{ form.cliente.errors.0 }}
                                     </p>
                                 {% endif %}
                             </div>
@@ -74,7 +74,7 @@
                                 <span class="text-sm text-slate-500 dark:text-slate-400">¿No lo encuentras?</span>
                                 <button type="button" id="btn-toggle-crear"
                                         class="text-primary hover:text-yellow-900 dark:hover:text-yellow-400 font-bold text-sm uppercase tracking-wide flex items-center transition-colors">
-                                    <span class="material-icons-round mr-1 text-lg">person_add</span>
+                                    {% icono 'person-add-outline' 'mr-1 text-lg' %}
                                     Crear Nuevo Cliente
                                 </button>
                             </div>
@@ -114,7 +114,7 @@
                                 <button type="button" id="btn-guardar-cliente-api"
                                         data-url="{% url 'api_crear_cliente_rapido' %}"
                                         class="px-4 py-2 bg-slate-900 dark:bg-white text-white dark:text-black rounded-lg font-bold text-sm shadow hover:shadow-lg transition-all flex items-center">
-                                    <span class="material-icons-round text-sm mr-2">save</span> Guardar y Usar
+                                    {% icono 'save-outline' 'text-sm mr-2' %} Guardar y Usar
                                 </button>
                             </div>
                             <div id="cliente-api-error"
@@ -153,7 +153,7 @@
                                     <span class="text-sm text-slate-500 dark:text-slate-400">¿No lo encuentras?</span>
                                     <button type="button" id="btn-toggle-crear-producto"
                                             class="text-primary hover:text-yellow-900 dark:hover:text-yellow-400 font-bold text-sm uppercase tracking-wide flex items-center transition-colors">
-                                        <span class="material-icons-round mr-1 text-lg">add_circle</span>
+                                        {% icono 'add-circle-outline' 'mr-1 text-lg' %}
                                         Crear Nuevo Producto
                                     </button>
                                 </div>
@@ -182,7 +182,7 @@
                                     <button type="button" id="btn-agregar-item"
                                             class="w-full h-[46px] bg-slate-900 dark:bg-white text-white dark:text-black rounded-lg flex items-center justify-center gap-2 hover:shadow-lg transition-all px-4"
                                             title="Agregar a la lista">
-                                        <span class="material-icons-round text-lg">add_shopping_cart</span>
+                                        {% icono 'add-shopping-cart-outline' 'text-lg' %}
                                         <span class="font-bold text-xs uppercase tracking-wide hidden md:inline">Agregar a Cotización</span>
                                         <span class="font-bold text-xs uppercase tracking-wide md:hidden">Agregar</span>
                                     </button>
@@ -224,7 +224,7 @@
                                     <button type="button" id="btn-guardar-prod-api"
                                             data-url="{% url 'api_crear_producto_rapido' %}"
                                             class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-4 py-2 rounded flex items-center transition-colors shadow-sm">
-                                        <span class="material-icons-round text-sm mr-1">save</span> Guardar
+                                        {% icono 'save-outline' 'text-sm mr-1' %} Guardar
                                     </button>
                                 </div>
                             </div>
@@ -234,7 +234,7 @@
                             <div class="p-4 bg-slate-50 dark:bg-neutral-900/30 border-b border-slate-200 dark:border-neutral-800">
                                 <h3 id="titulo-tabla-items"
                                     class="font-bold text-slate-700 dark:text-slate-300 text-sm flex items-center gap-2">
-                                    <span class="material-icons-round text-primary text-base">list_alt</span>
+                                    {% icono 'list-alt-outline' 'text-primary text-base' %}
                                     <span>Productos en la Cotización</span>
                                 </h3>
                             </div>
@@ -346,7 +346,7 @@
                         <div class="mt-8 pt-6 border-t border-slate-100 dark:border-neutral-800 flex items-center justify-end gap-3">
                             <button type="submit"
                                     class="px-8 py-3 rounded-lg bg-primary hover:bg-yellow-400 text-black font-bold shadow-md hover:shadow-lg transition-all text-sm uppercase tracking-wide flex items-center">
-                                <span class="material-icons-round mr-2 text-xl">check_circle</span>
+                                {% icono 'check-circle-outline' 'mr-2 text-xl' %}
                                 {% if form.instance.pk %}Actualizar Cotización{% else %}Crear Cotización{% endif %}
                             </button>
                         </div>

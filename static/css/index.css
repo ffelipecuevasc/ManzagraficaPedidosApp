@@ -27,6 +27,35 @@ body {
     font-family: 'Bebas Neue', sans-serif;
 }
 
+/* Íconos SVG (08-06): {% icono %} escribe <span class="icono"><svg></span>. La caja mide lo mismo que la
+   del ícono tipográfico que reemplaza: 1em de ancho, el alto de línea y la misma línea base. Las clases
+   de Tailwind (tamaño, margen, hidden) se cargan después y ganan.
+   Es inline-flex porque así la línea base de la caja es el borde de abajo del dibujo, como la de Material
+   Icons, también cuando el ícono es hijo de un contenedor flex. El espacio de ancho cero da el alto de
+   línea, y flex-wrap con align-content deja el dibujo arriba si la caja se estira.
+   Si un ícono necesita ser de bloque, usa «flex», no «block». */
+.icono {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    align-items: center;
+    font-family: 'Inter', sans-serif;
+    font-size: 24px;
+    line-height: 1;
+    letter-spacing: normal;
+}
+
+.icono::after {
+    content: '\200b';
+}
+
+.icono > svg {
+    display: inline;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.136em;
+}
+
 /* =========================================
    2. FORMULARIOS GLOBALES (INPUTS)
    ========================================= */

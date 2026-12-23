@@ -455,16 +455,16 @@ class DiscoEnPantallaTests(PantallaBase):
                       'ningún disco real.', texto)
 
     def test_a13_los_niveles_llevan_texto_e_icono(self):
-        casos = (('normal', 40.2, 'Normal', 'check_circle'),
-                 ('amarillo', 72.0, 'Atención', 'warning'),
-                 ('rojo', 90.0, 'Crítico', 'error'))
+        casos = (('normal', 40.2, 'Normal', 'check-circle-outline'),
+                 ('amarillo', 72.0, 'Atención', 'warning-outline'),
+                 ('rojo', 90.0, 'Crítico', 'error-outline'))
         for nivel, porcentaje, palabra, icono in casos:
             with self.subTest(nivel=nivel):
                 usado = int(disco.CUOTA_BYTES * porcentaje / 100)
                 html, _ = self.abrir_con(medicion(nivel=nivel, porcentaje=porcentaje, usado=usado))
                 texto = seccion(html, 'disco')
                 self.assertIn(palabra, texto)
-                self.assertIn(f'>{icono}<', texto)
+                self.assertIn(f'data-icono="{icono}" aria-hidden="true"><svg', texto)
 
     def test_a13_bis_la_barra_es_un_grafico_con_texto_alternativo(self):
         html, _ = self.abrir_con(medicion())

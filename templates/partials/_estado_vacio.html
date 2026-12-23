@@ -5,11 +5,11 @@
       · compacta (pedidos y cotizaciones): ícono grande y una frase.
       · completa (clientes y productos): ícono, título, subtítulo y un enlace para crear el primero.
       · simple (pagos): ícono y una frase pequeña.
-{% endcomment %}
+{% endcomment %}{% load iconos %}
 {% if presentacion == 'compacta' %}
                     <tr>
                         <td colspan="{{ columnas }}" class="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
-                            <span class="material-icons-round text-4xl mb-2 text-slate-300 dark:text-neutral-700 block">{{ icono }}</span>
+                            {% icono icono 'text-4xl mb-2 text-slate-300 dark:text-neutral-700 flex justify-center' %}
                             {{ texto }}
                         </td>
                     </tr>
@@ -17,7 +17,7 @@
                     <tr>
                         <td colspan="{{ columnas }}" class="px-6 py-12 text-center">
                             <div class="flex flex-col items-center justify-center text-slate-400">
-                                <span class="material-icons-round text-5xl mb-2 opacity-20">{{ icono }}</span>
+                                {% icono icono 'text-5xl mb-2 opacity-20' %}
                                 <p class="text-lg font-medium">{{ texto }}</p>
                                 <p class="text-sm text-slate-500 mb-4">{{ subtitulo }}</p>
                                 <a href="{{ enlace_url }}" class="text-primary hover:underline font-bold text-sm">{{ enlace_texto }}</a>
@@ -28,7 +28,7 @@
                     <tr>
                         <td colspan="{{ columnas }}" class="px-6 py-12 text-center">
                             <div class="flex flex-col items-center justify-center text-slate-400">
-                                <span class="material-icons-round text-5xl mb-3 text-slate-300 dark:text-neutral-700">{{ icono }}</span>
+                                {% icono icono 'text-5xl mb-3 text-slate-300 dark:text-neutral-700' %}
                                 <p class="text-sm">{{ texto }}</p>
                             </div>
                         </td>

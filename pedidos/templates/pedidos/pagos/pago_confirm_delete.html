@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load humanize %}
+{% load humanize iconos %}
 
 {% block title %}Eliminar Pago - Manza Gráfica{% endblock %}
 
@@ -14,7 +14,7 @@
 
                 <div class="p-8 text-center">
                     <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-500 mb-6">
-                        <span class="material-icons-round text-4xl">warning_amber</span>
+                        {% icono 'warning-outline' 'text-4xl' %}
                     </div>
 
                     <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">
@@ -27,14 +27,14 @@
                     </p>
 
                     <div class="bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/30 rounded-lg p-4 mb-8 text-sm text-red-700 dark:text-red-300 text-left flex items-start">
-                        <span class="material-icons-round text-base mr-2 mt-0.5 flex-shrink-0">info</span>
+                        {% icono 'info-outline' 'text-base mr-2 mt-0.5 flex-shrink-0' %}
                         <div>
                             <strong>Advertencia:</strong> Esta acción es permanente y no se puede deshacer. El saldo del pedido se recalcula sin este pago.
                         </div>
                     </div>
 
                     {% url 'detalle_pedido' pago.pedido_id as url_cancelar %}
-                    {% include 'partials/_confirmacion_post.html' with url_cancelar=url_cancelar icono='delete_forever' texto='Sí, Eliminar' %}
+                    {% include 'partials/_confirmacion_post.html' with url_cancelar=url_cancelar icono='delete-forever-outline' texto='Sí, Eliminar' %}
                 </div>
             </div>
         </div>

@@ -1,4 +1,18 @@
 /* =========================================
+   ÍCONOS (08-06, D8)
+   =========================================
+   El dibujo sale de <template id="iconos-js"> de base.html, que lo arma la etiqueta {% icono %}.
+   Devuelve el HTML del <span>; si la página no trae la plantilla o ese ícono, un texto vacío. */
+function iconoHtml(nombre, clases) {
+    const plantilla = document.getElementById('iconos-js');
+    const original = plantilla && plantilla.content.querySelector(`[data-icono="${nombre}"]`);
+    if (!original) return '';
+    const copia = original.cloneNode(true);
+    if (clases) copia.classList.add(...clases.split(' '));
+    return copia.outerHTML;
+}
+
+/* =========================================
    1. INICIALIZACIÓN GLOBAL (Se ejecuta al cargar)
    ========================================= */
 document.addEventListener('DOMContentLoaded', function () {
@@ -165,7 +179,7 @@ function initPedidoForm() {
             // Texto dinámico según el tipo de documento
             if (tituloTabla) {
                 tituloTabla.innerHTML = `
-                    <span class="material-icons-round text-primary text-base mr-2">list_alt</span>
+                    ${iconoHtml('list-alt-outline', 'text-primary text-base mr-2')}
                     Productos en ${tipoDoc} para: <span class="text-primary font-bold ml-1">${nombreCliente}</span>
                 `;
             }
@@ -241,7 +255,7 @@ function initPedidoForm() {
 
             const originalText = btnGuardarApi.innerHTML;
             btnGuardarApi.disabled = true;
-            btnGuardarApi.innerHTML = '<span class="material-icons-round animate-spin text-sm mr-2">refresh</span> Guardando...';
+            btnGuardarApi.innerHTML = iconoHtml('refresh-outline', 'animate-spin text-sm mr-2') + ' Guardando...';
 
             const apiUrl = btnGuardarApi.getAttribute('data-url');
             const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
@@ -338,7 +352,7 @@ function initMoneyValidation() {
             const p = document.createElement('p');
             p.id = 'error-monto-js';
             p.className = 'text-red-500 text-xs mt-1 font-bold flex items-center animate-pulse';
-            p.innerHTML = '<span class="material-icons-round text-sm mr-1">cancel</span> El abono no puede ser mayor al valor total.';
+            p.innerHTML = iconoHtml('cancel-outline', 'text-sm mr-1') + ' El abono no puede ser mayor al valor total.';
             inputAbono.parentNode.appendChild(p);
 
             if (btnSubmit) {
@@ -608,8 +622,8 @@ function initProductManager() {
 
                     <td class="px-4 py-3 text-right font-bold text-slate-900 dark:text-white">$${item.subtotal.toLocaleString('es-CL')}</td>
                     <td class="px-4 py-3 text-center">
-                        <button type="button" onclick="eliminarItem(${index})" class="p-1 text-slate-400 hover:text-red-500 transition-colors rounded-full hover:bg-red-50 dark:hover:bg-red-900/20">
-                            <span class="material-icons-round text-lg">delete</span>
+                        <button type="button" onclick="eliminarItem(${index})" class="p-1 text-slate-400 hover:text-red-500 transition-colors rounded-full hover:bg-red-50 dark:hover:bg-red-900/20" aria-label="Quitar ítem">
+                            ${iconoHtml('delete-outline', 'text-lg')}
                         </button>
                     </td>
                 `;
@@ -673,7 +687,7 @@ function initProductManager() {
             }
 
             const originalText = this.innerHTML;
-            this.innerHTML = '<span class="material-icons-round animate-spin text-sm mr-2">refresh</span> Guardando...';
+            this.innerHTML = iconoHtml('refresh-outline', 'animate-spin text-sm mr-2') + ' Guardando...';
             this.disabled = true;
 
             fetch(url, {
@@ -856,7 +870,7 @@ function bloquearBoton(boton, texto) {
     boton.setAttribute('aria-busy', 'true');
     boton.style.cursor = 'wait';
     boton.style.opacity = '0.75';
-    boton.innerHTML = '<span class="material-icons-round mr-2 text-xl animate-spin" aria-hidden="true">autorenew</span>';
+    boton.innerHTML = iconoHtml('autorenew-outline', 'mr-2 text-xl animate-spin');
     const etiqueta = document.createElement('span');
     etiqueta.textContent = texto || 'Guardando…';
     boton.appendChild(etiqueta);

@@ -13,6 +13,16 @@ cada tramo de texto, con su familia y su grosor. El script solo lee esas captura
 Informa las cajas que se movieron o cambiaron de tamaño más de 1 px, los tramos de texto que cambian de
 familia o de grosor, los elementos que sobran o faltan y, en las imágenes, la zona que cambia.
 
+Capturas con íconos (parte B): traen la clave `iconos` (cuántos hay) y cada fila marca si está **dentro**
+de un ícono; en las cajas, además, si **es** la caja de un ícono. El interior (el dibujo o el nombre de la
+tipografía) no se compara, porque cambia a propósito; la caja del ícono sí. En las imágenes se tapa esa
+caja en los dos lados, y se avisa si cambia la cantidad de íconos.
+
+Del interior sí se compara **dónde queda el dibujo**: la caja del glifo (antes) contra la del SVG (después),
+ícono por ícono, para que ninguno quede corrido o descentrado dentro de una caja que no cambió.
+
+En pantalla salen pocos detalles por captura; `comparacion-cajas.txt` los trae todos.
+
 Código de salida: 0 sin diferencias; 1 con diferencias; 2 si no hay capturas o falta alguna en un lado.
 """
 import json
@@ -24,6 +34,23 @@ from pathlib import Path
 NOMBRE_DE_CAPTURA = re.compile(r'^(claro|oscuro)-(360|1280)-\d\d-.+\.json$')
 TOLERANCIA_PX = 1.0
 DETALLES_POR_CAPTURA = 8
+# 08-06: las clases de ícono que cambiaron al pasar .icono a inline-flex, como (empieza, termina antes, termina
+# después). Se emparejan como la misma caja, solo en las cajas de ícono; su posición y su tamaño se siguen
+# comparando. El informe las nombra. Van sin clases de color: la guardia G18 las pediría en `content`.
+CLASES_RENOMBRADAS = (
+    ('mr-2 text-lg hidden ', 'dark:block', 'dark:inline-flex'),
+    ('', 'block text-xl', 'flex text-xl'),
+    ('text-4xl mb-2 ', ' block', ' flex justify-center'),
+)
+
+
+def renombrar(clases):
+    """Las clases de una caja de ícono del «antes», escritas como quedaron en el «después»."""
+    for inicio, antes, despues in CLASES_RENOMBRADAS:
+        if clases.startswith(inicio) and clases.endswith(antes):
+            return clases.removesuffix(antes) + despues
+    return clases
+
 
 
 def capturas(carpeta):
@@ -46,27 +73,64 @@ def emparejar(antes, despues, largo_de_clave, etiqueta, detalles):
             detalles.append(f'{etiqueta}: {operacion}; antes {claves[0][a1:a2][:3]}; después {claves[1][b1:b2][:3]}')
 
 
+def preparar(captura):
+    """Las cajas y los textos sin el interior de los íconos, como [clave..., x, y, ancho, alto]."""
+    if 'iconos' not in captura:
+        return {'cajas': captura['cajas'], 'textos': captura['textos']}
+    # Cajas: [..., es_icono, dentro]. Textos: [..., dentro].
+    cajas = [[fila[0], renombrar(fila[1]) if fila[6] else fila[1], *fila[2:]] for fila in captura['cajas']]
+    return {'cajas': [fila[:6] for fila in cajas if not fila[7]],
+            'textos': [fila[:7] for fila in captura['textos'] if not fila[7]]}
+
+
+def cajas_de_iconos(captura):
+    """[x, y, ancho, alto] de cada ícono; vacío en las capturas sin íconos marcados."""
+    return [fila[2:6] for fila in captura['cajas'] if fila[6]] if 'iconos' in captura else []
+
+
+def dibujos_de_iconos(captura):
+    """[x, y, ancho, alto] de cada dibujo: el SVG o, en las capturas con la tipografía, el glifo."""
+    if 'iconos' not in captura:
+        return []
+    return ([fila[2:6] for fila in captura['cajas'] if fila[0] == 'svg' and fila[7]]
+            or [fila[3:7] for fila in captura['textos'] if fila[7]])
+
+
 def comparar_captura(antes, despues):
     """Devuelve (detalles, comparados, mayor desplazamiento en px) de una captura."""
     detalles, comparados, mayor = [], 0, 0.0
     if antes['resumen']['ancho'] != despues['resumen']['ancho']:
         detalles.append(f'ancho distinto: {antes["resumen"]["ancho"]} y {despues["resumen"]["ancho"]}')
+    if antes.get('iconos') != despues.get('iconos'):
+        detalles.append(f'cantidad de íconos distinta: {antes.get("iconos")} y {despues.get("iconos")}')
+    viejas, nuevas = preparar(antes), preparar(despues)
     # Elementos: [etiqueta, clases, x, y, ancho, alto]. Textos: [etiqueta, familia, grosor, x, y, ancho, alto].
     for nombre, largo in (('cajas', 2), ('textos', 3)):
-        for viejo, nuevo in emparejar(antes[nombre], despues[nombre], largo, nombre, detalles):
+        for viejo, nuevo in emparejar(viejas[nombre], nuevas[nombre], largo, nombre, detalles):
             comparados += 1
             distancia = desplazamiento(viejo[largo:], nuevo[largo:])
             mayor = max(mayor, distancia)
             if distancia > TOLERANCIA_PX:
                 detalles.append(f'{nombre}: {" ".join(map(str, viejo[:largo]))[:80]} '
                                 f'{viejo[largo:]} -> {nuevo[largo:]}')
+    viejos, nuevos = dibujos_de_iconos(antes), dibujos_de_iconos(despues)
+    if len(viejos) != len(nuevos):
+        detalles.append(f'dibujos: antes {len(viejos)}, después {len(nuevos)}')
+    else:
+        clases = [fila[1] for fila in despues['cajas'] if fila[6]] if 'iconos' in despues else []
+        for indice, (viejo, nuevo) in enumerate(zip(viejos, nuevos)):
+            comparados += 1
+            distancia = desplazamiento(viejo, nuevo)
+            mayor = max(mayor, distancia)
+            if distancia > TOLERANCIA_PX:
+                detalles.append(f'dibujo {indice} «{clases[indice][:60]}» {viejo} -> {nuevo}')
     return detalles, comparados, mayor
 
 
 def comparar_imagenes(carpeta):
     """Líneas sobre las imágenes con el mismo nombre en `antes/` y `despues/`; y si alguna difiere."""
     try:
-        from PIL import Image, ImageChops
+        from PIL import Image, ImageChops, ImageDraw
     except ImportError:
         return ['Imágenes: sin Pillow, no se compararon.'], False
     nombres = sorted({r.name for r in (carpeta / 'antes').glob('*.png')}
@@ -78,21 +142,33 @@ def comparar_imagenes(carpeta):
                 lineas.append(f'  - {nombre}: tamaño {a.size} -> {d.size}')
                 distintas += 1
                 continue
-            zona = ImageChops.difference(a.convert('RGB'), d.convert('RGB')).getbbox()
+            viejas, nuevas = a.convert('RGB'), d.convert('RGB')
+        tapadas = []
+        for lado in ('antes', 'despues'):
+            volcado = carpeta / lado / Path(nombre).with_suffix('.json').name
+            if volcado.is_file():
+                tapadas += cajas_de_iconos(json.loads(volcado.read_text(encoding='utf-8')))
+        for x, y, ancho, alto in tapadas:
+            if ancho > 0 and alto > 0:
+                for imagen in (viejas, nuevas):
+                    ImageDraw.Draw(imagen).rectangle((x - 1, y - 1, x + ancho + 1, y + alto + 1), fill='black')
+        zona = ImageChops.difference(viejas, nuevas).getbbox()
         if zona:
             lineas.append(f'  - {nombre}: cambia la zona {zona}')
             distintas += 1
     return [f'Imágenes comparadas: {len(nombres)}; con diferencias: {distintas}'] + lineas, bool(distintas)
 
 
-def comparar(carpeta):
-    """Devuelve (líneas del informe, código de salida)."""
+def comparar(carpeta, por_captura=DETALLES_POR_CAPTURA):
+    """Devuelve (líneas del informe, código de salida). Con `por_captura=None` van todos los detalles."""
     antes, despues = capturas(carpeta / 'antes'), capturas(carpeta / 'despues')
     comunes = sorted(antes.keys() & despues.keys())
     sueltas = sorted(antes.keys() ^ despues.keys())
     lineas = [f'Capturas: antes {len(antes)}, después {len(despues)}, comparadas {len(comunes)}']
     if sueltas:
         lineas.append(f'Sin pareja: {", ".join(sueltas)}')
+    lineas += [f'Clase de ícono renombrada: «{inicio}…{antes}» -> «{inicio}…{despues}»'
+               for inicio, antes, despues in CLASES_RENOMBRADAS]
 
     total, mayor_de_todas, con_diferencias, detalle = 0, 0.0, 0, []
     for nombre in comunes:
@@ -104,7 +180,7 @@ def comparar(carpeta):
         if detalles:
             con_diferencias += 1
             detalle.append(f'* {nombre}: {len(detalles)} diferencias')
-            detalle += [f'  - {linea}' for linea in detalles[:DETALLES_POR_CAPTURA]]
+            detalle += [f'  - {linea}' for linea in detalles[:por_captura]]
     lineas.append(f'Cajas y textos comparados: {total}; capturas con diferencias de más de '
                   f'{TOLERANCIA_PX} px o de estructura: {con_diferencias}; mayor desplazamiento: {mayor_de_todas:.1f} px')
 
@@ -127,7 +203,8 @@ def main(argumentos):
     carpeta = Path(argumentos[0])
     lineas, codigo = comparar(carpeta)
     if carpeta.is_dir():
-        (carpeta / 'comparacion-cajas.txt').write_text('\n'.join(lineas) + '\n', encoding='utf-8', newline='\n')
+        completas, _ = comparar(carpeta, por_captura=None)
+        (carpeta / 'comparacion-cajas.txt').write_text('\n'.join(completas) + '\n', encoding='utf-8', newline='\n')
     sys.stdout.write('\n'.join(lineas) + '\n')
     return codigo
 

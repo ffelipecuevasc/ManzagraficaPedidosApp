@@ -2,7 +2,7 @@
     Barra lateral completa (08-03, D2 = B): marca, menú en acordeones, usuario con cierre de sesión y botón de tema.
     Se incluye SIN `only`: usa `request`, `user` y `csrf_token` (el cierre de sesión es un formulario POST).
     Cada enlace es un `_nav_item.html`. El panel de control no va en un acordeón y se queda escrito aquí.
-{% endcomment %}
+{% endcomment %}{% load iconos %}
 <aside class="w-64 border-r border-slate-200 dark:border-border-dark flex flex-col fixed h-full bg-white dark:bg-background-dark z-50 transition-colors duration-300">
     <div class="p-6">
         <div class="flex flex-col">
@@ -16,7 +16,7 @@
     <nav class="flex-1 px-4 space-y-1 mt-4 overflow-y-auto custom-scrollbar">
         <a href="{% url 'dashboard' %}"
            class="flex items-center px-4 py-3 text-sm font-medium rounded-md hover:bg-slate-100 dark:hover:bg-card-dark transition-colors mb-2 {% if request.resolver_match.url_name == 'dashboard' %}bg-primary/10 text-primary{% else %}text-slate-600 dark:text-slate-400{% endif %}">
-            <span class="material-icons-round mr-3">dashboard</span>
+            {% icono 'dashboard-outline' 'mr-3' %}
             Panel de Control
         </a>
 
@@ -25,17 +25,17 @@
                     class="btn-accordion w-full flex items-center justify-between px-4 py-2 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider hover:bg-slate-50 dark:hover:bg-card-dark/50 rounded-md transition-all group"
                     data-target="#menu-pedidos">
                 <div class="flex items-center">
-                    <span class="material-icons-round text-lg mr-2 group-hover:text-primary transition-colors">assignment</span>
+                    {% icono 'assignment-outline' 'text-lg mr-2 group-hover:text-primary transition-colors' %}
                     <span>Pedidos</span>
                 </div>
-                <span class="material-icons-round text-lg transition-transform duration-200 text-slate-400 group-hover:text-primary chevron-icon">expand_more</span>
+                {% icono 'expand-more' 'text-lg transition-transform duration-200 text-slate-400 group-hover:text-primary chevron-icon' %}
             </button>
 
             <div id="menu-pedidos" class="accordion-content hidden space-y-1 mt-1">
-                {% include 'partials/_nav_item.html' with ruta='estadisticas_pedidos' icono='analytics' texto='Estadísticas Pedidos' %}
-                {% include 'partials/_nav_item.html' with ruta='lista_pedidos' icono='toc' texto='Listado Pedidos' %}
-                {% include 'partials/_nav_item.html' with ruta='crear_pedido' icono='add_circle_outline' texto='Nuevo Pedido' %}
-                {% include 'partials/_nav_item.html' with ruta='trabajo_semanal' icono='calendar_view_week' texto='Trabajo Semanal' %}
+                {% include 'partials/_nav_item.html' with ruta='estadisticas_pedidos' icono='analytics-outline' texto='Estadísticas Pedidos' %}
+                {% include 'partials/_nav_item.html' with ruta='lista_pedidos' icono='toc-outline' texto='Listado Pedidos' %}
+                {% include 'partials/_nav_item.html' with ruta='crear_pedido' icono='add-circle-outline' texto='Nuevo Pedido' %}
+                {% include 'partials/_nav_item.html' with ruta='trabajo_semanal' icono='calendar-view-week-outline' texto='Trabajo Semanal' %}
             </div>
         </div>
 
@@ -44,16 +44,16 @@
                     class="btn-accordion w-full flex items-center justify-between px-4 py-2 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider hover:bg-slate-50 dark:hover:bg-card-dark/50 rounded-md transition-all group"
                     data-target="#menu-pagos">
                 <div class="flex items-center">
-                    <span class="material-icons-round text-lg mr-2 group-hover:text-primary transition-colors">payments</span>
+                    {% icono 'payments-outline' 'text-lg mr-2 group-hover:text-primary transition-colors' %}
                     <span>Pagos</span>
                 </div>
-                <span class="material-icons-round text-lg transition-transform duration-200 text-slate-400 group-hover:text-primary chevron-icon">expand_more</span>
+                {% icono 'expand-more' 'text-lg transition-transform duration-200 text-slate-400 group-hover:text-primary chevron-icon' %}
             </button>
 
             <div id="menu-pagos" class="accordion-content hidden space-y-1 mt-1">
-                {% include 'partials/_nav_item.html' with ruta='estadisticas_pagos' icono='analytics' texto='Estadísticas Pagos' %}
-                {% include 'partials/_nav_item.html' with ruta='lista_pagos' icono='toc' texto='Listado Pagos' %}
-                {% include 'partials/_nav_item.html' with ruta='ingresar_pago_general' icono='add_circle_outline' texto='Nuevo Pago' %}
+                {% include 'partials/_nav_item.html' with ruta='estadisticas_pagos' icono='analytics-outline' texto='Estadísticas Pagos' %}
+                {% include 'partials/_nav_item.html' with ruta='lista_pagos' icono='toc-outline' texto='Listado Pagos' %}
+                {% include 'partials/_nav_item.html' with ruta='ingresar_pago_general' icono='add-circle-outline' texto='Nuevo Pago' %}
             </div>
         </div>
 
@@ -62,15 +62,15 @@
                     class="btn-accordion w-full flex items-center justify-between px-4 py-2 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider hover:bg-slate-50 dark:hover:bg-card-dark/50 rounded-md transition-all group"
                     data-target="#menu-cotizaciones">
                 <div class="flex items-center">
-                    <span class="material-icons-round text-lg mr-2 group-hover:text-primary transition-colors">request_quote</span>
+                    {% icono 'request-quote-outline' 'text-lg mr-2 group-hover:text-primary transition-colors' %}
                     <span>Cotizaciones</span>
                 </div>
-                <span class="material-icons-round text-lg transition-transform duration-200 text-slate-400 group-hover:text-primary chevron-icon">expand_more</span>
+                {% icono 'expand-more' 'text-lg transition-transform duration-200 text-slate-400 group-hover:text-primary chevron-icon' %}
             </button>
 
             <div id="menu-cotizaciones" class="accordion-content hidden space-y-1 mt-1">
-                {% include 'partials/_nav_item.html' with ruta='lista_cotizaciones' icono='request_quote' texto='Listado Cotizaciones' %}
-                {% include 'partials/_nav_item.html' with ruta='crear_cotizacion' icono='post_add' texto='Nueva Cotización' %}
+                {% include 'partials/_nav_item.html' with ruta='lista_cotizaciones' icono='request-quote-outline' texto='Listado Cotizaciones' %}
+                {% include 'partials/_nav_item.html' with ruta='crear_cotizacion' icono='post-add-outline' texto='Nueva Cotización' %}
             </div>
         </div>
 
@@ -79,14 +79,14 @@
                     class="btn-accordion w-full flex items-center justify-between px-4 py-2 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider hover:bg-slate-50 dark:hover:bg-card-dark/50 rounded-md transition-all group"
                     data-target="#menu-productos">
                 <div class="flex items-center">
-                    <span class="material-icons-round text-lg mr-2 group-hover:text-primary transition-colors">inventory_2</span>
+                    {% icono 'inventory-2-outline' 'text-lg mr-2 group-hover:text-primary transition-colors' %}
                     <span>Productos</span>
                 </div>
-                <span class="material-icons-round text-lg transition-transform duration-200 text-slate-400 group-hover:text-primary chevron-icon">expand_more</span>
+                {% icono 'expand-more' 'text-lg transition-transform duration-200 text-slate-400 group-hover:text-primary chevron-icon' %}
             </button>
             <div id="menu-productos" class="accordion-content hidden space-y-1 mt-1">
-                {% include 'partials/_nav_item.html' with ruta='lista_productos' icono='inventory_2' texto='Listado Productos' %}
-                {% include 'partials/_nav_item.html' with ruta='crear_producto' icono='library_add' texto='Nuevo Producto' %}
+                {% include 'partials/_nav_item.html' with ruta='lista_productos' icono='inventory-2-outline' texto='Listado Productos' %}
+                {% include 'partials/_nav_item.html' with ruta='crear_producto' icono='library-add-outline' texto='Nuevo Producto' %}
             </div>
         </div>
 
@@ -95,14 +95,14 @@
                     class="btn-accordion w-full flex items-center justify-between px-4 py-2 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider hover:bg-slate-50 dark:hover:bg-card-dark/50 rounded-md transition-all group"
                     data-target="#menu-clientes">
                 <div class="flex items-center">
-                    <span class="material-icons-round text-lg mr-2 group-hover:text-primary transition-colors">contacts</span>
+                    {% icono 'contacts-outline' 'text-lg mr-2 group-hover:text-primary transition-colors' %}
                     <span>Clientes</span>
                 </div>
-                <span class="material-icons-round text-lg transition-transform duration-200 text-slate-400 group-hover:text-primary chevron-icon">expand_more</span>
+                {% icono 'expand-more' 'text-lg transition-transform duration-200 text-slate-400 group-hover:text-primary chevron-icon' %}
             </button>
             <div id="menu-clientes" class="accordion-content hidden space-y-1 mt-1">
-                {% include 'partials/_nav_item.html' with ruta='lista_clientes' icono='groups' texto='Directorio Clientes' %}
-                {% include 'partials/_nav_item.html' with ruta='crear_cliente' icono='person_add_alt' texto='Agregar Cliente' %}
+                {% include 'partials/_nav_item.html' with ruta='lista_clientes' icono='groups-outline' texto='Directorio Clientes' %}
+                {% include 'partials/_nav_item.html' with ruta='crear_cliente' icono='person-add-outline' texto='Agregar Cliente' %}
             </div>
         </div>
 
@@ -111,15 +111,15 @@
                     class="btn-accordion w-full flex items-center justify-between px-4 py-2 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider hover:bg-slate-50 dark:hover:bg-card-dark/50 rounded-md transition-all group"
                     data-target="#menu-configuracion">
                 <div class="flex items-center">
-                    <span class="material-icons-round text-lg mr-2 group-hover:text-primary transition-colors">dns</span>
+                    {% icono 'dns-outline' 'text-lg mr-2 group-hover:text-primary transition-colors' %}
                     <span>Base de Datos</span>
                 </div>
-                <span class="material-icons-round text-lg transition-transform duration-200 text-slate-400 group-hover:text-primary chevron-icon">expand_more</span>
+                {% icono 'expand-more' 'text-lg transition-transform duration-200 text-slate-400 group-hover:text-primary chevron-icon' %}
             </button>
             <div id="menu-configuracion" class="accordion-content hidden space-y-1 mt-1">
-                {% include 'partials/_nav_item.html' with ruta='estadisticas_bd' icono='analytics' texto='Estadísticas BD' %}
-                {% include 'partials/_nav_item.html' with ruta='respaldar_bd' icono='backup' texto='Respaldar BD' %}
-                {% include 'partials/_nav_item.html' with ruta='restaurar_bd' icono='settings_backup_restore' texto='Restaurar BD' %}
+                {% include 'partials/_nav_item.html' with ruta='estadisticas_bd' icono='analytics-outline' texto='Estadísticas BD' %}
+                {% include 'partials/_nav_item.html' with ruta='respaldar_bd' icono='backup-outline' texto='Respaldar BD' %}
+                {% include 'partials/_nav_item.html' with ruta='restaurar_bd' icono='settings-backup-restore-outline' texto='Restaurar BD' %}
             </div>
         </div>
     </nav>
@@ -149,8 +149,8 @@
 
         <button id="theme-toggle"
                 class="flex items-center justify-center w-full px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-card-dark rounded-md transition-colors">
-            <span class="material-icons-round mr-2 text-lg dark:hidden">dark_mode</span>
-            <span class="material-icons-round mr-2 text-lg hidden dark:block">light_mode</span>
+            {% icono 'dark-mode-outline' 'mr-2 text-lg dark:hidden' %}
+            {% icono 'light-mode-outline' 'mr-2 text-lg hidden dark:inline-flex' %}
             <span class="dark:hidden">Modo Oscuro</span>
             <span class="hidden dark:block">Modo Claro</span>
         </button>

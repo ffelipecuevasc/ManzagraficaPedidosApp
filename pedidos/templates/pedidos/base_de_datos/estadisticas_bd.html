@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load l10n %}
+{% load l10n iconos %}
 
 {% block title %}Estadísticas de la base de datos - Manza Gráfica{% endblock %}
 
@@ -24,7 +24,7 @@
                     <h2 id="titulo-disco" class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">Uso del disco</h2>
                     {% if disco.nivel %}
                         <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold {{ disco.insignia }}">
-                            <span class="material-icons-round text-base" aria-hidden="true">{{ disco.icono }}</span>{{ disco.nivel_texto }}
+                            {% icono disco.icono 'text-base' %}{{ disco.nivel_texto }}
                         </span>
                     {% endif %}
                 </div>
@@ -55,13 +55,13 @@
 
                 {% if not disco.completa %}
                     <p class="flex items-start gap-2 mt-4 text-sm text-slate-900 dark:text-slate-100">
-                        <span class="material-icons-round text-base" aria-hidden="true">info</span>
+                        {% icono 'info-outline' 'text-base' %}
                         <span>Medición incompleta: se cortó por el tope de tiempo o no se pudo leer una carpeta. Las cifras son un piso y no se declara nivel.</span>
                     </p>
                 {% endif %}
                 {% if disco.sin_base_fija %}
                     <p class="flex items-start gap-2 mt-4 text-sm text-slate-900 dark:text-slate-100">
-                        <span class="material-icons-round text-base" aria-hidden="true">info</span>
+                        {% icono 'info-outline' 'text-base' %}
                         <span>Sin base fija: no se calcula el nivel.</span>
                     </p>
                 {% endif %}
@@ -78,12 +78,12 @@
 
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-4">Medido en {{ disco.segundos_texto }}.</p>
                 <p class="flex items-start gap-2 mt-2 text-xs text-slate-500 dark:text-slate-400">
-                    <span class="material-icons-round text-sm" aria-hidden="true">info</span>
+                    {% icono 'info-outline' 'text-sm' %}
                     <span>La base fija es la de producción: fuera de producción el porcentaje y el nivel no describen ningún disco real.</span>
                 </p>
                 {% if disco.en_desarrollo %}
                     <p class="flex items-start gap-2 mt-2 text-sm font-bold text-slate-900 dark:text-white">
-                        <span class="material-icons-round text-base" aria-hidden="true">science</span>
+                        {% icono 'science-outline' 'text-base' %}
                         <span>Estás en un entorno de desarrollo (DEBUG activo): este porcentaje no describe ningún disco real.</span>
                     </p>
                 {% endif %}
@@ -103,7 +103,7 @@
 
                 {% if respaldo.alerta %}
                     <p role="status" class="inline-flex items-start gap-2 mt-4 px-3 py-2 rounded-lg text-sm font-bold bg-red-50 text-red-900 dark:bg-red-900/30 dark:text-red-300">
-                        <span class="material-icons-round text-base" aria-hidden="true">error</span>
+                        {% icono 'error-outline' 'text-base' %}
                         <span>{% if respaldo.hay %}Pasaron más de {{ respaldo.dias_de_alerta }} días sin respaldo.{% else %}No hay ningún respaldo reconocido en el servidor.{% endif %}</span>
                     </p>
                 {% endif %}

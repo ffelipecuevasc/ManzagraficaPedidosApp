@@ -1,4 +1,4 @@
-{% load static %}
+{% load static iconos %}
 <!DOCTYPE html>
 <html lang="es" class="dark">
 <head>
@@ -36,7 +36,7 @@
                 <div class="bg-white dark:bg-neutral-800 px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
                     <div class="sm:flex sm:items-start">
                         <div class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30 sm:mx-0 sm:h-10 sm:w-10">
-                            <span class="material-icons-round text-red-600 dark:text-red-400 text-2xl">gpp_bad</span>
+                            {% icono 'gpp-bad-outline' 'text-red-600 dark:text-red-400 text-2xl' %}
                         </div>
 
                         <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
@@ -63,6 +63,15 @@
         </div>
     </div>
 </div>
+
+{# Dibujos que index.js inserta al vuelo (D8): los clona desde aquí, así salen de la misma etiqueta. #}
+<template id="iconos-js">
+    {% icono 'list-alt-outline' %}
+    {% icono 'refresh-outline' %}
+    {% icono 'cancel-outline' %}
+    {% icono 'delete-outline' %}
+    {% icono 'autorenew-outline' %}
+</template>
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>

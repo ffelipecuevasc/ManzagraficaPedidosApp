@@ -14,15 +14,18 @@ Las guardias leen las plantillas **como texto** con expresiones regulares: no ne
 datos. Cada una exige un mínimo de coincidencias para no pasar en vacío si la expresión se rompe.
 Los `{% include %}` los cubren G5 a G11 (08-03) y las carpetas por dominio de las pantallas, con los nombres
 que piden las vistas, G12 a G14 (08-04). La compilación local de Tailwind y los estáticos con huella, G15 a
-G22 (08-05), al final de este archivo; G22 es la única que usa la base de datos, porque dibuja pantallas.
+G22 (08-05); G24 a G26 cubren las tipografías y el favicon (08-06 A) y G27 a G32, los íconos SVG (08-06 B),
+al final de este archivo. Solo G22 y la parte dibujada de G31 usan la base de datos, porque dibujan pantallas.
 """
 import ast
 import importlib.util
 import json
 import re
 import tempfile
+from html.parser import HTMLParser
 from pathlib import Path
 from unittest import mock
+from xml.etree import ElementTree
 
 from django.conf import settings
 from django.contrib.staticfiles import finders
@@ -30,6 +33,8 @@ from django.core.management import call_command
 from django.template import TemplateDoesNotExist, TemplateSyntaxError, engines
 from django.templatetags.static import static
 from django.test import SimpleTestCase, TestCase, override_settings
+
+from pedidos import base_datos
 
 from .factorias import (
     crear_cliente, crear_cotizacion, crear_pago, crear_pedido, crear_producto, crear_superusuario,
@@ -693,31 +698,8 @@ ALMACENAMIENTO_CON_HUELLA = 'django.contrib.staticfiles.storage.ManifestStaticFi
 MINIMO_PANTALLAS_CON_RUTA = 33    # además: acceso, panel, 404 y 500
 
 
-class GuardiaDeEstaticosConHuellaTests(TestCase):
-    """G22: con la configuración de producción, los estáticos propios salen con huella en toda pantalla."""
-
-    def test_sin_la_variable_los_estaticos_no_cambian(self):
-        # Nace en verde: fija que local y las pruebas sigan igual. Su mutación es sacar STORAGES del `if`.
-        self.assertFalse(settings.SEGURIDAD_PRODUCCION)
-        self.assertNotEqual(settings.STORAGES['staticfiles']['BACKEND'], ALMACENAMIENTO_CON_HUELLA)
-
-    def test_las_pantallas_se_dibujan_y_piden_estaticos_con_huella(self):
-        almacenamiento = valores(SEGURIDAD_PRODUCCION='True')['STORAGES']
-        with tempfile.TemporaryDirectory() as temporal:
-            (Path(temporal) / 'backups').mkdir()
-            # BASE_DIR temporal: las pantallas de la base de datos nunca leen el backups/ real.
-            with override_settings(STORAGES=almacenamiento, STATIC_ROOT=Path(temporal) / 'staticfiles',
-                                   BASE_DIR=Path(temporal), DEBUG=False):
-                call_command('collectstatic', interactive=False, verbosity=0)
-                self._comprobar_pantallas()
-
-    def _comprobar(self, url, estado=200, minimo=2):
-        respuesta = self.client.get(url)
-        self.assertEqual(respuesta.status_code, estado, url)
-        estaticos = PATRON_ESTATICO_EN_HTML.findall(respuesta.content.decode('utf-8'))
-        self.assertGreaterEqual(len(estaticos), minimo, f'{url}: no se encontraron estáticos')
-        sin_huella = [e for e in estaticos if not PATRON_ESTATICO_CON_HUELLA.match(e)]
-        self.assertEqual(sin_huella, [], f'{url}: estáticos sin huella')
+class _PantallasDibujadas:
+    """Recorre las pantallas de la aplicación; cada clase decide qué revisa en `_comprobar(url, estado)`."""
 
     def _comprobar_pantallas(self):
         cliente = crear_cliente()
@@ -762,11 +744,38 @@ class GuardiaDeEstaticosConHuellaTests(TestCase):
         self.assertGreaterEqual(len(urls), MINIMO_PANTALLAS_CON_RUTA, 'faltan pantallas por dibujar')
 
 
+class GuardiaDeEstaticosConHuellaTests(_PantallasDibujadas, TestCase):
+    """G22: con la configuración de producción, los estáticos propios salen con huella en toda pantalla."""
+
+    def test_sin_la_variable_los_estaticos_no_cambian(self):
+        # Nace en verde: fija que local y las pruebas sigan igual. Su mutación es sacar STORAGES del `if`.
+        self.assertFalse(settings.SEGURIDAD_PRODUCCION)
+        self.assertNotEqual(settings.STORAGES['staticfiles']['BACKEND'], ALMACENAMIENTO_CON_HUELLA)
+
+    def test_las_pantallas_se_dibujan_y_piden_estaticos_con_huella(self):
+        almacenamiento = valores(SEGURIDAD_PRODUCCION='True')['STORAGES']
+        with tempfile.TemporaryDirectory() as temporal:
+            (Path(temporal) / 'backups').mkdir()
+            # BASE_DIR temporal: las pantallas de la base de datos nunca leen el backups/ real.
+            with override_settings(STORAGES=almacenamiento, STATIC_ROOT=Path(temporal) / 'staticfiles',
+                                   BASE_DIR=Path(temporal), DEBUG=False):
+                call_command('collectstatic', interactive=False, verbosity=0)
+                self._comprobar_pantallas()
+
+    def _comprobar(self, url, estado=200, minimo=2):
+        respuesta = self.client.get(url)
+        self.assertEqual(respuesta.status_code, estado, url)
+        estaticos = PATRON_ESTATICO_EN_HTML.findall(respuesta.content.decode('utf-8'))
+        self.assertGreaterEqual(len(estaticos), minimo, f'{url}: no se encontraron estáticos')
+        sin_huella = [e for e in estaticos if not PATRON_ESTATICO_CON_HUELLA.match(e)]
+        self.assertEqual(sin_huella, [], f'{url}: estáticos sin huella')
+
+
 # ---------------------------------------------------------------------------------------------------
 # 08-06, parte A · Tipografías propias y `favicon.ico` (G24 a G26)
 #
 # Inter y Bebas Neue salen de `static/fonts/` y se declaran en `index.css`; ninguna pantalla las pide a
-# Google. La hoja de Material Icons se queda hasta la parte B.
+# Google. La hoja de Material Icons salió con la parte B (G32).
 # ---------------------------------------------------------------------------------------------------
 HOJAS_DE_ESTILO = BASE_DIR / 'static' / 'css'
 INDEX_CSS = HOJAS_DE_ESTILO / 'index.css'
@@ -842,3 +851,257 @@ class GuardiaDeFaviconTests(SimpleTestCase):
 
     def test_rechaza_post(self):
         self.assertEqual(self.client.post('/favicon.ico').status_code, 405)
+
+
+# ---------------------------------------------------------------------------------------------------
+# 08-06, parte B · Íconos SVG propios (G27 a G32)
+#
+# Cada ícono es un archivo de `static/icons/` que la etiqueta `{% icono %}` escribe dentro de la página,
+# en un <span aria-hidden="true">. Un control que solo tiene un ícono se nombra con `aria-label`.
+# ---------------------------------------------------------------------------------------------------
+ICONOS = BASE_DIR / 'static' / 'icons'
+PLANTILLA_BASE = PLANTILLAS_GLOBALES / 'base.html'
+MINIMO_ICONOS = 100           # se esperan 110 nombres distintos
+MINIMO_CONTROLES_SOLO_ICONO = 25    # en plantillas; el 26.º lo arma index.js
+# Los dos nombres que llegan en una variable: `icono='…'` de los include y el nivel del disco (base_datos.py).
+VARIABLES_DE_ICONO = {'icono', 'disco.icono'}
+PATRON_ICONO_LITERAL = re.compile(r"""\{%\s*icono\s+(['"])(?P<nombre>[^'"]*)\1""")
+PATRON_ICONO_VARIABLE = re.compile(r"""\{%\s*icono\s+(?!['"])(?P<variable>[\w.]+)""")
+PATRON_ICONO_EN_INCLUDE = re.compile(r"""(?<![\w-])icono=(['"])(?P<nombre>[^'"]*)\1""")
+PATRON_ICONO_JS = re.compile(r"""iconoHtml\(\s*(['"])(?P<nombre>[^'"]*)\1""")
+PATRON_PLANTILLA_DE_ICONOS = re.compile(r'<template id="iconos-js">(?P<cuerpo>.*?)</template>', re.DOTALL)
+
+
+class _LectorDeControles(HTMLParser):
+    """Anota cada enlace o botón (atributos, si trae ícono, si trae texto) y cada ícono de la página."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.controles, self.iconos, self._abiertos = [], [], []
+
+    def handle_starttag(self, etiqueta, atributos):
+        atributos = dict(atributos)
+        if etiqueta in ('a', 'button'):
+            self._abiertos.append({'atributos': atributos, 'icono': False, 'texto': False})
+        if 'data-icono' in atributos:
+            self.iconos.append(atributos)
+            for control in self._abiertos:
+                control['icono'] = True
+        if etiqueta == 'img' and atributos.get('alt'):
+            for control in self._abiertos:
+                control['texto'] = True
+
+    def handle_endtag(self, etiqueta):
+        if etiqueta in ('a', 'button') and self._abiertos:
+            self.controles.append(self._abiertos.pop())
+
+    def handle_data(self, datos):
+        if datos.strip():
+            for control in self._abiertos:
+                control['texto'] = True
+
+    def solo_icono(self):
+        return [c for c in self.controles if c['icono'] and not c['texto']]
+
+
+def _leer_controles(html):
+    lector = _LectorDeControles()
+    lector.feed(html)
+    lector.close()
+    return lector
+
+
+def _plantilla_como_html(texto):
+    """La fuente de una plantilla sin etiquetas de Django; cada `{% icono %}` queda como una marca."""
+    texto = re.sub(r'\{%\s*comment\s*%\}.*?\{%\s*endcomment\s*%\}|\{#.*?#\}', ' ', texto, flags=re.DOTALL)
+    texto = re.sub(r'\{%\s*icono\b.*?%\}', '<i data-icono="x"></i>', texto, flags=re.DOTALL)
+    texto = re.sub(r'\{%.*?%\}', ' ', texto, flags=re.DOTALL)
+    return re.sub(r'\{\{.*?\}\}', 'x', texto, flags=re.DOTALL)
+
+
+def _nombres_de_iconos_usados():
+    """{nombre: dónde se usa} en la etiqueta, en `icono=`, en base_datos.py y en index.js."""
+    usados = {}
+    for ruta in _plantillas():
+        texto = ruta.read_text(encoding='utf-8')
+        for patron in (PATRON_ICONO_LITERAL, PATRON_ICONO_EN_INCLUDE):
+            for coincidencia in patron.finditer(texto):
+                usados.setdefault(coincidencia.group('nombre'), _relativa(ruta))
+    for nivel in base_datos.NIVELES.values():
+        usados.setdefault(nivel['icono'], 'pedidos/base_datos.py')
+    for coincidencia in PATRON_ICONO_JS.finditer(INDEX_JS.read_text(encoding='utf-8')):
+        usados.setdefault(coincidencia.group('nombre'), 'static/js/index.js')
+    return usados
+
+
+class GuardiaSinTipografiaDeIconosTests(SimpleTestCase):
+    """G27: no queda `material-icons` en plantillas, `static/js/` ni `static/css/`."""
+
+    def test_no_queda_la_tipografia_de_iconos(self):
+        archivos = [*_plantillas(), *sorted((BASE_DIR / 'static' / 'js').rglob('*.js')),
+                    *sorted(HOJAS_DE_ESTILO.rglob('*.css'))]
+        self.assertGreaterEqual(len(archivos), MINIMO_EXTENDS, 'la guardia no estaría revisando nada')
+        culpables = [_relativa(ruta) for ruta in archivos
+                     if 'material-icons' in ruta.read_text(encoding='utf-8').lower()]
+        self.assertEqual(culpables, [], 'los íconos se escriben con {% icono %}')
+
+
+class GuardiaDeNombresDeIconosTests(SimpleTestCase):
+    """G28: cada nombre usado tiene su SVG, no sobra ningún SVG y nada se escapa de la revisión."""
+
+    def test_cada_nombre_tiene_su_svg_y_no_sobra_ninguno(self):
+        usados = _nombres_de_iconos_usados()
+        self.assertGreaterEqual(len(usados), MINIMO_ICONOS, 'la guardia no estaría revisando nada')
+        archivos = {ruta.stem for ruta in ICONOS.glob('*.svg')}
+        sin_archivo = sorted(f'{nombre} ({usados[nombre]})' for nombre in set(usados) - archivos)
+        self.assertEqual(sin_archivo, [], 'íconos sin archivo en static/icons/')
+        self.assertEqual(sorted(archivos - set(usados)), [], 'archivos de static/icons/ que nadie usa')
+
+    def test_los_nombres_en_variables_son_los_conocidos(self):
+        variables = {c.group('variable') for ruta in _plantillas()
+                     for c in PATRON_ICONO_VARIABLE.finditer(ruta.read_text(encoding='utf-8'))}
+        self.assertEqual(variables - VARIABLES_DE_ICONO, set(),
+                         'un nombre de ícono en otra variable no lo revisa G28: amplíala antes de usarlo')
+
+    def test_los_iconos_de_index_js_estan_en_la_plantilla_de_base(self):
+        usados = {c.group('nombre') for c in PATRON_ICONO_JS.finditer(INDEX_JS.read_text(encoding='utf-8'))}
+        bloque = PATRON_PLANTILLA_DE_ICONOS.search(PLANTILLA_BASE.read_text(encoding='utf-8'))
+        self.assertIsNotNone(bloque, 'base.html no tiene <template id="iconos-js">')
+        ofrecidos = {c.group('nombre') for c in PATRON_ICONO_LITERAL.finditer(bloque.group('cuerpo'))}
+        self.assertTrue(usados, 'index.js no usa iconoHtml(): la guardia no estaría revisando nada')
+        self.assertEqual(usados - ofrecidos, set(), 'iconoHtml() no encontraría estos íconos')
+
+
+class GuardiaDeContenidoDeIconosTests(SimpleTestCase):
+    """G29: cada SVG es un dibujo de 24 × 24 con el color del texto y sin nada que ejecute o enlace."""
+
+    def test_cada_svg_es_un_dibujo_seguro(self):
+        archivos = sorted(ICONOS.glob('*.svg'))
+        self.assertGreaterEqual(len(archivos), MINIMO_ICONOS, 'la guardia no estaría revisando nada')
+        for ruta in archivos:
+            with self.subTest(icono=ruta.name):
+                texto = ruta.read_text(encoding='utf-8')
+                self.assertNotIn('<!', texto, 'sin DOCTYPE, entidades ni comentarios')
+                raiz = ElementTree.fromstring(texto)
+                self.assertEqual(raiz.tag, '{http://www.w3.org/2000/svg}svg')
+                self.assertEqual(raiz.get('viewBox'), '0 0 24 24')
+                self.assertIn('currentColor', texto)
+                for elemento in raiz.iter():
+                    self.assertNotIn(elemento.tag.rsplit('}', 1)[-1], ('script', 'style', 'foreignObject'))
+                    for atributo in elemento.attrib:
+                        nombre = atributo.rsplit('}', 1)[-1].lower()
+                        self.assertFalse(nombre in ('href', 'style') or nombre.startswith('on'),
+                                         f'atributo «{nombre}»')
+
+    def test_va_la_licencia(self):
+        licencia = ICONOS / 'LICENSE-MaterialSymbols.txt'
+        self.assertTrue(licencia.is_file(), 'falta static/icons/LICENSE-MaterialSymbols.txt')
+        self.assertIn('Apache License', licencia.read_text(encoding='utf-8'))
+
+
+class GuardiaDeLaEtiquetaIconoTests(SimpleTestCase):
+    """G30: la etiqueta oculta el ícono a los lectores, rechaza nombres raros y no rompe la página."""
+
+    REGISTRO = 'pedidos.templatetags.iconos'
+
+    def _dibujar(self, argumentos, **contexto):
+        motor = engines['django']
+        return motor.from_string('{% load iconos %}{% icono ' + argumentos + ' %}').render(contexto)
+
+    def test_escribe_el_dibujo_oculto_y_con_sus_clases(self):
+        html = self._dibujar("'delete-outline' 'mr-2 text-lg'")
+        self.assertRegex(html, r'^<span class="icono mr-2 text-lg" data-icono="delete-outline" '
+                               r'aria-hidden="true"><svg\b.*</svg></span>$')
+
+    def test_el_nombre_puede_venir_en_una_variable(self):
+        self.assertIn('data-icono="toc-outline"', self._dibujar('icono', icono='toc-outline'))
+
+    def test_con_etiqueta_es_una_imagen_con_nombre(self):
+        # En una variable: Django da por seguro un texto escrito en la propia plantilla y no lo escapa.
+        html = self._dibujar("'info-outline' etiqueta=texto", texto='Impuesto <19 %>')
+        self.assertIn('role="img"', html)
+        self.assertIn('aria-label="Impuesto &lt;19 %&gt;"', html)
+        self.assertNotIn('aria-hidden', html)
+
+    def test_con_titulo_y_estado(self):
+        html = self._dibujar("'refresh-outline' 'hidden' titulo='Cargando' estado='procesando'")
+        self.assertIn('title="Cargando"', html)
+        self.assertIn('data-icono-procesando', html)
+        self.assertIn('aria-hidden="true"', html)
+
+    def test_un_nombre_raro_no_lee_nada_y_queda_registrado(self):
+        for raro in ('../secreto', 'a/b', 'A', 'x.svg', '', 'delete-outline" onload="x'):
+            with self.subTest(nombre=raro):
+                with self.assertLogs(self.REGISTRO, 'ERROR'):
+                    html = self._dibujar('nombre', nombre=raro)
+                self.assertEqual(html, '<span class="icono" aria-hidden="true"></span>')
+
+    def test_si_falta_el_archivo_no_rompe_la_pagina(self):
+        with self.assertLogs(self.REGISTRO, 'ERROR'):
+            html = self._dibujar("'no-existe-este-icono' 'mr-2'")
+        self.assertEqual(html, '<span class="icono mr-2" data-icono="no-existe-este-icono" '
+                               'aria-hidden="true"></span>')
+
+
+class GuardiaDeNombresDeControlesTests(SimpleTestCase):
+    """G31 (plantillas e index.js): un enlace o botón que solo tiene un ícono lleva `aria-label`."""
+
+    def test_en_las_plantillas(self):
+        total = 0
+        for ruta in _plantillas():
+            controles = _leer_controles(_plantilla_como_html(ruta.read_text(encoding='utf-8'))).solo_icono()
+            total += len(controles)
+            sin_nombre = [c['atributos'].get('class', '')[:60] for c in controles
+                          if not (c['atributos'].get('aria-label') or '').strip()]
+            with self.subTest(plantilla=_relativa(ruta)):
+                self.assertEqual(sin_nombre, [], f'{_relativa(ruta)}: controles sin aria-label')
+        self.assertGreaterEqual(total, MINIMO_CONTROLES_SOLO_ICONO, 'la guardia no estaría revisando nada')
+
+    def test_en_index_js(self):
+        texto = INDEX_JS.read_text(encoding='utf-8')
+        texto = re.sub(r'\$\{\s*iconoHtml\([^)]*\)\s*\}', '<i data-icono="x"></i>', texto)
+        texto = re.sub(r'\$\{[^{}]*\}', 'x', texto)
+        controles = [control for c in re.finditer(r'<(a|button)\b.*?</\1>', texto, re.DOTALL)
+                     for control in _leer_controles(c.group(0)).solo_icono()]
+        self.assertGreaterEqual(len(controles), 1, 'la guardia no estaría revisando nada')
+        for control in controles:
+            self.assertTrue((control['atributos'].get('aria-label') or '').strip(), control['atributos'])
+
+
+class GuardiaDeControlesDibujadosTests(_PantallasDibujadas, TestCase):
+    """G31 (pantallas dibujadas): controles con nombre y ningún ícono expuesto sin querer."""
+
+    def test_cada_pantalla_nombra_sus_controles_y_oculta_sus_iconos(self):
+        self.iconos_revisados = 0
+        with tempfile.TemporaryDirectory() as temporal:
+            (Path(temporal) / 'backups').mkdir()
+            with override_settings(BASE_DIR=Path(temporal)):
+                self._comprobar_pantallas()
+                # Las pantallas con búsqueda activa muestran además «Limpiar búsqueda».
+                for url in ('/pedidos/lista/?busqueda=a', '/cotizaciones/lista/?busqueda=a'):
+                    with self.subTest(pantalla=url):
+                        self._comprobar(url)
+        self.assertGreaterEqual(self.iconos_revisados, 200, 'la guardia no estaría revisando nada')
+
+    def _comprobar(self, url, estado=200):
+        respuesta = self.client.get(url)
+        self.assertEqual(respuesta.status_code, estado, url)
+        lector = _leer_controles(respuesta.content.decode('utf-8'))
+        self.iconos_revisados += len(lector.iconos)
+        sin_nombre = [c['atributos'] for c in lector.solo_icono()
+                      if not (c['atributos'].get('aria-label') or '').strip()]
+        self.assertEqual(sin_nombre, [], f'{url}: controles sin aria-label')
+        expuestos = [i for i in lector.iconos if i.get('aria-hidden') != 'true'
+                     and not (i.get('role') == 'img' and i.get('aria-label'))]
+        self.assertEqual(expuestos, [], f'{url}: íconos que un lector de pantalla leería')
+
+
+class GuardiaSinOrigenesDeTipografiasTests(SimpleTestCase):
+    """G32: ninguna plantilla nombra los orígenes de las tipografías de Google."""
+
+    def test_ninguna_plantilla_los_nombra(self):
+        plantillas = _plantillas()
+        self.assertGreaterEqual(len(plantillas), MINIMO_EXTENDS, 'la guardia no estaría revisando nada')
+        culpables = [_relativa(ruta) for ruta in plantillas
+                     if re.search(r'fonts\.(googleapis|gstatic)\.com', ruta.read_text(encoding='utf-8'))]
+        self.assertEqual(culpables, [], 'no se pide nada a Google')

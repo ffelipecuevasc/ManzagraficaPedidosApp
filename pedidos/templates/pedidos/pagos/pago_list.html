@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load humanize %}
+{% load humanize iconos %}
 
 {% block title %}Historial de Pagos - Manza Gráfica{% endblock %}
 
@@ -12,7 +12,7 @@
 
         <a href="{% url 'ingresar_pago_general' %}"
            class="bg-primary hover:bg-yellow-400 text-black font-bold py-2.5 px-6 rounded-lg shadow-sm inline-flex items-center justify-center transition-colors uppercase tracking-wide text-sm">
-            <span class="material-icons-round mr-2 text-lg">attach_money</span>
+            {% icono 'attach-money-outline' 'mr-2 text-lg' %}
             Ingresar Pago
         </a>
     </div>
@@ -64,7 +64,7 @@
                         <td class="px-6 py-4">
                             <a href="{% url 'detalle_pedido' pago.pedido.id %}"
                                class="inline-flex items-center gap-1 text-sm font-bold text-primary hover:text-yellow-900 dark:hover:text-yellow-400 transition-colors">
-                                <span class="material-icons-round text-sm">receipt_long</span>
+                                {% icono 'receipt-long-outline' 'text-sm' %}
                                 Pedido #{{ pago.pedido.id }}
                             </a>
                             <div class="text-xs text-slate-500 truncate max-w-[150px]">
@@ -95,26 +95,26 @@
                             <div class="flex justify-end gap-1">
                                 <a href="{% url 'detalle_pago' pago.id %}"
                                    class="p-1.5 text-slate-400 hover:text-primary hover:bg-primary/10 rounded transition-colors"
-                                   title="Ver detalle">
-                                    <span class="material-icons-round text-lg">visibility</span>
+                                   title="Ver detalle" aria-label="Ver detalle">
+                                    {% icono 'visibility-outline' 'text-lg' %}
                                 </a>
 
                                 <a href="{% url 'editar_pago' pago.id %}"
                                    class="p-1.5 text-slate-400 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded transition-colors"
-                                   title="Editar">
-                                    <span class="material-icons-round text-lg">edit</span>
+                                   title="Editar" aria-label="Editar">
+                                    {% icono 'edit-outline' 'text-lg' %}
                                 </a>
 
                                 <a href="{% url 'eliminar_pago' pago.id %}"
                                    class="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors"
-                                   title="Eliminar">
-                                    <span class="material-icons-round text-lg">delete</span>
+                                   title="Eliminar" aria-label="Eliminar">
+                                    {% icono 'delete-outline' 'text-lg' %}
                                 </a>
                             </div>
                         </td>
                     </tr>
                 {% empty %}
-                    {% include 'partials/_estado_vacio.html' with columnas=7 presentacion='simple' icono='savings_off' texto='No se han registrado pagos aún.' only %}
+                    {% include 'partials/_estado_vacio.html' with columnas=7 presentacion='simple' icono='money-off' texto='No se han registrado pagos aún.' only %}
                 {% endfor %}
                 </tbody>
             </table>

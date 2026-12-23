@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load humanize %}
+{% load humanize iconos %}
 
 {% block title %}Estadísticas de Pedidos - Manza Gráfica{% endblock %}
 
@@ -22,7 +22,7 @@
             <div class="bg-white dark:bg-card-dark p-6 rounded-xl border border-slate-200 dark:border-border-dark shadow-sm hover:shadow-md transition-shadow">
                 <div class="flex justify-between items-start mb-4">
                     <span class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">Pedidos (Mes en Curso)</span>
-                    <span class="material-icons-round text-slate-400">shopping_cart</span>
+                    {% icono 'shopping-cart-outline' 'text-slate-400' %}
                 </div>
                 <div class="text-3xl font-bold text-slate-900 dark:text-white">
                     {{ total_mes_actual }}
@@ -35,7 +35,7 @@
             <div class="bg-white dark:bg-card-dark p-6 rounded-xl border border-slate-200 dark:border-border-dark border-l-4 border-l-primary shadow-sm hover:shadow-md transition-shadow">
                 <div class="flex justify-between items-start mb-4">
                     <span class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">Crecimiento (vs Mes Anterior)</span>
-                    <span class="material-icons-round text-primary">trending_up</span>
+                    {% icono 'trending-up-outline' 'text-primary' %}
                 </div>
                 <div class="text-3xl font-bold text-primary">
                     {% if crecimiento_pct > 0 %}+{% endif %}{{ crecimiento_pct }}%
@@ -48,17 +48,13 @@
             <div class="bg-white dark:bg-card-dark p-6 rounded-xl border border-slate-200 dark:border-border-dark shadow-sm hover:shadow-md transition-shadow">
                 <div class="flex justify-between items-start mb-4">
                     <span class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">Eficiencia Operativa</span>
-                    <span class="material-icons-round text-slate-400">fact_check</span>
+                    {% icono 'fact-check-outline' 'text-slate-400' %}
                 </div>
                 <div class="text-3xl font-bold text-slate-900 dark:text-white truncate">
                     {{ eficiencia_pct }}%
                 </div>
                 <div class="text-[10px] {% if eficiencia_pct >= 80 %}text-green-500{% elif eficiencia_pct >= 50 %}text-primary{% else %}text-red-500{% endif %} mt-2 flex items-center font-bold uppercase tracking-tighter">
-                    <span class="material-icons-round text-[10px] mr-1">
-                        {% if eficiencia_pct >= 80 %}check_circle
-                        {% elif eficiencia_pct >= 50 %}remove_circle_outline
-                        {% else %}error{% endif %}
-                    </span>
+                    {% if eficiencia_pct >= 80 %}{% icono 'check-circle-outline' 'text-[10px] mr-1' %}{% elif eficiencia_pct >= 50 %}{% icono 'do-not-disturb-on-outline' 'text-[10px] mr-1' %}{% else %}{% icono 'error-outline' 'text-[10px] mr-1' %}{% endif %}
                     Tasa de Finalización Mensual
                 </div>
             </div>
@@ -66,7 +62,7 @@
 
         <div class="bg-white dark:bg-card-dark p-6 rounded-xl border border-slate-200 dark:border-border-dark shadow-sm">
             <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-6 flex items-center">
-                <span class="material-icons-round text-primary mr-2">insights</span>
+                {% icono 'monitoring' 'text-primary mr-2' %}
                 Cantidad de Pedidos Mensuales - Año {{ year_actual }}
             </h2>
 

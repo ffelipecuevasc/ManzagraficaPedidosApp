@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load humanize l10n %}
+{% load humanize l10n iconos %}
 
 {% block title %}Gestión de Cotizaciones - Manza Gráfica{% endblock %}
 
@@ -10,7 +10,7 @@
             <p class="text-slate-500 dark:text-slate-400 text-sm">Crea, envía y convierte presupuestos en pedidos reales.</p>
         </div>
         <a href="{% url 'crear_cotizacion' %}" class="bg-primary hover:bg-yellow-400 text-black font-bold py-2.5 px-6 rounded-lg shadow-sm inline-flex items-center justify-center transition-colors uppercase tracking-wide text-sm">
-            <span class="material-icons-round mr-2 text-lg">post_add</span>
+            {% icono 'post-add-outline' 'mr-2 text-lg' %}
             NUEVA COTIZACIÓN
         </a>
     </div>
@@ -23,15 +23,15 @@
 
             <div class="relative">
                 <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <span class="material-icons-round text-slate-400 text-xl">search</span>
+                    {% icono 'search-outline' 'text-slate-400 text-xl' %}
                 </span>
                 <input type="search" name="busqueda" value="{{ request.GET.busqueda|default:'' }}"
                        class="block w-full pl-10 pr-12 py-3 border border-slate-300 dark:border-neutral-700 rounded-lg leading-5 bg-white dark:bg-card-dark text-slate-900 dark:text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary shadow-sm transition-all"
                        placeholder="Buscar por Cliente o Resumen...">
 
                 {% if request.GET.busqueda %}
-                <a href="?{% if estado_filter %}estado={{ estado_filter }}{% endif %}" class="absolute inset-y-0 right-0 pr-3 flex items-center">
-                     <span class="material-icons-round text-slate-400 hover:text-red-500 transition-colors">close</span>
+                <a href="?{% if estado_filter %}estado={{ estado_filter }}{% endif %}" class="absolute inset-y-0 right-0 pr-3 flex items-center" aria-label="Limpiar búsqueda">
+                     {% icono 'close-outline' 'text-slate-400 hover:text-red-500 transition-colors' %}
                 </a>
                 {% endif %}
             </div>
@@ -128,23 +128,23 @@
 
                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                             <div class="flex justify-end gap-1">
-                                <a href="{% url 'detalle_cotizacion' cotizacion.id %}" class="p-1.5 text-slate-400 hover:text-primary hover:bg-primary/10 rounded transition-colors" title="Ver detalle">
-                                    <span class="material-icons-round text-lg">visibility</span>
+                                <a href="{% url 'detalle_cotizacion' cotizacion.id %}" class="p-1.5 text-slate-400 hover:text-primary hover:bg-primary/10 rounded transition-colors" title="Ver detalle" aria-label="Ver detalle">
+                                    {% icono 'visibility-outline' 'text-lg' %}
                                 </a>
                                 
                                 {% if cotizacion.estado != 'ACEPTADA' %}
-                                <a href="{% url 'editar_cotizacion' cotizacion.id %}" class="p-1.5 text-slate-400 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded transition-colors" title="Editar">
-                                    <span class="material-icons-round text-lg">edit</span>
+                                <a href="{% url 'editar_cotizacion' cotizacion.id %}" class="p-1.5 text-slate-400 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded transition-colors" title="Editar" aria-label="Editar">
+                                    {% icono 'edit-outline' 'text-lg' %}
                                 </a>
-                                <a href="{% url 'eliminar_cotizacion' cotizacion.id %}" class="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors" title="Eliminar">
-                                    <span class="material-icons-round text-lg">delete</span>
+                                <a href="{% url 'eliminar_cotizacion' cotizacion.id %}" class="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors" title="Eliminar" aria-label="Eliminar">
+                                    {% icono 'delete-outline' 'text-lg' %}
                                 </a>
                                 {% endif %}
                             </div>
                         </td>
                     </tr>
                     {% empty %}
-                    {% include 'partials/_estado_vacio.html' with columnas=7 presentacion='compacta' icono='request_quote' texto='No hay cotizaciones registradas con estos criterios.' only %}
+                    {% include 'partials/_estado_vacio.html' with columnas=7 presentacion='compacta' icono='request-quote-outline' texto='No hay cotizaciones registradas con estos criterios.' only %}
                     {% endfor %}
                 </tbody>
             </table>

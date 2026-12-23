@@ -391,7 +391,7 @@ DATABASE_URL= DB_NAME=manzagrafica_e2e python manage.py runserver 127.0.0.1:8001
 
 | Capa | Archivo | Qué hace |
 | :--- | :------ | :------- |
-| Playwright | `.claude/mcp/playwright.config.json` y los argumentos de `.mcp.json` | Edge sin ventana, perfil en memoria, 360 × 800, `es-CL` y hora de Santiago, service workers bloqueados, sin herramientas que registre la página (`--no-webmcp`), `file://` bloqueado, lista blanca (8001 y los cuatro CDN) y lista negra (PythonAnywhere). Salidas en `.playwright-mcp/`. |
+| Playwright | `.claude/mcp/playwright.config.json` y los argumentos de `.mcp.json` | Edge sin ventana, perfil en memoria, 360 × 800, `es-CL` y hora de Santiago, service workers bloqueados, sin herramientas que registre la página (`--no-webmcp`), `file://` bloqueado, lista blanca (8001 y los dos CDN) y lista negra (PythonAnywhere). Salidas en `.playwright-mcp/`. |
 | Guardia de página | `.claude/mcp/inicio-pagina.js` | En el navegador del agente, los enlaces externos (WhatsApp, correo) no se abren y los clics hacia el panel, «Respaldar BD» y «Restaurar BD» no entran. Deja un aviso `[MG-GUARDIA]` en la consola. |
 | Permisos | `.claude/settings.json` | Solo el servidor `playwright` aprobado. Lectura, medición e interacción sin consulta (desde el 2026-12-15, también `browser_evaluate`, `browser_network_request` y `browser_drag`); `browser_run_code_unsafe`, `browser_file_upload` y `browser_drop` prohibidas; `node`, `pnpm exec` y cualquier comando que nombre `playwright`, prohibidos en la consola del agente. |
 | Hooks | `.claude/hooks/limitar_playwright_a_local.py`, `revisar_evaluate_playwright.py`, `bloquear_lectura_env.py` | Solo `http://127.0.0.1:8001`; nada con `pythonanywhere`; el comando que lance `runserver` en 8001 solo con la base inventada (las consultas pasan); ninguna ruta a `.env` en una herramienta MCP. Capturas y archivos solo dentro de `.playwright-mcp/`. **Preguntan** antes de abrir el panel, «Respaldar BD» o «Restaurar BD», y antes de un `browser_evaluate` que cambie la página. |
@@ -401,7 +401,7 @@ Para ver el navegador mientras trabaja el agente, cambia `"headless": true` por 
 ### 11.7 Mantenimiento
 
 - **Actualizar** (con consulta, nunca por iniciativa del agente): `pnpm add --save-dev --save-exact @playwright/mcp@<versión>`, revisar con `node node_modules/@playwright/mcp/cli.js --help` que siguen existiendo `--config`, `--output-dir`, `--secrets` y `--no-webmcp`, revisar que las herramientas prohibidas no cambiaron de nombre, ejecutar `python .claude/hooks/pruebas/probar_hooks.py` y repetir 11.4. Una herramienta nueva queda bloqueada hasta agregarla a `PERMITIDAS` en `limitar_playwright_a_local.py`.
-- **Retirar un CDN** de `allowedOrigins` cuando la Épica 08 lo autoaloje (08-05 a 08-07). La 08-05 retiró `cdn.tailwindcss.com`; quedan cuatro. El cambio se aplica al reconectar el servidor con `/mcp`.
+- **Retirar un CDN** de `allowedOrigins` cuando la Épica 08 lo autoaloje (08-05 a 08-07). La 08-05 retiró `cdn.tailwindcss.com` y la 08-06, `fonts.googleapis.com` y `fonts.gstatic.com`; quedan dos. El cambio se aplica al reconectar el servidor con `/mcp`.
 - **Desinstalar:** `pnpm remove @playwright/mcp`, borrar `.mcp.json` y `.claude/mcp/`, y quitar de `.claude/settings.json` los permisos `mcp__playwright__*`, `enabledMcpjsonServers` y el hook. `package.json` se queda si la 08-05 ya agregó Tailwind.
 
 ### 11.8 Límites

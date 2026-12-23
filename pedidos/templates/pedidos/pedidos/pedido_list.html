@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load iconos %}
 
 {% block title %}Gestión de Pedidos - Manza Gráfica{% endblock %}
 
@@ -9,7 +10,7 @@
             <p class="text-slate-500 dark:text-slate-400 text-sm">Administra y realiza el seguimiento de todos los trabajos.</p>
         </div>
         <a href="{% url 'crear_pedido' %}" class="bg-primary hover:bg-yellow-400 text-black font-bold py-2.5 px-6 rounded-lg shadow-sm inline-flex items-center justify-center transition-colors uppercase tracking-wide text-sm">
-            <span class="material-icons-round mr-2 text-lg">add_circle</span>
+            {% icono 'add-circle-outline' 'mr-2 text-lg' %}
             NUEVO PEDIDO
         </a>
     </div>
@@ -26,7 +27,7 @@
                 <div class="flex items-center justify-between mb-2">
                     <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total</h3>
                     <div class="p-1.5 rounded-lg {% if not estado_filter %}bg-blue-500 text-white{% else %}bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400{% endif %}">
-                        <span class="material-icons-round text-lg">inventory_2</span>
+                        {% icono 'inventory-2-outline' 'text-lg' %}
                     </div>
                 </div>
                 <div class="text-2xl font-bold text-slate-900 dark:text-white">{{ total_pedidos }}</div>
@@ -43,7 +44,7 @@
                 <div class="flex items-center justify-between mb-2">
                     <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Pendientes</h3>
                     <div class="p-1.5 rounded-lg {% if estado_filter == 'PENDIENTE' %}bg-red-500 text-white{% else %}bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400{% endif %}">
-                        <span class="material-icons-round text-lg">pending_actions</span>
+                        {% icono 'pending-actions-outline' 'text-lg' %}
                     </div>
                 </div>
                 <div class="text-2xl font-bold text-slate-900 dark:text-white">{{ pendientes }}</div>
@@ -60,7 +61,7 @@
                 <div class="flex items-center justify-between mb-2">
                     <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">En Proceso</h3>
                     <div class="p-1.5 rounded-lg {% if estado_filter == 'EN_PROCESO' %}bg-yellow-500 text-black{% else %}bg-yellow-50 dark:bg-yellow-900/20 text-yellow-600 dark:text-yellow-400{% endif %}">
-                        <span class="material-icons-round text-lg">cached</span>
+                        {% icono 'cached-outline' 'text-lg' %}
                     </div>
                 </div>
                 <div class="text-2xl font-bold text-slate-900 dark:text-white">{{ en_proceso }}</div>
@@ -77,7 +78,7 @@
                 <div class="flex items-center justify-between mb-2">
                     <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Terminados</h3>
                     <div class="p-1.5 rounded-lg {% if estado_filter == 'TERMINADO' %}bg-green-500 text-white{% else %}bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400{% endif %}">
-                        <span class="material-icons-round text-lg">check_circle</span>
+                        {% icono 'check-circle-outline' 'text-lg' %}
                     </div>
                 </div>
                 <div class="text-2xl font-bold text-slate-900 dark:text-white">{{ completados }}</div>
@@ -93,15 +94,15 @@
 
             <div class="relative">
                 <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <span class="material-icons-round text-slate-400 text-xl">search</span>
+                    {% icono 'search-outline' 'text-slate-400 text-xl' %}
                 </span>
                 <input type="search" name="busqueda" value="{{ request.GET.busqueda|default:'' }}"
                        class="block w-full pl-10 pr-12 py-3 border border-slate-300 dark:border-neutral-700 rounded-lg leading-5 bg-white dark:bg-card-dark text-slate-900 dark:text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary shadow-sm transition-all"
                        placeholder="Buscar por Cliente o Teléfono...">
 
                 {% if request.GET.busqueda %}
-                <a href="?{% if estado_filter %}estado={{ estado_filter }}{% endif %}" class="absolute inset-y-0 right-0 pr-3 flex items-center">
-                     <span class="material-icons-round text-slate-400 hover:text-red-500 transition-colors">close</span>
+                <a href="?{% if estado_filter %}estado={{ estado_filter }}{% endif %}" class="absolute inset-y-0 right-0 pr-3 flex items-center" aria-label="Limpiar búsqueda">
+                     {% icono 'close-outline' 'text-slate-400 hover:text-red-500 transition-colors' %}
                 </a>
                 {% endif %}
             </div>
@@ -113,21 +114,17 @@
             <table class="min-w-full divide-y divide-slate-200 dark:divide-neutral-800">
                 <thead class="bg-slate-50 dark:bg-neutral-900/50">
                     <tr>
-                        <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider cursor-pointer hover:text-slate-700 dark:hover:text-slate-200 transition-colors sortable group" data-sort="id">
+                        <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider cursor-pointer hover:text-slate-700 dark:hover:text-slate-200 transition-colors sortable group" data-sort="id"{% if orden == 'id' %} aria-sort="ascending"{% elif orden == '-id' %} aria-sort="descending"{% endif %}>
                             <div class="flex items-center gap-1">
                                 ID Pedido
-                                <span class="material-icons-round text-base opacity-0 group-hover:opacity-50 {% if 'id' in orden %}opacity-100 text-primary{% endif %}">
-                                    {% if orden == 'id' %}arrow_drop_down{% elif orden == '-id' %}arrow_drop_up{% else %}unfold_more{% endif %}
-                                </span>
+                                {% if orden == 'id' %}{% icono 'arrow-drop-down-outline' 'text-base opacity-0 group-hover:opacity-50 opacity-100 text-primary' %}{% elif orden == '-id' %}{% icono 'arrow-drop-up-outline' 'text-base opacity-0 group-hover:opacity-50 opacity-100 text-primary' %}{% else %}{% icono 'unfold-more-outline' 'text-base opacity-0 group-hover:opacity-50' %}{% endif %}
                             </div>
                         </th>
 
-                        <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider cursor-pointer hover:text-slate-700 dark:hover:text-slate-200 transition-colors sortable group" data-sort="cliente__nombre">
+                        <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider cursor-pointer hover:text-slate-700 dark:hover:text-slate-200 transition-colors sortable group" data-sort="cliente__nombre"{% if orden == 'cliente__nombre' %} aria-sort="ascending"{% elif orden == '-cliente__nombre' %} aria-sort="descending"{% endif %}>
                             <div class="flex items-center gap-1">
                                 Cliente
-                                <span class="material-icons-round text-base opacity-0 group-hover:opacity-50 {% if 'cliente__nombre' in orden %}opacity-100 text-primary{% endif %}">
-                                    {% if orden == 'cliente__nombre' %}arrow_drop_down{% elif orden == '-cliente__nombre' %}arrow_drop_up{% else %}unfold_more{% endif %}
-                                </span>
+                                {% if orden == 'cliente__nombre' %}{% icono 'arrow-drop-down-outline' 'text-base opacity-0 group-hover:opacity-50 opacity-100 text-primary' %}{% elif orden == '-cliente__nombre' %}{% icono 'arrow-drop-up-outline' 'text-base opacity-0 group-hover:opacity-50 opacity-100 text-primary' %}{% else %}{% icono 'unfold-more-outline' 'text-base opacity-0 group-hover:opacity-50' %}{% endif %}
                             </div>
                         </th>
 
@@ -135,21 +132,17 @@
                             Resumen
                         </th>
 
-                        <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider cursor-pointer hover:text-slate-700 dark:hover:text-slate-200 transition-colors sortable group" data-sort="estado">
+                        <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider cursor-pointer hover:text-slate-700 dark:hover:text-slate-200 transition-colors sortable group" data-sort="estado"{% if orden == 'estado' %} aria-sort="ascending"{% elif orden == '-estado' %} aria-sort="descending"{% endif %}>
                             <div class="flex items-center gap-1">
                                 Estado
-                                <span class="material-icons-round text-base opacity-0 group-hover:opacity-50 {% if 'estado' in orden %}opacity-100 text-primary{% endif %}">
-                                    {% if orden == 'estado' %}arrow_drop_down{% elif orden == '-estado' %}arrow_drop_up{% else %}unfold_more{% endif %}
-                                </span>
+                                {% if orden == 'estado' %}{% icono 'arrow-drop-down-outline' 'text-base opacity-0 group-hover:opacity-50 opacity-100 text-primary' %}{% elif orden == '-estado' %}{% icono 'arrow-drop-up-outline' 'text-base opacity-0 group-hover:opacity-50 opacity-100 text-primary' %}{% else %}{% icono 'unfold-more-outline' 'text-base opacity-0 group-hover:opacity-50' %}{% endif %}
                             </div>
                         </th>
 
-                        <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider cursor-pointer hover:text-slate-700 dark:hover:text-slate-200 transition-colors sortable group" data-sort="fecha_entrega">
+                        <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider cursor-pointer hover:text-slate-700 dark:hover:text-slate-200 transition-colors sortable group" data-sort="fecha_entrega"{% if orden == 'fecha_entrega' %} aria-sort="ascending"{% elif orden == '-fecha_entrega' %} aria-sort="descending"{% endif %}>
                             <div class="flex items-center gap-1">
                                 Entrega
-                                <span class="material-icons-round text-base opacity-0 group-hover:opacity-50 {% if 'fecha_entrega' in orden %}opacity-100 text-primary{% endif %}">
-                                    {% if orden == 'fecha_entrega' %}arrow_drop_down{% elif orden == '-fecha_entrega' %}arrow_drop_up{% else %}unfold_more{% endif %}
-                                </span>
+                                {% if orden == 'fecha_entrega' %}{% icono 'arrow-drop-down-outline' 'text-base opacity-0 group-hover:opacity-50 opacity-100 text-primary' %}{% elif orden == '-fecha_entrega' %}{% icono 'arrow-drop-up-outline' 'text-base opacity-0 group-hover:opacity-50 opacity-100 text-primary' %}{% else %}{% icono 'unfold-more-outline' 'text-base opacity-0 group-hover:opacity-50' %}{% endif %}
                             </div>
                         </th>
 
@@ -206,20 +199,20 @@
 
                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                             <div class="flex justify-end gap-1">
-                                <a href="{% url 'detalle_pedido' pedido.id %}" class="p-1.5 text-slate-400 hover:text-primary hover:bg-primary/10 rounded transition-colors" title="Ver detalle">
-                                    <span class="material-icons-round text-lg">visibility</span>
+                                <a href="{% url 'detalle_pedido' pedido.id %}" class="p-1.5 text-slate-400 hover:text-primary hover:bg-primary/10 rounded transition-colors" title="Ver detalle" aria-label="Ver detalle">
+                                    {% icono 'visibility-outline' 'text-lg' %}
                                 </a>
-                                <a href="{% url 'editar_pedido' pedido.id %}" class="p-1.5 text-slate-400 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded transition-colors" title="Editar">
-                                    <span class="material-icons-round text-lg">edit</span>
+                                <a href="{% url 'editar_pedido' pedido.id %}" class="p-1.5 text-slate-400 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded transition-colors" title="Editar" aria-label="Editar">
+                                    {% icono 'edit-outline' 'text-lg' %}
                                 </a>
-                                <a href="{% url 'eliminar_pedido' pedido.id %}" class="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors" title="Eliminar">
-                                    <span class="material-icons-round text-lg">delete</span>
+                                <a href="{% url 'eliminar_pedido' pedido.id %}" class="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors" title="Eliminar" aria-label="Eliminar">
+                                    {% icono 'delete-outline' 'text-lg' %}
                                 </a>
                             </div>
                         </td>
                     </tr>
                     {% empty %}
-                    {% include 'partials/_estado_vacio.html' with columnas=6 presentacion='compacta' icono='inbox' texto='No se encontraron pedidos. Intenta con otra búsqueda o crea uno nuevo.' only %}
+                    {% include 'partials/_estado_vacio.html' with columnas=6 presentacion='compacta' icono='inbox-outline' texto='No se encontraron pedidos. Intenta con otra búsqueda o crea uno nuevo.' only %}
                     {% endfor %}
                 </tbody>
             </table>

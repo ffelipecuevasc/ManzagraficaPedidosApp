@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% load humanize %}
-{% load l10n %} {% block title %}Panel de Control - Manza Gráfica{% endblock %}
+{% load l10n iconos %} {% block title %}Panel de Control - Manza Gráfica{% endblock %}
 
 {% block content %}
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
@@ -11,11 +11,11 @@
 
         <div class="flex gap-3">
             <a href="{% url 'estadisticas_pagos' %}" class="animate-pulse bg-red-500 hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-700 border border-red-600 dark:border-red-500 text-white font-bold py-2.5 px-4 rounded-lg shadow-sm inline-flex items-center justify-center transition-colors text-sm">
-                <span class="material-icons-round mr-2 text-lg">analytics</span>
+                {% icono 'analytics-outline' 'mr-2 text-lg' %}
                 Estadísticas de Pagos
             </a>
             <a href="{% url 'trabajo_semanal' %}" class="bg-primary hover:bg-yellow-400 text-black font-bold py-2.5 px-6 rounded-lg shadow-sm inline-flex items-center justify-center transition-colors uppercase tracking-wide text-sm">
-                <span class="material-icons-round mr-2 text-lg">calendar_view_week</span>
+                {% icono 'calendar-view-week-outline' 'mr-2 text-lg' %}
                 Trabajo Semanal
             </a>
         </div>
@@ -25,12 +25,12 @@
 
         <div class="bg-white dark:bg-card-dark p-6 rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm relative overflow-hidden group">
             <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                <span class="material-icons-round text-8xl text-emerald-500">cloud_done</span>
+                {% icono 'cloud-done-outline' 'text-8xl text-emerald-500' %}
             </div>
             <div class="relative z-10">
                 <div class="flex items-center gap-3 mb-2">
                     <div class="p-2 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg text-emerald-600 dark:text-emerald-400">
-                        <span class="material-icons-round text-xl">cloud_done</span>
+                        {% icono 'cloud-done-outline' 'text-xl' %}
                     </div>
                     <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Seguridad MySQL BD</h3>
                 </div>
@@ -42,7 +42,7 @@
                     {% endif %}
                 </div>
                 <p class="text-xs text-emerald-600 dark:text-emerald-400 mt-2 font-medium flex items-center gap-1">
-                    <span class="material-icons-round text-xs">check_circle</span>
+                    {% icono 'check-circle-outline' 'text-xs' %}
                     Último respaldo de la Base de Datos
                 </p>
             </div>
@@ -50,12 +50,12 @@
 
         <div class="bg-white dark:bg-card-dark p-6 rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm relative overflow-hidden group">
             <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                <span class="material-icons-round text-8xl text-rose-500">gpp_bad</span>
+                {% icono 'gpp-bad-outline' 'text-8xl text-rose-500' %}
             </div>
             <div class="relative z-10">
                 <div class="flex items-center gap-3 mb-2">
                     <div class="p-2 bg-rose-100 dark:bg-rose-900/30 rounded-lg text-rose-600 dark:text-rose-400">
-                        <span class="material-icons-round text-xl">gpp_bad</span>
+                        {% icono 'gpp-bad-outline' 'text-xl' %}
                     </div>
                     <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Zona Crítica</h3>
                 </div>
@@ -64,9 +64,9 @@
                 </div>
                 <p class="text-xs text-rose-600 dark:text-rose-400 mt-2 font-medium flex items-center gap-1">
                     {% if criticos_count > 0 %}
-                        <span class="material-icons-round text-xs">error</span> Cantidad de Pedidos Atrasados
+                        {% icono 'error-outline' 'text-xs' %} Cantidad de Pedidos Atrasados
                     {% else %}
-                        <span class="material-icons-round text-xs">sentiment_satisfied</span> Todo al día
+                        {% icono 'sentiment-satisfied-outline' 'text-xs' %} Todo al día
                     {% endif %}
                 </p>
             </div>
@@ -74,12 +74,12 @@
 
         <div class="bg-white dark:bg-card-dark p-6 rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm relative overflow-hidden group">
             <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                <span class="material-icons-round text-8xl text-amber-500">timer</span>
+                {% icono 'timer-outline' 'text-8xl text-amber-500' %}
             </div>
             <div class="relative z-10">
                 <div class="flex items-center gap-3 mb-2">
                     <div class="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg text-amber-600 dark:text-amber-400">
-                        <span class="material-icons-round text-xl">timer</span>
+                        {% icono 'timer-outline' 'text-xl' %}
                     </div>
                     <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Zona Urgente</h3>
                 </div>
@@ -87,7 +87,7 @@
                     {{ urgentes_count }}
                 </div>
                 <p class="text-xs text-amber-600 dark:text-amber-400 mt-2 font-medium flex items-center gap-1">
-                    <span class="material-icons-round text-xs">calendar_today</span>
+                    {% icono 'calendar-today-outline' 'text-xs' %}
                     Pedidos que vencen en 7 días
                 </p>
             </div>
@@ -95,12 +95,12 @@
 
         <div class="bg-white dark:bg-card-dark p-6 rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm relative overflow-hidden group">
             <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                <span class="material-icons-round text-8xl text-blue-500">trending_up</span>
+                {% icono 'trending-up-outline' 'text-8xl text-blue-500' %}
             </div>
             <div class="relative z-10">
                 <div class="flex items-center gap-3 mb-2">
                     <div class="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-600 dark:text-blue-400">
-                        <span class="material-icons-round text-xl">trending_up</span>
+                        {% icono 'trending-up-outline' 'text-xl' %}
                     </div>
                     <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Pedidos al Mes</h3>
                 </div>
@@ -108,7 +108,7 @@
                     {{ pedidos_mes_count }}
                 </div>
                 <p class="text-xs text-blue-600 dark:text-blue-400 mt-2 font-medium flex items-center gap-1">
-                    <span class="material-icons-round text-xs">insights</span>
+                    {% icono 'monitoring' 'text-xs' %}
                     Cantidad de Pedidos este Mes
                 </p>
             </div>
@@ -119,7 +119,7 @@
 
         <div class="bg-white dark:bg-card-dark p-6 rounded-xl border border-slate-200 dark:border-neutral-800 flex flex-col shadow-sm">
             <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-6 flex items-center capitalize">
-                <span class="material-icons-round text-primary mr-2">pie_chart</span>
+                {% icono 'pie-chart-outline' 'text-primary mr-2' %}
                 Distribución de Pedidos - {{ fecha_actual|date:"F" }}
             </h2>
 
@@ -173,7 +173,7 @@
 
         <div class="bg-white dark:bg-card-dark p-6 rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm">
             <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-6 flex items-center">
-                <span class="material-icons-round text-primary mr-2">stars</span>
+                {% icono 'stars-outline' 'text-primary mr-2' %}
                 Top 5 Clientes
             </h2>
 

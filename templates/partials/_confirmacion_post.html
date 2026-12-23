@@ -4,7 +4,7 @@
     Se incluye SIN `only`: `{% csrf_token %}` sale vacío, sin error, si el contexto llega aislado.
     Parámetros: url_cancelar, icono y texto del botón.
     NO lo usa pedido_confirm_delete.html: lleva la doble confirmación de la 04-10 (`pagos_vistos` y «escribe ELIMINAR»).
-{% endcomment %}
+{% endcomment %}{% load iconos %}
                     <form method="post" data-bloquear-envio="Eliminando…" class="flex flex-col sm:flex-row gap-3 justify-center">
                         {% csrf_token %}
 
@@ -13,7 +13,7 @@
                         </a>
 
                         <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center">
-                            <span class="material-icons-round text-lg mr-2">{{ icono }}</span>
+                            {% icono icono 'text-lg mr-2' %}
                             {{ texto }}
                         </button>
                     </form>

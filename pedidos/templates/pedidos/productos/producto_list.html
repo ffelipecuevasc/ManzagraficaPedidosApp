@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load iconos %}
 
 {% block title %}Inventario de Productos - Manza Gráfica{% endblock %}
 
@@ -9,7 +10,7 @@
             <p class="text-slate-500 dark:text-slate-400 text-sm">Gestiona el inventario de productos y servicios disponibles.</p>
         </div>
         <a href="{% url 'crear_producto' %}" class="bg-primary hover:bg-yellow-400 text-black font-bold py-2.5 px-6 rounded-lg shadow-sm inline-flex items-center justify-center transition-colors uppercase tracking-wide text-sm">
-            <span class="material-icons-round mr-2 text-lg">add_box</span>
+            {% icono 'add-box-outline' 'mr-2 text-lg' %}
             Nuevo Producto
         </a>
     </div>
@@ -18,7 +19,7 @@
         <div class="bg-white dark:bg-card-dark p-6 border border-slate-200 dark:border-neutral-800 rounded-xl shadow-sm">
             <div class="flex items-center gap-4">
                 <div class="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400">
-                    <span class="material-icons-round text-2xl">inventory_2</span>
+                    {% icono 'inventory-2-outline' 'text-2xl' %}
                 </div>
                 <div>
                     <div class="text-slate-400 text-xs font-bold uppercase tracking-wider mb-1">Total Ítems</div>
@@ -28,7 +29,7 @@
         </div>
 
         <div class="bg-slate-50 dark:bg-card-dark/50 p-6 border border-slate-200 dark:border-neutral-800 rounded-xl shadow-sm border-dashed flex items-center justify-center text-slate-400 text-sm">
-            <span class="material-icons-round mr-2">analytics</span>
+            {% icono 'analytics-outline' 'mr-2' %}
             Más métricas próximamente...
         </div>
     </div>
@@ -37,7 +38,7 @@
 
         <div class="p-4 border-b border-slate-200 dark:border-neutral-800 flex flex-col md:flex-row gap-4 items-center justify-between bg-slate-50/50 dark:bg-neutral-900/20">
             <form method="get" action="." class="relative w-full md:w-96">
-                <button type="submit" class="material-icons-round absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xl bg-transparent border-none cursor-pointer z-10">search</button>
+                <button type="submit" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xl bg-transparent border-none cursor-pointer z-10" aria-label="Buscar">{% icono 'search-outline' 'flex text-xl' %}</button>
 
                 <input type="search" name="busqueda" value="{{ busqueda|default:'' }}" placeholder="Buscar producto..."
                        class="w-full pl-10 pr-4 py-2 bg-white dark:bg-neutral-900 border border-slate-300 dark:border-neutral-700 rounded-lg focus:ring-1 focus:ring-primary focus:border-primary outline-none text-sm text-slate-900 dark:text-slate-200 placeholder-slate-400 transition-colors">
@@ -96,23 +97,23 @@
 
                         <td class="px-6 py-4 text-right">
                             <div class="flex items-center justify-end gap-2">
-                                <a href="{% url 'detalle_producto' producto.id %}" class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded-lg transition-colors" title="Ver Ficha Técnica">
-                                    <span class="material-icons-round text-xl">visibility</span>
+                                <a href="{% url 'detalle_producto' producto.id %}" class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded-lg transition-colors" title="Ver Ficha Técnica" aria-label="Ver Ficha Técnica">
+                                    {% icono 'visibility-outline' 'text-xl' %}
                                 </a>
 
-                                <a href="{% url 'editar_producto' producto.id %}" class="p-2 text-slate-400 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors" title="Modificar Producto">
-                                    <span class="material-icons-round text-xl">edit</span>
+                                <a href="{% url 'editar_producto' producto.id %}" class="p-2 text-slate-400 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors" title="Modificar Producto" aria-label="Modificar Producto">
+                                    {% icono 'edit-outline' 'text-xl' %}
                                 </a>
 
-                                <a href="{% url 'eliminar_producto' producto.id %}" class="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors" title="Eliminar Producto">
-                                    <span class="material-icons-round text-xl">delete</span>
+                                <a href="{% url 'eliminar_producto' producto.id %}" class="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors" title="Eliminar Producto" aria-label="Eliminar Producto">
+                                    {% icono 'delete-outline' 'text-xl' %}
                                 </a>
                             </div>
                         </td>
                     </tr>
                     {% empty %}
                     {% url 'crear_producto' as url_crear_producto %}
-                    {% include 'partials/_estado_vacio.html' with columnas=6 presentacion='completa' icono='inventory_2' texto='No hay productos registrados' subtitulo='Comienza armando tu catálogo.' enlace_url=url_crear_producto enlace_texto='Crear Primer Producto' only %}
+                    {% include 'partials/_estado_vacio.html' with columnas=6 presentacion='completa' icono='inventory-2-outline' texto='No hay productos registrados' subtitulo='Comienza armando tu catálogo.' enlace_url=url_crear_producto enlace_texto='Crear Primer Producto' only %}
                     {% endfor %}
                 </tbody>
             </table>

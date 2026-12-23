@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load humanize html_seguro %}
+{% load humanize html_seguro iconos %}
 
 {% block title %}{{ producto.nombre }} - Detalle{% endblock %}
 
@@ -11,11 +11,11 @@
         </div>
         <div class="flex gap-3">
             <a href="{% url 'lista_productos' %}" class="px-4 py-2 border border-slate-300 dark:border-neutral-700 bg-white dark:bg-card-dark text-slate-700 dark:text-slate-300 font-medium rounded-lg hover:bg-slate-50 dark:hover:bg-neutral-800 transition-colors text-sm flex items-center">
-                <span class="material-icons-round mr-2 text-lg">arrow_back</span>
+                {% icono 'arrow-back-outline' 'mr-2 text-lg' %}
                 Volver
             </a>
             <a href="{% url 'editar_producto' producto.id %}" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition-colors text-sm flex items-center shadow-sm">
-                <span class="material-icons-round mr-2 text-lg">edit</span>
+                {% icono 'edit-outline' 'mr-2 text-lg' %}
                 Editar
             </a>
         </div>
@@ -44,7 +44,7 @@
 
                 <div class="p-6 md:p-8">
                     <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase mb-4 flex items-center">
-                        <span class="material-icons-round text-lg mr-2 text-primary">description</span>
+                        {% icono 'description-outline' 'text-lg mr-2 text-primary' %}
                         Descripción y Especificaciones
                     </h3>
 
@@ -67,7 +67,7 @@
             <div class="bg-white dark:bg-card-dark rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm overflow-hidden">
                 <div class="p-5 border-b border-slate-100 dark:border-neutral-800 bg-slate-50 dark:bg-neutral-900/50">
                     <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase flex items-center">
-                        <span class="material-icons-round text-lg mr-2 text-green-600">payments</span>
+                        {% icono 'payments-outline' 'text-lg mr-2 text-green-600' %}
                         Estructura de Precio
                     </h3>
                 </div>
@@ -81,7 +81,7 @@
                     <div class="flex justify-between items-center pb-4 border-b border-slate-100 dark:border-neutral-800">
                         <span class="text-sm text-slate-500 dark:text-slate-400 flex items-center gap-1">
                             IVA (19%)
-                            <span class="material-icons-round text-xs text-slate-300" title="Impuesto al Valor Agregado">info</span>
+                            {% icono 'info-outline' 'text-xs text-slate-300' etiqueta='Impuesto al Valor Agregado' titulo='Impuesto al Valor Agregado' %}
                         </span>
                         <span class="text-lg font-medium text-slate-700 dark:text-slate-300 font-mono">+ ${{ producto.iva|intcomma }}</span>
                     </div>

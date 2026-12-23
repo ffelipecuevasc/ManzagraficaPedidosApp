@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load iconos %}
 
 {% block title %}Reabrir Pedido - Manza Gráfica{% endblock %}
 
@@ -13,7 +14,7 @@
 
                 <div class="p-8 text-center">
                     <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 mb-6">
-                        <span class="material-icons-round text-4xl" aria-hidden="true">refresh</span>
+                        {% icono 'refresh-outline' 'text-4xl' %}
                     </div>
 
                     <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">
@@ -32,7 +33,7 @@
                     {% endif %}
 
                     <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-900/30 rounded-lg p-4 mb-6 text-sm text-blue-900 dark:text-blue-200 text-left flex items-start">
-                        <span class="material-icons-round text-base mr-2 mt-0.5 flex-shrink-0" aria-hidden="true">info</span>
+                        {% icono 'info-outline' 'text-base mr-2 mt-0.5 flex-shrink-0' %}
                         <div>
                             El pedido nuevo copia
                             {% if pedido.cantidad_items %}<strong>{{ pedido.cantidad_items }} ítem{{ pedido.cantidad_items|pluralize }}</strong> con sus cantidades y precios{% else %}el detalle (este pedido no tiene ítems){% endif %}
@@ -58,7 +59,7 @@
                         </a>
 
                         <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center">
-                            <span class="material-icons-round text-lg mr-2" aria-hidden="true">refresh</span>
+                            {% icono 'refresh-outline' 'text-lg mr-2' %}
                             Sí, Reabrir
                         </button>
                     </form>

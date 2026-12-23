@@ -2,12 +2,12 @@
     Mensajes de Django de la base (08-03; 03-04, decisiones 1 y 2): se pintan solo los de error; el resto se recorre
     y se descarta. NO es la tarjeta de resultado de restaurar_bd.html (esa es otra pieza; AUD-05-004, D7 = A).
     Se incluye SIN `only`: usa `messages`, que llega por el contexto.
-{% endcomment %}
+{% endcomment %}{% load iconos %}
     {% if messages %}
         {% for message in messages %}
             {% if message.level_tag == 'error' %}
                 <div role="alert" class="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg flex items-start gap-3">
-                    <span class="material-icons-round text-red-600 dark:text-red-400 text-xl mt-0.5" aria-hidden="true">error_outline</span>
+                    {% icono 'error-outline' 'text-red-600 dark:text-red-400 text-xl mt-0.5' %}
                     <p class="text-red-800 dark:text-red-300 text-sm font-medium">{{ message }}</p>
                 </div>
             {% endif %}

@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load widget_tweaks %}
+{% load widget_tweaks iconos %}
 
 {% block title %}
     {% if form.instance.pk %}Editar Producto{% else %}Nuevo Producto{% endif %} - Manza Gráfica
@@ -15,7 +15,7 @@
         </div>
         <a href="{% url 'lista_productos' %}"
            class="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-white transition-colors flex items-center text-sm font-medium">
-            <span class="material-icons-round mr-1 text-lg">arrow_back</span>
+            {% icono 'arrow-back-outline' 'mr-1 text-lg' %}
             Volver al inventario
         </a>
     </div>
@@ -27,7 +27,7 @@
                 <div class="p-6 md:p-8">
                     <div class="mb-6 pb-4 border-b border-slate-100 dark:border-neutral-800">
                         <h2 class="text-lg font-bold text-slate-800 dark:text-white flex items-center">
-                            <span class="material-icons-round mr-2 text-primary">inventory_2</span>
+                            {% icono 'inventory-2-outline' 'mr-2 text-primary' %}
                             Datos del Producto
                         </h2>
                     </div>
@@ -96,7 +96,7 @@
                                 {% render_field form.descripcion class="form-control summernote-editor" %}
 
                                 <div class="mt-2 flex items-start gap-2 text-xs text-yellow-600 dark:text-yellow-500 bg-yellow-50 dark:bg-yellow-900/10 p-2 rounded border border-yellow-100 dark:border-yellow-900/30">
-                                    <span class="material-icons-round text-sm mt-0.5">info</span>
+                                    {% icono 'info-outline' 'text-sm mt-0.5' %}
                                     <p>Recuerda: Este campo es solo para texto y listas. <strong>No pegues imágenes aquí</strong>.</p>
                                 </div>
 
@@ -114,7 +114,7 @@
                             </a>
                             <button type="submit"
                                     class="px-5 py-2.5 rounded-lg bg-primary hover:bg-yellow-400 text-black font-bold shadow-sm transition-colors text-sm uppercase tracking-wide flex items-center">
-                                <span class="material-icons-round mr-2 text-lg">save</span>
+                                {% icono 'save-outline' 'mr-2 text-lg' %}
                                 {% if form.instance.pk %}Guardar Cambios{% else %}Crear Producto{% endif %}
                             </button>
                         </div>

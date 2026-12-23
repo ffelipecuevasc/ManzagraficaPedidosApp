@@ -47,12 +47,10 @@ MENU = {
 
 # Recursos del <head>, en el orden de hoy (copiado de la salida del código de la 08-02, no deducido).
 # 08-05: sale el compilador de internet y entra la hoja compilada, al final, donde quedaban sus estilos.
-# 08-06, parte A: sale la hoja de las tipografías (las declara index.css); la de íconos se queda hasta la B.
+# 08-06, parte A: sale la hoja de las tipografías (las declara index.css).
+# 08-06, parte B: salen la hoja de Material Icons y los dos preconnect (los íconos son SVG propios).
 HEAD_BASE = [
     '/static/img/favicon.svg',
-    'https://fonts.googleapis.com',
-    'https://fonts.gstatic.com',
-    'https://fonts.googleapis.com/icon?family=Material+Icons+Round',
     'https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css',
     'https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.css',
     '/static/css/index.css',
@@ -179,7 +177,11 @@ class CabezaTests(SimpleTestCase):
     def test_el_acceso_conserva_lo_suyo(self):
         html = dibujar('registration/login.html', 'login')
         self.assertIn('<title>Login - Manza Gráfica</title>', html)
-        self.assertIn(".material-icons-round {", html)
+        # 08-06, parte B: su <style> (redefinía la tipografía de íconos) se fue con ella; lo suyo son el
+        # script del doble envío y los dos íconos que ese script alterna.
+        self.assertNotIn('<style', html)
+        self.assertIn('data-icono="login-outline" aria-hidden="true" data-icono-normal><svg', html)
+        self.assertIn('data-icono="autorenew-outline" aria-hidden="true" data-icono-procesando><svg', html)
         self.assertIn("document.getElementById('form-acceso')", html)
         self.assertNotIn('select2', html)
 
@@ -248,8 +250,8 @@ class PaginacionTests(TestCase):
         self.assertEqual(enlaces_de_pagina(primera), ['?page=2&busqueda=Alfa&estado=PENDIENTE'])
         self.assertEqual(enlaces_de_pagina(segunda), ['?page=1&busqueda=Alfa&estado=PENDIENTE'])
         self.assertIn('Página 1 de 2', texto(primera))
-        self.assertIn('chevron_right', primera)
-        self.assertIn('chevron_left', segunda)
+        self.assertIn('data-icono="chevron-right-outline" aria-hidden="true"><svg', primera)
+        self.assertIn('data-icono="chevron-left-outline" aria-hidden="true"><svg', segunda)
 
     def test_cotizaciones_conserva_busqueda_y_estado_y_usa_iconos(self):
         cliente = crear_cliente(nombre='Alfa Cliente')
@@ -261,7 +263,7 @@ class PaginacionTests(TestCase):
 
         self.assertEqual(enlaces_de_pagina(primera), ['?page=2&busqueda=Alfa&estado=BORRADOR'])
         self.assertIn('Página 1 de 2', texto(primera))
-        self.assertIn('chevron_right', primera)
+        self.assertIn('data-icono="chevron-right-outline" aria-hidden="true"><svg', primera)
 
     def test_clientes_conserva_la_busqueda_y_muestra_el_conteo(self):
         for _ in range(11):
@@ -307,13 +309,13 @@ class EstadosVaciosTests(TestCase):
 
     # listado -> (columnas del <td>, ícono, textos que se ven)
     ESPERADO = {
-        'lista_pedidos': (6, 'inbox', ['No se encontraron pedidos. Intenta con otra búsqueda o crea uno nuevo.']),
-        'lista_cotizaciones': (7, 'request_quote', ['No hay cotizaciones registradas con estos criterios.']),
-        'lista_clientes': (4, 'people_outline', [
+        'lista_pedidos': (6, 'inbox-outline', ['No se encontraron pedidos. Intenta con otra búsqueda o crea uno nuevo.']),
+        'lista_cotizaciones': (7, 'request-quote-outline', ['No hay cotizaciones registradas con estos criterios.']),
+        'lista_clientes': (4, 'group-outline', [
             'No hay clientes registrados', 'Comienza agregando tu primer cliente al sistema.', 'Crear Cliente Ahora']),
-        'lista_productos': (6, 'inventory_2', [
+        'lista_productos': (6, 'inventory-2-outline', [
             'No hay productos registrados', 'Comienza armando tu catálogo.', 'Crear Primer Producto']),
-        'lista_pagos': (7, 'savings_off', ['No se han registrado pagos aún.']),
+        'lista_pagos': (7, 'money-off', ['No se han registrado pagos aún.']),
     }
 
     def setUp(self):
@@ -325,7 +327,7 @@ class EstadosVaciosTests(TestCase):
                 html = self.client.get(reverse(nombre)).content.decode()
                 celda = re.search(rf'<td colspan="{columnas}"[^>]*>(.*?)</td>', html, re.S)
                 self.assertIsNotNone(celda, f'{nombre}: no hay una celda de {columnas} columnas')
-                self.assertIn(f'>{icono}</span>', celda.group(1))
+                self.assertIn(f'data-icono="{icono}" aria-hidden="true"><svg', celda.group(1))
                 for frase in frases:
                     self.assertIn(frase, texto(celda.group(1)))
 
@@ -351,7 +353,7 @@ class ConfirmacionTests(TestCase):
         self.assertIn('name="csrfmiddlewaretoken"', formulario)
         self.assertIn(f'href="{cancelar}"', formulario)
         self.assertIn('Cancelar', texto(formulario))
-        self.assertIn(f'>{icono}</span>', formulario)
+        self.assertIn(f'data-icono="{icono}" aria-hidden="true"><svg', formulario)
         self.assertIn(boton, texto(formulario))
         self.assertIn('bg-red-600', formulario)
         return formulario
@@ -359,29 +361,29 @@ class ConfirmacionTests(TestCase):
     def test_eliminar_cliente(self):
         cliente = crear_cliente()
         self.comprobar(reverse('eliminar_cliente', args=[cliente.pk]), reverse('lista_clientes'),
-                       'Sí, Eliminar', 'delete_forever')
+                       'Sí, Eliminar', 'delete-forever-outline')
 
     def test_eliminar_producto(self):
         producto = crear_producto()
         self.comprobar(reverse('eliminar_producto', args=[producto.pk]), reverse('lista_productos'),
-                       'Sí, Eliminar', 'delete_forever')
+                       'Sí, Eliminar', 'delete-forever-outline')
 
     def test_eliminar_cotizacion(self):
         cotizacion = crear_cotizacion()
         self.comprobar(reverse('eliminar_cotizacion', args=[cotizacion.pk]), reverse('lista_cotizaciones'),
-                       'Confirmar Eliminación', 'delete')
+                       'Confirmar Eliminación', 'delete-outline')
 
     def test_eliminar_pago(self):
         pago = crear_pago()
         self.comprobar(reverse('eliminar_pago', args=[pago.pk]), reverse('detalle_pedido', args=[pago.pedido_id]),
-                       'Sí, Eliminar', 'delete_forever')
+                       'Sí, Eliminar', 'delete-forever-outline')
 
     def test_eliminar_pedido_conserva_su_doble_confirmacion(self):
         # No entra al parcial (04-10): lleva `pagos_vistos` y, con pagos, el campo «escribe ELIMINAR».
         pedido = crear_pedido()
         crear_pago(pedido=pedido)
         formulario = self.comprobar(reverse('eliminar_pedido', args=[pedido.pk]),
-                                    reverse('detalle_pedido', args=[pedido.pk]), 'Sí, Eliminar', 'delete_forever')
+                                    reverse('detalle_pedido', args=[pedido.pk]), 'Sí, Eliminar', 'delete-forever-outline')
         self.assertIn('name="pagos_vistos"', formulario)
         self.assertIn('name="confirmacion"', formulario)
 

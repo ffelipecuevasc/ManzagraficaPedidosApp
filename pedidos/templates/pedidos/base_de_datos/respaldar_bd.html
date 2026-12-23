@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load iconos %}
 
 {% block title %}Respaldo de Base de Datos - Manza Gráfica{% endblock %}
 
@@ -9,7 +10,7 @@
         <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
                 <h1 class="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    <span class="material-icons-round text-primary text-3xl">dns</span>
+                    {% icono 'dns-outline' 'text-primary text-3xl' %}
                     Respaldos de la Base de Datos
                 </h1>
                 <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">
@@ -25,7 +26,7 @@
                 {% csrf_token %}
                 <button type="submit"
                         class="w-full bg-primary hover:bg-yellow-400 text-black font-bold py-2.5 px-6 rounded-lg shadow-sm inline-flex items-center justify-center transition-colors text-sm">
-                    <span class="material-icons-round mr-2 text-lg">cloud_download</span>
+                    {% icono 'cloud-download-outline' 'mr-2 text-lg' %}
                     Generar Nuevo Respaldo BD
                 </button>
             </form>
@@ -36,7 +37,7 @@
                 <div class="flex items-center justify-between mb-2">
                     <h3 class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">
                         Pedidos</h3>
-                    <span class="material-icons-round text-primary bg-primary/10 p-1.5 rounded-lg">shopping_cart</span>
+                    {% icono 'shopping-cart-outline' 'text-primary bg-primary/10 p-1.5 rounded-lg' %}
                 </div>
                 <p class="text-3xl font-black text-slate-800 dark:text-white">{{ metricas.total_pedidos }}</p>
                 <p class="text-xs text-slate-400 mt-1">Registros totales</p>
@@ -46,7 +47,7 @@
                 <div class="flex items-center justify-between mb-2">
                     <h3 class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">
                         Clientes</h3>
-                    <span class="material-icons-round text-green-500 bg-green-500/10 p-1.5 rounded-lg">groups</span>
+                    {% icono 'groups-outline' 'text-green-500 bg-green-500/10 p-1.5 rounded-lg' %}
                 </div>
                 <p class="text-3xl font-black text-slate-800 dark:text-white">{{ metricas.total_clientes }}</p>
                 <p class="text-xs text-slate-400 mt-1">Cartera de clientes</p>
@@ -56,7 +57,7 @@
                 <div class="flex items-center justify-between mb-2">
                     <h3 class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">
                         Cotizaciones</h3>
-                    <span class="material-icons-round text-purple-500 bg-purple-500/10 p-1.5 rounded-lg">request_quote</span>
+                    {% icono 'request-quote-outline' 'text-purple-500 bg-purple-500/10 p-1.5 rounded-lg' %}
                 </div>
                 <p class="text-3xl font-black text-slate-800 dark:text-white">{{ metricas.total_cotizaciones }}</p>
                 <p class="text-xs text-slate-400 mt-1">Histórico completo</p>
@@ -66,7 +67,7 @@
                 <div class="flex items-center justify-between mb-2">
                     <h3 class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">
                         Productos</h3>
-                    <span class="material-icons-round text-orange-500 bg-orange-500/10 p-1.5 rounded-lg">inventory_2</span>
+                    {% icono 'inventory-2-outline' 'text-orange-500 bg-orange-500/10 p-1.5 rounded-lg' %}
                 </div>
                 <p class="text-3xl font-black text-slate-800 dark:text-white">{{ metricas.total_productos }}</p>
                 <p class="text-xs text-slate-400 mt-1">Catálogo activo</p>
@@ -76,7 +77,7 @@
         <div class="bg-white dark:bg-card-dark rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-200 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-2">
                 <h2 class="font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                    <span class="material-icons-round text-slate-400" aria-hidden="true">history</span>
+                    {% icono 'history-outline' 'text-slate-400' %}
                     Respaldos del servidor
                 </h2>
                 <span class="text-xs font-mono bg-slate-100 dark:bg-neutral-800 text-slate-500 dark:text-slate-400 px-2 py-1 rounded">
@@ -102,7 +103,7 @@
                         <tr class="hover:bg-slate-50 dark:hover:bg-neutral-800/50 transition-colors">
                             <td class="px-4 py-4 font-mono text-slate-700 dark:text-slate-300">
                                 <div class="flex items-center gap-2">
-                                    <span class="material-icons-round text-slate-400 text-sm" aria-hidden="true">description</span>
+                                    {% icono 'description-outline' 'text-slate-400 text-sm' %}
                                     {{ backup.nombre }}
                                     {% if backup.emergencia %}
                                     <span class="font-sans text-xs font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-900 dark:bg-red-900/30 dark:text-red-300" title="Respaldo automático previo a la última restauración; no entra en la rotación de respaldos">Emergencia</span>
@@ -112,7 +113,7 @@
                                 {% if backup.descargable %}
                                     <a href="{% url 'descargar_respaldo_bd' backup.nombre %}" aria-label="Descargar {{ backup.nombre }}"
                                        class="md:hidden mt-2 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-500 dark:border-slate-400 bg-white dark:bg-neutral-800 text-slate-900 dark:text-slate-100 font-sans text-xs font-bold hover:bg-slate-50 dark:hover:bg-neutral-700 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:focus-visible:outline-primary">
-                                        <span class="material-icons-round text-base" aria-hidden="true">download</span>Descargar
+                                        {% icono 'download-outline' 'text-base' %}Descargar
                                     </a>
                                 {% endif %}
                             </td>
@@ -123,15 +124,15 @@
                                 {# Texto e ícono además del color: la insignia no depende solo del tono. #}
                                 {% if backup.tono == 'conserva' %}
                                     <span class="inline-flex items-start gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-green-50 text-green-900 dark:bg-green-900/30 dark:text-green-300">
-                                        <span class="material-icons-round text-base shrink-0" aria-hidden="true">check_circle</span>{{ backup.rotacion }}
+                                        {% icono 'check-circle-outline' 'text-base shrink-0' %}{{ backup.rotacion }}
                                     </span>
                                 {% elif backup.tono == 'borrar' %}
                                     <span class="inline-flex items-start gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-yellow-50 text-yellow-900 dark:bg-yellow-900/30 dark:text-yellow-300">
-                                        <span class="material-icons-round text-base shrink-0" aria-hidden="true">warning</span>{{ backup.rotacion }}
+                                        {% icono 'warning-outline' 'text-base shrink-0' %}{{ backup.rotacion }}
                                     </span>
                                 {% else %}
                                     <span class="inline-flex items-start gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-800 dark:bg-neutral-800 dark:text-slate-200">
-                                        <span class="material-icons-round text-base shrink-0" aria-hidden="true">remove_circle_outline</span>{{ backup.rotacion }}
+                                        {% icono 'do-not-disturb-on-outline' 'text-base shrink-0' %}{{ backup.rotacion }}
                                     </span>
                                 {% endif %}
                             </td>
@@ -139,7 +140,7 @@
                                 {% if backup.descargable %}
                                     <a href="{% url 'descargar_respaldo_bd' backup.nombre %}" aria-label="Descargar {{ backup.nombre }}"
                                        class="hidden md:inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-500 dark:border-slate-400 bg-white dark:bg-neutral-800 text-slate-900 dark:text-slate-100 text-xs font-bold hover:bg-slate-50 dark:hover:bg-neutral-700 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:focus-visible:outline-primary">
-                                        <span class="material-icons-round text-base" aria-hidden="true">download</span>Descargar
+                                        {% icono 'download-outline' 'text-base' %}Descargar
                                     </a>
                                 {% else %}
                                     <span class="text-xs text-slate-500 dark:text-slate-400">No se descarga</span>

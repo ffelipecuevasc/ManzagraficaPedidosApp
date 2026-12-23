@@ -294,13 +294,13 @@ def datos_del_grafico(registros, hoy):
 # Disco (P7)
 # ---------------------------------------------------------------------------
 NIVELES = {
-    'normal': {'texto': 'Normal', 'icono': 'check_circle',
+    'normal': {'texto': 'Normal', 'icono': 'check-circle-outline',
                'insignia': 'bg-green-50 text-green-900 dark:bg-green-900/30 dark:text-green-300',
                'relleno': 'fill-green-600 dark:fill-green-400'},
-    'amarillo': {'texto': 'Atención', 'icono': 'warning',
+    'amarillo': {'texto': 'Atención', 'icono': 'warning-outline',
                  'insignia': 'bg-yellow-50 text-yellow-900 dark:bg-yellow-900/30 dark:text-yellow-300',
                  'relleno': 'fill-yellow-600 dark:fill-yellow-400'},
-    'rojo': {'texto': 'Crítico', 'icono': 'error',
+    'rojo': {'texto': 'Crítico', 'icono': 'error-outline',
              'insignia': 'bg-red-50 text-red-900 dark:bg-red-900/30 dark:text-red-300',
              'relleno': 'fill-red-600 dark:fill-red-400'},
 }

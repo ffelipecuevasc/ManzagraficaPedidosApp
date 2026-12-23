@@ -1,11 +1,12 @@
 {% extends 'base.html' %}
+{% load iconos %}
 
 {% block title %}Página no encontrada - Manza Gráfica{% endblock %}
 
 {% block content %}
 <div class="min-h-[60vh] flex flex-col items-center justify-center text-center p-4">
     <div class="bg-yellow-100 dark:bg-yellow-900/20 p-6 rounded-full mb-6">
-        <span class="material-icons-round text-6xl text-yellow-600 dark:text-yellow-400">sentiment_dissatisfied</span>
+        {% icono 'sentiment-dissatisfied-outline' 'text-6xl text-yellow-600 dark:text-yellow-400' %}
     </div>
     
     <h1 class="text-4xl font-bold text-slate-900 dark:text-white mb-2 font-display tracking-wide">
@@ -21,7 +22,7 @@
     </p>
 
     <a href="{% url 'dashboard' %}" class="px-6 py-3 bg-primary hover:bg-yellow-400 text-black font-bold rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center">
-        <span class="material-icons-round mr-2">home</span>
+        {% icono 'home-outline' 'mr-2' %}
         Volver al Panel de Control
     </a>
 </div>

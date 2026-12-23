@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load l10n %}
+{% load l10n iconos %}
 
 {% block title %}Eliminar Cotización - Manza Gráfica{% endblock %}
 
@@ -11,7 +11,7 @@
 
                 <div class="p-8 text-center">
                     <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-500 mb-6">
-                        <span class="material-icons-round text-4xl">delete_forever</span>
+                        {% icono 'delete-forever-outline' 'text-4xl' %}
                     </div>
 
                     <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">
@@ -24,14 +24,14 @@
                     </p>
 
                     <div class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-100 dark:border-yellow-900/30 rounded-lg p-4 mb-8 text-sm text-yellow-800 dark:text-yellow-400 text-left flex items-start">
-                        <span class="material-icons-round text-base mr-2 mt-0.5 flex-shrink-0">warning</span>
+                        {% icono 'warning-outline' 'text-base mr-2 mt-0.5 flex-shrink-0' %}
                         <div>
                             <strong>Atención:</strong> Esta acción es irreversible. Se eliminará el registro y sus detalles asociados.
                         </div>
                     </div>
 
                     {% url 'lista_cotizaciones' as url_cancelar %}
-                    {% include 'partials/_confirmacion_post.html' with url_cancelar=url_cancelar icono='delete' texto='Confirmar Eliminación' %}
+                    {% include 'partials/_confirmacion_post.html' with url_cancelar=url_cancelar icono='delete-outline' texto='Confirmar Eliminación' %}
                 </div>
             </div>
         </div>

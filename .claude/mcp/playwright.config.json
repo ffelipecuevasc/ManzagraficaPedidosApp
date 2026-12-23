@@ -24,9 +24,7 @@
       "http://127.0.0.1:8001",
       "http://localhost:8001",
       "https://cdn.jsdelivr.net",
-      "https://code.jquery.com",
-      "https://fonts.googleapis.com",
-      "https://fonts.gstatic.com"
+      "https://code.jquery.com"
     ],
     "blockedOrigins": [
       "http://127.0.0.1:8000",

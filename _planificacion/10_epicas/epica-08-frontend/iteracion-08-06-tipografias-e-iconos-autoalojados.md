@@ -1,6 +1,6 @@
 # Iteración 08-06 · Tipografías e íconos autoalojados
 
-- **Estado:** **En curso (parte A desplegada y verificada; parte B pendiente)**. La parte A se desplegó el 2026-12-23 como `v8.6-fuentes-locales` sobre `373f13b` ([evidencia](evidencia-08-frontend/evidencia-08-06.md), [bitácora](../../99_bitacora/epica-08-frontend/bitacora-08-06-ejecucion.md)). ~~En revisión (parte A): hecha en local; faltaban el commit, el despliegue y su día 0.~~ ~~En curso (parte A).~~ Inicio aprobado el 2026-12-23 [dicho], con D1 a D12 = A, S1 a S4 confirmados y la consulta previa para crear `static/fonts/` con los `woff2` y sus licencias. La parte B no se ha empezado. ~~Pendiente (redactada el 2026-12-23; solo documentos, sin implementar, instalar ni descargar nada).~~
+- **Estado:** **En revisión (parte B)**: hecha en local el 2026-12-23; faltan mirar con datos reales, el commit, `v8.7-iconos-svg`, el despliegue y su día 0 ([bitácora](../../99_bitacora/epica-08-frontend/bitacora-08-06b-ejecucion.md)). ~~En curso (parte B).~~ **Parte B aprobada el 2026-12-23 [dicho]:** D4 a D10 y D12 = A, íconos de contorno (`-outline`) y consulta previa para crear `static/icons/` y `pedidos/templatetags/`. ~~En curso (parte A desplegada y verificada; parte B pendiente).~~ La parte A se desplegó el 2026-12-23 como `v8.6-fuentes-locales` sobre `373f13b` ([evidencia](evidencia-08-frontend/evidencia-08-06.md), [bitácora](../../99_bitacora/epica-08-frontend/bitacora-08-06-ejecucion.md)). ~~En revisión (parte A): hecha en local; faltaban el commit, el despliegue y su día 0.~~ ~~En curso (parte A).~~ Inicio aprobado el 2026-12-23 [dicho], con D1 a D12 = A, S1 a S4 confirmados y la consulta previa para crear `static/fonts/` con los `woff2` y sus licencias. La parte B no se ha empezado. ~~Pendiente (redactada el 2026-12-23; solo documentos, sin implementar, instalar ni descargar nada).~~
 - **Épica:** 08 · Frontend ([definición](definicion-epica-08.md), alcance 6). Es la **sexta** iteración de la épica; la 08-01 a la 08-05 están `Terminadas`.
 - **Fase del plan:** subfase 5.5 (antes 05-05, parte de recursos; `plan-de-trabajo.md`, «Consolidación de recursos externos»).
 - **Depende de:** 08-05 (`Terminada`, desplegada como `v8.5-contraste-amarillo`).
@@ -228,6 +228,8 @@ El render no decide: en ambos casos es menos de 1 ms en el PC (en el servidor, *
 
 Las reglas de `.icono` (`display:inline-block; font-size:24px; line-height:1`) y de `.icono > svg` (`display:inline; width:1em; height:1em` y la alineación vertical, que se fija al comparar) van en `index.css`: así cualquier utilidad de Tailwind les gana, como hoy le gana a la hoja de Google, y le ganan a `preflight`.
 
+**Cambio aprobado por el desarrollador (2026-12-23), al comparar:** `.icono` es `display:inline-flex` (con `flex-wrap:wrap`, `align-content:flex-start`, `align-items:center` y un `::after` de ancho cero que da el alto de línea), no `inline-block`. **Motivo:** con `inline-block`, la línea base de la caja quedaba 0,136 em más arriba que la de Material Icons; `vertical-align` lo compensa dentro de una frase, pero no cuando el ícono es hijo de un contenedor flex, y en el acceso el bloque del botón «Modo oscuro» perdía 2 px. Con `inline-flex`, la línea base es el borde de abajo del dibujo. Por lo mismo, las clases de ícono que decían `block` o `dark:block` pasan a `flex` o `dark:inline-flex`.
+
 ### D6 · Dónde viven los SVG
 
 | Opción | Pros | Contras |
@@ -341,10 +343,10 @@ En `pedidos/tests/test_plantillas_y_estaticos.py` (nombres propuestos):
 
 **Parte B**
 
-- [ ] Ninguna pantalla pide nada a `fonts.googleapis.com` ni a `fonts.gstatic.com` (G32 y red del navegador).
-- [ ] Los 26 controles tienen `aria-label` y ningún ícono decorativo queda expuesto (G30 y G31).
-- [ ] Cajas iguales (más o menos 1 px); las únicas diferencias visibles son el dibujo del ícono.
-- [ ] El peso del HTML y el tiempo de respuesta del listado y de «Nuevo pedido» quedan anotados, antes y después.
+- [x] Ninguna pantalla pide nada a `fonts.googleapis.com` ni a `fonts.gstatic.com` (G32 y red del navegador). (En local: acceso 8, listado y «Nuevo pedido» 13 peticiones, ninguna a Google. Producción, en el día 0.)
+- [x] Los 26 controles tienen `aria-label` y ningún ícono decorativo queda expuesto (G30 y G31).
+- [x] Cajas iguales (más o menos 1 px); las únicas diferencias visibles son el dibujo del ícono. (47.480 cajas y textos en 108 capturas: una sobre 1 px y dos imágenes distintas, por un tiempo medido y un bloque que parpadea, no por los íconos.)
+- [x] El peso del HTML y el tiempo de respuesta del listado y de «Nuevo pedido» quedan anotados, antes y después. (Listado: 61.262 → 105.727 bytes y 11,6 → 13,9 ms; «Nuevo pedido»: 116.358 → 143.513 bytes y 69,9 → 69,9 ms; [bitácora](../../99_bitacora/epica-08-frontend/bitacora-08-06b-ejecucion.md).)
 - [ ] `du -sh staticfiles` antes y después anotado.
 - [ ] Suite en verde, `check` sin errores; día 0 conforme.
 
