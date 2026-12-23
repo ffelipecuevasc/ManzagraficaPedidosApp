@@ -56,7 +56,8 @@ ManzagraficaPedidosApp/
 │   │                    utilidades de respaldo y métricas
 │   └── templates/       Plantillas HTML de cada pantalla y del PDF, en una carpeta por dominio
 ├── templates/           Plantillas globales (la base, las páginas de error y el acceso) y sus parciales (`partials/`)
-├── static/              Hoja de estilos, JavaScript propio e ícono del sitio
+├── static/              Hojas de estilo (incluida la de Tailwind, compilada), JavaScript propio e ícono del sitio
+├── frontend/            Hoja de entrada de Tailwind
 ├── backups/             Respaldos generados en el servidor (su contenido nunca se versiona)
 ├── docs/operacion/      Procedimientos de respaldo, réplica local, despliegue y retroceso
 ├── _planificacion/      Producto, decisiones, auditorías, épicas, iteraciones y bitácoras
@@ -65,12 +66,13 @@ ManzagraficaPedidosApp/
 ├── DESIGN.md            Sistema de diseño de la interfaz
 ├── LICENSE              Licencia MIT del código
 ├── manage.py            Utilidad de administración de Django
+├── tailwind.config.js   Tema de Tailwind y archivos donde busca las clases
 └── requirements.txt     Dependencias de Python con versión exacta
 ```
 
 ## 5. Qué necesitas para trabajar con el proyecto
 
-Python 3.13, Docker para el MySQL 8.0 local y un archivo de variables de entorno basado en `.env.example`. Para recompilar los estilos, Node.js con pnpm. Los comandos de desarrollo, pruebas y revisión están en `AGENTS.md`.
+Python 3.13, Docker para el MySQL 8.0 local y un archivo de variables de entorno basado en `.env.example`. Para recompilar los estilos, Node.js con pnpm: `pnpm install` y luego `python scripts/compilar_css.py`. El resultado, `static/css/tailwind.css`, se versiona: el servidor no necesita Node. Los comandos de desarrollo, pruebas y revisión están en `AGENTS.md`.
 
 ## 6. Cómo se publica
 

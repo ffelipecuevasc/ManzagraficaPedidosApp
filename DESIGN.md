@@ -146,7 +146,7 @@ Material Icons Round, por ligaduras (el nombre del ícono como texto dentro de `
 
 ## 9. Implementación de los tokens
 
-- Los tokens de color y las familias tipográficas viven en un único archivo de configuración de Tailwind CSS v3, compilado localmente con pnpm. El CSS compilado se sirve como archivo estático junto a `index.css`. Ninguna plantilla define su propia configuración de Tailwind ni carga el compilador en el navegador.
+- Los tokens de color y las familias tipográficas viven en `tailwind.config.js` (Tailwind CSS v3, compilado localmente con pnpm). El resultado es `static/css/tailwind.css`, que se enlaza **después** de `index.css` y de las hojas de las librerías y no se edita a mano. Ninguna plantilla define su propia configuración, carga el compilador ni pone un `<style>` en el `<head>` después de él.
 - El modo oscuro usa la estrategia `class`: la clase `dark` en `<html>` activa las variantes `dark:`. La preferencia se guarda en `localStorage` con la clave `color-theme`; sin preferencia guardada, se respeta `prefers-color-scheme`.
 - `index.css` contiene solo lo que Tailwind no cubre: estilos globales de formularios generados por Django, ajustes de Select2 y Summernote, y la barra de desplazamiento.
 

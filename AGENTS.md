@@ -44,8 +44,8 @@ Si algo de lo anterior está en conflicto, detente y pregunta.
 - **Lenguaje y marco:** Python 3.13 y Django 6.0.1 (patrón Modelo-Vista-Plantilla), con el sistema de autenticación nativo de Django y plantillas del lenguaje de plantillas de Django.
 - **Base de datos:** MySQL 8.0 en producción; MySQL 8.0 en un contenedor Docker en local, con la misma versión, conjunto de caracteres, colación y zona horaria que producción.
 - **Dependencias Python:** fijadas con versión exacta (`==`) en `requirements.txt`. Las principales: `mysqlclient`, `dj-database-url`, `python-dotenv`, `django-widget-tweaks` y `weasyprint`.
-- **Interfaz:** plantillas globales (la base, las páginas de error y el acceso) y sus parciales en `templates/` (los parciales, en `templates/partials/`) y las de cada pantalla en `pedidos/templates/pedidos/<dominio>/` (una carpeta por dominio: `pedidos/`, `clientes/`, `cotizaciones/`, `productos/`, `pagos/`, `base_de_datos/`, `estadisticas/`, `trabajo_semanal/`, `panel/` y `pdf/`; el nombre de plantilla lleva la carpeta: `pedidos/clientes/cliente_list.html`); estáticos propios en `static/` (`static/css/index.css`, `static/js/index.js`); estilos con Tailwind CSS, jQuery, Select2, Summernote y SweetAlert2.
-- **Herramientas de Node:** solo `pnpm`, con versiones exactas y archivo de bloqueo versionado. Hoy `package.json` tiene una sola dependencia de desarrollo, `@playwright/mcp` (RDA-025); la 08-05 agrega Tailwind. Node no se usa en PythonAnywhere.
+- **Interfaz:** plantillas globales (la base, las páginas de error y el acceso) y sus parciales en `templates/` (los parciales, en `templates/partials/`) y las de cada pantalla en `pedidos/templates/pedidos/<dominio>/` (una carpeta por dominio: `pedidos/`, `clientes/`, `cotizaciones/`, `productos/`, `pagos/`, `base_de_datos/`, `estadisticas/`, `trabajo_semanal/`, `panel/` y `pdf/`; el nombre de plantilla lleva la carpeta: `pedidos/clientes/cliente_list.html`); estáticos propios en `static/` (`static/css/index.css`, `static/css/tailwind.css`, que es compilado, y `static/js/index.js`); estilos con Tailwind CSS v3 compilado, jQuery, Select2, Summernote y SweetAlert2.
+- **Herramientas de Node:** solo `pnpm`, con versiones exactas y archivo de bloqueo versionado. `package.json` tiene cuatro dependencias de desarrollo: `@playwright/mcp` (RDA-025) y `tailwindcss` v3 con sus complementos `@tailwindcss/forms` y `@tailwindcss/typography` (RDA-010), con los que se genera `static/css/tailwind.css`. Ese archivo se versiona y no se edita a mano. Node no se usa en PythonAnywhere.
 - **Navegador del agente (solo desarrollo, RDA-025):** Playwright MCP, configurado en `.mcp.json` y `.claude/mcp/playwright.config.json`, con Microsoft Edge sin ventana. Trabaja solo contra `http://127.0.0.1:8001` con la base inventada `manzagrafica_e2e`. Instalación y uso en `docs/operacion/pruebas.md`, sección 11.
 - **IDE y repositorio:** PyCharm Pro; GitHub, rama única `main` con etiquetas anotadas antes de cada despliegue.
 - **Hosting:** PythonAnywhere, plan gratuito: 512 MiB de disco para los archivos de la cuenta (código, entorno, caché, `media/` y `backups/`; la base MySQL y los registros de `/var/log` no cuentan, medido el 2026-12-05; el panel rotula «MB» pero cuenta en MiB), un solo worker uWSGI de un núcleo (sin hilos ni Celery), una tarea programada diaria que no se usa porque se detiene si no se renueva, 100 segundos de CPU diarios para consolas y tareas (no cuentan para la web app), acceso saliente restringido a lista blanca, hibernación por inactividad y expiración de la web app si la cuenta no registra actividad.
@@ -58,6 +58,11 @@ python manage.py runserver
 
 # Pruebas automatizadas (se ejecutan contra MySQL, nunca contra SQLite)
 python manage.py test pedidos
+
+# Compilar los estilos (lo ejecuta el desarrollador; llama a node). Obligatorio antes de la suite y del commit
+# si cambian plantillas, static/js/, pedidos/forms.py, pedidos/base_datos.py, tailwind.config.js,
+# frontend/entrada.css o package.json
+python scripts/compilar_css.py
 
 # Revisión de configuración
 python manage.py check
@@ -130,7 +135,7 @@ En Claude Code, el hook `.claude/hooks/bloquear_comandos_fragiles.py` bloquea es
 - Leer, abrir o copiar respaldos (`backups/`, la carpeta de respaldos descargados que el desarrollador guarda fuera del repositorio y cualquier volcado de la base): contienen nombres, teléfonos y montos de clientes reales.
 - Leer o editar `.env` y sus variantes (`.env.local`, `.env.production`...), editar los documentos protegidos (sección 2), `.claude/`, `.mcp.json` o `.git/`. `.env.example` sí se puede leer; editarlo lo hace el desarrollador.
 - Usar el navegador de Playwright MCP contra cualquier dirección que no sea `http://127.0.0.1:8001`: ni la réplica (puerto 8000, datos reales), ni PythonAnywhere, ni sitios externos. Levantar el puerto 8001 contra otra base que no sea `manzagrafica_e2e`.
-- Instalar, actualizar o configurar Playwright, ejecutar `node` o `pnpm exec`, leer `../playwright-e2e/` (credenciales del usuario de pruebas), subir archivos o ejecutar código en el proceso de Playwright (`browser_run_code_unsafe`, `browser_file_upload`, `browser_drop`).
+- Instalar, actualizar o configurar Playwright, ejecutar `node`, `pnpm exec` o `scripts/compilar_css.py` (que llama a `node`), leer `../playwright-e2e/` (credenciales del usuario de pruebas), subir archivos o ejecutar código en el proceso de Playwright (`browser_run_code_unsafe`, `browser_file_upload`, `browser_drop`).
 - Escribir una migración de Clase 3 (sección 8, regla 1).
 
 **Requiere consulta previa:**
