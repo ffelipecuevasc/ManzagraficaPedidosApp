@@ -56,8 +56,10 @@ Contrastes medidos según WCAG 2.2:
 | slate-400 sobre `card-dark` | 6,99:1 | AA |
 | slate-400 sobre `background-dark` | 7,72:1 | AAA |
 | Blanco sobre red-600 | 4,83:1 | AA |
+| `#854D0E` sobre blanco | 6,85:1 | AA. Texto `primary` en modo claro |
+| `#854D0E` sobre `background-light` | 6,56:1 | AA |
 
-Regla práctica: `primary` como **color de texto o de ícono informativo** se usa solo sobre superficies oscuras (`dark:text-primary`). Sobre superficies claras, `primary` solo es **fondo**, con texto negro encima. El color de reemplazo para texto amarillo en modo claro es `PENDIENTE_DESARROLLADOR`.
+Regla práctica: la clase `text-primary` pinta `#854D0E` en modo claro y `#FBBF24` en modo oscuro, mediante la variable `--texto-primary` (definida en `frontend/entrada.css`; `tailwind.config.js` la asigna solo al color de **texto**). Los fondos `primary` siguen amarillos en los dos modos, con texto negro encima. No uses `text-primary` sobre una superficie oscura que se vea también en modo claro: quedaría café sobre oscuro. Un enlace con `text-primary` oscurece al pasar el puntero en modo claro (`hover:text-yellow-900`) y en modo oscuro declara su propio color con `dark:hover:`.
 
 ## 3. Tipografía
 
