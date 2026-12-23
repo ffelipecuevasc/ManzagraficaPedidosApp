@@ -1766,7 +1766,7 @@ Los íconos dejan de ser una fuente de Google: cada uno se dibuja dentro de la p
 
 > **Orden: checkout, `collectstatic` y recién Reload.** La etiqueta lee los SVG desde `static/icons/` del código, así que los íconos se dibujan aunque `collectstatic` no haya corrido; lo que sí necesita es el `index.css` nuevo, que les da el tamaño.
 
-**Estado: sin desplegar.**
+**Estado: desplegado y verificado (2026-12-23), sin retroceso.** Resultado en el apartado D.
 
 #### A. Antes (en tu PC)
 
@@ -1823,6 +1823,15 @@ python manage.py check
 
 y **Reload**. El `collectstatic` es **obligatorio** y va antes del Reload: regenera el manifiesto. No hay datos que deshacer. Vuelve la fuente de íconos de Google, con sus dos peticiones.
 
+#### D. Resultado del día 0 (2026-12-23, hora de Chile)
+
+- **Antes [consola PC]:** `check --deploy` solo con `W005` y `W021`; `v8.7-iconos-svg` publicada sobre `7a8c45d`. Datos reales, controles y teléfono sin errores [dicho].
+- **Línea base [consola]:** árbol limpio, `v8.6-fuentes-locales`, `staticfiles/` 4,2M y 1 línea `nivel=ERROR` (AUD-04-004, de las 14:31:29).
+- **Despliegue [consola]:** inicio 17:45:13; `collectstatic` con 114 copiados, 135 sin cambios y 213 post-procesados; huellas `index.e19bb4e1148c.css`, `tailwind.f3f8fee9ad3a.css` e `index.c372f5a2d3af.js`, iguales a las esperadas; un solo `Starting uWSGI` a las 17:45:42.
+- **Después [consola]:** `aplicacion_lista` 0,35 s; `nivel=ERROR` 1, igual; 0 `Traceback`, `TemplateSyntaxError`, `Missing staticfiles` o `templatetags.iconos`; `staticfiles/` 5,3M.
+- **Pantallas:** producción sin errores, en el navegador y el teléfono, claro y oscuro [dicho]. Listado sin caché: 13 solicitudes, 211 kB, ninguna a Google, y el documento llega con `Content-Encoding: gzip` [captura].
+- **Sin verificar:** Safari, Firefox y lector de pantalla real. [Evidencia](../../_planificacion/10_epicas/epica-08-frontend/evidencia-08-frontend/evidencia-08-06.md), parte B.
+
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
 El paso a paso exacto, con las salidas que hay que anotar, está en `../../_planificacion/10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-05.md`, parte B. Resume lo propio de este despliegue (punto 8 de la lista):
@@ -1875,3 +1884,4 @@ El paso a paso exacto, con las salidas que hay que anotar, está en `../../_plan
 | 2026-12-22 22:50 (un solo «Starting uWSGI» a las 22:50:47, hora de Chile [consola]; inicio del despliegue 22:49:59) | `v8.4-tailwind-local` (etiqueta anotada) | `f612214` (objeto de la etiqueta `70c76ab`) [verificado con `git rev-parse` en local, solo lectura] | 08-05, parte A (Tailwind compilado y versionado, sin CDN; estáticos con huella en producción; partida y retroceso `v8.3-plantillas-carpetas`); sin migraciones ni `pip`; **con `collectstatic`**. Procedimiento: 3.28 | No era obligatorio; no se informó ninguno | **Correcto, sin retroceso** [inferido: no se usó ninguno]. `1 static file copied, 133 unmodified, 134 post-processed`, `aplicacion_lista` 0,52 s, `nivel=ERROR` 9 y 9 [consola]; pantallas conformes, también en teléfono [dicho]. Detalle en 3.28 D. La parte A queda verificada; la parte B sigue pendiente. **Desde aquí, el destino de retroceso del despliegue siguiente es `v8.4-tailwind-local`** |
 | 2026-12-23 00:34 (inicio 00:33:58; un solo `Starting uWSGI` a las 00:34:27) | `v8.5-contraste-amarillo` | `28b7e8e` | 08-05, parte B (contraste del texto amarillo y respaldo de Bebas Neue; partida y retroceso `v8.4-tailwind-local`); sin migraciones ni `pip`, **con `collectstatic`** (2 copiados, 132 sin cambios, 102 post-procesados) | No aplica (no toca datos ni esquema) | Correcto, sin retroceso [inferido]. `check --deploy` solo `W005` y `W021`; huellas iguales a las esperadas; `aplicacion_lista` 0,48 s; `nivel=ERROR` 9 y 9 [consola]; pantallas conformes, también en teléfono, Safari, Firefox y PDF [dicho]. Detalle en 3.29 D. **Desde aquí, el destino de retroceso del despliegue siguiente es `v8.5-contraste-amarillo`** |
 | 2026-12-23 09:12 (inicio 09:11:12; un solo `Starting uWSGI` a las 09:12:00) | `v8.6-fuentes-locales` | `373f13b` | 08-06, parte A (Inter y Bebas Neue propias y `favicon.ico`; partida y retroceso `v8.5-contraste-amarillo`); sin migraciones ni `pip`, **con `collectstatic`** (6 copiados, 132 sin cambios, 106 post-procesados) | No aplica (no toca datos ni esquema) | Correcto, sin retroceso [inferido]. `check --deploy` solo `W005` y `W021`; cuatro huellas iguales a las esperadas; `aplicacion_lista` 0,45 s; 0 errores; `staticfiles/` 3,9M → 4,2M; `/favicon.ico` 302 [consola]; pantallas sin errores, también en teléfono y PDF [dicho]; Safari y Firefox sin verificar. Detalle en 3.30 D. **Desde aquí, el destino de retroceso del despliegue siguiente es `v8.6-fuentes-locales`** |
+| 2026-12-23 17:45 (inicio 17:45:13; un solo `Starting uWSGI` a las 17:45:42) | `v8.7-iconos-svg` | `7a8c45d` | 08-06, parte B (íconos SVG propios, sin peticiones a Google; partida y retroceso `v8.6-fuentes-locales`); sin migraciones ni `pip`, **con `collectstatic`** (114 copiados, 135 sin cambios, 213 post-procesados) | No aplica (no toca datos ni esquema) | Correcto, sin retroceso [inferido]. `check --deploy` solo `W005` y `W021`; tres huellas iguales a las esperadas; `aplicacion_lista` 0,35 s; `nivel=ERROR` 1 y 1; `staticfiles/` 4,2M → 5,3M [consola]; pantallas sin errores, también en teléfono [dicho]; listado con 13 solicitudes y HTML con gzip [captura]; Safari y Firefox sin verificar. Detalle en 3.31 D. **Desde aquí, el destino de retroceso del despliegue siguiente es `v8.7-iconos-svg`** |

@@ -1,6 +1,6 @@
 # Iteración 08-06 · Tipografías e íconos autoalojados
 
-- **Estado:** **En revisión (parte B)**: hecha en local el 2026-12-23; faltan mirar con datos reales, el commit, `v8.7-iconos-svg`, el despliegue y su día 0 ([bitácora](../../99_bitacora/epica-08-frontend/bitacora-08-06b-ejecucion.md)). ~~En curso (parte B).~~ **Parte B aprobada el 2026-12-23 [dicho]:** D4 a D10 y D12 = A, íconos de contorno (`-outline`) y consulta previa para crear `static/icons/` y `pedidos/templatetags/`. ~~En curso (parte A desplegada y verificada; parte B pendiente).~~ La parte A se desplegó el 2026-12-23 como `v8.6-fuentes-locales` sobre `373f13b` ([evidencia](evidencia-08-frontend/evidencia-08-06.md), [bitácora](../../99_bitacora/epica-08-frontend/bitacora-08-06-ejecucion.md)). ~~En revisión (parte A): hecha en local; faltaban el commit, el despliegue y su día 0.~~ ~~En curso (parte A).~~ Inicio aprobado el 2026-12-23 [dicho], con D1 a D12 = A, S1 a S4 confirmados y la consulta previa para crear `static/fonts/` con los `woff2` y sus licencias. La parte B no se ha empezado. ~~Pendiente (redactada el 2026-12-23; solo documentos, sin implementar, instalar ni descargar nada).~~
+- **Estado:** **Terminada (2026-12-23)**: la parte B se desplegó como `v8.7-iconos-svg` sobre `7a8c45d` y el día 0 fue conforme ([evidencia](evidencia-08-frontend/evidencia-08-06.md), [bitácora](../../99_bitacora/epica-08-frontend/bitacora-08-06b-ejecucion.md)). Sin verificar: Safari, Firefox y un lector de pantalla real. ~~En revisión (parte B): hecha en local; faltaban mirar con datos reales, el commit, el despliegue y su día 0.~~ ~~En curso (parte B).~~ **Parte B aprobada el 2026-12-23 [dicho]:** D4 a D10 y D12 = A, íconos de contorno (`-outline`) y consulta previa para crear `static/icons/` y `pedidos/templatetags/`. ~~En curso (parte A desplegada y verificada; parte B pendiente).~~ La parte A se desplegó el 2026-12-23 como `v8.6-fuentes-locales` sobre `373f13b` ([evidencia](evidencia-08-frontend/evidencia-08-06.md), [bitácora](../../99_bitacora/epica-08-frontend/bitacora-08-06-ejecucion.md)). ~~En revisión (parte A): hecha en local; faltaban el commit, el despliegue y su día 0.~~ ~~En curso (parte A).~~ Inicio aprobado el 2026-12-23 [dicho], con D1 a D12 = A, S1 a S4 confirmados y la consulta previa para crear `static/fonts/` con los `woff2` y sus licencias. La parte B no se ha empezado. ~~Pendiente (redactada el 2026-12-23; solo documentos, sin implementar, instalar ni descargar nada).~~
 - **Épica:** 08 · Frontend ([definición](definicion-epica-08.md), alcance 6). Es la **sexta** iteración de la épica; la 08-01 a la 08-05 están `Terminadas`.
 - **Fase del plan:** subfase 5.5 (antes 05-05, parte de recursos; `plan-de-trabajo.md`, «Consolidación de recursos externos»).
 - **Depende de:** 08-05 (`Terminada`, desplegada como `v8.5-contraste-amarillo`).
@@ -219,6 +219,8 @@ El render no decide: en ambos casos es menos de 1 ms en el PC (en el servidor, *
 
 **Medido en producción (2026-12-23, tras la parte A) [captura]:** el documento de «Nuevo pedido» pesa 117 kB y transfiere 22,3 kB, así que el HTML llega comprimido [inferido; no se leyó `Content-Encoding`]. Si es así, con A la parte B sumaría unos 6 KB por página y no 46 [derivado de la medición del PC]. D4 = A no cambia; la parte B mide el peso antes y después.
 
+**Verificado en producción (2026-12-23, día 0 de la `v8.7`) [captura]:** el documento del listado llega con `Content-Encoding: gzip`. **D4 = A se mantiene** y el *sprite* (C) no se reevalúa. En local, con 30 peticiones, el HTML del listado subió de 61.262 a 105.727 bytes (5.562 a 11.848 con gzip) y el de «Nuevo pedido», de 116.358 a 143.513 (14.392 a 20.610).
+
 ### D5 · Forma del HTML
 
 | Opción | Pros | Contras |
@@ -343,12 +345,12 @@ En `pedidos/tests/test_plantillas_y_estaticos.py` (nombres propuestos):
 
 **Parte B**
 
-- [x] Ninguna pantalla pide nada a `fonts.googleapis.com` ni a `fonts.gstatic.com` (G32 y red del navegador). (En local: acceso 8, listado y «Nuevo pedido» 13 peticiones, ninguna a Google. Producción, en el día 0.)
-- [x] Los 26 controles tienen `aria-label` y ningún ícono decorativo queda expuesto (G30 y G31).
+- [x] Ninguna pantalla pide nada a `fonts.googleapis.com` ni a `fonts.gstatic.com` (G32 y red del navegador). (En local: acceso 8, listado y «Nuevo pedido» 13 peticiones, ninguna a Google. En producción, el listado sin caché: 13 solicitudes, ninguna a Google; [evidencia](evidencia-08-frontend/evidencia-08-06.md), P4.)
+- [x] Los 26 controles tienen `aria-label` y ningún ícono decorativo queda expuesto (G30 y G31). (Probado con la suite; sin lector de pantalla real.)
 - [x] Cajas iguales (más o menos 1 px); las únicas diferencias visibles son el dibujo del ícono. (47.480 cajas y textos en 108 capturas: una sobre 1 px y dos imágenes distintas, por un tiempo medido y un bloque que parpadea, no por los íconos.)
 - [x] El peso del HTML y el tiempo de respuesta del listado y de «Nuevo pedido» quedan anotados, antes y después. (Listado: 61.262 → 105.727 bytes y 11,6 → 13,9 ms; «Nuevo pedido»: 116.358 → 143.513 bytes y 69,9 → 69,9 ms; [bitácora](../../99_bitacora/epica-08-frontend/bitacora-08-06b-ejecucion.md).)
-- [ ] `du -sh staticfiles` antes y después anotado.
-- [ ] Suite en verde, `check` sin errores; día 0 conforme.
+- [x] `du -sh staticfiles` antes y después anotado. (En el servidor, 4,2M → 5,3M; [evidencia](evidencia-08-frontend/evidencia-08-06.md), P2.)
+- [x] Suite en verde, `check` sin errores; día 0 conforme. (Suite 1.279 `OK`, 2 omitidas, en el PC; día 0 en la evidencia. Safari y Firefox, sin verificar.)
 
 ## Medición contra la 08-01
 
@@ -439,7 +441,7 @@ y Reload. Volver a la `v8.5` devuelve las tres peticiones de fuentes a Google.
 | 2 | Un nombre de ícono sin archivo | G28; la etiqueta no rompe la página y deja registro |
 | 3 | `url()` o `{% static %}` roto: `collectstatic` falla o error 500 | G1, G22, G25 y leer la salida |
 | 4 | Sin cabeceras de caché, el navegador revalida las fuentes; Google las servía con caché larga (**No verificado**). **Visto en producción (2026-12-23):** el `woff2` de Inter llega solo con `Last-Modified`, y con la caché activada el `woff2`, `index.css`, `tailwind.css` e `index.js` responden 304 (unos 155 ms) [captura]. No se informó si ocurre al navegar o solo al recargar | P5 y P6 hechos; si pesa, se propone aparte |
-| 5 | El HTML pesa más en una conexión lenta | P4; si no hay compresión, se reevalúa el *sprite* (D4 = C) |
+| 5 | El HTML pesa más en una conexión lenta | P4; si no hay compresión, se reevalúa el *sprite* (D4 = C). **Verificado (2026-12-23):** el HTML llega con `Content-Encoding: gzip` [captura]; el *sprite* no se reevalúa |
 | 6 | Queda un ícono sin reemplazar y se ve su nombre en inglés o nada | G27 y G28 |
 | 7 | El dibujo nuevo confunde al cliente | Es esperado (RDA-032 y el mapa); avisarle antes del despliegue B |
 | 8 | Safari o Firefox alinean distinto | Las capturas solo prueban Edge: míralo en tu teléfono |

@@ -1,8 +1,8 @@
-# Evidencia 08-06 · Tipografías e íconos autoalojados (parte A)
+# Evidencia 08-06 · Tipografías e íconos autoalojados (partes A y B)
 
 - **Fecha:** 2026-12-23
-- **Pedido por:** Claude Code (Sonnet 5.6), al ejecutar la parte A de la iteración 08-06
-- **Criterios que dependen de esta evidencia:** los de la parte A en [los criterios de aceptación](../iteracion-08-06-tipografias-e-iconos-autoalojados.md). La parte B no se ha empezado.
+- **Pedido por:** Claude Code (Sonnet 5.6), al ejecutar la iteración 08-06
+- **Criterios que dependen de esta evidencia:** los de las partes A y B en [los criterios de aceptación](../iteracion-08-06-tipografias-e-iconos-autoalojados.md). Desde aquí hasta «Lo que no se pudo verificar» va la parte A; la parte B está al final.
 - **Marcas:** [consola PC] y [consola servidor] salida pegada o transcrita por el desarrollador; [captura] lo vio en una captura de su navegador; [dicho] lo afirmó él; [verificado] comprobación del agente en el repositorio local, de solo lectura; [derivado] cálculo sobre lo anterior; [inferido] deducción. **El agente no vio producción ni las capturas.**
 
 > Este archivo existe solo porque el agente no pudo obtener estos datos por su cuenta. No lleva valores de cookies, nombres de usuarios ni datos de clientes.
@@ -90,5 +90,69 @@ Las preguntas son las del apartado «Despliegue, día 0, retroceso y evidencia»
 - El `Content-Encoding` del documento.
 - Las cabeceras del `woff2` de Bebas Neue (solo se miró el de Inter).
 - Si la revalidación con 304 ocurre al navegar o solo al recargar.
+- `ready_in` de este arranque.
+- Retroceso: no se usó [inferido].
+
+---
+
+# Parte B · Íconos SVG (`v8.7-iconos-svg`)
+
+Las preguntas son las mismas del apartado «Despliegue, día 0, retroceso y evidencia» de la iteración. El procedimiento es `despliegue.md`, 3.31. Las horas son de Chile.
+
+## Antes del despliegue
+
+| Dato | Resultado | Marca |
+| :--- | :-------- | :---- |
+| Datos reales, controles y teléfono, antes de etiquetar | Sin errores | [dicho] |
+| Documentos protegidos | Actualizados (`7a8c45d`) | [dicho]; [verificado] que ese commit solo cambia `AGENTS.md`, `DESIGN.md` y `README.md` |
+| `check --deploy` | Solo `W005` y `W021` | [consola PC] |
+| Etiqueta | `v8.7-iconos-svg`, publicada sobre `7a8c45d` | [consola PC]; [verificado] el commit |
+
+## P1 · Antes del checkout y ventana del Reload
+
+- **Respuesta** [consola servidor]:
+  - Árbol limpio, `v8.6-fuentes-locales`, `staticfiles/` 4,2M.
+  - 1 línea `nivel=ERROR`, de las 14:31:29: `registrador=root`, «OSError: write error» (AUD-04-004). Es anterior al despliegue.
+  - Inicio del despliegue: **17:45:13**. Un solo `Starting uWSGI`: **17:45:42** (29 s después [derivado]).
+
+## P2 · `collectstatic` y disco
+
+- **Respuesta** [consola servidor]:
+  - 114 archivos copiados, 135 sin cambios y 213 post-procesados.
+  - Huellas, iguales a las esperadas: `index.e19bb4e1148c.css`, `tailwind.f3f8fee9ad3a.css` e `index.c372f5a2d3af.js`.
+  - `staticfiles/`: **4,2M antes y 5,3M después**, unos 1,1M más [derivado de cifras redondeadas].
+
+## P3 · ¿Alguna pantalla se ve distinta o falla?
+
+- **Respuesta** [dicho]: producción sin errores. Navegador y teléfono, claro y oscuro, agregar y quitar un ítem sin guardar, paginación, orden y menú.
+- No se informó pantalla por pantalla.
+
+## P4 · Red del navegador, sin caché
+
+- **Respuesta** [captura], una sola muestra, **del listado** (la pregunta pedía «Nuevo pedido»):
+
+| Medida | Valor |
+| :----- | :---- |
+| Solicitudes | **13** |
+| Transferido | 211 kB |
+| Peticiones a Google | Ninguna |
+| Documento | `Content-Encoding: gzip` |
+
+## P7 · Registros
+
+- **Respuesta** [consola servidor]:
+  - `aplicacion_lista` **0,35 s**.
+  - Un solo `Starting uWSGI` (17:45:42).
+  - `nivel=ERROR`: 1, igual que antes.
+  - 0 coincidencias de `Traceback`, `TemplateSyntaxError`, `Missing staticfiles` o `templatetags.iconos`.
+
+P5 y P6 (cabeceras y caché de las fuentes) son de la parte A y no se repitieron.
+
+## Lo que no se pudo verificar en la parte B
+
+- Safari y Firefox.
+- Un lector de pantalla real.
+- La red y el tamaño del documento en «Nuevo pedido».
+- El detalle de un pedido, Trabajo semanal, Estadísticas, «Base de Datos» y el PDF, por separado.
 - `ready_in` de este arranque.
 - Retroceso: no se usó [inferido].

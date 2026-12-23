@@ -4,7 +4,7 @@
 - **Fase del plan:** subfases 5.4 y 5.5 (`plan-de-trabajo.md`, «FASE 5») más trabajo nuevo; anexo del plan del 2026-10-27 (RDA-014)
 - **Objetivo:** que el navegador reciba una página liviana, sin compiladores ni librerías desde CDN, y que las plantillas tengan una estructura ordenada y reutilizable con el lenguaje de plantillas de Django (DTL).
 - **Precondición:** Épica 07 completa (las vistas ya están por dominio, así que mover plantillas toca módulos pequeños) y 04-09 desplegada (la política de seguridad de contenido en observación muestra qué recursos externos quedan).
-- **Última revisión:** 2026-12-23 (parte A de la 08-06 desplegada). Antes, 2026-12-23 (redacción de la 08-06); 2026-12-15 (nota sobre la Épica 15, RDA-032); 2026-11-28 (nota sobre la revisión y la medición con Playwright, RDA-025). Creada el 2026-10-27 a pedido del desarrollador.
+- **Última revisión:** 2026-12-23 (08-06 `Terminada`). Antes, 2026-12-23 (parte A de la 08-06 desplegada); 2026-12-23 (redacción de la 08-06); 2026-12-15 (nota sobre la Épica 15, RDA-032); 2026-11-28 (nota sobre la revisión y la medición con Playwright, RDA-025). Creada el 2026-10-27 a pedido del desarrollador.
 
 ## Por qué esta épica (contexto para quien llega)
 
@@ -39,7 +39,8 @@ Node.js y pnpm se usan **solo en la máquina del desarrollador** para compilar e
 ## Para la redacción de 08-07
 
 - **Indicador de carga y confirmación visible** en todos los envíos de formularios (AUD-04-001), coherente con el bloqueo de la 00-07 y de la 03-04.
-- **Fuente de Summernote** (2026-12-23, visto en producción en el día 0 de la `v8.6`): Summernote pide su propia fuente a jsDelivr. Al autoalojar el editor, la fuente va con él; hoy es una de las causas de las violaciones de `font-src` de la política en observación.
+- **Fuente de Summernote** (2026-12-23, visto en producción en el día 0 de la `v8.6`): Summernote pide su propia fuente a jsDelivr. Al autoalojar el editor, la fuente va con él; hoy es una de las causas de las violaciones de `font-src` de la política en observación. (Con la `v8.7` desaparece la otra causa, la fuente de íconos [inferido].)
+- **AUD-05-009** (2026-12-23, decisión del desarrollador: se corrige en la 08-07): en «Registrar pago», el script de `pago_form.html` usa jQuery antes de que se cargue («$ is not defined»). Propuesta, heredada de AUD-05-027 (su duplicado): llevar el script a un archivo estático cargado después de jQuery; sirve además para la política estricta de la 08-08.
 
 ## Para la redacción (iteración por definir) · nota del 2026-11-04
 
@@ -75,7 +76,7 @@ La Épica 15 «Diseño visual» se ejecuta después de esta y antes de la 09. **
 | 08-03 | Parciales de plantilla | Nueva |
 | 08-04 | Plantillas en carpetas semánticas | Nueva |
 | 08-05 | Compilación local de Tailwind con pnpm | 5.4 (antes 05-04) |
-| 08-06 | [Tipografías e íconos autoalojados](iteracion-08-06-tipografias-e-iconos-autoalojados.md) (`En curso`: parte A desplegada y verificada el 2026-12-23 como `v8.6-fuentes-locales`; parte B pendiente; D1 a D12 = A) | 5.5 (antes 05-05, parte de recursos) |
+| 08-06 | [Tipografías e íconos autoalojados](iteracion-08-06-tipografias-e-iconos-autoalojados.md) (`Terminada` el 2026-12-23: parte A como `v8.6-fuentes-locales` y parte B como `v8.7-iconos-svg`; D1 a D12 = A) | 5.5 (antes 05-05, parte de recursos) |
 | 08-07 | Librerías JavaScript sin CDN | 5.5 (antes 05-05, parte de librerías) |
 | 08-08 | Política de seguridad de contenido estricta | Nueva (continúa la 04-09) |
 | 08-09 | Medición final del navegador | 5.6 (métricas del navegador) |
