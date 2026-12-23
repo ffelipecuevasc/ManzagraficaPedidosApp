@@ -186,17 +186,19 @@ Despliegue de `v7.5-deuda-tecnica-menor` (partida `v7.4-modelos-dominio`), Reloa
 - **`aplicacion_lista` 0,67 s y `ready_in` 2 s están en el borde alto del rango de siete arranques anteriores (0,28 a 0,69 s), y la `v7.4` también (0,68 s): dos muestras seguidas.** La 07-04 no cambia modelos ni `settings.py`; sus vistas, formularios y selectores se importan en la primera petición, fuera de `aplicacion_lista` [derivado de 2.7 y de la 07-02]. **Una corrección al primer párrafo de este apartado:** `pedidos/admin.py` **sí** se importa dentro de `django.setup()` (`django.contrib.admin` está en `INSTALLED_APPS`, `settings.py:110`, y el admin importa los `admin.py` de las aplicaciones al arrancar [inferido del comportamiento de Django, no comprobado]), y la 07-04 le agrega un mixin y cinco clases. **Ese costo no se midió** (ni en local ni en el servidor), pero `aplicacion_lista` no subió respecto de la `v7.4` (0,68 → 0,67 s), así que no hay un aumento que atribuirle [derivado; una sola muestra por versión]. Qué explica que el valor esté en el borde alto no se sabe: caché fría o hibernación son hipótesis [inferido]; que el borde alto sea ahora lo habitual es posible y no está medido. **La fila del registro sigue abierta;** no hay un umbral fijado y lo decide el desarrollador.
 - **Cuenta para los 100 s diarios de CPU de las consolas:** seis corridas de `importtime`. El contador de CPU de la consola **no se informó** este día.
 
-### 2.9 Día 0 de la 08-02 a la 08-05 (estáticos, parciales, carpetas de plantillas y Tailwind compilado) [consola]
+### 2.9 Día 0 de la 08-02 a la 08-06 (estáticos, parciales, carpetas de plantillas, Tailwind compilado y tipografías) [consola]
 
-~~Cuatro~~ Cinco despliegues de la Épica 08 (frontend). Ninguno lleva migraciones ni dependencias de Python nuevas. Las horas son de Chile.
+~~Cuatro~~ ~~Cinco~~ Seis despliegues de la Épica 08 (frontend). Ninguno lleva migraciones ni dependencias de Python nuevas. Las horas son de Chile.
 
-| Medida (servidor) | 08-02 · `v8.1-estaticos-plantillas` | 08-03 · `v8.2-parciales-plantilla` | 08-04 · `v8.3-plantillas-carpetas` | 08-05 (parte A) · `v8.4-tailwind-local` | 08-05 (parte B) · `v8.5-contraste-amarillo` |
-| :---------------- | :---------------------------------- | :--------------------------------- | :--------------------------------- | :--------------------------------- | :--------------------------------- |
-| Qué cambia | Estáticos propios a `static/` y plantillas globales a `templates/` | Siete parciales en `templates/partials/` | 29 plantillas a diez carpetas por dominio, sin cambiar su contenido | Tailwind compilado en vez del CDN; estáticos con huella (`STORAGES` en `settings.py`) | Color del texto amarillo en modo claro y respaldo de Bebas Neue: dos hojas CSS y cuatro plantillas |
-| Checkout | 2026-12-18, hacia las 11:49 | 2026-12-18, por la tarde | 2026-12-22, 16:06:36 | 2026-12-22, inicio del despliegue 22:49:59 | 2026-12-23, inicio del despliegue 00:33:58 |
-| `Starting uWSGI` (uno solo) | 2026-12-18, 11:54:14 | 2026-12-19, 08:41:09 | 2026-12-22, 16:07:45 | 2026-12-22, 22:50:47 | 2026-12-23, 00:34:27 |
-| `aplicacion_lista` | **0,49 s** | **0,62 s** | **0,41 s** | **0,52 s** | **0,48 s** |
-| `ready in` | **1 s** | **2 s** | **2 s** | no se leyó | no se informó |
+| Medida (servidor) | 08-02 · `v8.1-estaticos-plantillas` | 08-03 · `v8.2-parciales-plantilla` | 08-04 · `v8.3-plantillas-carpetas` | 08-05 (parte A) · `v8.4-tailwind-local` | 08-05 (parte B) · `v8.5-contraste-amarillo` | 08-06 (parte A) · `v8.6-fuentes-locales` |
+| :---------------- | :---------------------------------- | :--------------------------------- | :--------------------------------- | :--------------------------------- | :--------------------------------- | :--------------------------------- |
+| Qué cambia | Estáticos propios a `static/` y plantillas globales a `templates/` | Siete parciales en `templates/partials/` | 29 plantillas a diez carpetas por dominio, sin cambiar su contenido | Tailwind compilado en vez del CDN; estáticos con huella (`STORAGES` en `settings.py`) | Color del texto amarillo en modo claro y respaldo de Bebas Neue: dos hojas CSS y cuatro plantillas | Inter y Bebas Neue desde `static/fonts/` y ruta `favicon.ico` |
+| Checkout | 2026-12-18, hacia las 11:49 | 2026-12-18, por la tarde | 2026-12-22, 16:06:36 | 2026-12-22, inicio del despliegue 22:49:59 | 2026-12-23, inicio del despliegue 00:33:58 | 2026-12-23, inicio del despliegue 09:11:12 |
+| `Starting uWSGI` (uno solo) | 2026-12-18, 11:54:14 | 2026-12-19, 08:41:09 | 2026-12-22, 16:07:45 | 2026-12-22, 22:50:47 | 2026-12-23, 00:34:27 | 2026-12-23, 09:12:00 |
+| `aplicacion_lista` | **0,49 s** | **0,62 s** | **0,41 s** | **0,52 s** | **0,48 s** | **0,45 s** |
+| `ready in` | **1 s** | **2 s** | **2 s** | no se leyó | no se informó | no se informó |
+
+- **08-06, parte A:** 0,45 s está dentro del rango conocido (0,28 a 0,69 s) [derivado]. Es una sola muestra: **no se le atribuye ninguna mejora al cambio**.
 
 - **08-05, parte B:** 0,48 s está dentro del rango conocido (0,28 a 0,69 s) [derivado]. Es una sola muestra: la diferencia con las anteriores **no se atribuye al cambio**.
 

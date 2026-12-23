@@ -1,6 +1,6 @@
 # Iteración 08-06 · Tipografías e íconos autoalojados
 
-- **Estado:** **En revisión (parte A)**: hecha en local el 2026-12-23 ([bitácora](../../99_bitacora/epica-08-frontend/bitacora-08-06-ejecucion.md)); faltan el commit, `v8.6-fuentes-locales`, el despliegue y su día 0. ~~En curso (parte A).~~ Inicio aprobado el 2026-12-23 [dicho], con D1 a D12 = A, S1 a S4 confirmados y la consulta previa para crear `static/fonts/` con los `woff2` y sus licencias. La parte B no se ha empezado. ~~Pendiente (redactada el 2026-12-23; solo documentos, sin implementar, instalar ni descargar nada).~~
+- **Estado:** **En curso (parte A desplegada y verificada; parte B pendiente)**. La parte A se desplegó el 2026-12-23 como `v8.6-fuentes-locales` sobre `373f13b` ([evidencia](evidencia-08-frontend/evidencia-08-06.md), [bitácora](../../99_bitacora/epica-08-frontend/bitacora-08-06-ejecucion.md)). ~~En revisión (parte A): hecha en local; faltaban el commit, el despliegue y su día 0.~~ ~~En curso (parte A).~~ Inicio aprobado el 2026-12-23 [dicho], con D1 a D12 = A, S1 a S4 confirmados y la consulta previa para crear `static/fonts/` con los `woff2` y sus licencias. La parte B no se ha empezado. ~~Pendiente (redactada el 2026-12-23; solo documentos, sin implementar, instalar ni descargar nada).~~
 - **Épica:** 08 · Frontend ([definición](definicion-epica-08.md), alcance 6). Es la **sexta** iteración de la épica; la 08-01 a la 08-05 están `Terminadas`.
 - **Fase del plan:** subfase 5.5 (antes 05-05, parte de recursos; `plan-de-trabajo.md`, «Consolidación de recursos externos»).
 - **Depende de:** 08-05 (`Terminada`, desplegada como `v8.5-contraste-amarillo`).
@@ -217,6 +217,8 @@ Medido en el PC, con Django aislado y 75 íconos [consola]:
 
 El render no decide: en ambos casos es menos de 1 ms en el PC (en el servidor, **No verificado**). Lo que se compara es el peso: hoy 173,6 KB de fuente, una vez y en caché; con A, unos 6 KB por página **si** PythonAnywhere comprime el HTML (**No verificado**) o 46 KB si no.
 
+**Medido en producción (2026-12-23, tras la parte A) [captura]:** el documento de «Nuevo pedido» pesa 117 kB y transfiere 22,3 kB, así que el HTML llega comprimido [inferido; no se leyó `Content-Encoding`]. Si es así, con A la parte B sumaría unos 6 KB por página y no 46 [derivado de la medición del PC]. D4 = A no cambia; la parte B mide el peso antes y después.
+
 ### D5 · Forma del HTML
 
 | Opción | Pros | Contras |
@@ -331,11 +333,11 @@ En `pedidos/tests/test_plantillas_y_estaticos.py` (nombres propuestos):
 
 **Parte A**
 
-- [x] Ninguna pantalla pide Inter ni Bebas Neue a Google (G24 y red del navegador).
-- [x] La comparación de cajas no muestra diferencias de más de 1 px sin explicación, en las pantallas de la lista, a 360 y 1280, en claro y oscuro. (95 de 96 volcados idénticos; el otro difiere en 0,1 px. Falta que el desarrollador corra el comparador.)
-- [x] `/favicon.ico` deja de responder 404 (si D11 no es C).
-- [x] Peticiones y pesos anotados contra la 08-01 y contra la medición previa.
-- [ ] Suite en verde, `check` sin errores, sin migraciones; día 0 conforme. (Suite 1.263 `OK`, `check` sin problemas y sin migraciones; falta el día 0.)
+- [x] Ninguna pantalla pide Inter ni Bebas Neue a Google (G24 y red del navegador). (En producción, «Nuevo pedido» sin caché ya no pide `css2`; [evidencia](evidencia-08-frontend/evidencia-08-06.md), P4.)
+- [x] La comparación de cajas no muestra diferencias de más de 1 px sin explicación, en las pantallas de la lista, a 360 y 1280, en claro y oscuro. (Comparador: 43.120 cajas y textos, 0 capturas sobre 1 px, máximo 0,1 px; 1 de 8 imágenes difiere en un contador animado.)
+- [x] `/favicon.ico` deja de responder 404 (si D11 no es C). (En producción, 302; P7.)
+- [x] Peticiones y pesos anotados contra la 08-01 y contra la medición previa. ([Bitácora](../../99_bitacora/epica-08-frontend/bitacora-08-06-ejecucion.md) y P4.)
+- [x] Suite en verde, `check` sin errores, sin migraciones; día 0 conforme. (Suite 1.263 `OK` en el PC; día 0 en P1 a P7. Safari y Firefox, sin verificar.)
 
 **Parte B**
 
@@ -366,7 +368,7 @@ En `pedidos/tests/test_plantillas_y_estaticos.py` (nombres propuestos):
 
 ## Textos propuestos para documentos protegidos (los editas tú)
 
-**1. `DESIGN.md`, sección 3 (con la parte A).**
+**1. `DESIGN.md`, sección 3 (con la parte A). Aplicado por el desarrollador el 2026-12-23 (`373f13b`).**
 
 - Fila «Texto»: pesos actuales «300, 400, 500, 600, 700» → «400, 500, 600, 700». Motivo: el 300 no se usa.
 - Actual: «… Origen de las fuentes: PENDIENTE_DESARROLLADOR (autoalojadas o servicio externo, ver `registro-pendientes.md`).»
@@ -434,7 +436,7 @@ y Reload. Volver a la `v8.5` devuelve las tres peticiones de fuentes a Google.
 | 1 | Botones o filas cambian de tamaño | D5 = A y comparación de cajas |
 | 2 | Un nombre de ícono sin archivo | G28; la etiqueta no rompe la página y deja registro |
 | 3 | `url()` o `{% static %}` roto: `collectstatic` falla o error 500 | G1, G22, G25 y leer la salida |
-| 4 | Sin cabeceras de caché, el navegador revalida las fuentes en cada visita [inferido]; Google las servía con caché larga (**No verificado**) | P5 y P6; si pesa, se propone aparte |
+| 4 | Sin cabeceras de caché, el navegador revalida las fuentes; Google las servía con caché larga (**No verificado**). **Visto en producción (2026-12-23):** el `woff2` de Inter llega solo con `Last-Modified`, y con la caché activada el `woff2`, `index.css`, `tailwind.css` e `index.js` responden 304 (unos 155 ms) [captura]. No se informó si ocurre al navegar o solo al recargar | P5 y P6 hechos; si pesa, se propone aparte |
 | 5 | El HTML pesa más en una conexión lenta | P4; si no hay compresión, se reevalúa el *sprite* (D4 = C) |
 | 6 | Queda un ícono sin reemplazar y se ve su nombre en inglés o nada | G27 y G28 |
 | 7 | El dibujo nuevo confunde al cliente | Es esperado (RDA-032 y el mapa); avisarle antes del despliegue B |
@@ -446,7 +448,7 @@ El arranque en frío casi no cambia: no se importa nada nuevo al arrancar y los 
 
 1. **«Sin rediseño» frente al cambio de íconos:** la definición dice que la épica no cambia cómo se ven las pantallas (salvo AUD-02-017 y 018), y su nota del 2026-12-15 admite que «el dibujo de algunos íconos cambia un poco». Pasar de rellenos a contorno es **más que un poco** (S1). Es consecuencia de RDA-032 y del mapa; no lo cambio.
 2. **Criterio de término de la épica:** «ninguna página carga recursos externos» seguirá sin cumplirse tras la 08-06: faltan jQuery y jsDelivr (08-07).
-3. **`DESIGN.md`, sección 3,** declara el peso 300, que no se usa, y no dice que `font-black` se dibuja con 700.
+3. ~~**`DESIGN.md`, sección 3,** declara el peso 300, que no se usa, y no dice que `font-black` se dibuja con 700.~~ Resuelto el 2026-12-23 (`373f13b`).
 4. **AUD-06-004** (169) y esta iteración (26) miden cosas distintas (E6). Cerrarlo o no es tu decisión, después de la parte B.
 5. **Los conteos de usos del mapa** no se reproducen (E5); los nombres y los archivos, sí.
 6. **La definición (alcance 7)** todavía cita `pedidos/static/pedidos/js/index.js`; desde la 08-02 es `static/js/index.js`. Es de la 08-07.
@@ -458,7 +460,7 @@ Ninguno.
 
 ## Avisos para las siguientes
 
-- **08-07:** las librerías no usan Material Icons; sus propias fuentes o íconos, si los piden, son de la 08-07 (**No verificado**).
+- **08-07:** las librerías no usan Material Icons; sus propias fuentes o íconos son de la 08-07. **Visto en producción (2026-12-23) [captura]:** Summernote pide su propia fuente a jsDelivr. Al autoalojarlo, esa fuente tiene que ir con él (o reemplazarse el editor); es una de las dos causas de las violaciones de `font-src` que quedan (la otra es Material Icons, parte B).
 - **08-08:** los SVG en línea no necesitan `nonce` ni abren la política [inferido]; el `<style>` del acceso desaparece.
 - **08-09:** contar las fuentes propias en el host propio.
 - **Épica 15:** agrega sus 14 SVG a `static/icons/` con la misma etiqueta.

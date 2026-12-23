@@ -1662,7 +1662,7 @@ Inter y Bebas Neue se sirven desde `static/fonts/` en vez de pedirse a Google, y
 
 > **Orden: checkout, `collectstatic` y recién Reload.** `index.css` apunta a los dos `woff2`: si falta uno, `collectstatic` falla.
 
-**Estado (2026-12-23): sin desplegar.**
+**Estado (2026-12-23): desplegada como `v8.6-fuentes-locales` sobre `373f13b`; día 0 hecho** (apartado D y sección 5). ~~Sin desplegar.~~
 
 #### A. Antes (en tu PC)
 
@@ -1744,6 +1744,22 @@ python manage.py check
 
 y **Reload**. El `collectstatic` es **obligatorio** y va antes del Reload: regenera el manifiesto. No hay datos que deshacer. Vuelven las tres peticiones de fuentes a Google y `/favicon.ico` vuelve a responder 404.
 
+#### D. Resultado del día 0 (2026-12-23, hora de Chile)
+
+El detalle, y lo que no se verificó, está en la [evidencia 08-06](../../_planificacion/10_epicas/epica-08-frontend/evidencia-08-frontend/evidencia-08-06.md).
+
+- **Antes, en el PC** [consola]: `check --deploy` solo con `W005` y `W021`; etiqueta `v8.6-fuentes-locales` publicada sobre `373f13b`. Comparador: 0 capturas sobre 1 px (máximo 0,1 px). Pantallas, PDF y `favicon.ico` en local sin errores [dicho].
+- **Línea base** [consola]: árbol limpio, `v8.5-contraste-amarillo`, `staticfiles/` 3,9M, 0 líneas `nivel=ERROR` (el registro rotó; las 9 anteriores están en `server.log.1`). Inicio 09:11:12.
+- **`collectstatic`** [consola]: 6 copiados, 132 sin cambios, 106 post-procesados.
+- **Huellas** [consola]: `index.fce476aa96c7.css`, `tailwind.1fd78a40735a.css`, `inter-latin-variable.773c6eebe6f6.woff2` y `bebas-neue.5853435d21b1.woff2`, iguales a las esperadas en B.4.
+- **Reload** [consola]: un solo `Starting uWSGI` a las **09:12:00**; `aplicacion_lista` **0,45 s**.
+- **Registros y disco** [consola]: 0 errores; 0 coincidencias de `Traceback`, `TemplateSyntaxError` o `Missing staticfiles`; `staticfiles/` 4,2M.
+- **Desde el PC** [consola]: el `woff2` de Inter responde 200, `font/woff2`, 48.368 bytes, solo con `Last-Modified` (sin `Cache-Control` ni `ETag`); `/favicon.ico` responde 302 a `/static/img/favicon.f0b0b950c4eb.svg`.
+- **Pantallas** [dicho]: producción sin errores, en claro y oscuro, en el teléfono (acceso, listado y menú) y el PDF.
+- **Red en «Nuevo pedido»** [captura]: 15 peticiones de red (antes, 16), 394 kB transferidos, sin `css2`; con caché, los estáticos propios responden 304.
+- **Sin verificar:** Safari y Firefox.
+- **Retroceso:** no se usó [inferido]. Desde aquí, el destino de retroceso del despliegue siguiente es `v8.6-fuentes-locales`.
+
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
 El paso a paso exacto, con las salidas que hay que anotar, está en `../../_planificacion/10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-05.md`, parte B. Resume lo propio de este despliegue (punto 8 de la lista):
@@ -1795,3 +1811,4 @@ El paso a paso exacto, con las salidas que hay que anotar, está en `../../_plan
 | 2026-12-22 16:07 (un solo «Starting uWSGI» a las 16:07:45, hora de Chile [consola]; checkout a las 16:06:36) | `v8.3-plantillas-carpetas` (etiqueta anotada) | `b0f4d1f` (objeto de la etiqueta `71e814f`) [verificado con `git rev-parse` en local, solo lectura] | 08-04 (29 plantillas de pantalla a diez carpetas por dominio, sin cambiar su contenido; partida y retroceso `v8.2-parciales-plantilla`); sin migraciones, `pip` ni `collectstatic`. Procedimiento: 3.27 | No era obligatorio; el desarrollador descargó un respaldo nuevo [dicho]; SHA-256 no informado | **Correcto, sin retroceso** [inferido: no se usó ninguno]. **La 08-04 pasa a `Terminada` (2026-12-22).** `40 plantillas OK`, `check --deploy` solo con `W005` y `W021`, `aplicacion_lista` 0,41 s y `ready_in` 2 s, 0 `TemplateDoesNotExist`, `nivel=ERROR` 9 y 9 [consola]; pantallas conformes [dicho]. Detalle en 3.27 D. **Desde aquí, el destino de retroceso del despliegue siguiente es `v8.3-plantillas-carpetas`** (previo `v8.2-parciales-plantilla`) |
 | 2026-12-22 22:50 (un solo «Starting uWSGI» a las 22:50:47, hora de Chile [consola]; inicio del despliegue 22:49:59) | `v8.4-tailwind-local` (etiqueta anotada) | `f612214` (objeto de la etiqueta `70c76ab`) [verificado con `git rev-parse` en local, solo lectura] | 08-05, parte A (Tailwind compilado y versionado, sin CDN; estáticos con huella en producción; partida y retroceso `v8.3-plantillas-carpetas`); sin migraciones ni `pip`; **con `collectstatic`**. Procedimiento: 3.28 | No era obligatorio; no se informó ninguno | **Correcto, sin retroceso** [inferido: no se usó ninguno]. `1 static file copied, 133 unmodified, 134 post-processed`, `aplicacion_lista` 0,52 s, `nivel=ERROR` 9 y 9 [consola]; pantallas conformes, también en teléfono [dicho]. Detalle en 3.28 D. La parte A queda verificada; la parte B sigue pendiente. **Desde aquí, el destino de retroceso del despliegue siguiente es `v8.4-tailwind-local`** |
 | 2026-12-23 00:34 (inicio 00:33:58; un solo `Starting uWSGI` a las 00:34:27) | `v8.5-contraste-amarillo` | `28b7e8e` | 08-05, parte B (contraste del texto amarillo y respaldo de Bebas Neue; partida y retroceso `v8.4-tailwind-local`); sin migraciones ni `pip`, **con `collectstatic`** (2 copiados, 132 sin cambios, 102 post-procesados) | No aplica (no toca datos ni esquema) | Correcto, sin retroceso [inferido]. `check --deploy` solo `W005` y `W021`; huellas iguales a las esperadas; `aplicacion_lista` 0,48 s; `nivel=ERROR` 9 y 9 [consola]; pantallas conformes, también en teléfono, Safari, Firefox y PDF [dicho]. Detalle en 3.29 D. **Desde aquí, el destino de retroceso del despliegue siguiente es `v8.5-contraste-amarillo`** |
+| 2026-12-23 09:12 (inicio 09:11:12; un solo `Starting uWSGI` a las 09:12:00) | `v8.6-fuentes-locales` | `373f13b` | 08-06, parte A (Inter y Bebas Neue propias y `favicon.ico`; partida y retroceso `v8.5-contraste-amarillo`); sin migraciones ni `pip`, **con `collectstatic`** (6 copiados, 132 sin cambios, 106 post-procesados) | No aplica (no toca datos ni esquema) | Correcto, sin retroceso [inferido]. `check --deploy` solo `W005` y `W021`; cuatro huellas iguales a las esperadas; `aplicacion_lista` 0,45 s; 0 errores; `staticfiles/` 3,9M → 4,2M; `/favicon.ico` 302 [consola]; pantallas sin errores, también en teléfono y PDF [dicho]; Safari y Firefox sin verificar. Detalle en 3.30 D. **Desde aquí, el destino de retroceso del despliegue siguiente es `v8.6-fuentes-locales`** |
