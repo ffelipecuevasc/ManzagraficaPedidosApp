@@ -575,6 +575,32 @@ class GuardiaDelCssCompiladoTests(SimpleTestCase):
             'cambiaron las fuentes y no se volvió a compilar: python scripts/compilar_css.py')
 
 
+class GuardiaDelTextoAmarilloTests(SimpleTestCase):
+    """G23 (parte B): el texto `primary` se lee en modo claro y Bebas Neue no cae en `cursive`."""
+
+    def _css(self):
+        self.assertTrue(CSS_COMPILADO.is_file(), 'falta static/css/tailwind.css: python scripts/compilar_css.py')
+        return CSS_COMPILADO.read_text(encoding='utf-8')
+
+    def test_index_css_no_usa_cursive_como_respaldo(self):
+        texto = (BASE_DIR / 'static' / 'css' / 'index.css').read_text(encoding='utf-8')
+        self.assertNotIn('cursive', texto, 'DESIGN.md pide sans-serif como respaldo de Bebas Neue (AUD-02-018)')
+
+    def test_el_texto_primary_toma_su_color_de_la_variable(self):
+        self.assertRegex(self._css(), r'\.text-primary\{[^}]*color:rgb\(var\(--texto-primary\)',
+                         'el color de texto primary no sale de la variable: revisa textColor y compila')
+
+    def test_la_variable_vale_cafe_en_claro_y_amarillo_en_oscuro(self):
+        css = self._css()
+        # 133 77 14 es #854D0E (6,85:1 sobre blanco); 251 191 36 es #FBBF24, el amarillo de siempre.
+        for selector, color in ((r':root', '133 77 14'), (r'\.dark', '251 191 36')):
+            with self.subTest(selector=selector):
+                self.assertRegex(css, rf'{selector}\{{[^}}]*--texto-primary:\s*{color}')
+
+    def test_el_fondo_primary_sigue_amarillo(self):
+        self.assertRegex(self._css(), r'(?<![\\-])\.bg-primary\{[^}]*(251 191 36|#fbbf24)')
+
+
 def _archivos_de_content():
     """Archivos que barre Tailwind, según el arreglo `content` de tailwind.config.js."""
     texto = CONFIGURACION_TAILWIND.read_text(encoding='utf-8')

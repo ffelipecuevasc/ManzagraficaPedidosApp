@@ -428,3 +428,73 @@ Con datos reales revisó el PDF de una cotización, el panel y la confirmación 
 - Safari y Firefox.
 - `check --deploy` con `SEGURIDAD_PRODUCCION=True` (lo corre el desarrollador, paso 22). El agente solo lo corrió con la variable apagada: `W004`, `W008`, `W009`, `W012` y `W016`, los de siempre en local.
 - El nombre `tailwind.1e1745f07f60.css` es calculado (MD5 del archivo), no observado.
+
+# Quinto tramo · parte B: contraste del amarillo y `cursive` (pasos 23 a 25)
+
+## Decisiones del desarrollador (2026-12-22)
+
+Día 0 de la parte A conforme y parte B aprobada [dicho]. AUD-05-020 y AUD-01-010 resueltos, y la fila de `aplicacion_lista` alta (07-03) cerrada: registrado en la auditoría, la definición de la épica y el registro.
+
+## Foto del «antes»
+
+Se tomó **después** de hacer los cambios, desde la etiqueta `v8.4-tailwind-local` extraída en una carpeta temporal fuera del repositorio (desviación aceptada por el desarrollador). La carpeta ya se borró. 96 capturas (24 pantallas × claro y oscuro × 360 y 1280) en `.playwright-mcp/08-05-B/antes`.
+
+## Paso 23: G23 en rojo
+
+`GuardiaDelTextoAmarilloTests` (4 pruebas) en `pedidos/tests/test_plantillas_y_estaticos.py`: antes de cambiar, `FAILED (failures=4)`.
+
+## Paso 24: cambios
+
+| Archivo | Cambio |
+| :------ | :----- |
+| `tailwind.config.js` | `textColor.primary: 'rgb(var(--texto-primary) / <alpha-value>)'`: solo cambia el texto, no los fondos ni los bordes |
+| `frontend/entrada.css` | `--texto-primary: 133 77 14` en `:root` y `251 191 36` en `.dark` |
+| `static/css/index.css` | `'Bebas Neue', cursive` → `'Bebas Neue', sans-serif` |
+| `cotizacion_form.html`, `pedido_form.html`, `pago_list.html`, `estadisticas_pagos.html` | Seis elementos cuyo `hover` pasaba a un amarillo claro: en modo claro ahora van a `hover:text-yellow-900`; en oscuro conservan el color de antes con `dark:hover:` |
+| `static/css/tailwind.css` | Compilado por el desarrollador: 86.032 bytes, huella `f3128196d855` |
+
+**Desviación:** la primera edición de las plantillas perdió un espacio entre clases en los seis elementos (`dark:hover:text-yellow-400font-bold` y similares). Se corrigió y el desarrollador compiló de nuevo; la primera compilación (`43b88e2b5788`) no sirve.
+
+## Paso 25: verificación
+
+- **Suite completa:** 1.257 pruebas, `OK` (2 omitidas), 1.232,329 s.
+- `check`: sin problemas. `makemigrations --check --dry-run`: `No changes detected`. Migraciones: ninguna.
+- **CSS contra `v8.4`** (reglas comparadas con un guion temporal): 1.007 reglas antes y 1.011 después. Cambian solo las cuatro variantes de `text-primary`, que ahora usan la variable; se suman `:root`, `.dark`, `.hover:text-yellow-900` y las dos variantes `dark:hover:`, y sale `.hover:text-yellow-400`.
+- **«Después»:** 96 capturas. Las primeras, tomadas sobre la compilación mala, se rehicieron todas.
+- **Fecha de los datos inventados:** el «después» se completó pasada la medianoche; para que «hoy» siguiera siendo el 22 se usó `TIME_ZONE='Etc/GMT+4'` en unos ajustes temporales (desviación).
+- **Comparación con `comparar_estilos.py`:** ejecutada por el desarrollador (una regla impide al agente nombrar `.playwright-mcp` en un comando); resultado abajo.
+
+### Comparación de estilos (96 capturas contra 96; 28.764 elementos)
+
+`RESULTADO: HAY DIFERENCIAS`, como se esperaba. Ninguna captura pide el CDN ni le falta `tailwind.css`, y no hay anchos distintos. Que las 96 del «antes» no tengan CDN es lo normal: se tomaron con la `v8.4`.
+
+| Diferencia | Explicación |
+| :--------- | :---------- |
+| Falta el selector `.hover\:text-yellow-400:hover` (1.049 antes, 1.053 ahora) | Esperada: los seis elementos usan ahora `dark:hover:text-yellow-400` |
+| `font-family`: `"Bebas Neue", cursive` → `"Bebas Neue", sans-serif` (196 veces, 96 capturas) | Esperada: es AUD-02-018. Con la fuente cargada no se ve |
+| `color` de `rgb(251, 191, 36)` a `rgb(133, 77, 14)` (158 veces, 40 capturas) | Esperada: es el texto `primary` en modo claro. Las otras ocho propiedades con las mismas cifras (relleno y trazo de texto, cursor, contornos, líneas) copian el valor de `color` |
+| Estructura: 84 reemplazos de la lista de clases | Esperada: son los seis elementos cuyo `hover` se corrigió, repetidos por pantalla, ancho y tema (21 por cada combinación de ancho y tema) |
+| `opacity` en Trabajo semanal (4 capturas) | No es del cambio: el elemento tiene `animate-pulse` y cada captura lo toma en un instante distinto |
+| Anchos que difieren en 1/64 de píxel en Estadísticas de pagos (4 capturas) y en «Duplicar» (1 captura, oscuro 1280) | No se ve: es la unidad mínima de dibujo de Edge. La causa no se investigó |
+
+**Modo oscuro:** el informe no separa por tema, así que se buscó `rgb(133, 77, 14)` en las capturas oscuras: solo está en el listado, 8 veces por ancho antes y después (un `text-yellow-800` que ya existía). Ningún texto oscuro pasó a café.
+
+### Contraste (mínimo 4,5:1; 3:1 en texto grande e íconos)
+
+Medido con `browser_evaluate` en las pantallas de la lista y en el acceso, en claro y oscuro. No hay clases de color por ancho (`sm:`, `md:`…), así que una pasada por tema cubre 360 y 1280.
+
+| Texto `primary` | Resultado |
+| :-------------- | :-------- |
+| Claro | Ninguno bajo el mínimo. El más bajo, 6,38:1, sobre `yellow-100`; sobre blanco, 6,85:1 |
+| Oscuro | Ninguno bajo el mínimo. El más bajo, 7,72:1 |
+| Puntero sobre enlaces (Historial de pagos y Estadísticas de pagos) | `#713F12` en claro; amarillo en oscuro |
+
+La medición marcó además seis íconos en claro como «primary» (2,56:1): son las flechas del menú (`_nav.html`), que en reposo son `slate-400` y solo toman `primary` al pasar el puntero (`group-hover:text-primary`). Son anteriores a este cambio.
+
+**Ya existían (solo se informan):** en claro, `slate-400` y `slate-300` sobre fondos claros (1,48 a 2,56), `yellow-600` y `yellow-500` usados como texto (1,84 a 3,32), verdes (2,18 a 3,77), blanco sobre el verde de WhatsApp (1,98) y sobre `green-600` (3,30), rojos (3,03 a 4,41) y Select2 abierto (2,85 y 2,90). En oscuro, `slate-500` y `slate-600` sobre superficies casi negras (2,37 a 4,16), `slate-300` sobre blanco (1,48), blanco sobre verdes y rojo claro (1,98 a 3,76) y algunos rojos (3,71 y 3,96). Son parte de AUD-06-002 (Épica 15). La alerta propia de la aplicación cumple en los dos temas.
+
+## No verificado (parte B)
+
+- El puntero sobre los cuatro botones de «crear rápido» de los formularios de pedido y cotización (llevan las mismas clases que los enlaces medidos).
+- Safari, Firefox, el PDF (no se tocó) y los datos reales: los revisa el desarrollador.
+- Las huellas `tailwind.7c90b0111c9d.css` e `index.52950b4ef766.css` son calculadas, no observadas.

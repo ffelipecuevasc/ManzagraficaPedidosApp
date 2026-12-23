@@ -5,3 +5,15 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+ * Color del texto `primary` (AUD-02-017). Los números son rojo, verde y azul, sin `rgb()`, para que Tailwind
+ * les pueda agregar la opacidad (ver `textColor` en tailwind.config.js). `.dark` va después de `:root`
+ * porque pesan lo mismo y gana el último.
+ */
+:root {
+    --texto-primary: 133 77 14;  /* #854D0E, café dorado: 6,85:1 sobre blanco */
+}
+.dark {
+    --texto-primary: 251 191 36; /* #FBBF24, el amarillo de siempre */
+}

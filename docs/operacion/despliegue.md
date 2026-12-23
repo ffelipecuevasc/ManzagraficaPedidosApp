@@ -1487,7 +1487,7 @@ Los estilos dejan de generarse en el navegador desde `cdn.tailwindcss.com`: viaj
 >
 > **La etiqueta va sobre `000af1e` o un commit posterior. Nunca sobre `82493f1`:** trae el código sin `tailwind.css` y daría error 500 en todas las páginas.
 
-**Estado (2026-12-22): desplegada como `v8.4-tailwind-local` sobre `f612214`; día 0 hecho** (resultado en el apartado D, abajo, y en la sección 5; P1 a P7 en la [evidencia 08-05](../../_planificacion/10_epicas/epica-08-frontend/evidencia-08-frontend/evidencia-08-05.md)). La parte B (`v8.5`) no ha empezado.
+**Estado (2026-12-22): desplegada como `v8.4-tailwind-local` sobre `f612214`; día 0 hecho** (resultado en el apartado D, abajo, y en la sección 5; P1 a P7 en la [evidencia 08-05](../../_planificacion/10_epicas/epica-08-frontend/evidencia-08-frontend/evidencia-08-05.md)). ~~La parte B (`v8.5`) no ha empezado.~~ La parte B está en 3.29.
 
 #### A. Antes (en tu PC)
 
@@ -1573,6 +1573,75 @@ El detalle está en la fila de la sección 5, en la [evidencia 08-05](../../_pla
 - **Registros** [consola]: `nivel=ERROR` **9 antes y 9 después**; 0 `Traceback`, errores de plantilla o de manifiesto.
 - **Cookies** [captura]: solo `csrftoken` y `sessionid`; ninguna `_ga`.
 - **Retroceso:** no se usó [inferido].
+
+### 3.29 Despliegue de la 08-05, parte B (`v8.5-contraste-amarillo`): contraste del amarillo
+
+En modo claro, el texto `primary` pasa de `#FBBF24` a `#854D0E`; en modo oscuro y en los fondos amarillos no cambia nada. Seis enlaces oscurecen al pasar el puntero en modo claro y `index.css` cambia `cursive` por `sans-serif`. Sin migraciones, sin `pip`, sin Node en el servidor y sin respaldo previo obligatorio; **con `collectstatic`**. Detalle en la [iteración 08-05](../../_planificacion/10_epicas/epica-08-frontend/iteracion-08-05-compilacion-local-de-tailwind-con-pnpm.md). **Etiqueta** `v8.5-contraste-amarillo`; retroceso: `v8.4-tailwind-local`.
+
+> **Orden: checkout, `collectstatic` y recién Reload.** Igual que en 3.28: con el manifiesto, una huella que falte da error 500.
+
+**Estado (2026-12-23): sin desplegar.**
+
+#### A. Antes (en tu PC)
+
+1. `python manage.py test pedidos` en verde; `makemigrations --check --dry-run` → `No changes detected`; `check` sin problemas.
+2. `check --deploy` con `DEBUG=False`, `SEGURIDAD_PRODUCCION=True` y una clave generada (sección 2): solo `W005` y `W021`.
+3. `git status --short` vacío; etiqueta anotada sobre el último commit de la parte B y `git push` (sección 1).
+4. `git diff --stat v8.4-tailwind-local v8.5-contraste-amarillo -- static` muestra **solo** `static/css/index.css` y `static/css/tailwind.css`; el mismo comando con `-- requirements.txt pedidos/migrations` sale vacío.
+
+#### B. Orden del despliegue (día 0, sin escribir datos de prueba)
+
+Consola Bash de PythonAnywhere, en la raíz del proyecto y con el entorno virtual activo (sección 0).
+
+1. **Línea base:** `git describe --tags` → `v8.4-tailwind-local`; `git status --short` vacío; `du -sh staticfiles`; conteo de `nivel=ERROR` (3.7).
+
+**Los pasos 2 a 5 van seguidos. Anota la hora del checkout y la del Reload.**
+
+2. **Checkout** (3.2):
+
+   ```bash
+   git fetch origin --tags
+   git checkout v8.5-contraste-amarillo
+   git describe --tags
+   ```
+
+3. **`collectstatic`**, antes del Reload:
+
+   ```bash
+   python manage.py collectstatic --noinput
+   ```
+
+   Termina con `… static files copied …, N post-processed` y sin `Traceback`. Se esperan 2 archivos copiados (`index.css` y `tailwind.css`) [inferido]; anota la línea real. **Si falla, no recargues:** vuelve a la `v8.4` (apartado C).
+
+4. **Comprobar las huellas, antes del Reload:**
+
+   ```bash
+   python manage.py shell -c "from django.templatetags.static import static; print(static('css/tailwind.css'), static('css/index.css'))"
+   ```
+
+   Se esperan `/static/css/tailwind.7c90b0111c9d.css` y `/static/css/index.52950b4ef766.css` (calculados desde los archivos; si vuelves a compilar o editas `index.css`, cambian). Si salen sin huella o con `ValueError`, **no recargues**.
+
+5. **Un solo Reload** (3.6), con una sola línea `Starting uWSGI`.
+6. **Día 0:**
+   - Listado, «Nuevo pedido», un detalle, Trabajo semanal y Estadísticas, en modo claro: los textos que eran amarillos se ven café oscuro y se leen bien; los botones y fondos amarillos, igual.
+   - En modo oscuro, todo se ve igual que antes.
+   - En «Historial de pagos», al pasar el puntero por un enlace amarillo, se oscurece en claro y sigue amarillo en oscuro.
+   - En las herramientas del navegador, pestaña Red: `tailwind.<huella>.css` e `index.<huella>.css` responden 200.
+   - `server.log`: un solo `Starting uWSGI`, sin `TemplateSyntaxError`, y el conteo de `nivel=ERROR` igual antes y después.
+7. `du -sh staticfiles` otra vez y anota: horas, línea de `collectstatic`, disco, las dos huellas, `aplicacion_lista`, conteo de errores y si alguna pantalla se ve mal.
+
+No hace falta Ctrl+F5: el nombre de los archivos cambia con su contenido.
+
+#### C. Retroceso
+
+```bash
+git checkout v8.4-tailwind-local
+git describe --tags
+python manage.py collectstatic --noinput
+python manage.py check
+```
+
+y **Reload**. El `collectstatic` es **obligatorio** y va antes del Reload: regenera el manifiesto. No hay datos que deshacer.
 
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 

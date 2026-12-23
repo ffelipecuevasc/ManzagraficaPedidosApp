@@ -1,6 +1,6 @@
 # Iteración 08-05 · Compilación local de Tailwind con pnpm
 
-- **Estado:** **En curso.** **Parte A** desplegada como `v8.4-tailwind-local` y verificada en producción el 2026-12-22 ([cierre](../../99_bitacora/epica-08-frontend/bitacora-08-05-cierre.md), [evidencia](evidencia-08-frontend/evidencia-08-05.md)); **parte B pendiente**, así que la iteración no está `Terminada`. ~~**En revisión** (parte A: pasos 3 a 21 hechos; sigue el 22, del desarrollador).~~ ([bitácora de ejecución](../../99_bitacora/epica-08-frontend/bitacora-08-05-ejecucion.md)). El desarrollador aprobó el inicio, dio la consulta previa (instalar las tres dependencias y crear o editar los archivos de configuración) y resolvió D1 a D10 [dicho]; ver «Decisiones». ~~**Pendiente** (redactada el 2026-12-22; solo documentos, sin ejecutar, sin instalar ni compilar nada).~~
+- **Estado:** **En revisión** (parte B). ~~**En curso.**~~ **Parte A** desplegada como `v8.4-tailwind-local` y verificada en producción el 2026-12-22 ([cierre](../../99_bitacora/epica-08-frontend/bitacora-08-05-cierre.md), [evidencia](evidencia-08-frontend/evidencia-08-05.md)); ~~**parte B pendiente**~~ **parte B** implementada el 2026-12-23 (pasos 23 a 25) y sin desplegar, así que la iteración no está `Terminada`. ~~**En revisión** (parte A: pasos 3 a 21 hechos; sigue el 22, del desarrollador).~~ ([bitácora de ejecución](../../99_bitacora/epica-08-frontend/bitacora-08-05-ejecucion.md)). El desarrollador aprobó el inicio, dio la consulta previa (instalar las tres dependencias y crear o editar los archivos de configuración) y resolvió D1 a D10 [dicho]; ver «Decisiones». ~~**Pendiente** (redactada el 2026-12-22; solo documentos, sin ejecutar, sin instalar ni compilar nada).~~
 - **Épica:** 08 · Frontend ([definición](definicion-epica-08.md), alcance 5). Es la **quinta** iteración de la épica; la 08-01 a la 08-04 están `Terminadas`.
 - **Fase del plan:** subfase 5.4 (antes 05-04; `plan-de-trabajo.md`, «Compilación local de estilos»).
 - **RDA relacionadas:** RDA-010 (Tailwind v3 compilado en local), RDA-025 (Playwright), RDA-007 (etiqueta antes de desplegar).
@@ -594,13 +594,13 @@ En `pedidos/tests/test_plantillas_y_estaticos.py` (nombres propuestos):
 
 **Parte B**
 
-- [ ] Ningún texto `primary` bajo 4,5:1 en modo claro en las pantallas revisadas; el modo oscuro y los fondos amarillos, sin cambio.
-- [ ] `cursive` no aparece en `index.css`.
+- [x] Ningún texto `primary` bajo 4,5:1 en modo claro en las pantallas revisadas; el modo oscuro y los fondos amarillos, sin cambio. *(El más bajo es 6,38:1; la comparación de estilos no muestra cambios de color en oscuro ni en fondos.)*
+- [x] `cursive` no aparece en `index.css`. *(G23 en verde.)*
 - [ ] AUD-02-017 y AUD-02-018 marcados como resueltos en `auditoria-tecnica.md`, tras el día 0.
 
 ## Resultado del día 0 de la parte A (2026-12-22)
 
-`v8.4-tailwind-local` sobre `f612214`, sin retroceso [inferido]. P1 a P7 en la [evidencia 08-05](evidencia-08-frontend/evidencia-08-05.md) y el detalle en `despliegue.md`, 3.28 D. **La parte B** (criterios de abajo de «Parte B») **queda pendiente** y no ha empezado; se despliega aparte, como `v8.5-contraste-amarillo`, con retroceso a `v8.4-tailwind-local`.
+`v8.4-tailwind-local` sobre `f612214`, sin retroceso [inferido]. P1 a P7 en la [evidencia 08-05](evidencia-08-frontend/evidencia-08-05.md) y el detalle en `despliegue.md`, 3.28 D. **La parte B** (criterios de abajo de «Parte B») ~~**queda pendiente** y no ha empezado~~ se implementó el 2026-12-23 ([bitácora](../../99_bitacora/epica-08-frontend/bitacora-08-05-ejecucion.md), quinto tramo); se despliega aparte, como `v8.5-contraste-amarillo`, con retroceso a `v8.4-tailwind-local`.
 
 ## Riesgos
 
