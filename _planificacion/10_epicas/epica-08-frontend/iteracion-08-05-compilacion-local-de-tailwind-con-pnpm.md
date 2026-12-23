@@ -1,6 +1,6 @@
 # Iteración 08-05 · Compilación local de Tailwind con pnpm
 
-- **Estado:** **En revisión** (parte A: pasos 3 a 21 hechos el 2026-12-22; sigue el 22, del desarrollador; la parte B no ha empezado; [bitácora de ejecución](../../99_bitacora/epica-08-frontend/bitacora-08-05-ejecucion.md)). El desarrollador aprobó el inicio, dio la consulta previa (instalar las tres dependencias y crear o editar los archivos de configuración) y resolvió D1 a D10 [dicho]; ver «Decisiones». ~~**Pendiente** (redactada el 2026-12-22; solo documentos, sin ejecutar, sin instalar ni compilar nada).~~
+- **Estado:** **En curso.** **Parte A** desplegada como `v8.4-tailwind-local` y verificada en producción el 2026-12-22 ([cierre](../../99_bitacora/epica-08-frontend/bitacora-08-05-cierre.md), [evidencia](evidencia-08-frontend/evidencia-08-05.md)); **parte B pendiente**, así que la iteración no está `Terminada`. ~~**En revisión** (parte A: pasos 3 a 21 hechos; sigue el 22, del desarrollador).~~ ([bitácora de ejecución](../../99_bitacora/epica-08-frontend/bitacora-08-05-ejecucion.md)). El desarrollador aprobó el inicio, dio la consulta previa (instalar las tres dependencias y crear o editar los archivos de configuración) y resolvió D1 a D10 [dicho]; ver «Decisiones». ~~**Pendiente** (redactada el 2026-12-22; solo documentos, sin ejecutar, sin instalar ni compilar nada).~~
 - **Épica:** 08 · Frontend ([definición](definicion-epica-08.md), alcance 5). Es la **quinta** iteración de la épica; la 08-01 a la 08-04 están `Terminadas`.
 - **Fase del plan:** subfase 5.4 (antes 05-04; `plan-de-trabajo.md`, «Compilación local de estilos»).
 - **RDA relacionadas:** RDA-010 (Tailwind v3 compilado en local), RDA-025 (Playwright), RDA-007 (etiqueta antes de desplegar).
@@ -581,22 +581,26 @@ En `pedidos/tests/test_plantillas_y_estaticos.py` (nombres propuestos):
 
 **Parte A**
 
-- [ ] `package.json` tiene los tres paquetes con versión exacta y `pnpm-lock.yaml` está versionado; `node_modules/` no.
-- [ ] Ninguna pantalla pide `cdn.tailwindcss.com` (red del navegador y G15).
-- [ ] `static/css/tailwind.css` versionado, con huella vigente.
-- [ ] La comparación del paso 19 no muestra selectores faltantes ni propiedades distintas sin explicación, en las pantallas de la lista, a 360 y 1280, en claro y oscuro.
-- [ ] En «Nuevo pedido» hay una petición menos que en la línea base (16 frente a 17) [derivado] y ninguna de Tailwind a un servidor externo; el peso nuevo queda anotado (transferido y descomprimido).
-- [ ] Suite en verde, `check` sin errores y sin migraciones nuevas.
-- [ ] `despliegue.md` incluye el paso de compilar y el `collectstatic` obligatorio antes del Reload.
-- [ ] (D5 = B) En producción, los estáticos propios se piden con huella (P5); en local y en las pruebas, sin ella. G22 en verde.
-- [ ] (D5 = B) El disco sumado en el servidor queda anotado (P2).
-- [ ] Día 0 conforme (P1 a P7).
+- [x] `package.json` tiene los tres paquetes con versión exacta y `pnpm-lock.yaml` está versionado; `node_modules/` no.
+- [x] Ninguna pantalla pide `cdn.tailwindcss.com` (red del navegador y G15). *(En local, 96 `<head>` y la red de 5 pantallas; en producción, «Nuevo pedido», P4.)*
+- [x] `static/css/tailwind.css` versionado, con huella vigente.
+- [x] La comparación del paso 19 no muestra selectores faltantes ni propiedades distintas sin explicación, en las pantallas de la lista, a 360 y 1280, en claro y oscuro.
+- [x] En «Nuevo pedido» hay una petición menos que en la línea base (16 frente a 17) [derivado] y ninguna de Tailwind a un servidor externo; el peso nuevo queda anotado (transferido y descomprimido). *(P4: 16 de red; 14,0 kB transferidos y 85,7 kB.)*
+- [x] Suite en verde, `check` sin errores y sin migraciones nuevas. *(1.253 pruebas, `OK`, 2 omitidas.)*
+- [x] `despliegue.md` incluye el paso de compilar y el `collectstatic` obligatorio antes del Reload.
+- [x] (D5 = B) En producción, los estáticos propios se piden con huella (P5); en local y en las pruebas, sin ella. G22 en verde. *(P5 y P4: `tailwind.css`, `index.css` e `index.js`; `favicon.svg` no se informó.)*
+- [x] (D5 = B) El disco sumado en el servidor queda anotado (P2). *(1,9M a 3,9M; estimado 1,42 MiB: ver la evidencia.)*
+- [x] Día 0 conforme (P1 a P7). *(Sin `ready_in` leído y sin constancia de que se borraran las cookies antes de P7.)*
 
 **Parte B**
 
 - [ ] Ningún texto `primary` bajo 4,5:1 en modo claro en las pantallas revisadas; el modo oscuro y los fondos amarillos, sin cambio.
 - [ ] `cursive` no aparece en `index.css`.
 - [ ] AUD-02-017 y AUD-02-018 marcados como resueltos en `auditoria-tecnica.md`, tras el día 0.
+
+## Resultado del día 0 de la parte A (2026-12-22)
+
+`v8.4-tailwind-local` sobre `f612214`, sin retroceso [inferido]. P1 a P7 en la [evidencia 08-05](evidencia-08-frontend/evidencia-08-05.md) y el detalle en `despliegue.md`, 3.28 D. **La parte B** (criterios de abajo de «Parte B») **queda pendiente** y no ha empezado; se despliega aparte, como `v8.5-contraste-amarillo`, con retroceso a `v8.4-tailwind-local`.
 
 ## Riesgos
 
