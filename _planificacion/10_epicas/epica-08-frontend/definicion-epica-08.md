@@ -4,7 +4,7 @@
 - **Fase del plan:** subfases 5.4 y 5.5 (`plan-de-trabajo.md`, «FASE 5») más trabajo nuevo; anexo del plan del 2026-10-27 (RDA-014)
 - **Objetivo:** que el navegador reciba una página liviana, sin compiladores ni librerías desde CDN, y que las plantillas tengan una estructura ordenada y reutilizable con el lenguaje de plantillas de Django (DTL).
 - **Precondición:** Épica 07 completa (las vistas ya están por dominio, así que mover plantillas toca módulos pequeños) y 04-09 desplegada (la política de seguridad de contenido en observación muestra qué recursos externos quedan).
-- **Última revisión:** 2026-12-15 (nota sobre la Épica 15, RDA-032). Antes, 2026-11-28 (nota sobre la revisión y la medición con Playwright, RDA-025). Creada el 2026-10-27 a pedido del desarrollador.
+- **Última revisión:** 2026-12-23 (redacción de la 08-06). Antes, 2026-12-15 (nota sobre la Épica 15, RDA-032); 2026-11-28 (nota sobre la revisión y la medición con Playwright, RDA-025). Creada el 2026-10-27 a pedido del desarrollador.
 
 ## Por qué esta épica (contexto para quien llega)
 
@@ -21,7 +21,7 @@ Node.js y pnpm se usan **solo en la máquina del desarrollador** para compilar e
    - Se verifica la configuración de estáticos del servidor (`collectstatic` y el mapeo de la pestaña **Web** de PythonAnywhere) en un archivo de evidencia.
 3. **Parciales de plantilla (08-03):** `templates/partials/` con `_head.html`, `_nav.html` (navegación lateral o superior), `_header.html`, `_footer.html`, `_mensajes.html` (mensajes de Django), `_paginacion.html`, `_confirmacion_post.html` (el formulario con confirmación que introduce la 04-01), `_campo_formulario.html` y `_estado_vacio.html`, incluidos con `{% include %}`. La plantilla de acceso deja de tener su propia copia del `<head>` y de la configuración de Tailwind.
 4. **Carpetas semánticas (08-04):** las plantillas de `pedidos/templates/pedidos/` se ordenan por dominio (`pedidos/`, `clientes/`, `cotizaciones/`, `productos/`, `pagos/`, `base_de_datos/`, `estadisticas/`, `trabajo_semanal/`, `pdf/`), con los nombres de plantilla actualizados en las vistas. Refactorización pura: las pantallas se ven igual.
-5. **Tailwind compilado en local (08-05)** (RDA-010): Tailwind CSS v3 con pnpm, versiones exactas y `pnpm-lock.yaml` versionado; configuración de tema extraída de `base.html` y `login.html`; barrido de clases que cubre todas las plantillas y los parciales; CSS compilado versionado; `node_modules/` fuera del repositorio. En la misma iteración se resuelven el texto amarillo en modo claro (AUD-02-017) y el respaldo `cursive` de Bebas Neue (AUD-02-018). Compilar pasa a ser un paso de la lista de comprobación previa al despliegue. **Terminada (2026-12-23):** desplegada en dos partes, `v8.4-tailwind-local` y `v8.5-contraste-amarillo`. Sigue la 08-06, sin redactar ni iniciar.
+5. **Tailwind compilado en local (08-05)** (RDA-010): Tailwind CSS v3 con pnpm, versiones exactas y `pnpm-lock.yaml` versionado; configuración de tema extraída de `base.html` y `login.html`; barrido de clases que cubre todas las plantillas y los parciales; CSS compilado versionado; `node_modules/` fuera del repositorio. En la misma iteración se resuelven el texto amarillo en modo claro (AUD-02-017) y el respaldo `cursive` de Bebas Neue (AUD-02-018). Compilar pasa a ser un paso de la lista de comprobación previa al despliegue. **Terminada (2026-12-23):** desplegada en dos partes, `v8.4-tailwind-local` y `v8.5-contraste-amarillo`. Sigue la 08-06.
 6. **Tipografías e íconos autoalojados (08-06):** Inter y Bebas Neue en `static/fonts/` (solo los pesos usados, en `woff2`), y los íconos de Material Icons Round reemplazados por SVG en `static/icons/` con un parcial o una etiqueta de plantilla que los inserte (AUD-01-010). **Contradicción resuelta (2026-12-22, decisión del desarrollador):** AUD-01-010 (compilador de Tailwind desde el CDN) no es de este alcance; quedó **resuelto en la 08-05** y verificado en producción con `v8.4-tailwind-local`. Se mide el espacio que ocupan frente a los 512 MiB. Incluye el `favicon.ico` que hoy responde 404 (propuesta de la sección 4 del registro).
 7. **Librerías JavaScript (08-07):** ninguna librería desde CDN; cada una autoalojada y cargada solo en las páginas que la usan. Se decide qué hacer con cada una (RDA-016):
    - **Summernote** (editor enriquecido, necesita jQuery): mantenerla autoalojada o reemplazarla por un editor más liviano. El HTML que produzca sigue pasando por la sanitización de la 04-07.
@@ -74,7 +74,7 @@ La Épica 15 «Diseño visual» se ejecuta después de esta y antes de la 09. **
 | 08-03 | Parciales de plantilla | Nueva |
 | 08-04 | Plantillas en carpetas semánticas | Nueva |
 | 08-05 | Compilación local de Tailwind con pnpm | 5.4 (antes 05-04) |
-| 08-06 | Tipografías e íconos autoalojados | 5.5 (antes 05-05, parte de recursos) |
+| 08-06 | [Tipografías e íconos autoalojados](iteracion-08-06-tipografias-e-iconos-autoalojados.md) (redactada el 2026-12-23, `Pendiente`; D1 a D12 abiertas) | 5.5 (antes 05-05, parte de recursos) |
 | 08-07 | Librerías JavaScript sin CDN | 5.5 (antes 05-05, parte de librerías) |
 | 08-08 | Política de seguridad de contenido estricta | Nueva (continúa la 04-09) |
 | 08-09 | Medición final del navegador | 5.6 (métricas del navegador) |
