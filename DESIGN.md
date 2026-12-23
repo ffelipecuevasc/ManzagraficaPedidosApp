@@ -118,21 +118,21 @@ Todos: texto en negrita, ícono opcional a la izquierda. Estilo de foco: PENDIEN
 
 ## 6. Iconografía
 
-Material Icons Round, por ligaduras (el nombre del ícono como texto dentro de `<span class="material-icons-round">`). Origen de la fuente de íconos: PENDIENTE_DESARROLLADOR (igual que las tipografías).
+Material Symbols Rounded (Google, licencia Apache 2.0), como SVG propios en `static/icons/`, insertados con `{% icono 'nombre' 'clases' %}` y `fill="currentColor"`. El tamaño lo da la clase de texto (`text-lg`, `text-xl`…). Se usa la variante de trazo; la rellena, solo para un estado. Un ícono de otra familia requiere autorización del desarrollador.
 
 | Uso | Ícono |
 | :-- | :---- |
-| Panel de control | `dashboard` |
-| Pedidos | `assignment` |
-| Estadísticas | `analytics` |
-| Listados | `toc` |
-| Editar | `edit` |
-| Eliminar | `delete` |
-| Iniciar pedido | `play_arrow` |
-| Terminar pedido | `done_all` |
-| Reabrir pedido | `refresh` |
+| Panel de control | `dashboard-outline` |
+| Pedidos | `assignment-outline` |
+| Estadísticas | `analytics-outline` |
+| Listados | `toc-outline` |
+| Editar | `edit-outline` |
+| Eliminar | `delete-outline` |
+| Iniciar pedido | `play-arrow-outline` |
+| Terminar pedido | `done-all-outline` |
+| Reabrir pedido | `refresh-outline` |
 
-Íconos decorativos con `aria-hidden="true"`; los que actúan solos como botón llevan `aria-label` en el elemento interactivo. Como el ícono es texto, un lector de pantalla lee su nombre en inglés si no se oculta.
+Íconos decorativos con `aria-hidden="true"`; los que actúan solos como botón llevan `aria-label` en el elemento interactivo. La etiqueta oculta el ícono al lector de pantalla; el nombre del control va siempre en `aria-label`.
 
 ## 7. Imágenes
 

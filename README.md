@@ -56,7 +56,7 @@ ManzagraficaPedidosApp/
 │   │                    utilidades de respaldo y métricas
 │   └── templates/       Plantillas HTML de cada pantalla y del PDF, en una carpeta por dominio
 ├── templates/           Plantillas globales (la base, las páginas de error y el acceso) y sus parciales (`partials/`)
-├── static/              Hojas de estilo (incluida la de Tailwind, compilada), JavaScript propio e ícono del sitio
+├── static/              Hojas de estilo (incluida la de Tailwind, compilada), JavaScript propio, tipografías, íconos SVG e ícono del sitio
 ├── frontend/            Hoja de entrada de Tailwind
 ├── backups/             Respaldos generados en el servidor (su contenido nunca se versiona)
 ├── docs/operacion/      Procedimientos de respaldo, réplica local, despliegue y retroceso
