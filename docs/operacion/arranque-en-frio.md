@@ -2,7 +2,7 @@
 
 Qué pasa cuando la aplicación se despierta, cuánto cuesta, qué parte depende del código y qué parte no, y cómo leerlo en el registro del servidor. Sirve para no volver a perseguir un límite que es de la plataforma.
 
-- **Creado en:** iteración 05-01 (2026-12-01). **Actualizado** el mismo día con el día 0 (secciones 2.4, 4 y 5). **Actualizado el 2026-12-15** con el día 0 de la 07-01 (secciones 2.5, 3 y 8) y, el mismo día, con la medición local de la 07-02 (sección 3). **Actualizado el 2026-12-16** con el día 0 de la 07-02 (secciones 2.6, 3 y 8) y, el mismo día, con `ready_in` y la corrección del «≈ 18 ms esperado» (sección 2.6). **Actualizado el 2026-12-17** con el día 0 de la 07-03 en el servidor (secciones 2.7, 3 y 8). **Actualizado el 2026-12-22** con el día 0 de la 08-02, la 08-03 y la 08-04 (secciones 2.9, 3 y 8).
+- **Creado en:** iteración 05-01 (2026-12-01). **Actualizado** el mismo día con el día 0 (secciones 2.4, 4 y 5). **Actualizado el 2026-12-15** con el día 0 de la 07-01 (secciones 2.5, 3 y 8) y, el mismo día, con la medición local de la 07-02 (sección 3). **Actualizado el 2026-12-16** con el día 0 de la 07-02 (secciones 2.6, 3 y 8) y, el mismo día, con `ready_in` y la corrección del «≈ 18 ms esperado» (sección 2.6). **Actualizado el 2026-12-17** con el día 0 de la 07-03 en el servidor (secciones 2.7, 3 y 8). **Actualizado el 2026-12-22** con el día 0 de la 08-02, la 08-03 y la 08-04 (secciones 2.9, 3 y 8). **Actualizado el 2026-12-23** con el día 0 de la 08-05, parte B (secciones 2.9 y 8).
 - **Lo usa:** el desarrollador. Los agentes no acceden a PythonAnywhere.
 - **Fuentes:** **[consola]** cifra que el desarrollador sacó de producción; **[local]** medida por el agente en su equipo; **[doc]** escrita en otro documento del repositorio; **[inferido]** conclusión no comprobada.
 
@@ -188,15 +188,17 @@ Despliegue de `v7.5-deuda-tecnica-menor` (partida `v7.4-modelos-dominio`), Reloa
 
 ### 2.9 Día 0 de la 08-02 a la 08-05 (estáticos, parciales, carpetas de plantillas y Tailwind compilado) [consola]
 
-Cuatro despliegues de la Épica 08 (frontend). Ninguno lleva migraciones ni dependencias de Python nuevas. Las horas son de Chile.
+~~Cuatro~~ Cinco despliegues de la Épica 08 (frontend). Ninguno lleva migraciones ni dependencias de Python nuevas. Las horas son de Chile.
 
-| Medida (servidor) | 08-02 · `v8.1-estaticos-plantillas` | 08-03 · `v8.2-parciales-plantilla` | 08-04 · `v8.3-plantillas-carpetas` | 08-05 (parte A) · `v8.4-tailwind-local` |
-| :---------------- | :---------------------------------- | :--------------------------------- | :--------------------------------- | :--------------------------------- |
-| Qué cambia | Estáticos propios a `static/` y plantillas globales a `templates/` | Siete parciales en `templates/partials/` | 29 plantillas a diez carpetas por dominio, sin cambiar su contenido | Tailwind compilado en vez del CDN; estáticos con huella (`STORAGES` en `settings.py`) |
-| Checkout | 2026-12-18, hacia las 11:49 | 2026-12-18, por la tarde | 2026-12-22, 16:06:36 | 2026-12-22, inicio del despliegue 22:49:59 |
-| `Starting uWSGI` (uno solo) | 2026-12-18, 11:54:14 | 2026-12-19, 08:41:09 | 2026-12-22, 16:07:45 | 2026-12-22, 22:50:47 |
-| `aplicacion_lista` | **0,49 s** | **0,62 s** | **0,41 s** | **0,52 s** |
-| `ready in` | **1 s** | **2 s** | **2 s** | no se leyó |
+| Medida (servidor) | 08-02 · `v8.1-estaticos-plantillas` | 08-03 · `v8.2-parciales-plantilla` | 08-04 · `v8.3-plantillas-carpetas` | 08-05 (parte A) · `v8.4-tailwind-local` | 08-05 (parte B) · `v8.5-contraste-amarillo` |
+| :---------------- | :---------------------------------- | :--------------------------------- | :--------------------------------- | :--------------------------------- | :--------------------------------- |
+| Qué cambia | Estáticos propios a `static/` y plantillas globales a `templates/` | Siete parciales en `templates/partials/` | 29 plantillas a diez carpetas por dominio, sin cambiar su contenido | Tailwind compilado en vez del CDN; estáticos con huella (`STORAGES` en `settings.py`) | Color del texto amarillo en modo claro y respaldo de Bebas Neue: dos hojas CSS y cuatro plantillas |
+| Checkout | 2026-12-18, hacia las 11:49 | 2026-12-18, por la tarde | 2026-12-22, 16:06:36 | 2026-12-22, inicio del despliegue 22:49:59 | 2026-12-23, inicio del despliegue 00:33:58 |
+| `Starting uWSGI` (uno solo) | 2026-12-18, 11:54:14 | 2026-12-19, 08:41:09 | 2026-12-22, 16:07:45 | 2026-12-22, 22:50:47 | 2026-12-23, 00:34:27 |
+| `aplicacion_lista` | **0,49 s** | **0,62 s** | **0,41 s** | **0,52 s** | **0,48 s** |
+| `ready in` | **1 s** | **2 s** | **2 s** | no se leyó | no se informó |
+
+- **08-05, parte B:** 0,48 s está dentro del rango conocido (0,28 a 0,69 s) [derivado]. Es una sola muestra: la diferencia con las anteriores **no se atribuye al cambio**.
 
 - **08-05:** 0,52 s está dentro del rango conocido (0,28 a 0,69 s) [derivado]; es una sola muestra y no se atribuye al cambio. El manifiesto de estáticos se lee una vez por proceso y no se midió por separado.
 
@@ -322,6 +324,6 @@ Criterios del plan de trabajo para reconsiderar el plan de pago (7.6) [doc]: el 
 
 ## 8. Cuándo volver a mirar
 
-- **Día 0 de cada despliegue:** ~~una fila con `aplicacion_lista` (evidencia de la 05-01, paso B6)~~ un `Starting uWSGI` seguido de **una** `aplicacion_lista` con cifra y su `ready_in`, con el comando de la sección 5 (referencia: ~~0,33 s y 2 s el 2026-12-01~~ **(2026-12-15)** `aplicacion_lista` entre 0,33 y 0,69 s y `ready_in` de 2 s; ver 2.5; **2026-12-16:** el día 0 de la 07-02 dio 0,28 s y `ready_in` de 2 s, así que el rango pasa a 0,28 a 0,69 s; ver 2.6; **2026-12-16, `v7.3`:** 0,48 s y `ready_in` de 1 s; **2026-12-16, noche, `v7.4`:** 0,68 s y `ready_in` de 2 s, dentro del rango pero en su borde alto, una sola muestra, sin causa atribuida, así que el rango no cambia; ver 2.7; **2026-12-18, `v8.1`:** 0,49 s y `ready_in` de 1 s; **2026-12-19, `v8.2`:** 0,62 s y 2 s; **2026-12-22, `v8.3`:** 0,41 s y 2 s, los tres dentro del rango, que no cambia; ver 2.9).
+- **Día 0 de cada despliegue:** ~~una fila con `aplicacion_lista` (evidencia de la 05-01, paso B6)~~ un `Starting uWSGI` seguido de **una** `aplicacion_lista` con cifra y su `ready_in`, con el comando de la sección 5 (referencia: ~~0,33 s y 2 s el 2026-12-01~~ **(2026-12-15)** `aplicacion_lista` entre 0,33 y 0,69 s y `ready_in` de 2 s; ver 2.5; **2026-12-16:** el día 0 de la 07-02 dio 0,28 s y `ready_in` de 2 s, así que el rango pasa a 0,28 a 0,69 s; ver 2.6; **2026-12-16, `v7.3`:** 0,48 s y `ready_in` de 1 s; **2026-12-16, noche, `v7.4`:** 0,68 s y `ready_in` de 2 s, dentro del rango pero en su borde alto, una sola muestra, sin causa atribuida, así que el rango no cambia; ver 2.7; **2026-12-18, `v8.1`:** 0,49 s y `ready_in` de 1 s; **2026-12-19, `v8.2`:** 0,62 s y 2 s; **2026-12-22, `v8.3`:** 0,41 s y 2 s, los tres dentro del rango, que no cambia; ver 2.9; **2026-12-23, `v8.5`:** 0,48 s, `ready_in` no informado; una sola muestra, dentro del rango).
 - **A demanda o en la 05-06:** los arranques solos, con el comando de la sección 5 y `access.log`. No se espera a que ocurran (RDA-021).
 - **Si un arranque pasa de 5 s en `ready_in`**, busca en `server.log` qué pasó en ese minuto antes de tocar el código.

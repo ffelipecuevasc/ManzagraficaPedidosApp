@@ -1,4 +1,4 @@
-# Evidencia 08-05 · Compilación local de Tailwind (parte A)
+# Evidencia 08-05 · Compilación local de Tailwind (partes A y B)
 
 - **Fecha del pedido:** 2026-12-22
 - **Pedido por:** Claude Code (Sonnet 5.6), al redactar y ejecutar la iteración 08-05
@@ -86,3 +86,54 @@ Las preguntas son las de la iteración («Preguntas de evidencia»). El procedim
 - `ready_in` de este arranque.
 - El nombre con huella de `favicon.svg` en producción (P4 nombra `tailwind.css`, `index.css` e `index.js`).
 - Cómo decide el navegador cuánto guardar en caché los estáticos sin `Cache-Control` [inferido: con su propia regla a partir de `Last-Modified`; con nombres con huella, un cambio de contenido cambia la dirección].
+
+**Nota 2026-12-23:** Safari y Firefox se revisaron después, junto con la parte B (abajo) [dicho].
+
+## Parte B · `v8.5-contraste-amarillo` (2026-12-23)
+
+Contraste del texto amarillo en modo claro (AUD-02-017) y respaldo de Bebas Neue (AUD-02-018). El procedimiento es `despliegue.md`, 3.29. Además de las marcas de arriba: [verificado] es una comprobación del agente en el repositorio local, de solo lectura.
+
+### Antes del despliegue
+
+| Dato | Resultado | Marca |
+| :--- | :-------- | :---- |
+| Revisión local con datos propios, claro y oscuro, escritorio y 360 px | Sin errores | [dicho] |
+| `DESIGN.md` | Actualizado y con commit del desarrollador (`28b7e8e`) | [dicho]; [verificado] que ese commit solo cambia `DESIGN.md` |
+| `check --deploy` | Solo `W005` y `W021` | [consola PC] |
+| Etiqueta | `v8.5-contraste-amarillo`, anotada y publicada: objeto `eef5845`, commit `28b7e8e` | [consola PC]; [verificado] el objeto y el commit |
+| Estáticos, dependencias y migraciones desde `v8.4-tailwind-local` | Cambian solo `static/css/index.css` y `static/css/tailwind.css`; `requirements.txt` y `pedidos/migrations`, sin cambios | [verificado] |
+
+### Despliegue en el servidor (hora de Chile)
+
+| Dato | Resultado | Marca |
+| :--- | :-------- | :---- |
+| Línea base | Árbol limpio, `v8.4-tailwind-local`, `staticfiles/` 3,9M, 9 líneas `nivel=ERROR` | [consola] |
+| Inicio y checkout | 00:33:58; checkout a `v8.5-contraste-amarillo` | [consola] |
+| `collectstatic` | 2 copiados, 132 sin cambios, 102 post-procesados | [consola] |
+| Huellas | `/static/css/tailwind.7c90b0111c9d.css` y `/static/css/index.52950b4ef766.css`, iguales a las esperadas | [consola] |
+| Reload | Uno, con una sola línea `Starting uWSGI` a las 00:34:27 (29 s después del inicio [derivado]) | [consola] |
+| Arranque | `aplicacion_lista` 0,48 s | [consola] |
+| Registros | `nivel=ERROR` 9, igual que antes; 0 coincidencias de `Traceback`, `TemplateSyntaxError` o `Missing staticfiles` | [consola] |
+| Disco | `staticfiles/` 3,9M | [consola] |
+
+### Pantallas en producción, sin guardar datos
+
+| Qué se miró | Resultado | Marca |
+| :---------- | :-------- | :---- |
+| Modo claro: listado, «Nuevo pedido», un detalle, Trabajo semanal y Estadísticas | Texto café; fondos amarillos igual | [dicho] |
+| Modo oscuro | Sin cambios | [dicho] |
+| Puntero en «Historial de pagos» | Correcto | [dicho] |
+| Los dos CSS con huella | Responden 200 | [dicho] |
+| Teléfono: listado y menú | Sin problemas | [dicho] |
+| Teléfono: las demás pantallas | Realizado; no se informaron problemas | [dicho] |
+| Safari, Firefox y el PDF | Realizado; no se informaron problemas | [dicho] |
+
+De las dos últimas filas no se informó qué pantallas, qué versiones de navegador ni si fue en producción o en local.
+
+### No verificado (parte B)
+
+- El contraste en producción: se midió solo en local, con datos inventados ([bitácora de ejecución](../../../99_bitacora/epica-08-frontend/bitacora-08-05-ejecucion.md), quinto tramo).
+- El puntero sobre los cuatro botones de creación rápida de los formularios de pedido y cotización, en particular.
+- `ready_in` de este arranque y las cabeceras de `/static/`.
+- Por qué `collectstatic` informó 102 post-procesados (en la `v8.4` fueron 134).
+- Retroceso: no se usó [inferido].
