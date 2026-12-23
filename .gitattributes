@@ -2,3 +2,5 @@
 requirements.txt text eol=lf
 # El CSS compilado por Tailwind se guarda igual en el PC y en el servidor (08-05).
 static/css/tailwind.css text eol=lf
+# Las librerias de terceros se guardan byte a byte: una prueba compara su SHA-256 (08-07, RDA-033).
+static/vendor/** -text

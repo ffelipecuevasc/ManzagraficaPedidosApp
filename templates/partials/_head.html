@@ -3,18 +3,14 @@
     Recursos del <head> que comparten la base y el acceso (08-03, D3 = A). Va después de charset, viewport y
     <title>, que se quedan en cada archivo para no cambiar el orden del <head>.
     Se incluye SIN `only`: la 08-08 le pasará el `nonce` por el contexto.
-    Parámetro: con_librerias (la base suma las hojas de Select2 y Summernote; el acceso no las carga).
+    Las hojas de las librerías no van aquí: cada formulario las pide en el bloque `estilos_librerias` de la
+    base, que se dibuja antes que este parcial (08-07).
 
     El orden de las hojas importa (08-05): a igual fuerza gana la que está más abajo. La hoja compilada de
     Tailwind va al final, después de las de las librerías y de index.css, que es donde quedaban los estilos
     cuando se generaban en el navegador. Ninguna plantilla pone un <style> en el <head> después de este parcial.
 {% endcomment %}
     <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
-
-    {% if con_librerias %}
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet"/>
-    <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.css" rel="stylesheet">
-    {% endif %}
 
     <link href="{% static 'css/index.css' %}" rel="stylesheet">
     <link href="{% static 'css/tailwind.css' %}" rel="stylesheet">

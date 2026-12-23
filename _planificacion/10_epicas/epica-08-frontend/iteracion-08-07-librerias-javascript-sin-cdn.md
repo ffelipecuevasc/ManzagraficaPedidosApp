@@ -1,15 +1,15 @@
 # Iteración 08-07 · Librerías JavaScript sin CDN
 
 - **Épica:** [08 · Frontend](definicion-epica-08.md)
-- **Estado:** Pendiente
+- **Estado:** En revisión (2026-12-23), sin desplegar ([bitácora](../../99_bitacora/epica-08-frontend/bitacora-08-07-ejecucion.md)). Inicio y consulta previa aprobados; D1 = B y D2 a D15 = lo recomendado [dicho]
 - **Subfase del plan:** 5.5 (antes 05-05, parte de librerías)
 - **Depende de:** 08-05 y 04-07 (`Terminadas`). Se redacta sobre la 08-06 ya desplegada (`v8.7-iconos-svg`).
-- **RDA relacionadas:** RDA-016 (librerías y consulta previa), RDA-020 (sanitización del HTML del editor), RDA-010 (pnpm con versiones exactas), RDA-025 (lista de orígenes de Playwright). Si se aprueba, se registra la **RDA-033** con lo decidido en D2, D5, D6, D7 y D15.
+- **RDA relacionadas:** RDA-016 (librerías y consulta previa), RDA-020 (sanitización del HTML del editor), RDA-010 (pnpm con versiones exactas), RDA-025 (lista de orígenes de Playwright). Lo decidido en D2, D3, D5, D6, D7 y D15 quedó en la **RDA-033**.
 - **Hallazgos que cierra:** AUD-03-005 y AUD-05-009; el resto de AUD-04-001 (según D12); AUD-05-018 (según D9). Aporta a AUD-04-005, que mide y cierra la 08-09.
 - **Cambio de esquema:** ninguno.
 - **Respaldo previo:** no.
 - **La esperan:** 08-08, 08-09 y 15-09.
-- **Etiquetas propuestas:** `v8.8-librerias-locales` (parte A) y `v8.9-carga-por-pagina` (parte B), según D1.
+- **Etiqueta:** `v8.8-librerias-locales`, un solo despliegue (D1 = B); retroceso `v8.7-iconos-svg`. ~~`v8.9-carga-por-pagina`~~ no se usa.
 - **Base de las lecturas:** `main`, commit `cdd2d67`.
 
 ## Objetivo
@@ -121,18 +121,20 @@ No hay pruebas de navegador: el comportamiento de JavaScript se revisa con Playw
 
 ## Alcance
 
-### Parte A · Sin CDN (`v8.8-librerias-locales`)
+Una sola entrega (D1 = B), trabajada en dos bloques con la suite entre ambos.
+
+### Bloque A · Sin CDN
 
 1. jQuery, Select2 y Summernote (con su fuente) en `static/vendor/`, con **las mismas versiones y los mismos bytes** (D2, D4).
 2. SweetAlert2 se retira y «Restaurar BD» confirma con un diálogo propio que **también detiene el Enter** (D7).
-3. `base.html`, `_head.html` y `login.html` usan `{% static %}`. El orden y las páginas que cargan cada cosa **no cambian** todavía.
+3. `base.html`, `_head.html` y `login.html` usan `{% static %}`. El orden y las páginas que cargan cada cosa no cambian en este bloque.
 
-### Parte B · Cada página carga lo suyo (`v8.9-carga-por-pagina`)
+### Bloque B · Cada página carga lo suyo
 
 4. Bloques en `base.html` para que cada formulario pida sus librerías (D8); el acceso deja de cargar jQuery.
 5. `index.js` comprueba jQuery antes de usarlo (D9).
 6. AUD-05-009 (D11) y los manejadores en línea de la tabla de ítems (D10).
-7. Selector de unidad y textos del editor, si D5 y D14 lo deciden.
+7. Selector de unidad nativo (D5) y ayudas del editor en español (D14).
 
 ### Costo, riesgo y esfuerzo por librería
 
@@ -184,7 +186,7 @@ Las librerías solo ocupan `node_modules/` del PC (≈10,2 MB [derivado]); el se
 
 ## Decisiones
 
-Ninguna está tomada (`PENDIENTE_DESARROLLADOR`).
+**Resueltas el 2026-12-23 [dicho]: D1 = B (no era la recomendada) y D2 a D15 = A.** Con D1 = B se acepta que un retroceso deshace todo junto. Con D3 = A, el «SRI» del alcance 10 de la definición queda reemplazado. Con D11 = A, AUD-05-009 se resuelve borrando el script y no moviéndolo.
 
 ### D1 · ¿Una parte o dos?
 
@@ -315,23 +317,24 @@ Un `{% block %}` escrito dentro de un parcial incluido **no se puede redefinir**
 
 ## Pasos
 
-### Parte A
+### Bloque A
 
 1. Línea base: suite en verde y, con Playwright, conteo de peticiones de acceso, listado y «Nuevo pedido» (antes).
 2. Pruebas en rojo G33 a G36.
 3. `pnpm add -DE` (desarrollador), `scripts/copiar_librerias.py`, `static/vendor/` y su manifiesto; `.gitattributes`.
 4. `_head.html`, `base.html` y `login.html` con `{% static %}`; actualizar `test_parciales.py`.
 5. Diálogo de «Restaurar BD» y su archivo; actualizar `test_bloqueo_envio.py`.
-6. `python scripts/compilar_css.py` (desarrollador), suite, `check`, `makemigrations --check --dry-run` y `collectstatic` de la guardia G22.
-7. Flujos F1 a F7 y bitácora.
+6. Suite completa entre los dos bloques.
 
-### Parte B (después del día 0 de la A)
+### Bloque B
 
-8. Pruebas de caracterización (qué carga cada ruta) y G37 a G39 en rojo.
-9. Bloques y parciales de librerías; quitar `con_librerias`; acceso sin jQuery.
-10. Comprobaciones en `index.js`, `renderTable` con delegación y rama `CLONAR` fuera.
-11. D11, D5 y D14.
-12. Compilar, suite, flujos F1 a F7 en claro y oscuro, a 360 y 1280, y bitácora.
+7. Pruebas de caracterización (qué carga cada ruta) y G37 a G39 en rojo.
+8. Bloques y parciales de librerías; quitar `con_librerias`; acceso sin jQuery.
+9. Comprobaciones en `index.js`, `renderTable` con delegación y rama `CLONAR` fuera.
+10. D11, D5 y D14.
+11. Suite del bloque B.
+12. `python scripts/compilar_css.py`, lista de Playwright y `/mcp` (desarrollador).
+13. Suite, `check`, `makemigrations --check --dry-run`, flujos F1 a F7 en claro y oscuro, a 360 y 1280, medición, mutaciones y bitácora.
 
 ## Pruebas en rojo
 
@@ -365,25 +368,25 @@ El agente no puede subir archivos con Playwright, así que F6 con archivo elegid
 
 ## Criterios de aceptación
 
-### Parte A
+### Sin CDN (bloque A)
 
-- [ ] Ninguna página pide archivos a `cdn.jsdelivr.net` ni a `code.jquery.com`.
-- [ ] Los archivos de `static/vendor/` tienen versión, licencia y SHA-256 anotados, y la guardia los verifica.
-- [ ] El editor, sus íconos y los buscadores se ven y funcionan como antes, en claro y oscuro.
-- [ ] «Restaurar BD» muestra la confirmación también al pulsar Enter, y «Cancelar» no envía nada.
-- [ ] Suite en verde, `check` sin errores y sin migraciones.
-- [ ] F1 a F7 hechos y anotados.
+- [x] Ninguna página pide archivos a `cdn.jsdelivr.net` ni a `code.jquery.com` (en local).
+- [x] Los archivos de `static/vendor/` tienen versión, licencia y SHA-256 anotados, y la guardia los verifica.
+- [x] El editor, sus íconos y los buscadores se ven y funcionan como antes, en claro y oscuro (a 1280).
+- [ ] «Restaurar BD» muestra la confirmación también al pulsar Enter, y «Cancelar» no envía nada. **Falta F6 (desarrollador)**; G36 cubre solo el código.
+- [x] Suite en verde, `check` sin errores y sin migraciones.
+- [ ] F1 a F7 hechos y anotados. **Falta F6.** A 360 px solo se comprobó la carga: el menú fijo impide completar los flujos (anterior a esta iteración).
 
-### Parte B
+### Carga por página (bloque B)
 
-- [ ] Cada página carga solo lo de la tabla E2 (con D5); el acceso y los listados no cargan jQuery.
-- [ ] Cero errores en consola en las pantallas revisadas, incluido «Ingresar pago».
-- [ ] La tabla de ítems funciona sin atributos `on…`: editar precio, Enter y quitar.
-- [ ] Suite en verde y F1 a F7 repetidos.
+- [x] Cada página carga solo lo de la tabla E2 (con D5); el acceso y los listados no cargan jQuery.
+- [x] Cero errores en consola al cargar las pantallas revisadas, incluido «Ingresar pago».
+- [x] La tabla de ítems funciona sin atributos `on…`: editar precio, Enter y quitar.
+- [ ] Suite en verde y F1 a F7 repetidos. **Falta F6.**
 
 ## Medición contra la 08-01
 
-| Medida | 08-01 (claro) | Hoy (08-06 B, local) | Esperado tras A | Esperado tras B |
+| Medida | 08-01 (claro) | Hoy (08-06 B, local) | Con el bloque A | Con todo (lo que se despliega) |
 | :----- | :------------ | :------------------- | :-------------- | :-------------- |
 | «Nuevo pedido»: peticiones | 17 | 13 | 12 [inferido] | 12 más el idioma, si D14 = A |
 | «Nuevo pedido»: KB transferidos / descomprimidos | 658,4 / 1.374,8 | sin medir | se mide | se mide |
@@ -396,7 +399,7 @@ El agente no puede subir archivos con Playwright, así que F6 con archivo elegid
 
 ## Cambios en la documentación operativa
 
-- `docs/operacion/despliegue.md`: secciones **3.32** (parte A) y **3.33** (parte B).
+- `docs/operacion/despliegue.md`: sección **3.32**, un solo despliegue.
 - `docs/operacion/pruebas.md`, sección 11: retirar los dos orígenes que quedan y anotar F1 a F7.
 - `docs/operacion/`: cómo actualizar una librería (versión, script, manifiesto y flujos).
 - `_planificacion/00_producto/decisiones.md`: RDA-033.
@@ -404,7 +407,7 @@ El agente no puede subir archivos con Playwright, así que F6 con archivo elegid
 
 ## Textos propuestos para documentos protegidos
 
-Los edita el desarrollador, al terminar la parte que corresponda, según lo decidido.
+Los edita el desarrollador.
 
 | Archivo y sección | Hoy | Propuesto | Por qué; si no se hace |
 | :---------------- | :-- | :-------- | :--------------------- |
@@ -423,7 +426,7 @@ Los edita el desarrollador, al terminar la parte que corresponda, según lo deci
 
 ```bash
 git fetch origin --tags
-git checkout <etiqueta>
+git checkout v8.8-librerias-locales
 git describe --tags
 python manage.py collectstatic --noinput
 ```
@@ -432,15 +435,15 @@ y un solo **Reload**. Si `collectstatic` falla, **no recargues**: retrocede. Ent
 
 **Día 0, sin escribir datos de prueba:**
 
-- Parte A: «Nuevo pedido» (buscar, agregar y quitar un ítem, escribir en el editor, **sin guardar**), «Ingresar pago» (abrir el selector), producto (abrir), «Restaurar BD» (abrir el diálogo y **cancelar**), claro, oscuro y teléfono.
-- Parte B: además, un listado y el acceso: sin librerías en la pestaña Red y sin errores en la consola.
+- «Nuevo pedido» (buscar, agregar y quitar un ítem, escribir en el editor, **sin guardar**), «Ingresar pago» (abrir el selector), producto (abrir), «Restaurar BD» (abrir el diálogo y **cancelar**), claro, oscuro y teléfono.
+- Un listado y el acceso: sin librerías en la pestaña Red y sin errores en la consola.
 - `server.log`: un solo `Starting uWSGI`, sin `Missing staticfiles` y el mismo conteo de `nivel=ERROR`.
 
 **Evidencia** (`evidencia-08-frontend/evidencia-08-07.md`, sin nombres ni montos): líneas de `collectstatic`, `du -sh staticfiles` antes y después, peticiones y KB de «Nuevo pedido» con y sin caché, `Content-Encoding` y `Cache-Control` de un `.js` de `vendor/`, `aplicacion_lista` y `nivel=ERROR`.
 
-**Retroceso:** parte A → `v8.7-iconos-svg`; parte B → `v8.8-librerias-locales`. Siempre `git checkout`, `collectstatic --noinput` (**obligatorio**), `check` y Reload. No hay datos que deshacer. Volver a la `v8.7` vuelve a pedir archivos a los CDN.
+**Retroceso:** `v8.7-iconos-svg`. Siempre `git checkout`, `collectstatic --noinput` (**obligatorio**), `check` y Reload. No hay datos que deshacer. Volver a la `v8.7` vuelve a pedir archivos a los CDN.
 
-**Playwright (lo edita el desarrollador), tras el día 0 de la A:** quitar `https://cdn.jsdelivr.net` y `https://code.jquery.com` de `.claude/mcp/playwright.config.json` y reconectar con `/mcp`. La lista queda solo con el servidor local. Para probar la versión anterior hay que volver a agregarlos. No leí ese archivo: la lista sale de `pruebas.md`.
+**Playwright (lo edita el desarrollador), antes de los flujos finales:** quitar `https://cdn.jsdelivr.net` y `https://code.jquery.com` de `.claude/mcp/playwright.config.json` y reconectar con `/mcp`. La lista queda solo con el servidor local. Para probar la versión anterior hay que volver a agregarlos. No leí ese archivo: la lista sale de `pruebas.md`.
 
 ## Riesgos
 

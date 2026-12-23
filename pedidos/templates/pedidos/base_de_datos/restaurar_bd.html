@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load iconos %}
+{% load static iconos %}
 
 {% block title %}Restaurar Base de Datos - Manza Gráfica{% endblock %}
 
@@ -65,41 +65,27 @@
                             </button>
                         </div>
 
-                        <script>
-                            document.getElementById('btn-alerta-restaurar').addEventListener('click', function() {
-                                // submit() se salta la validación del navegador: se revisa antes del aviso (04-04).
-                                if (!document.getElementById('form-restaurar').reportValidity()) return;
-                                Swal.fire({
-                                    title: '¡ADVERTENCIA CRÍTICA!',
-                                    text: "Estás a punto de reemplazar TODA la base de datos. Esta acción es irreversible y borrará los pedidos recientes.",
-                                    icon: 'warning',
-                                    showCancelButton: true,
-                                    confirmButtonColor: '#d33',
-                                    cancelButtonColor: '#1e293b',
-                                    confirmButtonText: 'Sí, restaurar ahora',
-                                    cancelButtonText: 'Cancelar',
-                                    background: '#fff',
-                                    color: '#000',
-                                    focusCancel: true,
-                                    customClass: {
-                                        popup: 'rounded-xl border-2 border-red-500',
-                                        title: 'font-bold text-slate-800',
-                                        htmlContainer: 'text-slate-600'
-                                    }
-                                }).then((result) => {
-                                    if (result.isConfirmed) {
-                                        // El envío con submit() no dispara el evento: se bloquea el botón a mano (03-04).
-                                        bloquearBoton(document.getElementById('btn-alerta-restaurar'), 'Restaurando…');
-                                        document.getElementById('form-restaurar').submit();
-                                    }
-                                })
-                            });
-                            // Al volver con «atrás» el navegador puede recuperar la página desde su caché.
-                            window.addEventListener('pageshow', function () {
-                                desbloquearBoton(document.getElementById('btn-alerta-restaurar'));
-                            });
-                        </script>
                     </form>
+
+                    {# Lo abre restaurar_bd.js con cualquier envío, también con Enter (08-07, D7). #}
+                    <dialog id="dialogo-restaurar" aria-labelledby="titulo-dialogo-restaurar" aria-describedby="texto-dialogo-restaurar"
+                            class="w-full max-w-md rounded-xl border-2 border-red-500 bg-white dark:bg-neutral-800 p-6 text-center shadow-2xl backdrop:bg-slate-900/75">
+                        {% icono 'warning-outline' 'text-red-500 text-5xl' %}
+                        <h2 id="titulo-dialogo-restaurar" class="mt-2 text-xl font-bold text-slate-900 dark:text-white">¡ADVERTENCIA CRÍTICA!</h2>
+                        <p id="texto-dialogo-restaurar" class="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                            Estás a punto de reemplazar TODA la base de datos. Esta acción es irreversible y borrará los pedidos recientes.
+                        </p>
+                        <div class="mt-6 flex flex-col sm:flex-row justify-center gap-3">
+                            <button type="button" id="btn-confirmar-restaurar"
+                                    class="rounded-lg bg-red-600 hover:bg-red-700 px-4 py-2 text-sm font-bold text-white transition-colors">
+                                Sí, restaurar ahora
+                            </button>
+                            <button type="button" id="btn-cancelar-restaurar" autofocus
+                                    class="rounded-lg bg-slate-800 hover:bg-slate-700 dark:bg-neutral-700 dark:hover:bg-neutral-600 px-4 py-2 text-sm font-bold text-white transition-colors">
+                                Cancelar
+                            </button>
+                        </div>
+                    </dialog>
                 </div>
             </div>
 
@@ -154,4 +140,8 @@
     {% endif %}
 
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/restaurar_bd.js' %}"></script>
 {% endblock %}

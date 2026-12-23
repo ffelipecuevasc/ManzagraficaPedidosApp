@@ -7,6 +7,17 @@
     Gráfica
 {% endblock %}
 
+{% block estilos_librerias %}
+    {% include 'partials/_select2_css.html' %}
+    {% include 'partials/_summernote_css.html' %}
+{% endblock %}
+
+{% block librerias %}
+    {% include 'partials/_jquery.html' %}
+    {% include 'partials/_select2_js.html' %}
+    {% include 'partials/_summernote_js.html' %}
+{% endblock %}
+
 {% block content %}
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
         <div>

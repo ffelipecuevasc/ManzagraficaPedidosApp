@@ -7,6 +7,20 @@
     {% if form.instance.pk %}Editar Pago #{{ form.instance.id }}{% else %}Registrar Pago{% endif %} - Manza Gráfica
 {% endblock %}
 
+{# El buscador solo hace falta cuando se elige el pedido: la misma condición del campo, más abajo. #}
+{% block estilos_librerias %}
+    {% if not pedido_obj or form.instance.pk %}
+        {% include 'partials/_select2_css.html' %}
+    {% endif %}
+{% endblock %}
+
+{% block librerias %}
+    {% if not pedido_obj or form.instance.pk %}
+        {% include 'partials/_jquery.html' %}
+        {% include 'partials/_select2_js.html' %}
+    {% endif %}
+{% endblock %}
+
 {% block content %}
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
         <div>
@@ -141,17 +155,4 @@
             </form>
         </div>
     </div>
-
-    <script>
-        $(document).ready(function () {
-            // Inicializar Select2 solo si el campo no está deshabilitado/oculto
-            if ($('.select2').length && !$('.select2').prop('disabled')) {
-                $('.select2').select2({
-                    placeholder: "Buscar pedido...",
-                    allowClear: true,
-                    width: '100%'
-                });
-            }
-        });
-    </script>
 {% endblock %}

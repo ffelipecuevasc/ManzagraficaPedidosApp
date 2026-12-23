@@ -4,7 +4,7 @@
 - **Fase del plan:** subfases 5.4 y 5.5 (`plan-de-trabajo.md`, «FASE 5») más trabajo nuevo; anexo del plan del 2026-10-27 (RDA-014)
 - **Objetivo:** que el navegador reciba una página liviana, sin compiladores ni librerías desde CDN, y que las plantillas tengan una estructura ordenada y reutilizable con el lenguaje de plantillas de Django (DTL).
 - **Precondición:** Épica 07 completa (las vistas ya están por dominio, así que mover plantillas toca módulos pequeños) y 04-09 desplegada (la política de seguridad de contenido en observación muestra qué recursos externos quedan).
-- **Última revisión:** 2026-12-23 (redacción de la 08-07; la épica pasa a `En curso`). Antes, 2026-12-23 (08-06 `Terminada`); 2026-12-23 (parte A de la 08-06 desplegada); 2026-12-23 (redacción de la 08-06); 2026-12-15 (nota sobre la Épica 15, RDA-032); 2026-11-28 (nota sobre la revisión y la medición con Playwright, RDA-025). Creada el 2026-10-27 a pedido del desarrollador.
+- **Última revisión:** 2026-12-23 (08-07 `En revisión`). Antes, 2026-12-23 (inicio de la 08-07: D1 = B, D2 a D15 como se recomendaban, RDA-033). Antes, 2026-12-23 (redacción de la 08-07; la épica pasa a `En curso`). Antes, 2026-12-23 (08-06 `Terminada`); 2026-12-23 (parte A de la 08-06 desplegada); 2026-12-23 (redacción de la 08-06); 2026-12-15 (nota sobre la Épica 15, RDA-032); 2026-11-28 (nota sobre la revisión y la medición con Playwright, RDA-025). Creada el 2026-10-27 a pedido del desarrollador.
 
 ## Por qué esta épica (contexto para quien llega)
 
@@ -30,7 +30,7 @@ Node.js y pnpm se usan **solo en la máquina del desarrollador** para compilar e
    - `pedidos/static/pedidos/js/index.js` se revisa y se ordena por página.
 8. **Política de seguridad de contenido estricta (08-08):** sin CDN, `SECURE_CSP` reemplaza al modo observación de la 04-09, con `nonce` para los scripts en línea que queden.
 9. **Medición final del navegador (08-09):** repetir 08-01 y comparar.
-10. **Hallazgos de producción del 2026-10-27:** medir «Nuevo pedido» en el navegador (peso, librerías externas, tiempo total) en la 08-01 (AUD-04-005); indicador de carga y confirmación visible en todos los envíos en la 08-07 (AUD-04-001); librerías locales con SRI mientras existan, en la 08-07 (AUD-03-005, que también explica parte de P1).
+10. **Hallazgos de producción del 2026-10-27:** medir «Nuevo pedido» en el navegador (peso, librerías externas, tiempo total) en la 08-01 (AUD-04-005); indicador de carga y confirmación visible en todos los envíos en la 08-07 (AUD-04-001); ~~librerías locales con SRI mientras existan~~ librerías locales, en la 08-07 (AUD-03-005, que también explica parte de P1). **(2026-12-23, D3 de la 08-07, RDA-033)** El `integrity` no se usa: un archivo servido desde el mismo sitio no lo necesita. Lo reemplaza un manifiesto con versión, licencia y SHA-256 de cada archivo, que una prueba compara.
 
 ## Para la redacción de 08-01
 
@@ -40,7 +40,7 @@ Node.js y pnpm se usan **solo en la máquina del desarrollador** para compilar e
 
 - **Indicador de carga y confirmación visible** en todos los envíos de formularios (AUD-04-001), coherente con el bloqueo de la 00-07 y de la 03-04.
 - **Fuente de Summernote** (2026-12-23, visto en producción en el día 0 de la `v8.6`): Summernote pide su propia fuente a jsDelivr. Al autoalojar el editor, la fuente va con él; hoy es una de las causas de las violaciones de `font-src` de la política en observación. (Con la `v8.7` desaparece la otra causa, la fuente de íconos [inferido].)
-- **AUD-05-009** (2026-12-23, decisión del desarrollador: se corrige en la 08-07): en «Registrar pago», el script de `pago_form.html` usa jQuery antes de que se cargue («$ is not defined»). Propuesta, heredada de AUD-05-027 (su duplicado): llevar el script a un archivo estático cargado después de jQuery; sirve además para la política estricta de la 08-08.
+- **AUD-05-009** (2026-12-23, decisión del desarrollador: se corrige en la 08-07): en «Registrar pago», el script de `pago_form.html` usa jQuery antes de que se cargue («$ is not defined»). Propuesta, heredada de AUD-05-027 (su duplicado): llevar el script a un archivo estático cargado después de jQuery; sirve además para la política estricta de la 08-08. **(2026-12-23, D11)** Se resuelve borrando el script: `index.js` ya prepara el selector.
 
 ## Para la redacción (iteración por definir) · nota del 2026-11-04
 
@@ -77,14 +77,14 @@ La Épica 15 «Diseño visual» se ejecuta después de esta y antes de la 09. **
 | 08-04 | Plantillas en carpetas semánticas | Nueva |
 | 08-05 | Compilación local de Tailwind con pnpm | 5.4 (antes 05-04) |
 | 08-06 | [Tipografías e íconos autoalojados](iteracion-08-06-tipografias-e-iconos-autoalojados.md) (`Terminada` el 2026-12-23: parte A como `v8.6-fuentes-locales` y parte B como `v8.7-iconos-svg`; D1 a D12 = A) | 5.5 (antes 05-05, parte de recursos) |
-| 08-07 | [Librerías JavaScript sin CDN](iteracion-08-07-librerias-javascript-sin-cdn.md) (`Pendiente`; redactada el 2026-12-23, D1 a D15 abiertas) | 5.5 (antes 05-05, parte de librerías) |
+| 08-07 | [Librerías JavaScript sin CDN](iteracion-08-07-librerias-javascript-sin-cdn.md) (`En revisión` desde el 2026-12-23, en una sola parte; RDA-033) | 5.5 (antes 05-05, parte de librerías) |
 | 08-08 | Política de seguridad de contenido estricta | Nueva (continúa la 04-09) |
 | 08-09 | Medición final del navegador | 5.6 (métricas del navegador) |
 
 ## Decisiones de la épica
 
 - **2026-10-27 · Sin migración a React (RDA-016).** La aplicación sigue renderizada en el servidor con DTL. Una aplicación de una sola página exigiría una API, duplicar la autenticación y el CSRF, y un segundo proyecto con su propio proceso de compilación, y sumaría JavaScript justo en la épica que busca quitarlo. La generación de PDF (WeasyPrint) ocurre en el servidor y no cambia con ninguna librería del navegador.
-- Cada librería que se agregue (HTMX, Alpine.js, Chart.js u otra) es una dependencia nueva: requiere consulta y queda en una RDA. `PENDIENTE_DESARROLLADOR`, se decide en 08-07.
+- Cada librería que se agregue (HTMX, Alpine.js, Chart.js u otra) es una dependencia nueva: requiere consulta y queda en una RDA. ~~`PENDIENTE_DESARROLLADOR`, se decide en 08-07.~~ **Decidido (2026-12-23, D15, RDA-033): no se agrega ninguna.**
 - Tailwind v3, según RDA-010. Pasar a v4 requeriría una RDA nueva que la reemplace.
 - 08-02 y 08-04 mueven archivos sin cambiar su contenido; se hacen con `git mv` para conservar el historial de cada plantilla.
 

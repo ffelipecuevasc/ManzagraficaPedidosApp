@@ -1,0 +1,76 @@
+{
+  "jquery": {
+    "version": "3.7.1",
+    "licencia": "MIT",
+    "archivos": {
+      "LICENSE.txt": {
+        "bytes": 1097,
+        "sha256": "d4db9ebe6f29f5168eac45ad713f055623ac5d0dcd5ba92da23d650ae012020d"
+      },
+      "jquery.min.js": {
+        "bytes": 87533,
+        "sha256": "fc9a93dd241f6b045cbff0481cf4e1901becd0e12fb45166a8f17f95823f0b1a"
+      }
+    }
+  },
+  "select2": {
+    "version": "4.1.0-rc.0",
+    "licencia": "MIT",
+    "archivos": {
+      "LICENSE.md": {
+        "bytes": 1124,
+        "sha256": "4ee0cbc51370afde358652a0f977972053729ed578b6a42f5e2a037d114f0b39"
+      },
+      "select2.min.css": {
+        "bytes": 16264,
+        "sha256": "cda4a81c187015d95ed2c71f1841540b08203cdec5fa2a7d5d1825a3c2166f8c"
+      },
+      "select2.min.js": {
+        "bytes": 73163,
+        "sha256": "f7244fff610595b944f76bf3080d74e3af42b5dd234f8f079e698cc39ac966b0"
+      }
+    }
+  },
+  "summernote": {
+    "version": "0.8.18",
+    "licencia": "MIT",
+    "archivos": {
+      "LICENSE": {
+        "bytes": 1127,
+        "sha256": "946933b8728534096a3d272856c5c33c30ec2643a7400ac55c882775d16836eb"
+      },
+      "font/summernote.eot": {
+        "bytes": 12072,
+        "sha256": "e0e54acda6f6686e8bcae9d1c35be16aec516d38aac6c369b15d0ca81b9f067e"
+      },
+      "font/summernote.ttf": {
+        "bytes": 11896,
+        "sha256": "bc06998a0259b2a4be40fd043e21324ff9092011bae8ca0d963bb633edcd30e1"
+      },
+      "font/summernote.woff": {
+        "bytes": 7428,
+        "sha256": "ad20bd13f091371ecf28930028092ace4b62ec5a259b8c959b6d8f9d7d405d25"
+      },
+      "font/summernote.woff2": {
+        "bytes": 6156,
+        "sha256": "6ae62bbeee0313336393d901d055b0749978abde25234397942609fef4521c1f"
+      },
+      "lang/summernote-es-ES.min.js": {
+        "bytes": 5348,
+        "sha256": "b6dd02d2be9dcc737fcb44c9d1fedf2912b67360575dcacd14eec418e771b902"
+      },
+      "summernote-lite.min.css": {
+        "bytes": 30447,
+        "sha256": "a00e83ff2222d08f19c00c29e8799d8cdecea08389ffa93ed522129dcac40500"
+      },
+      "summernote-lite.min.js": {
+        "bytes": 163197,
+        "sha256": "e4de051e54bb6d6c9bd8bc88ccef9343778736f6ffbdf1048dc7400dd22f5536"
+      },
+      "summernote-lite.min.js.map": {
+        "bytes": 456334,
+        "sha256": "e3bd8df3146b4fccaac48eaadcda4bdb141e0a673195e828a0e2b1209b3f6ea6"
+      }
+    }
+  }
+}

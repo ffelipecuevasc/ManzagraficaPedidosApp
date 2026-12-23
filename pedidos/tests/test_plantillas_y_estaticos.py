@@ -15,7 +15,7 @@ datos. Cada una exige un mínimo de coincidencias para no pasar en vacío si la 
 Los `{% include %}` los cubren G5 a G11 (08-03) y las carpetas por dominio de las pantallas, con los nombres
 que piden las vistas, G12 a G14 (08-04). La compilación local de Tailwind y los estáticos con huella, G15 a
 G22 (08-05); G24 a G26 cubren las tipografías y el favicon (08-06 A) y G27 a G32, los íconos SVG (08-06 B),
-al final de este archivo. Solo G22 y la parte dibujada de G31 usan la base de datos, porque dibujan pantallas.
+al final de este archivo. Las librerías JavaScript, G33 a G39 (08-07), en `test_librerias.py`. Solo G22 y la parte dibujada de G31 usan la base de datos, porque dibujan pantallas.
 """
 import ast
 import importlib.util
@@ -63,7 +63,7 @@ PATRON_EXTENDS = re.compile(r"""\{%\s*extends\s+(['"])(?P<nombre>[^'"]+)\1\s*%\}
 PATRON_STATIC_VARIABLE = re.compile(r"""\{%\s*static\s+(?!['"])""")
 PATRON_EXTENDS_VARIABLE = re.compile(r"""\{%\s*extends\s+(?!['"])""")
 
-MINIMO_STATIC = 5    # 08-05: el ícono, index.css y tailwind.css en _head.html, más index.js en base y acceso
+MINIMO_STATIC = 12   # 3 en _head.html, index.js en base y acceso, 6 en los parciales de librerías y restaurar_bd.js
 MINIMO_EXTENDS = 30  # 28 pantallas de pedidos/templates/pedidos/<dominio>/ más 404.html y 500.html
 
 
@@ -208,8 +208,11 @@ class GuardiaSinRestosTests(SimpleTestCase):
 PARCIALES = PLANTILLAS_GLOBALES / 'partials'
 PATRON_INCLUDE = re.compile(r"""\{%\s*include\s+(['"])(?P<nombre>[^'"]+)\1(?P<resto>[^%]*)%\}""")
 PATRON_INCLUDE_VARIABLE = re.compile(r"""\{%\s*include\s+(?!['"])""")
-MINIMO_INCLUDE = 34              # 3 en la base, 16 en el menú, 1 en el acceso, 10 en los listados y 4 en las eliminaciones
-MINIMO_PARCIALES = 7             # _head, _nav, _nav_item, _mensajes, _paginacion, _estado_vacio y _confirmacion_post
+# 3 en la base, 16 en el menú, 1 en el acceso, 10 en los listados, 4 en las eliminaciones y 16 de librerías
+# en los formularios (5 en pedido y en cotización, 3 en producto y en pago)
+MINIMO_INCLUDE = 50
+# _head, _nav, _nav_item, _mensajes, _paginacion, _estado_vacio, _confirmacion_post y los 5 de librerías (08-07)
+MINIMO_PARCIALES = 12
 MINIMO_PARCIALES_SENSIBLES = 4   # _nav, _nav_item, _mensajes y _confirmacion_post
 # Si un parcial usa algo de esto, no puede incluirse con `only` (el contexto aislado lo borra).
 MARCAS_SENSIBLES = ('{% csrf_token %}', 'request.', 'user.', 'messages')
@@ -329,7 +332,12 @@ class GuardiaDeParcialesDibujablesTests(SimpleTestCase):
         from django.core.paginator import Paginator
         pagina = Paginator(list(range(25)), 10).page(2)
         return {
-            '_head.html': {'con_librerias': True},
+            '_head.html': {},
+            '_jquery.html': {},
+            '_select2_css.html': {},
+            '_select2_js.html': {},
+            '_summernote_css.html': {},
+            '_summernote_js.html': {},
             '_nav.html': {},
             '_nav_item.html': {'ruta': 'lista_pedidos', 'icono': 'toc', 'texto': 'Listado Pedidos'},
             '_mensajes.html': {'messages': [Message(40, 'Error de prueba')]},

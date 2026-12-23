@@ -251,7 +251,7 @@ class ProductoForm(ErroresAccesiblesMixin, forms.ModelForm):
         fields = ['nombre', 'unidad', 'valor_neto', 'descripcion']
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Tarjetas de Visita'}),
-            'unidad': forms.Select(attrs={'class': 'form-select select2'}),  # Select estilizado
+            'unidad': forms.Select(attrs={'class': 'form-control'}),  # Tres opciones: sin buscador (08-07, D5)
             'valor_neto': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': '0'}),
             'descripcion': forms.Textarea(attrs={'class': 'form-control summernote-editor', 'rows': 3}),
         }

@@ -38,6 +38,7 @@ Las RDA-002 a RDA-010 registran las nueve decisiones D1 a D9 que el plan de trab
 | RDA-030 | Permisos del operador: matriz por área, validación en el servidor y evento de cambio de precio | Aceptada; enmienda RDA-017 y RDA-008; punto 7 abierto |
 | RDA-031 | Cotizador por medidas en el módulo de cotizaciones: descuento global en vez de escala de precios, columnas nulas y Épica 10 ampliada | Aceptada; segunda excepción a «sin tocar modelos» (solo Clase 2); amplía la Épica 10 (iteración 10-03) |
 | RDA-032 | La Épica 15 «Diseño visual» se ejecuta entre la 08 y la 09 y recibe la zona «Por Agendar» | Aceptada; enmienda a RDA-014 (solo el orden de ejecución) |
+| RDA-033 | Librerías JavaScript autoalojadas con pnpm y cargadas por página; se retira SweetAlert2 y no se agregan otras | Aceptada; cierra la evaluación que pedía RDA-016 |
 
 ---
 
@@ -700,3 +701,33 @@ La lista blanca es exactamente lo que ofrece la barra del editor: `p`, `br`, `b`
 - A vigilar: quien lea la numeración puede creer que la 15 va al final. Por eso las definiciones de las Épicas 08 a 12, el registro y `_planificacion/README.md` llevan la nota.
 - A vigilar: el peso de las páginas no puede subir más de 10 % sobre la 08-09, salvo el acceso, que suma su imagen.
 - La idea «Épica 15 → migrar todo a AWS» (registro, sección 4) pierde ese número. Si se retoma, toma el siguiente libre.
+
+## RDA-033 · Librerías JavaScript autoalojadas con pnpm y cargadas por página; se retira SweetAlert2 y no se agregan otras
+
+- **Fecha:** 2026-12-23
+- **Estado:** Aceptada (decisión del desarrollador, dicha por él)
+- **Cierra:** la evaluación de librerías que RDA-016 dejó para la 08-07
+
+**Contexto:** todas las páginas pedían jQuery, Select2, Summernote y SweetAlert2 a dos dominios externos, las usaran o no, sin verificar su integridad (AUD-03-005). SweetAlert2 ni siquiera tenía versión fija. La 08-08 necesita que no quede ningún recurso externo.
+
+**Decisión:**
+
+1. **jQuery 3.7.1, Select2 4.1.0-rc.0 y Summernote 0.8.18** se mantienen, en las mismas versiones. Son dependencias de desarrollo exactas en `package.json`; `scripts/copiar_librerias.py` copia los archivos necesarios a `static/vendor/`, que se versiona junto con un manifiesto de versión, licencia y SHA-256. El servidor no usa Node.
+2. **Sin atributo `integrity`.** La integridad la dan el archivo de bloqueo de pnpm, una prueba que compara cada archivo con el manifiesto y la huella en el nombre. Reemplaza el «SRI mientras existan» del alcance 10 de la Épica 08.
+3. **Cada página carga solo lo que usa,** con bloques en `base.html` y un parcial por librería. Select2 queda para buscar clientes, pedidos y productos; las listas cortas usan el selector nativo.
+4. **SweetAlert2 se retira.** La única pantalla que lo usaba, «Restaurar BD», confirma con un `<dialog>` propio.
+5. **HTMX, Alpine.js y Chart.js no se agregan:** no hay un problema concreto que las pida. Una librería nueva sigue exigiendo consulta y su propia RDA.
+
+**Alternativas consideradas:**
+
+- **Descargar los archivos a mano:** descartada; la integridad dependería de hacerlo bien cada vez.
+- **Subir de versión en la misma iteración:** descartada; mezclaría un cambio de comportamiento con el de alojamiento.
+- **Reemplazar Summernote por un editor propio o un área de texto:** descartada; arriesga el texto de los pedidos ya guardados.
+- **Autoalojar SweetAlert2:** descartada; 79 KB para una pantalla.
+
+**Consecuencias:**
+
+- Se gana: ninguna petición a otro dominio y páginas más livianas.
+- Se pierde: la caché del CDN. PythonAnywhere no manda `Cache-Control`, así que hay que medir las cargas repetidas.
+- A vigilar: Summernote 0.8.18 tiene dos avisos publicados (CVE-2024-29504 y CVE-2024-37629) en la vista de código, que la barra no ofrece; el servidor limpia el HTML igual (RDA-020). No se agrega ese botón sin subir de versión.
+- A vigilar: una pantalla nueva con buscador o editor debe pedir su librería; `index.js` no falla si no está, simplemente no la activa.

@@ -391,7 +391,7 @@ DATABASE_URL= DB_NAME=manzagrafica_e2e python manage.py runserver 127.0.0.1:8001
 
 | Capa | Archivo | Qué hace |
 | :--- | :------ | :------- |
-| Playwright | `.claude/mcp/playwright.config.json` y los argumentos de `.mcp.json` | Edge sin ventana, perfil en memoria, 360 × 800, `es-CL` y hora de Santiago, service workers bloqueados, sin herramientas que registre la página (`--no-webmcp`), `file://` bloqueado, lista blanca (8001 y los dos CDN) y lista negra (PythonAnywhere). Salidas en `.playwright-mcp/`. |
+| Playwright | `.claude/mcp/playwright.config.json` y los argumentos de `.mcp.json` | Edge sin ventana, perfil en memoria, 360 × 800, `es-CL` y hora de Santiago, service workers bloqueados, sin herramientas que registre la página (`--no-webmcp`), `file://` bloqueado, lista blanca (solo el 8001 desde la 08-07) y lista negra (PythonAnywhere). Salidas en `.playwright-mcp/`. |
 | Guardia de página | `.claude/mcp/inicio-pagina.js` | En el navegador del agente, los enlaces externos (WhatsApp, correo) no se abren y los clics hacia el panel, «Respaldar BD» y «Restaurar BD» no entran. Deja un aviso `[MG-GUARDIA]` en la consola. |
 | Permisos | `.claude/settings.json` | Solo el servidor `playwright` aprobado. Lectura, medición e interacción sin consulta (desde el 2026-12-15, también `browser_evaluate`, `browser_network_request` y `browser_drag`); `browser_run_code_unsafe`, `browser_file_upload` y `browser_drop` prohibidas; `node`, `pnpm exec` y cualquier comando que nombre `playwright`, prohibidos en la consola del agente. |
 | Hooks | `.claude/hooks/limitar_playwright_a_local.py`, `revisar_evaluate_playwright.py`, `bloquear_lectura_env.py` | Solo `http://127.0.0.1:8001`; nada con `pythonanywhere`; el comando que lance `runserver` en 8001 solo con la base inventada (las consultas pasan); ninguna ruta a `.env` en una herramienta MCP. Capturas y archivos solo dentro de `.playwright-mcp/`. **Preguntan** antes de abrir el panel, «Respaldar BD» o «Restaurar BD», y antes de un `browser_evaluate` que cambie la página. |
@@ -401,7 +401,7 @@ Para ver el navegador mientras trabaja el agente, cambia `"headless": true` por 
 ### 11.7 Mantenimiento
 
 - **Actualizar** (con consulta, nunca por iniciativa del agente): `pnpm add --save-dev --save-exact @playwright/mcp@<versión>`, revisar con `node node_modules/@playwright/mcp/cli.js --help` que siguen existiendo `--config`, `--output-dir`, `--secrets` y `--no-webmcp`, revisar que las herramientas prohibidas no cambiaron de nombre, ejecutar `python .claude/hooks/pruebas/probar_hooks.py` y repetir 11.4. Una herramienta nueva queda bloqueada hasta agregarla a `PERMITIDAS` en `limitar_playwright_a_local.py`.
-- **Retirar un CDN** de `allowedOrigins` cuando la Épica 08 lo autoaloje (08-05 a 08-07). La 08-05 retiró `cdn.tailwindcss.com` y la 08-06, `fonts.googleapis.com` y `fonts.gstatic.com`; quedan dos. El cambio se aplica al reconectar el servidor con `/mcp`.
+- **Retirar un CDN** de `allowedOrigins` cuando la Épica 08 lo autoaloje (08-05 a 08-07). La 08-05 retiró `cdn.tailwindcss.com` y la 08-06, `fonts.googleapis.com` y `fonts.gstatic.com`; con la 08-07 salen los dos últimos, `cdn.jsdelivr.net` y `code.jquery.com`, y la lista queda solo con el servidor local: si una pantalla vuelve a pedir algo fuera, el navegador lo bloquea. El cambio se aplica al reconectar el servidor con `/mcp`.
 - **Desinstalar:** `pnpm remove @playwright/mcp`, borrar `.mcp.json` y `.claude/mcp/`, y quitar de `.claude/settings.json` los permisos `mcp__playwright__*`, `enabledMcpjsonServers` y el hook. `package.json` se queda si la 08-05 ya agregó Tailwind.
 
 ### 11.8 Límites
@@ -421,5 +421,30 @@ Las pantallas de `/base_datos/` (respaldos, estadísticas y restauración) son *
 4. **Al terminar:** detén el servidor y comprueba que quedó apagado (`curl` debe responder `000`, como en 11.5); **borra el superusuario y los eventos o filas ficticias** que sembraste; cierra el navegador; deja las capturas fuera del repositorio.
 5. **Qué no se puede ver así:** la alerta de 16 días y los niveles amarillo y rojo del disco con datos reales (se inyectan en la página las mismas clases que genera la plantilla, y la lógica la prueban las pruebas de Django); el panel; y el contraste real renderizado (se calcula el nominal).
 6. **A 360 px** el menú lateral no se oculta (`aside` fijo de 256 px y `main` con `ml-64`): defecto preexistente, registrado el 2026-11-28. Para evaluar el contenido de la pantalla se oculta el menú **solo en el navegador**, sin tocar código; lo que se diga de 360 px vale bajo ese supuesto.
+
+### 11.10 Flujos de los formularios (iteración 08-07)
+
+La suite comprueba qué librerías pide cada pantalla (G37), pero no lo que hacen en el navegador. Estos flujos se repiten al actualizar una librería o al tocar `index.js`, con datos inventados, a 360 y 1280 px, en claro y oscuro y con la consola abierta: ningún error y ninguna petición fuera de `127.0.0.1`.
+
+| Flujo | Qué se hace |
+| :---- | :---------- |
+| F1 | Pedido nuevo: buscar cliente, creación rápida de cliente y de producto, agregar ítems, cambiar un precio (con Enter no se envía el formulario) y quitar uno, negrita, lista y pegado en el editor, cambiar de tema con texto escrito, abono y guardar |
+| F2 | Editar ese pedido: los ítems, el cliente y el texto se cargan |
+| F3 | Cotización nueva, editarla y convertirla |
+| F4 | Producto nuevo con descripción, y editarlo |
+| F5 | Pago desde el pedido, desde el menú (con buscador) y edición |
+| F6 | «Restaurar BD» **en local**, con un `.sql` que la aplicación rechaza: Cancelar, Escape y Enter. Lo hace el desarrollador, porque el agente no puede elegir archivos. **Nunca con un respaldo de verdad** |
+| F7 | Acceso, panel y listados |
+
+**Archivo para F6:** un `.sql` con una sola línea de comentario. La validación (`revisar_volcado`, en `pedidos/utils.py`) exige que la primera línea empiece con `-- MySQL dump`, que estén dos tablas de la aplicación y que haya una línea de cierre, y rechaza el archivo **antes** del respaldo de emergencia y de tocar la base.
+
+### 11.11 Actualizar una librería de `static/vendor/` (RDA-033)
+
+1. El desarrollador cambia la versión: `pnpm add -DE <paquete>@<versión>`.
+2. `python scripts/copiar_librerias.py`: copia los archivos de la lista y reescribe `static/vendor/manifiesto.json`. Se detiene, sin escribir nada, si la versión instalada no es la de `package.json` o falta un archivo.
+3. `python scripts/compilar_css.py`: la huella de los estilos incluye `package.json`.
+4. Suite completa (G22 detecta si una hoja o un script nombra un archivo que no se copió) y los flujos de 11.10.
+
+Los archivos de `static/vendor/` no se editan a mano: G34 compara cada uno con su SHA-256.
 
 Los datos reales (la réplica, puerto 8000) y producción los revisa siempre el desarrollador (`AGENTS.md`, sección 5).

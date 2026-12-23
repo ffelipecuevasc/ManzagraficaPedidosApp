@@ -6,8 +6,8 @@ Desde la iteración 04-09, la aplicación envía en cada respuesta la cabecera `
 
 Una política de seguridad de contenido le dice al navegador de dónde puede cargar scripts, estilos, fuentes e imágenes. En **modo observación** el navegador **no bloquea nada**: solo anota en su consola cada cosa que no cumple. El sitio se ve y funciona igual.
 
-- La política es la que se quiere al final: solo el mismo sitio (`'self'`). Por eso hoy anota todo lo que viene de servidores externos (Google Fonts, Tailwind, jsDelivr, jQuery) y todo lo escrito dentro de las páginas.
-- **No protege contra nada.** La defensa contra el HTML peligroso es la sanitización de la 04-07. El modo que bloquea (`SECURE_CSP`) llega en la Épica 08 (08-08), cuando las librerías estén alojadas en el propio sitio.
+- La política es la que se quiere al final: solo el mismo sitio (`'self'`). Desde la 08-07 ninguna página pide archivos a servidores externos, así que solo debería anotar lo escrito dentro de las páginas (scripts, estilos y manejadores en línea). Si aparece otro servidor, es un error.
+- **No protege contra nada.** La defensa contra el HTML peligroso es la sanitización de la 04-07. El modo que bloquea (`SECURE_CSP`) llega en la 08-08; las librerías ya están alojadas en el propio sitio (08-07).
 - No hay un punto que reciba reportes: nada se guarda en la base ni se envía a terceros.
 - Se configura en `PedidosApp/settings.py` (`CSP_OBSERVACION` y `SECURE_CSP_REPORT_ONLY`).
 

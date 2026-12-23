@@ -49,22 +49,9 @@ MENU = {
 # 08-05: sale el compilador de internet y entra la hoja compilada, al final, donde quedaban sus estilos.
 # 08-06, parte A: sale la hoja de las tipografías (las declara index.css).
 # 08-06, parte B: salen la hoja de Material Icons y los dos preconnect (los íconos son SVG propios).
-HEAD_BASE = [
-    '/static/img/favicon.svg',
-    'https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css',
-    'https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.css',
-    '/static/css/index.css',
-    '/static/css/tailwind.css',
-]
-HEAD_ACCESO = [recurso for recurso in HEAD_BASE if 'select2' not in recurso and 'summernote' not in recurso]
-SCRIPTS_BASE = [
-    'https://code.jquery.com/jquery-3.7.1.min.js',
-    'https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js',
-    'https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.js',
-    'https://cdn.jsdelivr.net/npm/sweetalert2@11',
-    '/static/js/index.js',
-]
-SCRIPTS_ACCESO = ['https://code.jquery.com/jquery-3.7.1.min.js', '/static/js/index.js']
+# 08-07: ni la base ni el acceso piden librerías; cada formulario pide las suyas (G37, test_librerias.py).
+HEAD_BASE = HEAD_ACCESO = ['/static/img/favicon.svg', '/static/css/index.css', '/static/css/tailwind.css']
+SCRIPTS_BASE = SCRIPTS_ACCESO = ['/static/js/index.js']
 
 
 def dibujar(plantilla, nombre_ruta='lista_pedidos', usuario=None, **contexto):

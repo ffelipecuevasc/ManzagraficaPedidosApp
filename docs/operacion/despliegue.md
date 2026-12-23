@@ -1832,6 +1832,77 @@ y **Reload**. El `collectstatic` es **obligatorio** y va antes del Reload: regen
 - **Pantallas:** producción sin errores, en el navegador y el teléfono, claro y oscuro [dicho]. Listado sin caché: 13 solicitudes, 211 kB, ninguna a Google, y el documento llega con `Content-Encoding: gzip` [captura].
 - **Sin verificar:** Safari, Firefox y lector de pantalla real. [Evidencia](../../_planificacion/10_epicas/epica-08-frontend/evidencia-08-frontend/evidencia-08-06.md), parte B.
 
+### 3.32 Despliegue de la 08-07 (`v8.8-librerias-locales`): librerías JavaScript sin CDN
+
+jQuery, Select2 y Summernote se sirven desde `static/vendor/` y solo en las pantallas que las usan; SweetAlert2 se retira y el aviso de «Restaurar BD» pasa a ser un diálogo propio. Con esto ninguna pantalla pide nada fuera del sitio. **Un solo despliegue** (D1 = B). Sin migraciones, sin `pip`, sin Node en el servidor y sin respaldo previo obligatorio; **con `collectstatic`**. Detalle en la [iteración 08-07](../../_planificacion/10_epicas/epica-08-frontend/iteracion-08-07-librerias-javascript-sin-cdn.md). **Etiqueta** `v8.8-librerias-locales`; retroceso: `v8.7-iconos-svg`.
+
+> **Orden: checkout, `collectstatic` y recién Reload.** Con estáticos con huella, una plantilla nueva que pide un archivo de `static/vendor/` responde con error 500 si `collectstatic` no corrió antes.
+
+**Estado: preparado, sin desplegar.**
+
+#### A. Antes (en tu PC)
+
+1. `python scripts/compilar_css.py`; `python manage.py test pedidos` en verde; `makemigrations --check --dry-run` → `No changes detected`; `check` sin problemas.
+2. `check --deploy` con `DEBUG=False`, `SEGURIDAD_PRODUCCION=True` y una clave generada (sección 2): solo `W005` y `W021`.
+3. **«Restaurar BD» en local**, con el `.sql` de prueba que la aplicación rechaza (pasos en la bitácora de la 08-07): Cancelar, Escape y Enter.
+4. `git status --short` vacío; etiqueta anotada sobre el commit de la 08-07 y `git push` (sección 1).
+5. `git diff --stat v8.7-iconos-svg v8.8-librerias-locales -- requirements.txt pedidos/migrations` sale vacío.
+
+#### B. Orden del despliegue (día 0, sin escribir datos de prueba)
+
+Consola Bash de PythonAnywhere, en la raíz del proyecto y con el entorno virtual activo (sección 0).
+
+1. **Línea base:** `git describe --tags` → `v8.7-iconos-svg`; `git status --short` vacío; `du -sh staticfiles`; conteo de `nivel=ERROR` (3.7).
+
+**Los pasos 2 a 4 van seguidos. Anota la hora del checkout y la del Reload.** Con `DEBUG=False` las plantillas quedan en memoria, pero una que todavía no se haya usado se lee del disco: entre el checkout y el `collectstatic` podría pedir un archivo sin huella y responder con error 500 [inferido].
+
+2. **Checkout** (3.2):
+
+   ```bash
+   git fetch origin --tags
+   git checkout v8.8-librerias-locales
+   git describe --tags
+   ```
+
+3. **`collectstatic`**, antes del Reload:
+
+   ```bash
+   python manage.py collectstatic --noinput
+   ```
+
+   Termina con `… static files copied …, N post-processed` y sin `Traceback`; anota la línea real. Se esperan copiados los archivos de `vendor/`, `index.js`, `restaurar_bd.js` y `tailwind.css` [inferido]. **Si falla, no recargues:** vuelve a la `v8.7` (apartado C).
+
+4. **Un solo Reload** (3.6), con una sola línea `Starting uWSGI`.
+5. **Día 0**, con la consola del navegador abierta y la pestaña Red filtrada por terceros:
+   - Acceso, panel, listados: sin errores y **ninguna petición a `cdn.jsdelivr.net` ni a `code.jquery.com`**; tampoco cargan jQuery.
+   - «Nuevo pedido» y «Nueva cotización» (**sin guardar**): buscador de clientes y de productos, editor con las ayudas en español, agregar un ítem, cambiarle el precio y quitarlo, y cambiar de tema con texto escrito.
+   - «Nuevo producto»: la unidad es una lista normal y el editor aparece.
+   - «Registrar pago» desde el menú: el buscador de pedidos funciona y la consola **no** dice «$ is not defined» (AUD-05-009).
+   - «Restaurar BD»: **solo mirar la pantalla. No elijas un archivo ni aprietes el botón.**
+   - Repite en el teléfono, en claro y oscuro.
+   - `server.log`: un solo `Starting uWSGI`, sin `Missing staticfiles`; el conteo de `nivel=ERROR` igual antes y después.
+6. `du -sh staticfiles` otra vez y anota la evidencia, sin nombres ni montos:
+   - **P1.** `git status --short` antes; horas del checkout y del Reload.
+   - **P2.** Línea final de `collectstatic`; `du -sh staticfiles` antes y después.
+   - **P3.** ¿Algo se ve o se comporta distinto? Pantalla, modo y ancho.
+   - **P4.** Red sin caché en el listado y en «Nuevo pedido»: solicitudes y KB transferidos. ¿Alguna petición fuera del sitio?
+   - **P5.** `aplicacion_lista`, `Starting uWSGI` y `nivel=ERROR`.
+
+#### C. Retroceso
+
+```bash
+git checkout v8.7-iconos-svg
+git describe --tags
+python manage.py collectstatic --noinput
+python manage.py check
+```
+
+y **Reload**. El `collectstatic` es **obligatorio** y va antes del Reload: regenera el manifiesto. No hay datos que deshacer. Vuelven los CDN y SweetAlert2.
+
+#### D. Resultado del día 0
+
+Pendiente.
+
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
 El paso a paso exacto, con las salidas que hay que anotar, está en `../../_planificacion/10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-05.md`, parte B. Resume lo propio de este despliegue (punto 8 de la lista):

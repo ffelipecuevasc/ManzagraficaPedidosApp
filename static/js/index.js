@@ -77,7 +77,7 @@ function initThemeToggle() {
                 localStorage.setItem('color-theme', 'dark');
             }
 
-            if ($('.summernote-editor').length) {
+            if (hayQueActivar('.summernote-editor', 'summernote')) {
                 $('.summernote-editor').summernote('destroy');
                 initPlugins();
             }
@@ -88,8 +88,17 @@ function initThemeToggle() {
 /* =========================================
    3. CONFIGURACIÓN DE PLUGINS (JQUERY)
    ========================================= */
+// Solo los formularios cargan jQuery y sus librerías (08-07, D9). Si una pantalla tiene el campo y le falta la
+// librería, se avisa en la consola y el resto de la página sigue funcionando con el campo normal.
+function hayQueActivar(selector, libreria) {
+    if (!document.querySelector(selector)) return false;
+    if (window.jQuery && window.jQuery.fn[libreria]) return true;
+    console.error(`Falta la librería ${libreria} en esta página: revisa el bloque «librerias» de la plantilla.`);
+    return false;
+}
+
 function initPlugins() {
-    if ($('.select2').length) {
+    if (hayQueActivar('.select2', 'select2')) {
         $('.select2').select2({
             width: '100%',
             placeholder: "Seleccione una opción...",
@@ -102,10 +111,11 @@ function initPlugins() {
         });
     }
 
-    if ($('.summernote-editor').length) {
+    if (hayQueActivar('.summernote-editor', 'summernote')) {
         let isDark = document.documentElement.classList.contains('dark');
 
         $('.summernote-editor').summernote({
+            lang: 'es-ES',
             placeholder: 'Escribe aquí las especificaciones (Solo texto, no imágenes)...',
             tabsize: 2,
             height: 200,
@@ -382,8 +392,6 @@ function initDetailModals() {
     const modal = document.getElementById('modal-confirmacion');
     if (!modal) return;
 
-    const titulo = document.getElementById('modal-titulo');
-    const mensaje = document.getElementById('modal-mensaje');
     const btnConfirmar = document.getElementById('modal-btn-confirmar');
     const btnCancelar = document.getElementById('modal-btn-cancelar');
 
@@ -396,14 +404,6 @@ function initDetailModals() {
         btn.addEventListener('click', function (e) {
             e.preventDefault();
             formularioPendiente = this.closest('form');
-            const tipo = this.getAttribute('data-type');
-
-            if (tipo === 'CLONAR') {
-                titulo.textContent = '¿Reabrir Pedido?';
-                mensaje.innerHTML = 'Se creará un <strong>NUEVO PEDIDO</strong> idéntico a este, con estado PENDIENTE y deuda inicial.<br><br>El pedido actual no se modificará y quedará guardado en la BD.';
-                btnConfirmar.className = "inline-flex w-full justify-center rounded-lg bg-primary hover:bg-yellow-400 px-3 py-2 text-sm font-bold text-black shadow-sm sm:ml-3 sm:w-auto transition-colors uppercase tracking-wide";
-            }
-
             modal.classList.remove('hidden');
         });
     });
@@ -599,11 +599,13 @@ function initProductManager() {
                 totalAcumulado += item.subtotal;
 
                 const tr = document.createElement('tr');
+                tr.dataset.indice = index;
                 tr.className = "hover:bg-slate-50 dark:hover:bg-neutral-800/50 transition-colors border-b border-slate-100 dark:border-neutral-800 last:border-0";
 
+                // El nombre y la unidad se escriben después, como texto: vienen del catálogo, no son HTML.
                 tr.innerHTML = `
-                    <td class="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">${item.nombre}</td>
-                    <td class="px-4 py-3 text-center text-xs text-slate-500 font-mono bg-slate-50 dark:bg-neutral-800 rounded mx-2">${item.unidad}</td>
+                    <td class="px-4 py-3 font-medium text-slate-700 dark:text-slate-200"></td>
+                    <td class="px-4 py-3 text-center text-xs text-slate-500 font-mono bg-slate-50 dark:bg-neutral-800 rounded mx-2"></td>
                     <td class="px-4 py-3 text-center text-slate-600 dark:text-slate-400 font-bold">${item.cantidad}</td>
                     
                     <td class="px-4 py-3 text-right w-32">
@@ -613,20 +615,19 @@ function initProductManager() {
                             </div>
                             <input type="number" 
                                    class="block w-full rounded border-0 py-1.5 pl-6 pr-2 text-right text-gray-900 ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-primary sm:text-sm sm:leading-6 dark:bg-neutral-800 dark:text-white dark:ring-neutral-700" 
-                                   value="${item.precio_unitario}"
-                                   onchange="updateItemPrice(${index}, this.value)"
-                                   onkeydown="if(event.key === 'Enter') { this.blur(); event.preventDefault(); }"
-                            >
+                                   value="${item.precio_unitario}">
                         </div>
                     </td>
 
                     <td class="px-4 py-3 text-right font-bold text-slate-900 dark:text-white">$${item.subtotal.toLocaleString('es-CL')}</td>
                     <td class="px-4 py-3 text-center">
-                        <button type="button" onclick="eliminarItem(${index})" class="p-1 text-slate-400 hover:text-red-500 transition-colors rounded-full hover:bg-red-50 dark:hover:bg-red-900/20" aria-label="Quitar ítem">
+                        <button type="button" class="p-1 text-slate-400 hover:text-red-500 transition-colors rounded-full hover:bg-red-50 dark:hover:bg-red-900/20" aria-label="Quitar ítem">
                             ${iconoHtml('delete-outline', 'text-lg')}
                         </button>
                     </td>
                 `;
+                tr.cells[0].textContent = item.nombre;
+                tr.cells[1].textContent = item.unidad;
                 tableBody.appendChild(tr);
             });
         }
@@ -640,18 +641,35 @@ function initProductManager() {
         }
     };
 
-    // E. ACTUALIZAR PRECIO
-    window.updateItemPrice = function (index, nuevoPrecio) {
-        const precio = parseInt(nuevoPrecio) || 0;
-        items[index].precio_unitario = precio;
-        items[index].subtotal = Math.round(items[index].cantidad * precio);
-        renderTable();
-    };
+    // E. CAMBIAR EL PRECIO O QUITAR UN ÍTEM
+    // Los eventos se escuchan una vez en la tabla (08-07, D10): las filas se rehacen en cada cambio.
+    function indiceDeLaFila(elemento) {
+        return Number(elemento.closest('tr').dataset.indice);
+    }
 
-    window.eliminarItem = function (index) {
-        items.splice(index, 1);
-        renderTable();
-    };
+    if (tableBody) {
+        tableBody.addEventListener('change', function (e) {
+            if (!e.target.matches('input[type="number"]')) return;
+            const item = items[indiceDeLaFila(e.target)];
+            item.precio_unitario = parseInt(e.target.value) || 0;
+            item.subtotal = Math.round(item.cantidad * item.precio_unitario);
+            renderTable();
+        });
+
+        // Enter confirma el precio (al perder el foco se dispara `change`) y no envía el formulario.
+        tableBody.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter' || !e.target.matches('input[type="number"]')) return;
+            e.preventDefault();
+            e.target.blur();
+        });
+
+        tableBody.addEventListener('click', function (e) {
+            const boton = e.target.closest('button');
+            if (!boton) return;
+            items.splice(indiceDeLaFila(boton), 1);
+            renderTable();
+        });
+    }
 
     // F. CREAR PRODUCTO RÁPIDO (Lógica API)
     const btnToggle = document.getElementById('btn-toggle-crear-producto');

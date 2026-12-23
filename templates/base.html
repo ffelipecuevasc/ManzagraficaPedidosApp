@@ -5,7 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Manzagrafica App{% endblock %}</title>
-    {% include 'partials/_head.html' with con_librerias=True %}
+    {# Antes de _head: los estilos propios corrigen los de las librerías y tienen que ir después (08-07). #}
+    {% block estilos_librerias %}{% endblock %}
+    {% include 'partials/_head.html' %}
 </head>
 <body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 h-screen flex overflow-hidden">
 
@@ -73,10 +75,8 @@
     {% icono 'autorenew-outline' %}
 </template>
 
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+{# Cada formulario pide aquí las librerías que usa (08-07, D8); las demás pantallas, ninguna. #}
+{% block librerias %}{% endblock %}
 <script src="{% static 'js/index.js' %}"></script>
 
 {% block scripts %}{% endblock %}

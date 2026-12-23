@@ -55,9 +55,14 @@ class FormulariosDeEscrituraTests(TestCase):
                 self.assertNotRegex(html, FORMULARIO_BLOQUEADO)
 
     def test_la_restauracion_bloquea_su_boton_despues_de_confirmar(self):
+        # 08-07: el script salió de la plantilla a su propio archivo.
         html = self.client.get('/base_datos/restaurar_bd/').content.decode()
+        codigo = (settings.BASE_DIR / 'static' / 'js' / 'restaurar_bd.js').read_text(encoding='utf-8')
 
-        self.assertIn("bloquearBoton(document.getElementById('btn-alerta-restaurar')", html)
+        self.assertIn('id="btn-alerta-restaurar"', html)
+        self.assertIn('/static/js/restaurar_bd.js', html)
+        self.assertIn("const boton = document.getElementById('btn-alerta-restaurar')", codigo)
+        self.assertRegex(codigo, r"(?s)btn-confirmar-restaurar.*bloquearBoton\(boton.*formulario\.submit\(\)")
 
     def test_el_javascript_define_el_bloqueo_y_lo_inicia(self):
         ruta = settings.BASE_DIR / 'static' / 'js' / 'index.js'
