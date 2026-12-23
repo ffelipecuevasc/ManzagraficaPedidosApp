@@ -1,6 +1,24 @@
 /* =========================================
    1. TIPOGRAFÍA Y BASE
    ========================================= */
+/* Tipografías propias (08-06): se sirven desde static/fonts/, con licencia SIL OFL 1.1.
+   Inter es un archivo variable: el rango 400 a 700 hace que font-black (900) se dibuje con 700. */
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('../fonts/inter-latin-variable.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Bebas Neue';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/bebas-neue.woff2') format('woff2');
+}
+
 body {
     font-family: 'Inter', sans-serif;
 }

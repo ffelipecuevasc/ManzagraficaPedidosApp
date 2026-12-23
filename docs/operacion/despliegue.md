@@ -1656,6 +1656,94 @@ El detalle, y lo que no se verificó, está en la [evidencia 08-05](../../_plani
 - **Pantallas** [dicho], sin guardar datos: listado, «Nuevo pedido», detalle, Trabajo semanal y Estadísticas con texto café y fondos amarillos; oscuro sin cambios; puntero correcto en «Historial de pagos»; los dos CSS responden 200. Teléfono, Safari, Firefox y PDF realizados.
 - **Retroceso:** no se usó [inferido]. Desde aquí, el destino de retroceso del despliegue siguiente es `v8.5-contraste-amarillo`.
 
+### 3.30 Despliegue de la 08-06, parte A (`v8.6-fuentes-locales`): tipografías propias y `favicon.ico`
+
+Inter y Bebas Neue se sirven desde `static/fonts/` en vez de pedirse a Google, y `/favicon.ico` redirige al ícono SVG en vez de responder 404. **La fuente de íconos sigue viniendo de Google** hasta la parte B. Sin migraciones, sin `pip`, sin Node en el servidor y sin respaldo previo obligatorio; **con `collectstatic`**. Detalle en la [iteración 08-06](../../_planificacion/10_epicas/epica-08-frontend/iteracion-08-06-tipografias-e-iconos-autoalojados.md). **Etiqueta** `v8.6-fuentes-locales`; retroceso: `v8.5-contraste-amarillo`.
+
+> **Orden: checkout, `collectstatic` y recién Reload.** `index.css` apunta a los dos `woff2`: si falta uno, `collectstatic` falla.
+
+**Estado (2026-12-23): sin desplegar.**
+
+#### A. Antes (en tu PC)
+
+1. `python manage.py test pedidos` en verde; `makemigrations --check --dry-run` → `No changes detected`; `check` sin problemas.
+2. `check --deploy` con `DEBUG=False`, `SEGURIDAD_PRODUCCION=True` y una clave generada (sección 2): solo `W005` y `W021`.
+3. `git status --short` vacío; etiqueta anotada sobre el commit de la parte A y `git push` (sección 1).
+4. `git diff --stat v8.5-contraste-amarillo v8.6-fuentes-locales -- static` muestra **solo** `css/index.css`, `css/tailwind.css` (cambia su línea de huella) y los cuatro archivos de `fonts/`; los dos `woff2` salen como `Bin`. El mismo comando con `-- requirements.txt pedidos/migrations` sale vacío.
+
+#### B. Orden del despliegue (día 0, sin escribir datos de prueba)
+
+Consola Bash de PythonAnywhere, en la raíz del proyecto y con el entorno virtual activo (sección 0).
+
+1. **Línea base:** `git describe --tags` → `v8.5-contraste-amarillo`; `git status --short` vacío; `du -sh staticfiles`; conteo de `nivel=ERROR` (3.7).
+
+**Los pasos 2 a 5 van seguidos. Anota la hora del checkout y la del Reload.**
+
+2. **Checkout** (3.2):
+
+   ```bash
+   git fetch origin --tags
+   git checkout v8.6-fuentes-locales
+   git describe --tags
+   ```
+
+3. **`collectstatic`**, antes del Reload:
+
+   ```bash
+   python manage.py collectstatic --noinput
+   ```
+
+   Termina con `… static files copied …, N post-processed` y sin `Traceback`. Se esperan 6 archivos copiados (`index.css`, `tailwind.css`, los dos `woff2` y las dos licencias) [inferido]; anota la línea real. **Si falla, no recargues:** vuelve a la `v8.5` (apartado C).
+
+4. **Comprobar las huellas, antes del Reload:**
+
+   ```bash
+   python manage.py shell -c "from django.templatetags.static import static as s; print(s('css/index.css'), s('css/tailwind.css'), s('fonts/inter-latin-variable.woff2'), s('fonts/bebas-neue.woff2'))"
+   ```
+
+   Se esperan estas cuatro (calculadas desde los archivos; si vuelves a compilar o editas `index.css`, cambian las dos primeras):
+
+   - `/static/css/index.fce476aa96c7.css`
+   - `/static/css/tailwind.1fd78a40735a.css`
+   - `/static/fonts/inter-latin-variable.773c6eebe6f6.woff2`
+   - `/static/fonts/bebas-neue.5853435d21b1.woff2`
+
+   Si salen sin huella o con `ValueError`, **no recargues**.
+
+5. **Un solo Reload** (3.6), con una sola línea `Starting uWSGI`. Entre el checkout y el Reload, una pantalla podría dibujarse con la letra del sistema [inferido]; por eso los pasos van seguidos.
+6. **Día 0:**
+   - Acceso, listado, «Nuevo pedido», un detalle, Trabajo semanal, Estadísticas y «Base de Datos», en claro y oscuro y en el teléfono: la letra y los títulos se ven igual que antes.
+   - El PDF de una cotización se genera igual.
+   - En las herramientas del navegador, pestaña Red: `inter-latin-variable.<huella>.woff2` y `bebas-neue.<huella>.woff2` responden 200; a Google solo van la hoja y la fuente de **íconos**, ninguna `css2`.
+   - `server.log`: un solo `Starting uWSGI`, sin `TemplateSyntaxError` ni `Missing staticfiles`, y el conteo de `nivel=ERROR` igual antes y después.
+7. **Desde tu PC** (PowerShell), con la huella del `woff2` de Inter:
+
+   ```powershell
+   curl.exe -sI https://manzagrafica.pythonanywhere.com/static/fonts/inter-latin-variable.773c6eebe6f6.woff2
+   curl.exe -sI https://manzagrafica.pythonanywhere.com/favicon.ico
+   ```
+
+   El primero: `200` y sus cabeceras de caché. El segundo: `302` con `location: /static/img/favicon.f0b0b950c4eb.svg`.
+8. `du -sh staticfiles` otra vez y anota la evidencia, sin nombres ni montos:
+   - **P1.** `git status --short` antes; horas del checkout y del Reload.
+   - **P2.** Línea final de `collectstatic`; `du -sh staticfiles` antes y después; las cuatro huellas.
+   - **P3.** ¿Algo se ve distinto? Pantalla, modo y ancho.
+   - **P4.** Red en «Nuevo pedido» sin caché: solicitudes, KB transferidos, tamaño del documento y si viene comprimido (`Content-Encoding`). ¿Alguna petición a Google aparte de los íconos?
+   - **P5.** Estado y cabeceras de caché del `woff2`.
+   - **P6.** Al pasar a otra pantalla con la caché activada, ¿las fuentes salen de la caché o se vuelven a pedir?
+   - **P7.** `aplicacion_lista`, `Starting uWSGI` y `nivel=ERROR`; respuesta de `/favicon.ico`.
+
+#### C. Retroceso
+
+```bash
+git checkout v8.5-contraste-amarillo
+git describe --tags
+python manage.py collectstatic --noinput
+python manage.py check
+```
+
+y **Reload**. El `collectstatic` es **obligatorio** y va antes del Reload: regenera el manifiesto. No hay datos que deshacer. Vuelven las tres peticiones de fuentes a Google y `/favicon.ico` vuelve a responder 404.
+
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
 El paso a paso exacto, con las salidas que hay que anotar, está en `../../_planificacion/10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-05.md`, parte B. Resume lo propio de este despliegue (punto 8 de la lista):

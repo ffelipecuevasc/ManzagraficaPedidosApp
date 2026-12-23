@@ -15,7 +15,7 @@ importan de `comun` y nunca entre sí; este archivo importa de todos.
 from .clientes import api_crear_cliente_rapido, crear_cliente, editar_cliente, eliminar_cliente, lista_clientes
 from .cotizaciones import (convertir_a_pedido, crear_cotizacion, detalle_cotizacion, editar_cotizacion,
                            eliminar_cotizacion, exportar_cotizacion_pdf, lista_cotizaciones)
-from .errores import error_404, error_500, robots_txt
+from .errores import error_404, error_500, favicon_ico, robots_txt
 from .estadisticas import estadisticas_pagos, estadisticas_pedidos
 from .pagos import detalle_pago, editar_pago, eliminar_pago, ingresar_pago, lista_pagos
 from .panel import dashboard
@@ -45,6 +45,6 @@ __all__ = [
     'respaldar_bd', 'descargar_respaldo_bd', 'generar_respaldo_bd', 'restaurar_bd', 'estadisticas_bd',
     # Estadísticas, panel y trabajo semanal
     'estadisticas_pedidos', 'estadisticas_pagos', 'dashboard', 'trabajo_semanal',
-    # Errores y robots.txt
-    'error_404', 'error_500', 'robots_txt',
+    # Errores, robots.txt y favicon.ico
+    'error_404', 'error_500', 'robots_txt', 'favicon_ico',
 ]

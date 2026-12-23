@@ -1,6 +1,6 @@
 # Iteración 08-06 · Tipografías e íconos autoalojados
 
-- **Estado:** **Pendiente** (redactada el 2026-12-23; solo documentos, sin implementar, instalar ni descargar nada).
+- **Estado:** **En revisión (parte A)**: hecha en local el 2026-12-23 ([bitácora](../../99_bitacora/epica-08-frontend/bitacora-08-06-ejecucion.md)); faltan el commit, `v8.6-fuentes-locales`, el despliegue y su día 0. ~~En curso (parte A).~~ Inicio aprobado el 2026-12-23 [dicho], con D1 a D12 = A, S1 a S4 confirmados y la consulta previa para crear `static/fonts/` con los `woff2` y sus licencias. La parte B no se ha empezado. ~~Pendiente (redactada el 2026-12-23; solo documentos, sin implementar, instalar ni descargar nada).~~
 - **Épica:** 08 · Frontend ([definición](definicion-epica-08.md), alcance 6). Es la **sexta** iteración de la épica; la 08-01 a la 08-05 están `Terminadas`.
 - **Fase del plan:** subfase 5.5 (antes 05-05, parte de recursos; `plan-de-trabajo.md`, «Consolidación de recursos externos»).
 - **Depende de:** 08-05 (`Terminada`, desplegada como `v8.5-contraste-amarillo`).
@@ -174,9 +174,9 @@ Bebas Neue y los SVG **no se descargan**: ya están en las referencias de la Ép
 
 Además requieren tu visto bueno: agregar archivos en `static/fonts/` y `static/icons/` y, si la quieres, la línea `*.woff2 binary` en `.gitattributes` (archivo de configuración).
 
-## Decisiones (`PENDIENTE_DESARROLLADOR`)
+## Decisiones
 
-Ninguna está tomada. La opción **A** de cada una es la recomendada.
+**Resueltas el 2026-12-23 [dicho]: D1 a D12 = A** (la recomendada en todas). ~~Ninguna está tomada.~~ La opción **A** de cada una es la recomendada.
 
 ### D1 · ¿Una o dos partes?
 
@@ -278,7 +278,9 @@ El 404 se vio en producción (00-06). Las pantallas ya declaran `favicon.svg`; q
 | **A (recomendada):** en las mismas pantallas de la 08-05, a 360 y 1280, claro y oscuro, volcar la **caja de cada elemento** (`browser_evaluate`, solo lectura) antes y después y compararlas con un script propio en `scripts/diagnostico/`, más capturas para mirar; pesos y peticiones contra la 08-01 | Detecta un píxel de diferencia aunque el dibujo cambie | Hay que escribir el script (`comparar_estilos.py` compara estructura y aquí cambia) |
 | B: capturas lado a lado | Sin código | El ojo no ve un botón 4 px más bajo |
 
-## Supuestos (confírmalos o corrígelos)
+## Supuestos
+
+**Confirmados el 2026-12-23 [dicho]:** S1 (íconos de contorno, en la parte B) y S2 a S4 como están escritos.
 
 - **S1.** La variante de trazo (`-outline`) es la aprobada, como dice el mapa. **Se notará:** Material Icons Round es en general rellena y la mayoría de los nuevos son de contorno [inferido; no los comparé en pantalla].
 - **S2.** El indicador de envío sigue siendo `autorenew` (no `progress-activity`).
@@ -329,11 +331,11 @@ En `pedidos/tests/test_plantillas_y_estaticos.py` (nombres propuestos):
 
 **Parte A**
 
-- [ ] Ninguna pantalla pide Inter ni Bebas Neue a Google (G24 y red del navegador).
-- [ ] La comparación de cajas no muestra diferencias de más de 1 px sin explicación, en las pantallas de la lista, a 360 y 1280, en claro y oscuro.
-- [ ] `/favicon.ico` deja de responder 404 (si D11 no es C).
-- [ ] Peticiones y pesos anotados contra la 08-01 y contra la medición previa.
-- [ ] Suite en verde, `check` sin errores, sin migraciones; día 0 conforme.
+- [x] Ninguna pantalla pide Inter ni Bebas Neue a Google (G24 y red del navegador).
+- [x] La comparación de cajas no muestra diferencias de más de 1 px sin explicación, en las pantallas de la lista, a 360 y 1280, en claro y oscuro. (95 de 96 volcados idénticos; el otro difiere en 0,1 px. Falta que el desarrollador corra el comparador.)
+- [x] `/favicon.ico` deja de responder 404 (si D11 no es C).
+- [x] Peticiones y pesos anotados contra la 08-01 y contra la medición previa.
+- [ ] Suite en verde, `check` sin errores, sin migraciones; día 0 conforme. (Suite 1.263 `OK`, `check` sin problemas y sin migraciones; falta el día 0.)
 
 **Parte B**
 

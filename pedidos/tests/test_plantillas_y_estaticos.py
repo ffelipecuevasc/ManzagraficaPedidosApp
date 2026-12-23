@@ -28,6 +28,7 @@ from django.conf import settings
 from django.contrib.staticfiles import finders
 from django.core.management import call_command
 from django.template import TemplateDoesNotExist, TemplateSyntaxError, engines
+from django.templatetags.static import static
 from django.test import SimpleTestCase, TestCase, override_settings
 
 from .factorias import (
@@ -759,3 +760,85 @@ class GuardiaDeEstaticosConHuellaTests(TestCase):
                 with self.assertLogs('django.request', 'ERROR'):
                     self._comprobar('/pagos/lista/', estado=500)
         self.assertGreaterEqual(len(urls), MINIMO_PANTALLAS_CON_RUTA, 'faltan pantallas por dibujar')
+
+
+# ---------------------------------------------------------------------------------------------------
+# 08-06, parte A · Tipografías propias y `favicon.ico` (G24 a G26)
+#
+# Inter y Bebas Neue salen de `static/fonts/` y se declaran en `index.css`; ninguna pantalla las pide a
+# Google. La hoja de Material Icons se queda hasta la parte B.
+# ---------------------------------------------------------------------------------------------------
+HOJAS_DE_ESTILO = BASE_DIR / 'static' / 'css'
+INDEX_CSS = HOJAS_DE_ESTILO / 'index.css'
+TIPOGRAFIAS = BASE_DIR / 'static' / 'fonts'
+LICENCIAS_DE_TIPOGRAFIAS = ('OFL-Inter.txt', 'OFL-BebasNeue.txt')
+# Familia declarada y peso que debe cubrir. Inter es un archivo variable: el rango hace que `font-black`
+# (900) se siga dibujando con 700, como con la hoja de Google.
+TIPOGRAFIAS_ESPERADAS = {'Inter': '400 700', 'Bebas Neue': '400'}
+PATRON_FONT_FACE = re.compile(r'@font-face\s*\{(?P<cuerpo>[^}]*)\}')
+PATRON_DECLARACION = re.compile(r'(?P<nombre>[\w-]+)\s*:\s*(?P<valor>[^;]+);')
+PATRON_URL_DE_CSS = re.compile(r"""url\(\s*(['"]?)(?P<url>.*?)\1\s*\)""")
+
+
+class GuardiaSinHojaDeTipografiasExternaTests(SimpleTestCase):
+    """G24: ninguna plantilla pide las tipografías a Google."""
+
+    def test_ninguna_plantilla_pide_la_hoja_css2(self):
+        plantillas = _plantillas()
+        self.assertGreaterEqual(len(plantillas), MINIMO_EXTENDS, 'la guardia no estaría revisando nada')
+        culpables = [_relativa(ruta) for ruta in plantillas
+                     if 'fonts.googleapis.com/css2' in ruta.read_text(encoding='utf-8')]
+        self.assertEqual(culpables, [], 'las tipografías se sirven desde static/fonts/')
+
+
+class GuardiaDeTipografiasPropiasTests(SimpleTestCase):
+    """G25: las dos tipografías están declaradas, cada `url()` de las hojas existe y van sus licencias."""
+
+    def test_index_css_declara_las_dos_tipografias(self):
+        declaradas = {}
+        for bloque in PATRON_FONT_FACE.finditer(INDEX_CSS.read_text(encoding='utf-8')):
+            datos = {d.group('nombre'): d.group('valor').strip()
+                     for d in PATRON_DECLARACION.finditer(bloque.group('cuerpo'))}
+            declaradas[datos.get('font-family', '').strip('\'"')] = datos
+        self.assertEqual(sorted(declaradas), sorted(TIPOGRAFIAS_ESPERADAS))
+        for familia, peso in TIPOGRAFIAS_ESPERADAS.items():
+            with self.subTest(familia=familia):
+                self.assertEqual(declaradas[familia].get('font-weight'), peso)
+                self.assertEqual(declaradas[familia].get('font-display'), 'swap')
+                self.assertIn('.woff2', declaradas[familia].get('src', ''))
+
+    def test_cada_url_de_las_hojas_de_estilo_existe(self):
+        # Una url() rota hace fallar `collectstatic` en el servidor (ManifestStaticFilesStorage).
+        revisadas = 0
+        for hoja in sorted(HOJAS_DE_ESTILO.glob('*.css')):
+            for coincidencia in PATRON_URL_DE_CSS.finditer(hoja.read_text(encoding='utf-8')):
+                url = coincidencia.group('url')
+                if url.startswith(('data:', '#')):
+                    continue
+                revisadas += 1
+                with self.subTest(hoja=hoja.name, url=url):
+                    destino = hoja.parent / url.split('?')[0].split('#')[0]
+                    self.assertTrue(destino.is_file(), f'{hoja.name}: «{url}» no existe')
+                    if destino.suffix == '.woff2':
+                        self.assertEqual(destino.read_bytes()[:4], b'wOF2', f'{url}: no es woff2')
+        self.assertGreaterEqual(revisadas, len(TIPOGRAFIAS_ESPERADAS), 'la guardia no estaría revisando nada')
+
+    def test_estan_los_textos_de_las_licencias(self):
+        for nombre in LICENCIAS_DE_TIPOGRAFIAS:
+            with self.subTest(licencia=nombre):
+                ruta = TIPOGRAFIAS / nombre
+                self.assertTrue(ruta.is_file(), f'falta static/fonts/{nombre}')
+                self.assertIn('SIL OPEN FONT LICENSE', ruta.read_text(encoding='utf-8'))
+
+
+class GuardiaDeFaviconTests(SimpleTestCase):
+    """G26: `/favicon.ico` responde sin sesión y sin consultar la base, redirigiendo al ícono SVG."""
+
+    def test_redirige_al_svg_sin_sesion(self):
+        for metodo in (self.client.get, self.client.head):
+            with self.subTest(metodo=metodo.__name__):
+                self.assertRedirects(metodo('/favicon.ico'), static('img/favicon.svg'),
+                                     status_code=302, fetch_redirect_response=False)
+
+    def test_rechaza_post(self):
+        self.assertEqual(self.client.post('/favicon.ico').status_code, 405)

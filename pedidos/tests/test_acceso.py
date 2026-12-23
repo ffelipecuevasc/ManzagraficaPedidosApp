@@ -17,6 +17,7 @@ import tempfile
 from unittest import mock
 
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.templatetags.static import static
 from django.test import TestCase
 from django.urls import URLPattern, reverse
 
@@ -37,7 +38,8 @@ LOGIN = '/accounts/login/'
 
 # Decisión D1 del desarrollador (2026-10-27): las únicas rutas públicas de pedidos/urls.py.
 # El acceso (`login`) vive en django.contrib.auth.urls y se prueba aparte.
-RUTAS_PUBLICAS = {'robots_txt'}
+# 08-06 (D11 = A): se suma `favicon.ico`, que redirige al ícono SVG sin pedir sesión.
+RUTAS_PUBLICAS = {'robots_txt', 'favicon_ico'}
 
 # Argumentos ficticios para construir cada ruta con `reverse`.
 ARGUMENTOS = {'pk': 1, 'pedido_id': 1, 'nuevo_estado': 'PENDIENTE',
@@ -83,8 +85,9 @@ class InventarioRutasTests(TestCase):
     def test_el_inventario_sale_del_resolvedor(self):
         nombres = [nombre for nombre, _ in rutas_de_pedidos()]
 
-        # 06-04, bloque C: + descargar_respaldo_bd; 07-04 (P1 A): + detalle_pedido_antiguo (la redirección).
-        self.assertEqual(len(nombres), 42)
+        # 06-04, bloque C: + descargar_respaldo_bd; 07-04 (P1 A): + detalle_pedido_antiguo (la redirección);
+        # 08-06: + favicon_ico.
+        self.assertEqual(len(nombres), 43)
         self.assertEqual(len(set(nombres)), len(nombres))
 
     def test_anonimo_es_redirigido_al_acceso_salvo_rutas_publicas(self):
@@ -92,7 +95,9 @@ class InventarioRutasTests(TestCase):
             with self.subTest(ruta=nombre):
                 respuesta = self.client.get(ruta)
 
-                if nombre in RUTAS_PUBLICAS:
+                if nombre == 'favicon_ico':   # Pública, pero redirige: al ícono, no al acceso.
+                    self.assertRedirects(respuesta, static('img/favicon.svg'), fetch_redirect_response=False)
+                elif nombre in RUTAS_PUBLICAS:
                     self.assertEqual(respuesta.status_code, 200)
                 else:
                     self.assertRedirects(respuesta, f'{LOGIN}?next={ruta}',

@@ -5,8 +5,9 @@ from django.views.generic import RedirectView
 from . import views
 
 urlpatterns = [
-    # ROBOTS
+    # ROBOTS Y FAVICON
     path('robots.txt', views.robots_txt, name='robots_txt'),
+    path('favicon.ico', views.favicon_ico, name='favicon_ico'),
 
     # PANEL DE CONTROL
     path('', views.dashboard, name='dashboard'),

@@ -47,11 +47,11 @@ MENU = {
 
 # Recursos del <head>, en el orden de hoy (copiado de la salida del código de la 08-02, no deducido).
 # 08-05: sale el compilador de internet y entra la hoja compilada, al final, donde quedaban sus estilos.
+# 08-06, parte A: sale la hoja de las tipografías (las declara index.css); la de íconos se queda hasta la B.
 HEAD_BASE = [
     '/static/img/favicon.svg',
     'https://fonts.googleapis.com',
     'https://fonts.gstatic.com',
-    'https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap',
     'https://fonts.googleapis.com/icon?family=Material+Icons+Round',
     'https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css',
     'https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.css',
