@@ -23,7 +23,6 @@
     "allowedOrigins": [
       "http://127.0.0.1:8001",
       "http://localhost:8001",
-      "https://cdn.tailwindcss.com",
       "https://cdn.jsdelivr.net",
       "https://code.jquery.com",
       "https://fonts.googleapis.com",

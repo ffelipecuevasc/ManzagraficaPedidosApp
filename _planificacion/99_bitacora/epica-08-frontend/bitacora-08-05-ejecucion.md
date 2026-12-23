@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-12-22
 - **Agente:** Claude Code (Claude Sonnet 5.6)
-- **Estado final:** En ejecución. ~~**Primer tramo (pasos 3 a 9) terminado**; detenida a propósito a la espera de los pasos 10 a 12 del desarrollador.~~ **Primer y segundo tramo (pasos 3 a 15 bis) terminados; detenida antes del paso 16**, a la espera de que el desarrollador compile. Ver «Segundo tramo», al final.
+- **Estado final:** En ejecución. ~~**Primer tramo (pasos 3 a 9) terminado**; detenida a propósito a la espera de los pasos 10 a 12 del desarrollador.~~ ~~**Primer y segundo tramo (pasos 3 a 15 bis) terminados; detenida antes del paso 16**, a la espera de que el desarrollador compile.~~ ~~**Paso 16 hecho por el desarrollador (suite en verde) y tiempos D7 medidos; detenida antes del paso 18**, a la espera del paso 17.~~ ~~**Pasos 17 y 18 hechos y comparador escrito; falta que el desarrollador lo ejecute (paso 19).**~~ **Pasos 17 a 19 hechos, sin diferencias visibles; sigue el paso 20, del desarrollador.** Ver «Tercer tramo», al final.
 
 ## Resumen
 
@@ -238,3 +238,137 @@ En G22, las 406 líneas `ValueError` de la salida son ese mismo mensaje. **No fa
 - **Los cambios de código no se deben confirmar hasta compilar y comparar (pasos 16 a 19):** sin `tailwind.css`, `main` quedaría con las pantallas sin estilos.
 - El paso 17 es del desarrollador (`.claude/`).
 - `despliegue.md` y `pruebas.md` se editan en el paso 21.
+
+---
+
+# Tercer tramo · parte 1: compilación y tiempos (D7)
+
+## Paso 16, ejecutado por el desarrollador [consola, pegada el 2026-12-22]
+
+- `python scripts/compilar_css.py`: `static/css/tailwind.css`, **85.699 bytes**, huella `e43ffd404fd9`. Aviso de `caniuse-lite` desactualizado: no se actualiza nada.
+- `python manage.py test pedidos`: **1.253 pruebas, `OK` (2 omitidas)**, 1.025,972 s.
+- `git status --short`: solo `?? static/css/tailwind.css`.
+- Comprobado por el agente: 85.699 bytes, termina en la huella `e43ffd404fd9…`, sin ningún `CR`.
+- El `.env` de producción tiene `SEGURIDAD_PRODUCCION=True` [dicho]. El agente no leyó ningún `.env`. Con esto queda respondido lo que estaba sin verificar para D5 = B.
+
+## El commit `82493f1` incluyó el código
+
+Su mensaje dice «registra el segundo tramo…», pero además de los documentos lleva el código del segundo tramo (`settings.py`, `_head.html` sin el CDN, `login.html`, la configuración, el script y las pruebas), **sin `static/css/tailwind.css`** [verificado con `git show --stat`].
+
+- **Ese commit no se etiqueta ni se despliega.** En él las pantallas quedan sin estilos y, en producción, `{% static 'css/tailwind.css' %}` no estaría en el manifiesto: **todo el sitio daría error 500**.
+- No se reescribe la historia. Se completa con el commit que agregue `tailwind.css` después de comparar; la etiqueta `v8.4` va sobre ese o uno posterior.
+
+## Tiempos «antes» y «después», alternados en la misma sesión
+
+Reemplazan como comparación a las dos tandas anteriores de «antes» (quedan de referencia). **n = 10 por pantalla y versión**, 1280 × 800, claro. Mediana (mínimo a máximo), ms.
+
+| Pantalla | Versión | TTFB | DOMContentLoaded | `load` | FCP = LCP | Último recurso |
+| :------- | :------ | :--: | :--------------: | :----: | :-------: | :------------: |
+| Listado | antes | 36 (32–50) | 472 (386–722) | 529 (431–772) | **454** (368–704) | 565 (476–823) |
+| Listado | después | 38 (36–47) | 210 (195–239) | 286 (234–360) | **224** (204–248) | 347 (316–413) |
+| Nuevo pedido | antes | 110 (106–165) | 544 (517–840) | 610 (571–872) | **482** (464–580) | 643 (593–907) |
+| Nuevo pedido | después | 117 (107–153) | 346 (310–397) | 374 (351–405) | **308** (292–348) | 437 (398–548) |
+
+- FCP: **−230 ms (−51 %)** en el listado y **−174 ms (−36 %)** en Nuevo pedido. Los rangos no se cruzan.
+- El **TTFB** (testigo) casi no cambia: la diferencia la hace el navegador, no el servidor.
+- El «antes» varió entre su primer y su último bloque (FCP del listado 436 y 508); el orden ABBA reparte esa deriva. El «después» fue estable (228 y 220).
+
+**Límites de la medición:** es local. El CDN estaba en la caché del navegador, así que el «antes» mide sobre todo compilar en el navegador; el «después» trae `tailwind.css` desde el mismo equipo, sin red. En producción esos 85.699 bytes viajan desde PythonAnywhere: **la mejora allá no se puede deducir de estos números**. La compresión de `/static/` en el servidor no está verificada.
+
+## Método de la medición alternada
+
+1. Carpeta temporal fuera del repositorio: `antes/partials/_head.html` = `git show 095874d:templates/partials/_head.html`, y dos módulos de ajustes iguales salvo `TEMPLATES[0]['DIRS']` (`ajustes_antes` busca primero en `antes/`).
+2. `PYTHONPATH=<carpeta> DJANGO_SETTINGS_MODULE=ajustes_antes|ajustes_despues DATABASE_URL= DB_NAME=manzagrafica_e2e python manage.py runserver 127.0.0.1:8001 --noreload`.
+3. Orden **ABBA** (A = antes, B = después), con el mismo navegador, sesión y datos.
+4. Por bloque: listado y después Nuevo pedido; calentamiento y 5 medidas con la función anotada más arriba. En los bloques B2 y A2 el listado tuvo una carga de más: se descartó la primera como calentamiento (`39 248 332 264 264 414` y `37 614 689 568 568 707`).
+5. Todas las líneas de A terminaron en `cdn` y todas las de B en `sin-cdn`.
+6. Al terminar se borró la carpeta temporal y el servidor quedó apagado (`000`). No se cambió ningún archivo del repositorio para medir.
+
+Medidas, en el orden `TTFB DCL load FCP LCP último`:
+
+| Bloque | Listado | Nuevo pedido |
+| :----- | :------ | :----------- |
+| A1 | `39 587 629 580 580 724` `50 463 514 436 436 537` `35 389 458 388 388 516` `38 386 431 368 368 476` `36 481 543 472 472 592` | `130 528 589 464 464 622` `108 840 872 568 568 907` `106 519 571 472 472 594` `110 517 573 468 468 593` `110 523 574 464 464 602` |
+| B1 | `36 200 242 212 212 335` `38 204 286 208 208 336` `37 238 360 248 248 413` `36 211 285 228 228 350` `47 222 311 232 232 377` | `125 331 373 296 296 421` `107 310 351 292 292 398` `112 334 374 304 304 427` `118 352 400 324 324 446` `109 359 363 308 308 442` |
+| B2 | `36 195 263 204 204 337` `42 199 234 220 220 316` `42 236 323 248 248 386` `36 239 312 236 236 371` `43 209 286 208 208 344` | `153 375 380 348 348 451` `113 397 405 316 316 548` `115 340 383 292 292 431` `130 356 362 308 308 442` `119 327 373 308 308 412` |
+| A2 | `35 630 729 584 584 761` `34 722 772 704 704 823` `35 511 567 508 508 633` `32 396 451 396 396 503` `39 397 446 380 380 532` | `112 742 760 580 580 783` `112 560 630 488 488 664` `107 710 729 556 556 757` `107 526 581 476 476 608` `165 614 666 524 524 695` |
+
+~~**Detenido aquí**, a la espera del paso 17 (quitar `cdn.tailwindcss.com` de la lista del navegador).~~
+
+---
+
+# Tercer tramo · parte 2: bloqueo del CDN, capturas y comparador (pasos 17 a 19)
+
+## Paso 17 y comprobación del bloqueo
+
+- El desarrollador quitó `https://cdn.tailwindcss.com` de `allowedOrigins`; quedaron seis direcciones [consola, pegada el 2026-12-22].
+- **Primera comprobación: no bloqueaba** (302 y 200). El servidor `playwright` seguía con la configuración anterior: la lee al arrancar.
+- Tras reconectarlo en `/mcp`: `https://cdn.tailwindcss.com/?plugins=forms,typography` → `FAILED net::ERR_BLOCKED_BY_CLIENT`.
+- Método: una carga del acceso con el parcial antiguo (`095874d`) servido desde una carpeta temporal fuera del repositorio, sin navegar a ningún sitio externo. La carpeta se borró con autorización del desarrollador.
+
+## Paso 18: capturas «después»
+
+- **96 capturas** en `.playwright-mcp/08-05/despues/`: las mismas 24 pantallas, claro y oscuro, 360 y 1280, en el mismo orden de anchos y con los mismos clics. La función es la del «antes» más una línea que lee los selectores de `tailwind.css` ya normalizados por el navegador.
+- Datos sin volver a sembrar y el mismo día (hora de Chile).
+- Pantallas 22 a 24: superusuario temporal en la base inventada (creado y borrado; quedan 0) y ajustes temporales fuera del repositorio. Servidor apagado al terminar (`000`).
+
+| Pantalla | Peticiones antes → después | Documento (bytes) antes → después |
+| :------- | :------------------------: | :-------------------------------: |
+| R · Acceso | 12 → **11** | 8.492 → 7.795 |
+| V1 · Detalle de pedido | 17 → **16** | 48.091 → 47.389 |
+| V2 · Listado | 17 → **16** | 62.113 → 61.411 |
+| V3 · Trabajo Semanal | 17 → **16** | 84.265 → 83.563 |
+| V4 · Nuevo pedido | 17 → **16** | 117.155 → 116.453 |
+
+- Salen las dos peticiones al CDN y entra `tailwind.css`. **Ninguna de las cinco pide `cdn.tailwindcss.com`.**
+- Estáticos propios: 48.880 → **134.579 bytes** sin comprimir (se suman los 85.699 de `tailwind.css`). El peso que se deja de bajar del CDN el navegador no lo entrega; la compresión en PythonAnywhere no está verificada.
+
+## Paso 19: `scripts/diagnostico/comparar_estilos.py`
+
+- Escrito. Solo lee las capturas: sin Django, base ni red. Informa selectores del CDN que faltan en `tailwind.css`, propiedades calculadas distintas (también `::before`, `::after` y `::placeholder`), elementos que sobran o faltan, y si alguna pantalla «después» pide el CDN.
+- Probado con capturas **inventadas** (sin diferencias; con diferencias sembradas; con capturas de menos): los 3 casos dan lo esperado.
+- **No lo ejecutó el agente sobre las capturas reales:** la regla que bloquea los comandos que nombran `playwright` alcanza a la carpeta `.playwright-mcp`. No se buscó otro camino. Lo ejecuta el desarrollador:
+
+  ```powershell
+  python scripts/diagnostico/comparar_estilos.py .playwright-mcp/08-05
+  ```
+
+- `test_capas`, `test_plantillas_y_estaticos` y `test_script_compilar_css`: 82 pruebas, `OK`. No se cambió código de la aplicación, plantillas ni configuración.
+
+### Primera ejecución, del desarrollador (2026-12-22)
+
+`RESULTADO: HAY DIFERENCIAS`: 96 capturas comparadas; ninguna «después» pide el CDN ni le falta `tailwind.css`; mismos anchos; 28.820 elementos; 1 selector, 126 diferencias de propiedad y 24 de estructura. Las causas, por grupo:
+
+| Grupo | Cantidad | Causa | ¿Se ve? |
+| --- | --- | --- | --- |
+| `@keyframes spin` «falta» | 1 | Falsa: está en `tailwind.css`; la captura «después» no lista `@keyframes` | No |
+| Estructura, solo el acceso | 24 (6 elementos × 4) | Falsa: la captura «antes» del acceso cortó las clases a 100 caracteres. Esos elementos quedaron **sin comparar** | Por confirmar |
+| `transition-property` | 1 | El CDN agregaba `-webkit-text-decoration-color`, alias de `text-decoration-color` | No |
+| Flecha del `select` y marca de la casilla | 2 | El SVG quedó reescrito por la minificación: mismo dibujo y color | No |
+| `dark:text-red-400/70` | 9 (un solo color en 9 propiedades) | La hoja lo escribe en `hsla`: 248,113,113 pasa a 248,114,114 | No (1 de 255) |
+| Anchos y orígenes de 0,016 px o menos | 80 | Redondeo de subpíxel: el mismo «antes» da los dos valores entre claro y oscuro | No |
+| Gráficos y `animate-pulse` (`opacity`, `transform`, `stroke-dashoffset`) | 10 | Animaciones capturadas en distinto instante; `index.css` no cambió | No |
+| `perspective-origin` de textos SVG | 24 | Varía entre capturas de la misma versión (claro y oscuro «después»); sin `perspective` no tiene efecto | No |
+
+- Corregidas las dos fallas del script (empareja por los primeros 100 caracteres de la clase y busca los `@keyframes` en la hoja). No cambia qué valores se comparan. 4 casos con capturas inventadas, correctos.
+- ~~**Falta:** que el desarrollador lo ejecute de nuevo, para comparar los 6 elementos del acceso.~~
+
+### Segunda ejecución, del desarrollador (2026-12-22) [consola]
+
+- 0 selectores del CDN faltantes; **28.844** elementos comparados (24 más: los del acceso); 0 diferencias de estructura; 0 pantallas pidiendo el CDN.
+- Los mismos **126** grupos de propiedad, sin ninguno nuevo. Solo cambia `transition-property`: 3.788 veces en 96 capturas (antes 3.780 en 92).
+- `RESULTADO: HAY DIFERENCIAS`, por los grupos ya explicados en la tabla. **Paso 19 terminado: ninguna diferencia visible atribuible al CSS compilado**, dentro de lo capturado.
+
+## Para el paso 20 (lo que no se capturó)
+
+- El SweetAlert2 de «Restaurar BD», el panel (`/`), el PDF de una cotización y `modal-confirmacion` (no se abre desde ninguna pantalla).
+- Menú móvil abierto, mensajes de éxito o error después de guardar, formularios con errores de validación y el botón «Modo Oscuro» usado a mano.
+- Estados al pasar el puntero, al enfocar y al presionar; otros navegadores y un teléfono real.
+- Los datos reales (réplica, puerto 8000).
+- Filas resaltadas en amarillo o rojo de los listados (`bg-yellow-50/50`, `bg-red-50/50`): ninguna captura las tiene. Por cálculo desde la hoja, cambiarían en 1 de 255 en un canal (no medido).
+
+La parte (a) del comparador solo cubre las clases que el CDN generó en las 24 pantallas capturadas.
+
+## Observado al capturar
+
+- `pagos/ingresar/` deja `ReferenceError: $ is not defined`. Es anterior (ya anotado en el registro); también salió en el «antes».
