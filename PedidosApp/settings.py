@@ -120,8 +120,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
-    # 04-09: política de contenido en observación. Solo actúa al responder; va junto a las
-    # demás cabeceras de seguridad.
+    # 04-09 y 08-08: política de contenido. Solo actúa al responder; va junto a las demás
+    # cabeceras de seguridad.
     "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -323,18 +323,17 @@ ACCESO_PROXIES_CONFIABLES = _entero_no_negativo('ACCESO_PROXIES_CONFIABLES', 0)
 # interruptor de emergencia si una dirección mal medida bloqueara a todos.
 ACCESO_FALLOS_POR_DIRECCION = _entero_no_negativo('ACCESO_FALLOS_POR_DIRECCION', 20)
 
-# POLÍTICA DE CONTENIDO EN OBSERVACIÓN (iteración 04-09, D1 a D4)
+# POLÍTICA DE CONTENIDO (iteración 08-08, RDA-034; antes en observación, 04-09)
 # ------------------------------------------------------
-# Solo observa: el navegador anota en su consola lo que no cumple, sin bloquear nada. Es la
-# política final, solo 'self', para que cada recurso externo y cada pieza en línea aparezcan
-# como infracción (D1). Sin nonces (D2) y sin punto de recepción de reportes (D4).
-# Interruptor (D3): activo por defecto, también en local, e independiente de
-# SEGURIDAD_PRODUCCION. Solo el texto exacto 'False' lo apaga; cualquier otro valor lo deja
-# activo y nunca detiene el arranque. Apagado, la política queda vacía y no sale la cabecera.
-# SECURE_CSP, el modo que bloquea, no se define hasta la Épica 08 (08-08): hoy dejaría la
-# aplicación sin estilos ni formularios.
-CSP_OBSERVACION = os.getenv('CSP_OBSERVACION') != 'False'
-SECURE_CSP_REPORT_ONLY = {
+# El navegador BLOQUEA todo lo que no salga del propio sitio y todo lo escrito dentro de las
+# páginas (scripts, estilos y manejadores). Sin 'unsafe-inline', sin 'unsafe-eval', sin nonces
+# y sin punto de recepción de reportes. `data:` en imágenes lo usan los selectores y casillas
+# de tailwind.css y Summernote. Rige también en local e independiente de SEGURIDAD_PRODUCCION.
+# Interruptor de emergencia, sin desplegar código (docs/operacion/politica-de-contenido.md):
+# CSP_MODO=observar anota sin bloquear y CSP_MODO=apagar quita las cabeceras. Sin definir, o
+# con cualquier otro valor, bloquea; ningún valor detiene el arranque.
+CSP_MODO = os.getenv('CSP_MODO')
+_POLITICA_DE_CONTENIDO = {
     'default-src': [CSP.SELF],
     'script-src': [CSP.SELF],
     'style-src': [CSP.SELF],
@@ -344,7 +343,10 @@ SECURE_CSP_REPORT_ONLY = {
     'object-src': [CSP.NONE],
     'base-uri': [CSP.SELF],
     'form-action': [CSP.SELF],
-} if CSP_OBSERVACION else {}
+    'frame-ancestors': [CSP.NONE],
+}
+SECURE_CSP = {} if CSP_MODO in ('observar', 'apagar') else _POLITICA_DE_CONTENIDO
+SECURE_CSP_REPORT_ONLY = _POLITICA_DE_CONTENIDO if CSP_MODO == 'observar' else {}
 
 # REGISTRO (iteración 01-02, RDA-013)
 # Todo va a stderr. En PythonAnywhere, stderr termina en server.log (hora de Chile, con la

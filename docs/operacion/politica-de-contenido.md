@@ -1,39 +1,70 @@
-# Política de contenido en observación
+# Política de contenido
 
-Desde la iteración 04-09, la aplicación envía en cada respuesta la cabecera `Content-Security-Policy-Report-Only`. Esta página dice qué hace, cómo leer lo que anota y cómo apagarla.
+Desde la iteración 08-08, la aplicación envía en cada respuesta la cabecera `Content-Security-Policy`: el navegador **bloquea** lo que no cumple. Antes (04-09) solo lo anotaba. Esta página dice qué permite, qué no se puede escribir en el código, cómo leer lo que bloquea y cómo volver atrás sin desplegar.
 
-## Qué es
+## Qué permite
 
-Una política de seguridad de contenido le dice al navegador de dónde puede cargar scripts, estilos, fuentes e imágenes. En **modo observación** el navegador **no bloquea nada**: solo anota en su consola cada cosa que no cumple. El sitio se ve y funciona igual.
+Solo el propio sitio (`'self'`) para scripts, estilos, fuentes, peticiones y envíos de formularios; imágenes del sitio y `data:` (flechas de los selectores, marcas de las casillas y Summernote); ningún objeto incrustado (`object-src 'none'`) y ningún sitio puede mostrar la aplicación en un marco (`frame-ancestors 'none'`, además de `X-Frame-Options: DENY`).
 
-- La política es la que se quiere al final: solo el mismo sitio (`'self'`). Desde la 08-07 ninguna página pide archivos a servidores externos, así que solo debería anotar lo escrito dentro de las páginas (scripts, estilos y manejadores en línea). Si aparece otro servidor, es un error.
-- **No protege contra nada.** La defensa contra el HTML peligroso es la sanitización de la 04-07. El modo que bloquea (`SECURE_CSP`) llega en la 08-08; las librerías ya están alojadas en el propio sitio (08-07).
+- Se configura en `PedidosApp/settings.py` (`SECURE_CSP` y `CSP_MODO`).
 - No hay un punto que reciba reportes: nada se guarda en la base ni se envía a terceros.
-- Se configura en `PedidosApp/settings.py` (`CSP_OBSERVACION` y `SECURE_CSP_REPORT_ONLY`).
+- Es una segunda defensa. La primera sigue siendo limpiar el HTML del editor (04-07), que desde la 08-08 también se hace al pintarlo en los formularios de edición.
+- La respuesta del PDF lleva la misma política; no hizo falta eximirla.
+- Las páginas técnicas de error de `DEBUG=True` van exentas (lo hace Django).
+- **Excepción conocida:** la página de falla de CSRF (403) de Django trae estilos en línea y se ve sin formato, con el texto legible. La reemplaza la 09-01.
 
-## Cómo leer el reporte
+## Qué no se puede escribir
 
-1. Abre el sitio (la réplica local o producción) en Chrome y pulsa `F12`.
-2. Pestaña **Red**: elige la primera petición de la página (el documento) y mira las cabeceras de la respuesta. Debe traer `Content-Security-Policy-Report-Only` y **no** `Content-Security-Policy`.
-3. Pestaña **Consola**, sin filtros: cada infracción empieza con `[Report Only]` y dice qué recurso y qué directiva (`script-src`, `style-src`, `font-src`…). Los mensajes de piezas en línea dicen «inline script», «inline style» o «inline event handler».
-4. Si anotas algo, anota **solo conteos y el servidor** (por ejemplo `cdn.jsdelivr.net`). Nunca la dirección completa con parámetros ni textos de la página: pueden traer nombres o teléfonos de clientes.
+El navegador no distingue tu código del que alguien inyectó, así que bloquea ambos. En plantillas y en HTML armado desde JavaScript o Python:
 
-El inventario completo de la 04-09 está en `_planificacion/10_epicas/epica-04-seguridad/iteracion-04-09-politica-de-contenido-en-observacion.md`, sección «Ejecución y revisión manual».
+| No | En su lugar |
+| :-- | :---------- |
+| `<script>…</script>` sin `src` | Un archivo en `static/js/` |
+| `onclick="…"` y cualquier `on…=` | `data-accion="…"` y una escucha en `index.js` |
+| `style="…"` y `<style>` | Clases de Tailwind; para valores calculados, atributos SVG (`width`, `stroke-dasharray`), con `unlocalize` en los números |
+| Archivos de otro dominio | Alojarlos en `static/` |
 
-## Cómo apagarla
+`elemento.style.width = '40%'` desde un archivo propio sí está permitido. El PDF (`cotizacion_pdf.html`) puede usar estilos: lo lee WeasyPrint en el servidor.
 
-Sirve si la consola llena de mensajes estorba o si se sospecha que la cabecera causa un problema (no se espera: no bloquea).
+Las guardias de `pedidos/tests/test_sin_codigo_en_linea.py` fallan si vuelve algo de la tabla. Leen código y HTML: no reemplazan mirar la consola.
 
-1. En el `.env` del servidor (pestaña **Files** de PythonAnywhere), agrega o cambia esta línea:
+## Cómo leer lo que bloquea
+
+1. Abre el sitio en Chrome o Edge y pulsa `F12`.
+2. Pestaña **Red**: elige la primera petición de la página (el documento) y mira las cabeceras de la respuesta. Debe traer `Content-Security-Policy` y **no** `Content-Security-Policy-Report-Only`. (En la respuesta de un PDF, el visor del navegador puede mostrar solo `frame-ancestors`.)
+3. Pestaña **Consola**, con el filtro `Content Security Policy`: cada infracción dice qué directiva se violó (`script-src`, `style-src`…) y si fue bloqueada o solo anotada (`report-only`). No busques `[Report Only]`: las versiones recientes del navegador no escriben ese prefijo. Los avisos de observación salen en nivel informativo.
+4. Si anotas algo, anota **solo conteos, directiva y pantalla**. Nunca la dirección con parámetros ni textos de la página: pueden traer nombres o teléfonos de clientes.
+
+Los errores que causen las extensiones del navegador no son de la aplicación: repite en una ventana privada sin extensiones.
+
+## Volver a observar o apagar (`CSP_MODO`)
+
+Sirve si algo dejó de funcionar o de verse y se sospecha de la política. No requiere código ni `collectstatic`.
+
+| `CSP_MODO` | Qué hace |
+| :--------- | :------- |
+| sin definir | **Bloquea** (lo normal) |
+| `observar` | Anota en la consola y no bloquea. `frame-ancestors` no rige en este modo |
+| `apagar` | No envía ninguna cabecera de política (`X-Frame-Options` sigue) |
+| cualquier otro valor | Bloquea. Ningún valor impide que el sitio arranque |
+
+El texto tiene que ser **exacto** (minúsculas, sin espacios).
+
+1. En el `.env` del servidor (pestaña **Files** de PythonAnywhere), agrega:
 
    ```
-   CSP_OBSERVACION=False
+   CSP_MODO=observar
    ```
 
-   Tiene que ser **exactamente** `False`. Cualquier otro valor (`false`, `0`, `no`, vacío) la deja **activa**; ningún valor impide que el sitio arranque.
 2. **Un** Reload de la web app, confirmado con «Detectar reinicios de uWSGI» y `DESDE_CL` (`despliegue.md`, 3.6 y 3.14 B, paso 6).
-3. **Confírmalo en la pestaña Red:** recarga la página y revisa que la respuesta del documento **ya no trae** `Content-Security-Policy-Report-Only`. En la consola dejan de salir los mensajes `[Report Only]`.
+3. **Confírmalo en la pestaña Red:** recarga la página y mira la cabecera.
 
-En local, lo mismo con `$env:CSP_OBSERVACION = "False"` en la consola de PowerShell antes de `runserver` (tiene prioridad sobre el `.env`); con `Remove-Item Env:CSP_OBSERVACION` vuelve.
+En local, `$env:CSP_MODO = "observar"` en PowerShell antes de `runserver` (tiene prioridad sobre el `.env`); con `Remove-Item Env:CSP_MODO` vuelve.
 
-**Para volver a encenderla:** borra la línea del `.env` (o pon `True`) y haz un Reload. La política no deja memoria en el navegador (a diferencia de HSTS): el cambio rige desde la siguiente carga.
+**Para volver a bloquear:** borra la línea del `.env` y haz un Reload. La política no deja memoria en el navegador (a diferencia de HSTS): el cambio rige desde la siguiente carga.
+
+La variable `CSP_OBSERVACION` de la 04-09 ya no existe: si quedó en algún `.env`, se ignora.
+
+## Historia
+
+El inventario de la 04-09 está en `_planificacion/10_epicas/epica-04-seguridad/iteracion-04-09-politica-de-contenido-en-observacion.md`; el de la 08-08, en su iteración.

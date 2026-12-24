@@ -87,7 +87,7 @@ Consecuencia para las mediciones: la de «archivo WSGI completo» de [arranque-e
 
 **No están definidas:**
 
-- `CSP_OBSERVACION`: sin ella, la cabecera de observación de la política de contenido queda **encendida** (no bloquea nada).
+- `CSP_MODO`: sin ella, la política de contenido **bloquea**. `observar` la deja solo anotando y `apagar` la quita (`politica-de-contenido.md`).
 - `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST` y `DB_PORT`: no hacen falta, porque manda `DATABASE_URL`.
 
 **Un comentario de ese `.env` dice HSTS de 3600 segundos; el código usa 604800** (una semana, `SECURE_HSTS_SECONDS` en `settings.py`). **Manda el código:** el valor no se lee del `.env`. El comentario quedó del primer escalón.

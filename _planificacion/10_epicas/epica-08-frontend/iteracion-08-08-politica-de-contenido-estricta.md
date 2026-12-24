@@ -1,7 +1,7 @@
 # Iteración 08-08 · Política de seguridad de contenido estricta
 
 - **Épica:** [08 · Frontend](definicion-epica-08.md)
-- **Estado:** **En ejecución (bloque A, desde el 2026-12-24; hecho en local y en revisión).** El bloque B no se ha empezado. Antes: `Pendiente`, redactada el 2026-12-24.
+- **Estado:** **En revisión (bloques A y B hechos en local, 2026-12-24).** Faltan F6, `check --deploy` de producción, el commit y el despliegue en dos etapas ([bitácora del bloque B](../../99_bitacora/epica-08-frontend/bitacora-08-08b-ejecucion.md)). Antes: `En ejecución` (bloque A) y `Pendiente`, redactada el 2026-12-24.
 - **Aprobación (2026-12-24, del desarrollador):** inicio; D1 a D12 con la opción recomendada (A), registradas en la RDA-034; consulta previa para `PedidosApp/settings.py`, `templates/`, `static/` y archivos nuevos en `static/js/`. AUD-03-001 no se reabre. La 08-10 no está decidida.
 - **Conteo de E5 en la réplica local (2026-12-24, [consola] del desarrollador):** Pedido 0, Cotizacion 0, Producto 0. D4 no se adelanta. No es un dato de producción.
 - **Subfase del plan:** nueva; continúa la 04-09.

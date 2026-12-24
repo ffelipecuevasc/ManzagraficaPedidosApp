@@ -424,7 +424,7 @@ Las pantallas de `/base_datos/` (respaldos, estadísticas y restauración) son *
 
 ### 11.10 Flujos de los formularios (iteración 08-07)
 
-La suite comprueba qué librerías pide cada pantalla (G37), pero no lo que hacen en el navegador. Estos flujos se repiten al actualizar una librería o al tocar `index.js`, con datos inventados, a 360 y 1280 px, en claro y oscuro y con la consola abierta: ningún error y ninguna petición fuera de `127.0.0.1`.
+La suite comprueba qué librerías pide cada pantalla (G37), pero no lo que hacen en el navegador. Estos flujos se repiten al actualizar una librería o al tocar `index.js`, con datos inventados, a 360 y 1280 px, en claro y oscuro y con la consola abierta: ningún error y ninguna petición fuera de `127.0.0.1`. Desde la 08-08 el servidor de pruebas **bloquea** (sin `CSP_MODO`): una infracción de la política de contenido es un defecto (`politica-de-contenido.md`).
 
 | Flujo | Qué se hace |
 | :---- | :---------- |

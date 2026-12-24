@@ -1909,6 +1909,80 @@ y **Reload**. El `collectstatic` es **obligatorio** y va antes del Reload: regen
 - **Red, sin caché, escritorio y modo oscuro [captura]:** listado, 6 solicitudes y 104 kB, sin jQuery (en la `v8.7`, 13 y 211 kB); «Nuevo pedido», 14 (2 `data:`) y 223 kB; «Registrar pago», 10 (1 `data:`) y 173 kB.
 - **Sin verificar:** teléfono, modo claro, Safari, Firefox, lector de pantalla, la carga con caché y las cabeceras de `vendor/`. [Evidencia](../../_planificacion/10_epicas/epica-08-frontend/evidencia-08-frontend/evidencia-08-07.md).
 
+### 3.33 Despliegue de la 08-08 (`v8.9-politica-estricta`): la política de contenido pasa a bloquear
+
+El navegador empieza a **bloquear** todo lo que no salga del sitio y todo lo escrito dentro de las páginas. **Un solo despliegue, en dos etapas** (D6 y D7 de la RDA-034): primero observando, después bloqueando. Sin migraciones, sin `pip` y sin respaldo previo obligatorio; **con `collectstatic`** (tres archivos nuevos en `static/js/`). Detalle en la [iteración 08-08](../../_planificacion/10_epicas/epica-08-frontend/iteracion-08-08-politica-de-contenido-estricta.md) y en [politica-de-contenido.md](politica-de-contenido.md). **Etiqueta** `v8.9-politica-estricta`; retroceso: `v8.8-librerias-locales`.
+
+> **La línea `CSP_MODO=observar` va en el `.env` ANTES del checkout.** Sin ella, la `v8.9` arranca bloqueando.
+
+**Estado: sin desplegar.**
+
+#### A. Antes (en tu PC)
+
+1. `python scripts/compilar_css.py`; `python manage.py test pedidos` en verde; `makemigrations --check --dry-run` → `No changes detected`; `check` sin problemas.
+2. `check --deploy` con la configuración de producción: solo `W005` y `W021`. En PowerShell:
+
+   ```powershell
+   $env:DEBUG = "False"; $env:SEGURIDAD_PRODUCCION = "True"
+   $env:SECRET_KEY = python -c "import secrets; print(secrets.token_urlsafe(60))"
+   python manage.py check --deploy
+   Remove-Item Env:DEBUG, Env:SEGURIDAD_PRODUCCION, Env:SECRET_KEY
+   ```
+
+3. En la réplica local, bloqueando: el flujo F6 (superusuario y administrador) y un PDF.
+4. `git status --short` vacío; etiqueta anotada sobre el commit de la 08-08 y `git push` (sección 1).
+5. `git diff --stat v8.8-librerias-locales v8.9-politica-estricta -- requirements.txt pedidos/migrations` sale vacío.
+
+#### B. Etapa 1 · Observando (día 0, sin escribir datos de prueba)
+
+Consola Bash de PythonAnywhere, en la raíz del proyecto y con el entorno virtual activo (sección 0).
+
+1. En el `.env` del servidor (pestaña **Files**) agrega `CSP_MODO=observar`. La `v8.8` ignora la línea.
+2. **Línea base:** `git describe --tags` → `v8.8-librerias-locales`; `git status --short` vacío; conteo de `nivel=ERROR` (3.7); y
+
+   ```bash
+   grep -c '^CSP_MODO=observar$' .env
+   ```
+
+   Debe responder `1`. **Si responde `0`, no sigas.**
+3. **Seguidos y sin pausa** (anota la hora del checkout y la del Reload):
+
+   ```bash
+   git fetch origin --tags
+   git checkout v8.9-politica-estricta
+   git describe --tags
+   python manage.py collectstatic --noinput
+   ```
+
+   y **un** Reload (3.6). Si `collectstatic` falla, **no recargues:** retrocede (apartado D).
+4. Recorre las pantallas **sin guardar**, con la consola filtrada por `Content Security Policy`: la respuesta trae `Content-Security-Policy-Report-Only` y **no aparece ninguna infracción**. No busques `[Report Only]`: el navegador puede no escribirlo. Si aparece una, anota directiva y pantalla y **no pases a la etapa 2**.
+
+#### C. Etapa 2 · Bloqueando (el mismo día o después, con poco uso)
+
+5. Borra la línea `CSP_MODO=observar` del `.env` y haz un Reload.
+6. Pestaña **Red**: llega `Content-Security-Policy` y no `…-Report-Only`.
+7. **Sin guardar:** panel (gráfico circular y barras), Finanzas, Trabajo semanal (anillo), «Nuevo pedido» (agregar y quitar un ítem, escribir, cambiar de tema), «Nuevo producto» (el valor bruto se calcula solo), «Imprimir», un PDF, «Restaurar BD» (abrir el diálogo y **cancelar**) y el administrador; en claro, oscuro y en el teléfono. La consola, sin infracciones ni errores.
+8. `server.log`: un solo `Starting uWSGI` por Reload, sin `Missing staticfiles`; `nivel=ERROR` igual antes y después.
+9. Los días siguientes, pregunta a quien usa el sistema si algo dejó de responder.
+
+**Evidencia** (`evidencia-08-frontend/evidencia-08-08.md`, sin nombres ni montos): horas de checkout y Reload, nombre y directivas de la cabecera en las dos etapas, conteo de infracciones por pantalla, `nivel=ERROR` antes y después y `aplicacion_lista`.
+
+#### D. Retroceso
+
+| Nivel | Cuándo | Qué |
+| :---- | :----- | :-- |
+| 1 | Algo dejó de funcionar o de verse | `CSP_MODO=observar` en el `.env` y Reload. Sin código |
+| 2 | La falla sigue observando (es del código movido o de los gráficos) | Los comandos de abajo y Reload |
+
+```bash
+git checkout v8.8-librerias-locales
+git describe --tags
+python manage.py collectstatic --noinput
+python manage.py check
+```
+
+El `collectstatic` va antes del Reload. No hay datos que deshacer. Con el nivel 2 vuelve la política en observación y el contenido guardado vuelve a llegar sin limpiar a los formularios de edición.
+
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
 El paso a paso exacto, con las salidas que hay que anotar, está en `../../_planificacion/10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-05.md`, parte B. Resume lo propio de este despliegue (punto 8 de la lista):
