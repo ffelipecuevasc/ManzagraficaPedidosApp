@@ -40,6 +40,7 @@ Las RDA-002 a RDA-010 registran las nueve decisiones D1 a D9 que el plan de trab
 | RDA-032 | La Épica 15 «Diseño visual» se ejecuta entre la 08 y la 09 y recibe la zona «Por Agendar» | Aceptada; enmienda a RDA-014 (solo el orden de ejecución) |
 | RDA-033 | Librerías JavaScript autoalojadas con pnpm y cargadas por página; se retira SweetAlert2 y no se agregan otras | Aceptada; cierra la evaluación que pedía RDA-016 |
 | RDA-034 | Política de contenido estricta sin código en línea | Aceptada; decisiones D1 a D12 de la 08-08 |
+| RDA-035 | Candado de precio en la pantalla y aviso de descuento sobre el 15 % en pedidos | Aceptada; decisiones D1 a D11 de la 08-10. Excepción temporal: restringe solo en la interfaz hasta la 09-01 |
 
 ---
 
@@ -756,3 +757,38 @@ La lista blanca es exactamente lo que ofrece la barra del editor: `p`, `br`, `b`
 - Se gana: una segunda barrera contra el código inyectado.
 - Se pierde: escribir un `onclick` o un `style` rápido en una plantilla deja de funcionar.
 - A vigilar: un estilo bloqueado no avisa; una barra se vería completa. Las guardias G40 a G43 lo impiden.
+
+## RDA-035 · Candado de precio en la pantalla y aviso de descuento sobre el 15 % en pedidos
+
+- **Fecha:** 2026-12-24
+- **Estado:** Aceptada (desarrollador, 2026-12-24: D1 a D11 con la opción recomendada)
+- **Relacionadas:** RDA-030 (aplica en la interfaz su punto 3; la validación del servidor sigue en la 09-01), RDA-031 (cierra lo que dejó abierto: su dato del cotizador **no** reemplaza el aviso en pedidos), RDA-029 (no cambia), RDA-034
+- **Reglas:** ITM-03, ITM-01, ITM-02, C-07, A-01, A-12
+- **Épica:** 08 (iteración 08-10)
+
+**Contexto:** el precio de cada ítem se podía escribir en el campo de agregar y en cada fila, y cambiaba sin que nada lo señalara. El dueño pidió un candado y un aviso (2026-11-18 y 2026-12-07). El cotizador (2026-12-13) trae un dato informativo propio y quedó abierto si reemplazaba el aviso (A-12).
+
+Respuestas del dueño (2026-12-24, por medio del desarrollador): hay ítems gratis, anotados con $0; con un catálogo que subió también quiere el aviso; no necesita aviso en las cotizaciones; el candado queda abierto mientras arma el pedido; y sobre $10.000 avisa desde $8.499 (con $8.500 justos, no).
+
+**Decisión:**
+
+1. El precio viene cerrado (`readonly`) con el valor del catálogo, en el campo de agregar y en las filas; una casilla por formulario, visible solo para un superusuario, lo abre, queda como se deje mientras se esté en la pantalla y parte siempre desmarcada.
+2. En pedidos, un aviso no bloqueante cuando `precio × 100 < catálogo × 85`, comparado con el catálogo vigente en precio bruto, con texto e ícono.
+3. En cotizaciones rigen el candado y el arreglo del campo en 0; el aviso no.
+4. Un producto sin precio deja el campo vacío y abierto; no se agrega un ítem con el precio vacío. Un 0 escrito a mano es un precio legítimo (ítem gratis).
+5. El precio guardado de un ítem nunca se reemplaza por el del catálogo al editar.
+6. **No es un control de seguridad.** El servidor no cambia: la garantía es la validación para el operador (ITM-02, 09-01).
+
+**Excepción declarada y temporal:** el índice de `logica-de-negocio.md` pide no restringir solo en la interfaz. Aquí se hace, a sabiendas, hasta la 09-01. Hoy no hay a quién impedir (un solo usuario, superusuario). **La cierra la validación del servidor de la Épica 09.**
+
+**A-12:** cerrado el 2026-12-24. RDA-031 y la iteración 10-03 lo nombran abierto; no se reescriben, y este es el registro del cierre.
+
+**A-01:** el ítem de $0 es legítimo; sigue abierto el precio negativo. La validación del servidor que venga **debe aceptar 0**.
+
+**Alternativas consideradas:** están, con su costo, en la sección «Decisiones» de la [iteración 08-10](../10_epicas/epica-08-frontend/iteracion-08-10-candado-de-precio-y-aviso-de-descuento.md). Además, llevarlo a la Épica 09: descartada por el desarrollador, porque la Épica 15 rediseña esos formularios entremedio.
+
+**Consecuencias:**
+
+- Se gana: un precio no cambia sin querer y un descuento grande se ve al escribirlo.
+- Se pierde: un clic para cambiar un precio.
+- A vigilar: la 10-03 y la 15-09 reescriben estos formularios y deben conservar candado y aviso; un precio con descuento de cotización (hasta 20 %) mostrará el aviso al editar el pedido; la 09-01 debe validar en el servidor con la misma base de precio.

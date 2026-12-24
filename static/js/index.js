@@ -491,6 +491,119 @@ function initProductManager() {
     let unidadActual = '';       // Texto legible (Ej: "Metro Cuadrado")
     let codigoUnidadActual = ''; // Código interno (Ej: "METRO_CUADRADO" o "UNITARIO")
 
+    // --- CANDADO DE PRECIO Y AVISO DE DESCUENTO (08-10, RDA-035) ---
+    // Ayudan a no equivocarse; NO son seguridad: el servidor guarda el precio que llega (Épica 09).
+    const formulario = document.getElementById('pedidoForm');
+    const casilla = document.getElementById('casilla-editar-precio'); // solo la tiene un superusuario
+    const mensajesPrecio = document.getElementById('mensajes-precio');
+    const regionAviso = document.getElementById('region-aviso-precio');
+    // Porcentaje bajo el catálogo desde el que se avisa; 0 = esta pantalla no avisa (cotizaciones).
+    const umbral = parseInt(formulario.dataset.umbralDescuento, 10) || 0;
+    let productoElegido = '';    // id del producto del campo de agregar
+
+    function candadoAbierto() {
+        return Boolean(casilla && casilla.checked);
+    }
+
+    // El precio de lista (bruto) sale de la opción del selector, que trae todos los productos.
+    function precioDeCatalogo(productoId) {
+        const opcion = Array.from($selectProd[0].options).find(o => o.value === String(productoId));
+        return opcion ? parseInt(opcion.getAttribute('data-precio'), 10) || 0 : 0;
+    }
+
+    // Con enteros: justo el 15 % no avisa. Sin precio de catálogo no hay con qué comparar.
+    function hayDescuentoFuerte(precio, catalogo) {
+        return umbral > 0 && catalogo > 0 && precio * 100 < catalogo * (100 - umbral);
+    }
+
+    function textoPesos(monto) {
+        return '$' + monto.toLocaleString('es-CL');
+    }
+
+    function crearAviso(lineas) {
+        const aviso = document.createElement('div');
+        aviso.className = 'mt-1 flex items-start gap-1 text-xs font-semibold text-amber-800 dark:text-amber-300';
+        aviso.innerHTML = iconoHtml('warning-outline', 'text-sm mt-0.5');
+        const texto = document.createElement('span');
+        lineas.forEach(linea => {
+            const renglon = document.createElement('span');
+            renglon.className = 'block';
+            renglon.textContent = linea;
+            texto.appendChild(renglon);
+        });
+        aviso.appendChild(texto);
+        return aviso;
+    }
+
+    // Se escribe solo si cambia: así el mismo aviso no se anuncia dos veces.
+    function anunciarDescuento(nombre, precio, productoId) {
+        if (!regionAviso) return;
+        const texto = hayDescuentoFuerte(precio, precioDeCatalogo(productoId))
+            ? `${String(nombre).trim()}: más de ${umbral} % bajo el precio actual del catálogo.`
+            : '';
+        if (regionAviso.textContent !== texto) regionAviso.textContent = texto;
+    }
+
+    function nombreElegido() {
+        const seleccion = $selectProd.select2('data');
+        return seleccion && seleccion.length > 0 ? seleccion[0].text : 'Producto';
+    }
+
+    // Estado del campo de agregar: cerrado o abierto, y el texto que lleva debajo.
+    function actualizarCampoDePrecio() {
+        if (!inputPrecio || !mensajesPrecio) return;
+        const catalogo = productoElegido === '' ? 0 : precioDeCatalogo(productoElegido);
+        const sinPrecio = productoElegido !== '' && catalogo <= 0;
+        // Un producto sin precio de catálogo se escribe a mano: se abre solo para él, y solo a quien puede.
+        inputPrecio.readOnly = !(candadoAbierto() || (sinPrecio && casilla));
+        mensajesPrecio.textContent = '';
+        if (sinPrecio) {
+            const nota = document.createElement('div');
+            nota.className = 'mt-1 text-xs text-slate-600 dark:text-slate-300';
+            nota.textContent = casilla
+                ? 'Sin precio en el catálogo: escríbelo.'
+                : 'Sin precio en el catálogo. Solo un administrador puede ponerlo.';
+            mensajesPrecio.appendChild(nota);
+        } else if (hayDescuentoFuerte(parseInt(inputPrecio.value, 10), catalogo)) {
+            mensajesPrecio.appendChild(crearAviso(
+                [`Más de ${umbral} % bajo el precio actual del catálogo (${textoPesos(catalogo)})`]));
+        }
+    }
+
+    function aplicarCandado() {
+        // Al cerrar, el campo de agregar vuelve al precio de catálogo; las filas conservan el suyo.
+        if (!candadoAbierto() && productoElegido !== '' && precioDeCatalogo(productoElegido) > 0) {
+            inputPrecio.value = precioDeCatalogo(productoElegido);
+        }
+        actualizarCampoDePrecio();
+        tableBody.querySelectorAll('input[type="number"]').forEach(campo => {
+            campo.readOnly = !candadoAbierto();
+        });
+    }
+
+    if (casilla) {
+        casilla.addEventListener('change', aplicarCandado);
+        // Siempre parte cerrada, también cuando «atrás» recupera la página desde la caché.
+        window.addEventListener('pageshow', function (e) {
+            if (!e.persisted) return;
+            casilla.checked = false;
+            aplicarCandado();
+        });
+    }
+
+    if (inputPrecio) {
+        inputPrecio.addEventListener('input', actualizarCampoDePrecio);
+        inputPrecio.addEventListener('change', () => {
+            if (productoElegido !== '') {
+                anunciarDescuento(nombreElegido(), parseInt(inputPrecio.value, 10), productoElegido);
+            }
+        });
+        // Al entrar a un precio abierto se selecciona entero: lo que se escribe lo reemplaza.
+        inputPrecio.addEventListener('focus', () => {
+            if (!inputPrecio.readOnly) inputPrecio.select();
+        });
+    }
+
     // --- NUEVO: CARGAR DATOS SI ESTAMOS EDITANDO ---
     if (inputJson && inputJson.value) {
         try {
@@ -513,6 +626,8 @@ function initProductManager() {
             inputPrecio.value = '';
             unidadActual = '';
             codigoUnidadActual = ''; // Limpiamos también el código
+            productoElegido = '';
+            actualizarCampoDePrecio();
         }, 500);
     }
 
@@ -524,7 +639,6 @@ function initProductManager() {
         }
 
         const element = e.params.data.element;
-        const precioRaw = $(element).attr('data-precio') || $(element).data('precio');
 
         // Capturamos el texto legible para la tabla
         unidadActual = $(element).attr('data-unidad') || $(element).data('unidad') || '-';
@@ -532,13 +646,17 @@ function initProductManager() {
         // --- NUEVO: Capturamos el código interno para la validación ---
         codigoUnidadActual = $(element).attr('data-codigo-unidad') || '';
 
-        if (precioRaw) {
-            inputPrecio.value = parseInt(precioRaw);
+        // Sin precio de catálogo el campo queda vacío, no en 0 (AUD-05-005).
+        productoElegido = String(e.params.data.id);
+        // Se vacía la región: si no, el mismo aviso del mismo producto no se volvería a anunciar.
+        if (regionAviso) regionAviso.textContent = '';
+        const catalogo = precioDeCatalogo(productoElegido);
+        inputPrecio.value = catalogo > 0 ? catalogo : '';
+        if (catalogo > 0) {
             inputPrecio.classList.add('bg-green-50', 'transition-colors');
             setTimeout(() => inputPrecio.classList.remove('bg-green-50'), 500);
-        } else {
-            inputPrecio.value = '';
         }
+        actualizarCampoDePrecio();
 
         setTimeout(() => {
             if (inputPrecio.value) inputCant.focus();
@@ -571,8 +689,7 @@ function initProductManager() {
                 return;
             }
 
-            const selection = $selectProd.select2('data');
-            const prodNombre = selection && selection.length > 0 ? selection[0].text : 'Producto';
+            const prodNombre = nombreElegido();
 
             const cantidad = parseFloat(inputCant.value) || 0;
             const precio = parseInt(inputPrecio.value) || 0;
@@ -596,6 +713,14 @@ function initProductManager() {
             }
             // -------------------------------------------------------
 
+            // Un precio vacío no es un precio: un ítem gratis se anota escribiendo 0 (08-10, D7).
+            if (inputPrecio.value.trim() === '') {
+                showGlobalAlert('Falta el precio', casilla
+                    ? 'Escribe el precio. Si va gratis, escribe 0.'
+                    : 'Este producto no tiene precio en el catálogo. Solo un administrador puede agregarlo.');
+                return;
+            }
+
             items.push({
                 producto_id: prodId,
                 nombre: prodNombre,
@@ -606,6 +731,7 @@ function initProductManager() {
             });
 
             renderTable();
+            anunciarDescuento(prodNombre, precio, prodId);
             ocultarBloqueDetalle();
         });
     }
@@ -636,8 +762,8 @@ function initProductManager() {
                             <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2">
                                 <span class="text-slate-400 sm:text-xs font-bold">$</span>
                             </div>
-                            <input type="number" 
-                                   class="block w-full rounded border-0 py-1.5 pl-6 pr-2 text-right text-gray-900 ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-primary sm:text-sm sm:leading-6 dark:bg-neutral-800 dark:text-white dark:ring-neutral-700" 
+                            <input type="number"
+                                   class="block w-full rounded border-0 py-1.5 pl-6 pr-2 text-right text-gray-900 ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-primary sm:text-sm sm:leading-6 dark:bg-neutral-800 dark:text-white dark:ring-neutral-700 read-only:bg-slate-100 read-only:text-slate-700 read-only:border-dashed dark:read-only:!text-slate-300"
                                    value="${item.precio_unitario}">
                         </div>
                     </td>
@@ -651,6 +777,21 @@ function initProductManager() {
                 `;
                 tr.cells[0].textContent = item.nombre;
                 tr.cells[1].textContent = item.unidad;
+
+                // El precio de la fila sigue el mismo candado que el campo de agregar (08-10).
+                const precioFila = tr.querySelector('input[type="number"]');
+                precioFila.readOnly = !candadoAbierto();
+                precioFila.setAttribute('aria-label', `Precio unitario de ${String(item.nombre).trim()}`);
+                const catalogo = precioDeCatalogo(item.producto_id);
+                if (hayDescuentoFuerte(item.precio_unitario, catalogo)) {
+                    const aviso = crearAviso(
+                        [`Más de ${umbral} % bajo catálogo`, `Catálogo: ${textoPesos(catalogo)}`]);
+                    aviso.id = `aviso-precio-fila-${index}`;
+                    // Dos líneas y no cinco (D10): la columna se ensancha y la tabla ya desplaza en horizontal.
+                    aviso.classList.add('justify-end', 'whitespace-nowrap');
+                    precioFila.setAttribute('aria-describedby', aviso.id);
+                    tr.cells[3].appendChild(aviso);
+                }
                 tableBody.appendChild(tr);
             });
         }
@@ -674,9 +815,20 @@ function initProductManager() {
         tableBody.addEventListener('change', function (e) {
             if (!e.target.matches('input[type="number"]')) return;
             const item = items[indiceDeLaFila(e.target)];
-            item.precio_unitario = parseInt(e.target.value) || 0;
+            // Una fila vaciada no vale 0: vuelve a su precio. El 0 de un ítem gratis se escribe (08-10).
+            if (e.target.value.trim() === '') {
+                renderTable();
+                return;
+            }
+            item.precio_unitario = parseInt(e.target.value, 10) || 0;
             item.subtotal = Math.round(item.cantidad * item.precio_unitario);
             renderTable();
+            anunciarDescuento(item.nombre, item.precio_unitario, item.producto_id);
+        });
+
+        // Al entrar a un precio abierto se selecciona entero (AUD-05-005).
+        tableBody.addEventListener('focusin', function (e) {
+            if (e.target.matches('input[type="number"]') && !e.target.readOnly) e.target.select();
         });
 
         // Enter confirma el precio (al perder el foco se dispara `change`) y no envía el formulario.

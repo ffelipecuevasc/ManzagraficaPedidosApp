@@ -6,7 +6,7 @@
 
 > **v1.2 · 2026-12-15 · Épica 15 «Diseño visual» (RDA-032).** Cambia el **destino** de TAB-03 (zona «Por Agendar»): de la Épica 10 a la iteración **15-06**. Se registra su nombre y su color, aprobados el 2026-12-07. Notas en PED-08 y TAB-06 y una fila en la sección 12. Ninguna otra regla cambia.
 
-> **v1.3 · 2026-12-24 · A-12 resuelto (decisión del desarrollador, dicha por él).** En los pedidos **se mantiene** el aviso del 15 %; lo del cotizador es aparte. Solo se agregan notas en ITM-03, COT-11, A-12 y la sección 12. **Nada de lo anterior se borra.** La iteración **08-10** quedó redactada, sin ejecutar.
+> **v1.3 · 2026-12-24 · A-12 resuelto (decisión del desarrollador, dicha por él).** En los pedidos **se mantiene** el aviso del 15 %; lo del cotizador es aparte. Solo se agregan notas en ITM-03, COT-11, A-12 y la sección 12. **Nada de lo anterior se borra.** La iteración **08-10** quedó redactada, sin ejecutar. **Después, el mismo día:** implementada en código, sin desplegar; se anotan en ITM-03 y A-01 las respuestas del dueño.
 
 ## Para qué sirve este documento
 
@@ -150,7 +150,9 @@ Cada regla tiene un código (por ejemplo, `PED-03`), un **nivel**, un **estado e
 - **Base del 15 %:** el «precio original» es el del catálogo. Como el neto y el bruto difieren en un factor constante (1,19), el porcentaje de descuento es el mismo en ambas bases salvo $1 de redondeo; se compara en la misma base que muestra la pantalla (bruto en pedidos, neto en cotizaciones, ITM-04). *Inferido; confirmar al redactar la iteración.*
 - **El candado es solo de interfaz;** la garantía es la validación del servidor para el operador (ITM-02).
 - **(2026-12-13) En el cotizador** el aviso pasa a ser un **dato informativo** con color propio, comparado contra el **precio base** del catálogo (COT-11). Si eso reemplaza también el aviso de los pedidos ~~está abierto (A-12)~~ se preguntó en A-12.
-- **(2026-12-24, desarrollador, dicho) A-12 resuelto:** en los **pedidos se mantiene el aviso** cuando el precio queda más de 15 % bajo el precio del catálogo; el dato del cotizador no lo reemplaza. Iteración **08-10**, antes de la 08-09, con la RDA-035 (en borrador).
+- **(2026-12-24, desarrollador, dicho) A-12 resuelto:** en los **pedidos se mantiene el aviso** cuando el precio queda más de 15 % bajo el precio del catálogo; el dato del cotizador no lo reemplaza. Iteración **08-10**, antes de la 08-09, con la RDA-035 ~~(en borrador)~~ (aceptada el 2026-12-24).
+- **(2026-12-24) Implementado en código en la 08-10, sin desplegar.** Candado en pedidos y cotizaciones; **aviso solo en pedidos**, comparado en bruto contra el catálogo de hoy, con `precio × 100 < catálogo × 85`. Confirmado · cliente (2026-12-24, por medio del desarrollador): con un catálogo que subió **también** quiere el aviso; **no** lo necesita en cotizaciones; el candado **queda abierto** mientras arma el pedido; sobre $10.000 avisa desde $8.499, y con $8.500 justos no.
+- **(2026-12-24) Un ítem gratis es legítimo** y se anota con **$0** (cliente, por medio del desarrollador). La validación del servidor que venga **debe aceptar 0** (ITM-02, A-01).
 
 **ITM-04 · Precio que propone la pantalla: bruto en pedidos, neto en cotizaciones.** Confirmado · cliente (2026-12-07) · **Pendiente: Épica 14, con RDA-029.**
 - **Qué decidió el dueño:** en los **pedidos** los ítems se cargan con el precio **bruto** (con IVA incluido); en las **cotizaciones** se cargan con el precio **neto**, y el PDF muestra neto, IVA y bruto (COT-02).
@@ -459,7 +461,7 @@ Los números de iteración se fijan al redactar cada una (la Épica 14 llega has
 | **14** | **Cotizaciones y conversión:** ítems netos, PDF con neto, IVA y bruto, «vencida» calculada, no convertir vencida, pedido convertido nace bruto | COT-01, COT-02, COT-04, COT-05, COT-06, ITM-04 | RDA-029 **Aceptada el 2026-12-07**; antes de redactar se cierran sus puntos 8 y 9 (A-05, A-09) |
 | **14** | **Reabrir con el precio del catálogo y total recalculado** | PED-06 | RDA-029 (revierte D1 A de la 14-02) |
 | **14** | **Productos:** precio neto mayor que cero, limpieza de los de $0 y **ayuda «precio con IVA deseado»** con redondeo hacia abajo (2026-12-13) | PRC-01, COT-12 | Contar los productos en $0 en la réplica |
-| **08** | **Candado de precio y aviso del 15 %** (2026-12-24: iteración **08-10** redactada) | ITM-03 | RDA (RDA-035, en borrador); la validación del servidor viene de la Épica 09 |
+| **08** | **Candado de precio y aviso del 15 %** (2026-12-24: iteración **08-10** redactada) | ITM-03 | RDA (RDA-035, ~~en borrador~~ aceptada el 2026-12-24; implementada en código); la validación del servidor viene de la Épica 09 |
 | **09** | **Matriz de permisos del operador** y control de acceso centralizado (09-01); **validación de precio y total para el operador**; **evento de cambio de precio del producto** | USR-02, ITM-02, EVT-05, PED-05, CLI-02, PRC-03 | RDA-030 **Aceptada el 2026-12-07** (su punto 7 sigue abierto, A-04); migración Clase 1 del evento (`sqlmigrate`) |
 | **15 (15-06)** | **Zona «Por Agendar»** del tablero (2026-12-15, RDA-032; iteración redactada). La Épica 15 se ejecuta entre la 08 y la 09 | TAB-03 | Épica 08 completa y 15-05; `DESIGN.md` actualizado en la 15-01 |
 | **10** | **Tablero:** ~~zona «Por Agendar»,~~ **prioridad** (casilla, tablas por zona, tarjeta «Prioritarios atrasados») | PED-08, ~~TAB-03,~~ TAB-06 | Contar `prioridad` en la réplica; propuesta de `DESIGN.md` |
@@ -493,7 +495,7 @@ No son decisiones tomadas: son detalles que se resuelven al redactar la iteraci�
 
 | # | Abierto | Dónde se resuelve |
 | :- | :------ | :---------------- |
-| A-01 | Un ítem con **precio $0 o negativo**: el servidor hoy lo acepta (el producto no puede ser $0, pero el ítem se edita) | Épica 14 / 09, con ITM-02 |
+| A-01 | Un ítem con **precio $0 o negativo**: el servidor hoy lo acepta (el producto no puede ser $0, pero el ítem se edita). **(2026-12-24, cliente, por medio del desarrollador) El ítem de $0 es legítimo: hay ítems gratis.** Sigue abierto solo el precio **negativo** | Épica 14 / 09, con ITM-02 |
 | A-02 | Editar un pedido de modo que su total quede **por debajo de lo ya pagado** (saldo negativo sin ser un pago) | Paquete de pagos |
 | A-03 | ¿El servidor debe exigir `TERMINADO` para reabrir, y qué prioridad nace en un pedido reabierto o convertido? | Iteraciones de PED-06 y PED-08 |
 | A-04 | ¿Puede un operador **eliminar una cotización** o **editar un pago**? (el segundo está inferido como sí) | RDA-030, punto 7 (abierto), Épica 09 |

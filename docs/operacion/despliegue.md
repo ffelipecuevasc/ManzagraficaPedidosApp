@@ -1993,6 +1993,56 @@ El `collectstatic` va antes del Reload. No hay datos que deshacer. Con el nivel 
 - **Pantallas [dicho]:** el recorrido de las dos etapas, en claro, oscuro y teléfono, salió bien; el conteo por pantalla no se informó. Panel con las mismas cifras, gráfico y barras en ambas, 6 solicitudes y 103 kB [captura]. «Restaurar BD», solo mirada.
 - **Sin verificar:** Safari, Firefox, lector de pantalla, 404 y 500 reales, y el segundo arranque (`aplicacion_lista` y `ready in`). [Evidencia](../../_planificacion/10_epicas/epica-08-frontend/evidencia-08-frontend/evidencia-08-08.md).
 
+### 3.34 Despliegue de la 08-10 (`v8.10-candado-de-precio`): candado de precio y aviso de descuento
+
+El precio de cada ítem viene cerrado con el valor del catálogo, una casilla lo abre y en los pedidos se avisa cuando queda más de 15 % bajo el catálogo (RDA-035). Sin migraciones, sin `pip` y sin respaldo previo obligatorio; **con `collectstatic`** (cambian `index.js` y `tailwind.css`). Detalle en la [iteración 08-10](../../_planificacion/10_epicas/epica-08-frontend/iteracion-08-10-candado-de-precio-y-aviso-de-descuento.md). **Etiqueta** `v8.10-candado-de-precio`; retroceso: `v8.9-politica-estricta`.
+
+> **Avisa a quien usa el sistema antes de desplegar:** «Desde hoy el precio viene cerrado con el valor de la lista. Para cambiarlo, marca "Editar el precio". Si queda muy por debajo de la lista, verás un aviso: puedes guardar igual.»
+
+**Estado: pendiente.**
+
+#### A. Antes (en tu PC)
+
+1. `python scripts/compilar_css.py`; `python manage.py test pedidos` en verde; `makemigrations --check --dry-run` → `No changes detected`; `check` sin problemas.
+2. `check --deploy` con la configuración de producción (3.33, apartado A): solo `W005` y `W021`.
+3. En la réplica local, con tu usuario: «Nuevo pedido» y «Editar» de un pedido antiguo (**sin guardar**).
+4. `git status --short` vacío; etiqueta anotada sobre el commit de la 08-10 y `git push` (sección 1).
+5. `git diff --stat v8.9-politica-estricta v8.10-candado-de-precio -- requirements.txt pedidos/migrations` sale vacío.
+
+#### B. Orden del despliegue (día 0, sin escribir datos de prueba)
+
+1. **Línea base:** `git describe --tags` → `v8.9-politica-estricta`; `git status --short` vacío; conteo de `nivel=ERROR` (3.7).
+2. **Seguidos y sin pausa** (anota la hora del checkout y la del Reload):
+
+   ```bash
+   git fetch origin --tags
+   git checkout v8.10-candado-de-precio
+   git describe --tags
+   python manage.py collectstatic --noinput
+   python manage.py check
+   ```
+
+   y **un** Reload (3.6). Si `collectstatic` falla, **no recargues:** retrocede (apartado C).
+3. **Día 0, sin guardar nada**, con la consola del navegador abierta:
+   - «Nuevo pedido»: elige cliente y producto. El precio sale cerrado; marca «Editar el precio», bájalo y mira el aviso; desmarca y vuelve el del catálogo. Cancela.
+   - «Editar» un pedido existente: los precios guardados se ven igual que antes. **No guardes.**
+   - «Nueva cotización»: precio cerrado, casilla y **sin** aviso.
+   - Claro, oscuro y teléfono. La consola, sin errores ni infracciones de la política.
+4. `server.log`: un solo `Starting uWSGI`, sin `Missing staticfiles`; `nivel=ERROR` igual antes y después.
+
+**Evidencia** (`evidencia-08-frontend/evidencia-08-10.md`, sin nombres ni montos): horas de checkout y Reload, resultado de cada pantalla, infracciones en la consola, `nivel=ERROR` antes y después y `aplicacion_lista`.
+
+#### C. Retroceso
+
+```bash
+git checkout v8.9-politica-estricta
+git describe --tags
+python manage.py collectstatic --noinput
+python manage.py check
+```
+
+y **Reload**. No hay datos que deshacer. Vuelven el precio siempre abierto y AUD-05-005.
+
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
 El paso a paso exacto, con las salidas que hay que anotar, está en `../../_planificacion/10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-05.md`, parte B. Resume lo propio de este despliegue (punto 8 de la lista):

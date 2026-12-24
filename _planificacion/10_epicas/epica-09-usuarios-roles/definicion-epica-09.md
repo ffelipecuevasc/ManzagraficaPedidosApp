@@ -32,6 +32,8 @@ No se crean grupos, permisos por modelo ni tablas nuevas: con dos roles, el indi
    Reglas que la vista impide: un usuario no puede borrarse a sí mismo y el sistema nunca queda sin superusuario. El evento `usuario_eliminado` se registra a nombre de quien borra y guarda en su resumen el nombre de usuario borrado.
 4. **Eventos de la gestión de usuarios (en 09-02 y 09-03):** `usuario_creado`, `usuario_modificado`, `rol_cambiado`, `contrasena_restablecida` y `usuario_eliminado`. Amplía el inventario cerrado de RDA-008: se estima de nuevo el crecimiento (despreciable) y se agregan las opciones al campo de tipo (migración de Clase 1).
 
+**Pendiente que viene de la 08-10 (2026-12-24, RDA-035).** El candado de precio es **solo de pantalla**, una excepción temporal y declarada a «no restringir solo en la interfaz». **La cierra esta épica (09-01)** con la validación en el servidor de ITM-02 y RDA-030: el precio y el total de un operador se verifican contra el catálogo, en precio bruto. La validación **tiene que aceptar el precio 0** (hay ítems gratis; el negativo sigue abierto, A-01) y debe decidir qué pasa cuando un operador elige un producto sin precio de catálogo, que hoy no puede agregar. La prueba `test_c2_el_servidor_acepta_otro_precio_de_un_usuario_comun` cambia ahí.
+
 ## Iteraciones
 
 | Iteración | Nombre |

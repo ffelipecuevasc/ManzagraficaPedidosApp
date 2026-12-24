@@ -1,7 +1,9 @@
 # Iteración 08-10 · Candado de precio y aviso de descuento
 
 - **Épica:** [08 · Frontend](definicion-epica-08.md)
-- **Estado:** `Pendiente`, redactada el 2026-12-24 (solo documentos). Para iniciarla faltan: resolver D1 a D11, aceptar la RDA-035, aprobar el inicio y dar la consulta previa.
+- **Estado:** `En revisión` (2026-12-24): implementada en local, sin commit ni despliegue. ~~`Pendiente`, redactada el 2026-12-24 (solo documentos). Para iniciarla faltan: resolver D1 a D11, aceptar la RDA-035, aprobar el inicio y dar la consulta previa.~~ Resultado en [«Resultado de la ejecución»](#resultado-de-la-ejecución) y en la [bitácora](../../99_bitacora/epica-08-frontend/bitacora-08-10-ejecucion.md).
+- **Aprobación (2026-12-24, del desarrollador) [dicho]:** D1 a D11 con la recomendada, la RDA-035, el inicio y la consulta previa (`index.js`, `base.html`, `tailwind.css` y un superusuario temporal en `manzagrafica_e2e`).
+- **Respuestas del dueño (2026-12-24, por medio del desarrollador) [dicho]:** (1) hay ítems gratis, anotados con $0; (2) con un catálogo que subió también quiere el aviso; (3) no lo necesita en cotizaciones; (4) el candado queda abierto mientras arma el pedido; (5) avisa desde $8.499 sobre $10.000, con $8.500 justos no. Coinciden con D6, D5, D3 y D11.
 - **Decidido (2026-12-24, del desarrollador) [dicho]:** la 08-10 se hace en la Épica 08 y **antes de la 08-09**; incluye AUD-05-005 y el candado de precio (ITM-03); en los pedidos **se mantiene el aviso** cuando el precio queda más de 15 % bajo el catálogo, y lo del cotizador es aparte (cierra A-12).
 - **Subfase del plan:** nueva.
 - **Depende de:** 08-08 (`Terminada`). Se redacta sobre `v8.9-politica-estricta`.
@@ -368,16 +370,16 @@ A 360 px el menú lateral ocupa 256 px (defecto preexistente): se revisa como en
 
 ## Criterios de aceptación
 
-- [ ] El campo de precio y el de cada fila vienen cerrados; solo la casilla de un superusuario los abre.
-- [ ] La casilla parte desmarcada siempre, también al volver con un error y con «atrás».
-- [ ] Con un producto sin precio, el campo parte vacío y no se agrega sin precio (AUD-05-005).
-- [ ] En pedidos, el aviso aparece con 10.114 y no con 10.115 (catálogo $11.900), en el campo y en las filas, con texto e ícono, y no impide guardar.
-- [ ] En cotizaciones no hay aviso.
-- [ ] Editar sin tocar precios conserva los guardados.
-- [ ] El aviso se anuncia una vez y cada campo cerrado tiene nombre accesible. **Con un lector de pantalla real: lo prueba el desarrollador o queda como no verificado.**
-- [ ] Contraste AA del aviso y del campo cerrado en los dos modos, medido.
-- [ ] Sin scripts, estilos ni manejadores en línea; consola sin infracciones.
-- [ ] Suite en verde, `check` sin errores, sin migraciones y sin consultas nuevas en los formularios.
+- [x] El campo de precio y el de cada fila vienen cerrados; solo la casilla de un superusuario los abre. *(La rueda del ratón sobre el campo cerrado no se probó.)*
+- [x] La casilla parte desmarcada siempre, también al volver con un error y con «atrás».
+- [x] Con un producto sin precio, el campo parte vacío y no se agrega sin precio (AUD-05-005).
+- [x] En pedidos, el aviso aparece con 10.114 y no con 10.115 (catálogo $11.900), en el campo y en las filas, con texto e ícono, y no impide guardar.
+- [x] En cotizaciones no hay aviso.
+- [x] Editar sin tocar precios conserva los guardados.
+- [ ] El aviso se anuncia una vez y cada campo cerrado tiene nombre accesible. **Con un lector de pantalla real: lo prueba el desarrollador o queda como no verificado.** *(Nombres y texto de la región vistos en el navegador; el lector real, no.)*
+- [x] Contraste AA del aviso y del campo cerrado en los dos modos, medido.
+- [x] Sin scripts, estilos ni manejadores en línea; consola sin infracciones.
+- [x] Suite en verde, `check` sin errores, sin migraciones y sin consultas nuevas en los formularios. *(Las consultas, por lectura del código: las plantillas solo leen `user.is_superuser`; no se contaron.)*
 - [ ] Día 0 en producción, con evidencia.
 
 ## Despliegue, día 0, retroceso y evidencia
@@ -443,9 +445,25 @@ Los edita el desarrollador, al ejecutar.
 | `DESIGN.md`, 2.3 | Sin esas combinaciones | «`#92400E` sobre blanco \| 7,09:1 \| AA» y «`#FCD34D` sobre `card-dark` \| 12,43:1 \| AAA» | El contraste queda sin registrar |
 | `DESIGN.md`, 5 | Sin campo cerrado | Fila nueva: «Precio con candado \| Solo lectura, con una casilla "Editar el precio" que lo abre; el estado se explica con texto, no solo con color» | La Épica 15 podría quitarlo sin saber |
 
+## Resultado de la ejecución
+
+**2026-12-24.** Detalle y cifras en la [bitácora](../../99_bitacora/epica-08-frontend/bitacora-08-10-ejecucion.md).
+
+**Contradicciones, resueltas como indicó el desarrollador [dicho]:** (1) en cotizaciones no hay aviso, y el candado y el arreglo del 0 sí; (2) restringir solo en la interfaz queda como excepción temporal en la RDA-035, con su pendiente en la [Épica 09](../epica-09-usuarios-roles/definicion-epica-09.md); (5) A-12 lo registra la RDA-035, sin reescribir la RDA-031 ni la 10-03; (6) y (9) se anotaron en `pruebas.md` y en la auditoría; (7) es `readonly`. **A-01:** el ítem de $0 es legítimo; sigue abierto el precio negativo. La 1 de «Contradicciones» (neto en cotizaciones) sigue igual: es de la Épica 14.
+
+**Agregado al implementar, fuera de D1 a D11** (para que lo revises):
+
+| Qué | Por qué |
+| :-- | :------ |
+| Vaciar el precio de una fila la devuelve a su precio; antes quedaba en $0 | Si no, entraba un ítem gratis sin que nadie escribiera el 0 |
+| El campo cerrado lleva además **borde segmentado** | Una señal que no depende del color, sobre todo en oscuro |
+| El usuario común que intenta agregar un producto sin precio lee «Solo un administrador puede agregarlo» | «Escribe el precio» no le sirve: no puede |
+| El aviso de la fila no se parte: la columna se ensancha | En el navegador salía en cinco líneas |
+| G53 exige el candado en la fila | La primera versión no se enteraba si se quitaba |
+
 ## Datos requeridos del cliente
 
-Las cinco preguntas anteriores.
+~~Las cinco preguntas anteriores.~~ Respondidas el 2026-12-24.
 
 ## Avisos para las siguientes
 

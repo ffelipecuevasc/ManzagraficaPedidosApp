@@ -40,7 +40,8 @@
     <div class="flex justify-center">
         <div class="w-full max-w-4xl">
 
-            <form method="post" id="pedidoForm" enctype="multipart/form-data">
+            {# data-umbral-descuento: index.js avisa si un precio queda más de ese % bajo el catálogo (RDA-035). #}
+            <form method="post" id="pedidoForm" enctype="multipart/form-data" data-umbral-descuento="15">
                 {% csrf_token %}
                 {% if token_envio %}<input type="hidden" name="token_envio" value="{{ token_envio }}">{% endif %}
 
@@ -143,10 +144,23 @@
                     <div class="absolute left-0 top-0 bottom-0 w-1 bg-primary"></div>
 
                     <div class="p-6 md:p-8">
-                        <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-6 flex items-center">
-                            <span class="bg-primary text-black w-6 h-6 rounded-full flex items-center justify-center text-xs mr-3 font-bold">2</span>
-                            Productos del Pedido
-                        </h2>
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+                            <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center">
+                                <span class="bg-primary text-black w-6 h-6 rounded-full flex items-center justify-center text-xs mr-3 font-bold">2</span>
+                                Productos del Pedido
+                            </h2>
+                            {% if user.is_superuser %}
+                                <label for="casilla-editar-precio" class="flex items-center gap-2 mb-0 cursor-pointer">
+                                    <input type="checkbox" id="casilla-editar-precio" autocomplete="off"
+                                           class="h-4 w-4 rounded border-slate-300 text-yellow-700 focus:ring-yellow-700 cursor-pointer">
+                                    Editar el precio
+                                </label>
+                            {% endif %}
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+                            El precio viene cerrado con el valor del catálogo.
+                            {% if not user.is_superuser %}Solo un administrador puede cambiarlo.{% endif %}
+                        </p>
 
                         <div class="bg-slate-50 dark:bg-neutral-900/30 p-4 rounded-lg border border-slate-200 dark:border-neutral-800 mb-6">
 
@@ -183,13 +197,13 @@
                                 </div>
 
                                 <div class="col-span-5 md:col-span-6">
-                                    <label class="custom-label">Precio Final (Unitario)</label>
+                                    <label class="custom-label" for="input-precio">Precio Final (Unitario)</label>
                                     <div class="relative">
                                         <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
                                             <span class="text-slate-500 font-bold">$</span>
                                         </div>
-                                        <input type="number" id="input-precio" class="form-control !pl-12 h-[46px]"
-                                               placeholder="0">
+                                        <input type="number" id="input-precio" readonly aria-describedby="mensajes-precio"
+                                               class="form-control !pl-12 h-[46px] read-only:bg-slate-100 read-only:text-slate-700 read-only:border-dashed dark:read-only:!text-slate-300">
                                     </div>
                                 </div>
 
@@ -202,6 +216,8 @@
                                         <span class="font-bold text-xs uppercase tracking-wide md:hidden">Agregar</span>
                                     </button>
                                 </div>
+                                {# Lo llena index.js: el aviso de descuento o «sin precio». Vacío no ocupa lugar. #}
+                                <div id="mensajes-precio" class="col-span-12 md:col-start-3 md:col-span-10 empty:hidden"></div>
                             </div>
 
                             <div id="form-crear-producto-rapido"
@@ -285,6 +301,8 @@
 
                         <input type="hidden" name="items_json" id="input-items-json"
                                value="{{ items_json|default:'' }}">
+                        {# Anuncia el aviso a un lector de pantalla: las filas se rehacen y no sirven para eso. #}
+                        <div id="region-aviso-precio" class="sr-only" aria-live="polite"></div>
                     </div>
                 </div>
 

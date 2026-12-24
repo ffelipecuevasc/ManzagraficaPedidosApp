@@ -183,6 +183,8 @@ Ninguna prueba escribe en el `media/` real ni ejecuta `mysql` o `mysqldump`.
 
 **Regla de negocio confirmada: el precio de cada ítem lo fija el vendedor** (decisión del desarrollador, 2026-10-27). `CrearPedidoTests.test_el_precio_lo_envia_el_navegador` fija que el servidor guarda el precio unitario que llega en `items_json` sin compararlo con el catálogo. No es un defecto: el vendedor (hoy, el dueño, único usuario y superusuario) ajusta a mano el precio de cada ítem para dar trato diferenciado a distintos clientes. Por eso no hay hallazgo ni regresión. **Advertencia:** ningún cambio de las Épicas 03 a 06 debe validar el precio del ítem contra el catálogo, ni recalcularlo en el servidor, sin consultar antes al desarrollador.
 
+**(2026-12-24, 08-10) La regla de quién fija el precio cambió; la advertencia sigue.** Desde ITM-02 (2026-12-07) lo edita **solo un superusuario**, no «el vendedor». La 08-10 lo lleva a la pantalla: el precio viene cerrado y una casilla lo abre, y en los pedidos se avisa cuando queda más de 15 % bajo el catálogo (RDA-035). **Es una ayuda contra errores, no un control de seguridad:** el servidor sigue guardando el precio que llega (`test_candado_de_precio.py`, C2). La validación para el operador es de la Épica 09 y **tiene que aceptar 0**: hay ítems gratis (C3).
+
 ### 9.1 Contrato de error y envío único (03-04)
 
 - **Los POST de creación llevan token.** `ayudas.con_token(client, ruta, datos)` hace el GET del formulario y agrega `token_envio`, como lo haría el navegador; los `ejecutar` de los módulos de flujos lo usan para `/pedidos/nuevo/`, `/cotizaciones/nueva/` y `/pagos/ingresar/`. Las pruebas de `test_envio_unico.py` arman el envío a mano.
@@ -435,6 +437,19 @@ La suite comprueba qué librerías pide cada pantalla (G37), pero no lo que hace
 | F5 | Pago desde el pedido, desde el menú (con buscador) y edición |
 | F6 | «Restaurar BD» **en local**, con un `.sql` que la aplicación rechaza: Cancelar, Escape y Enter. Lo hace el desarrollador, porque el agente no puede elegir archivos. **Nunca con un respaldo de verdad** |
 | F7 | Acceso, panel y listados |
+
+**Candado de precio y aviso (08-10).** Se repiten al tocar `index.js` o los formularios de ítems. Las guardias G49 a G55 leen HTML y código; **lo que hace el navegador lo prueban estos pasos.** Producto inventado de $11.900 y otro de $0:
+
+| Paso | Usuario | Qué se comprueba |
+| :--- | :------ | :--------------- |
+| C1 | común | Sin casilla; el campo y las filas no se dejan escribir; un producto de $0 no se puede agregar |
+| C2 | superusuario | Con la casilla marcada: en pedidos, 10.115 no avisa y 10.114 sí, en el campo y en la fila; al desmarcarla el campo vuelve al catálogo y la fila conserva su precio |
+| C3 | superusuario | Ítem gratis: con producto de $0 el campo sale vacío y abierto y se escribe 0; con producto con precio se marca la casilla y se escribe 0 (ese sí avisa). Vaciar una fila no la deja en 0 |
+| C4 | superusuario | Editar tras cambiar el precio de catálogo: los precios guardados no cambian, tampoco al guardar sin tocar |
+| C5 | superusuario | Cotización: candado sí, aviso no. Al editar el pedido convertido, aviso |
+| C6 | superusuario | Volver con un error del servidor y con «atrás»: casilla desmarcada. Solo teclado: Tab, espacio y Enter, sin enviar el formulario |
+
+Los pasos de superusuario usan uno temporal solo en `manzagrafica_e2e` (11.9, punto 1), autorizado por el desarrollador para la 08-10 el 2026-12-24; no hace falta cambiar `BASE_DIR` porque no se abren las pantallas de la base de datos. El buscador de productos solo filtra con pulsaciones reales (`browser_type` con `slowly`).
 
 **Archivo para F6:** un `.sql` con una sola línea de comentario. La validación (`revisar_volcado`, en `pedidos/utils.py`) exige que la primera línea empiece con `-- MySQL dump`, que estén dos tablas de la aplicación y que haya una línea de cierre, y rechaza el archivo **antes** del respaldo de emergencia y de tocar la base.
 
