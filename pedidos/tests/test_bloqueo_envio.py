@@ -47,11 +47,14 @@ class FormulariosDeEscrituraTests(TestCase):
                 self.assertRegex(respuesta.content.decode(), FORMULARIO_BLOQUEADO)
 
     def test_pedido_conserva_su_script_de_la_00_07_y_no_usa_el_atributo(self):
+        # 08-08: el script salió de la plantilla a su propio archivo (política de contenido).
+        codigo = (settings.BASE_DIR / 'static' / 'js' / 'pedido_envio.js').read_text(encoding='utf-8')
+        self.assertIn("document.getElementById('btn-confirmar-pedido')", codigo)
         for ruta in ('/pedidos/nuevo/', f'/pedido/editar/{factorias.crear_pedido().pk}/'):
             with self.subTest(ruta):
                 html = self.client.get(ruta).content.decode()
                 self.assertIn('id="btn-confirmar-pedido"', html)
-                self.assertIn("document.getElementById('btn-confirmar-pedido')", html)
+                self.assertIn('/static/js/pedido_envio.js', html)
                 self.assertNotRegex(html, FORMULARIO_BLOQUEADO)
 
     def test_la_restauracion_bloquea_su_boton_despues_de_confirmar(self):

@@ -39,6 +39,7 @@ Las RDA-002 a RDA-010 registran las nueve decisiones D1 a D9 que el plan de trab
 | RDA-031 | Cotizador por medidas en el módulo de cotizaciones: descuento global en vez de escala de precios, columnas nulas y Épica 10 ampliada | Aceptada; segunda excepción a «sin tocar modelos» (solo Clase 2); amplía la Épica 10 (iteración 10-03) |
 | RDA-032 | La Épica 15 «Diseño visual» se ejecuta entre la 08 y la 09 y recibe la zona «Por Agendar» | Aceptada; enmienda a RDA-014 (solo el orden de ejecución) |
 | RDA-033 | Librerías JavaScript autoalojadas con pnpm y cargadas por página; se retira SweetAlert2 y no se agregan otras | Aceptada; cierra la evaluación que pedía RDA-016 |
+| RDA-034 | Política de contenido estricta sin código en línea | Aceptada; decisiones D1 a D12 de la 08-08 |
 
 ---
 
@@ -731,3 +732,27 @@ La lista blanca es exactamente lo que ofrece la barra del editor: `p`, `br`, `b`
 - Se pierde: la caché del CDN. PythonAnywhere no manda `Cache-Control`, así que hay que medir las cargas repetidas.
 - A vigilar: Summernote 0.8.18 tiene dos avisos publicados (CVE-2024-29504 y CVE-2024-37629) en la vista de código, que la barra no ofrece; el servidor limpia el HTML igual (RDA-020). No se agrega ese botón sin subir de versión.
 - A vigilar: una pantalla nueva con buscador o editor debe pedir su librería; `index.js` no falla si no está, simplemente no la activa.
+
+## RDA-034 · Política de contenido estricta sin código en línea
+
+- **Fecha:** 2026-12-24
+- **Estado:** Aceptada (decisión del desarrollador, dicha por él)
+- **Cierra:** las decisiones D1 a D12 de la [08-08](../10_epicas/epica-08-frontend/iteracion-08-08-politica-de-contenido-estricta.md)
+
+**Contexto:** la política de contenido de la 04-09 solo observa. Para que bloquee, las pantallas no pueden llevar scripts, estilos ni manejadores escritos dentro del HTML.
+
+**Decisión:**
+
+1. **Ni nonce ni huellas.** Los scripts en línea pasan a `static/js/` y los manejadores `on…=` a atributos `data-accion` con una escucha.
+2. **Los valores calculados de barras y gráficos van en atributos SVG,** sin `style=` ni `<style>`.
+3. **El editor recibe el HTML ya limpio** (se limpia al pintar el formulario, sin tocar datos) y se crea sin su cuadro de ayuda, que necesita estilos en línea.
+4. **Una sola entrega,** que en producción arranca observando. `CSP_MODO` con `observar` o `apagar` es el interruptor; sin definir, bloquea.
+5. **La política** son las nueve directivas de la 04-09 más `frame-ancestors 'none'`, sin recibir reportes. El PDF se exime solo si falla al probarlo. La página de falla de CSRF puede verse sin formato hasta la 09-01.
+
+**Alternativas consideradas:** están, con su costo, en la sección «Decisiones» de la iteración.
+
+**Consecuencias:**
+
+- Se gana: una segunda barrera contra el código inyectado.
+- Se pierde: escribir un `onclick` o un `style` rápido en una plantilla deja de funcionar.
+- A vigilar: un estilo bloqueado no avisa; una barra se vería completa. Las guardias G40 a G43 lo impiden.

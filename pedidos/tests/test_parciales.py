@@ -51,7 +51,9 @@ MENU = {
 # 08-06, parte B: salen la hoja de Material Icons y los dos preconnect (los íconos son SVG propios).
 # 08-07: ni la base ni el acceso piden librerías; cada formulario pide las suyas (G37, test_librerias.py).
 HEAD_BASE = HEAD_ACCESO = ['/static/img/favicon.svg', '/static/css/index.css', '/static/css/tailwind.css']
-SCRIPTS_BASE = SCRIPTS_ACCESO = ['/static/js/index.js']
+# 08-08: el acceso suma su script del doble envío, que antes iba escrito en la plantilla.
+SCRIPTS_BASE = ['/static/js/index.js']
+SCRIPTS_ACCESO = [*SCRIPTS_BASE, '/static/js/acceso.js']
 
 
 def dibujar(plantilla, nombre_ruta='lista_pedidos', usuario=None, **contexto):
@@ -169,7 +171,8 @@ class CabezaTests(SimpleTestCase):
         self.assertNotIn('<style', html)
         self.assertIn('data-icono="login-outline" aria-hidden="true" data-icono-normal><svg', html)
         self.assertIn('data-icono="autorenew-outline" aria-hidden="true" data-icono-procesando><svg', html)
-        self.assertIn("document.getElementById('form-acceso')", html)
+        self.assertIn('id="form-acceso"', html)
+        self.assertIn('/static/js/acceso.js', html)  # 08-08: el script vive en su archivo
         self.assertNotIn('select2', html)
 
     def test_la_base_deja_su_titulo_y_sus_bloques_a_las_pantallas(self):

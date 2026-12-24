@@ -1,16 +1,9 @@
 {% extends 'base.html' %}
-{% load humanize iconos %}
+{% load humanize iconos l10n %}
 
 {% block title %}Trabajo Semanal - Manza Gráfica{% endblock %}
 
 {% block content %}
-    <style>
-        /* Solo mantenemos el gráfico circular aquí porque usa variables dinámicas */
-        .circular-progress {
-            background: conic-gradient(#FBBF24 {{ nivel_presion }}%, #262626 0);
-        }
-    </style>
-
     <header class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
         <div>
             <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Prioridad de Pedidos</h1>
@@ -35,8 +28,19 @@
                     {% if nivel_presion > 80 %} Carga máxima (no aceptar más pedidos) {% elif nivel_presion > 50 %} Carga considerable {% else %} Carga controlada {% endif %}
                 </p>
             </div>
-            <div class="relative w-24 h-24 rounded-full circular-progress flex items-center justify-center shadow-lg">
-                <div class="bg-white dark:bg-card-dark w-16 h-16 rounded-full flex items-center justify-center transition-colors duration-300">
+            <div class="relative w-24 h-24 rounded-full flex items-center justify-center shadow-lg">
+                {# Anillo en SVG: un `<style>` con el valor lo bloquea la política de contenido (08-08, D3). #}
+                {# Los círculos sobran del dibujo y la máscara los recorta juntos: si no, el borde deja ver el color de abajo. #}
+                {# En columnas angostas el contenedor se aplasta: `slice` cubre la caja sin deformar el dibujo y `rounded-full` la recorta. #}
+                <svg class="absolute inset-0 w-full h-full rounded-full" viewBox="0 0 96 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+                    <mask id="recorte-presion" maskUnits="userSpaceOnUse" x="0" y="0" width="96" height="96"><circle cx="48" cy="48" r="48" fill="#FFFFFF"></circle></mask>
+                    <g mask="url(#recorte-presion)">
+                        <circle cx="48" cy="48" r="28" fill="none" stroke="#262626" stroke-width="56"></circle>
+                        <circle data-tramo="presion" cx="48" cy="48" r="28" fill="none" stroke="#FBBF24" stroke-width="56"
+                                pathLength="100" stroke-dasharray="{{ nivel_presion|unlocalize }} 100" transform="rotate(-90 48 48)"></circle>
+                    </g>
+                </svg>
+                <div class="relative bg-white dark:bg-card-dark w-16 h-16 rounded-full flex items-center justify-center transition-colors duration-300">
                     {% icono 'speed-outline' 'text-primary text-3xl' %}
                 </div>
             </div>

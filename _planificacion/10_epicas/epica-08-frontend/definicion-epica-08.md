@@ -79,7 +79,7 @@ La Épica 15 «Diseño visual» se ejecuta después de esta y antes de la 09. **
 | 08-05 | Compilación local de Tailwind con pnpm | 5.4 (antes 05-04) |
 | 08-06 | [Tipografías e íconos autoalojados](iteracion-08-06-tipografias-e-iconos-autoalojados.md) (`Terminada` el 2026-12-23: parte A como `v8.6-fuentes-locales` y parte B como `v8.7-iconos-svg`; D1 a D12 = A) | 5.5 (antes 05-05, parte de recursos) |
 | 08-07 | [Librerías JavaScript sin CDN](iteracion-08-07-librerias-javascript-sin-cdn.md) (`Terminada` el 2026-12-23: `v8.8-librerias-locales`, en una sola parte; RDA-033) | 5.5 (antes 05-05, parte de librerías) |
-| 08-08 | [Política de seguridad de contenido estricta](iteracion-08-08-politica-de-contenido-estricta.md) (`Pendiente`: redactada el 2026-12-24, D1 a D12 abiertas) | Nueva (continúa la 04-09) |
+| 08-08 | [Política de seguridad de contenido estricta](iteracion-08-08-politica-de-contenido-estricta.md) (`En ejecución`: D1 a D12 resueltas el 2026-12-24, RDA-034; bloque A) | Nueva (continúa la 04-09) |
 | 08-09 | Medición final del navegador | 5.6 (métricas del navegador) |
 
 ## Decisiones de la épica

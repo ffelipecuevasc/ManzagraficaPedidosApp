@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load humanize iconos %}
+{% load humanize iconos l10n %}
 
 {% block title %}Finanzas y Cobranza - Manza Gráfica{% endblock %}
 
@@ -153,8 +153,11 @@
                         <span class="text-primary font-bold">{{ pct_pagados }}% ({{ count_pagados }} pedidos)</span>
                     </div>
                     <div class="w-full bg-slate-100 dark:bg-neutral-900 h-4 rounded-full overflow-hidden border border-slate-200 dark:border-neutral-800">
-                        <div class="bg-primary h-full rounded-full flex items-center justify-end px-2 transition-all duration-1000"
-                             style="width: {{ pct_pagados }}%"></div>
+                        {# SVG y no `style` (08-08, D3). El rectángulo fijo de 16 conserva el mínimo que daba el relleno `px-2`. #}
+                        <svg class="block w-full h-full fill-primary" aria-hidden="true" focusable="false">
+                            <rect width="16" height="100%" rx="7"></rect>
+                            <rect data-barra="pagados" width="{{ pct_pagados|unlocalize }}%" height="100%" rx="7"></rect>
+                        </svg>
                     </div>
                 </div>
 
@@ -164,8 +167,9 @@
                         <span class="text-slate-500 dark:text-slate-400 font-bold">{{ pct_parcial }}% ({{ count_parcial }} pedidos)</span>
                     </div>
                     <div class="w-full bg-slate-100 dark:bg-neutral-900 h-4 rounded-full overflow-hidden border border-slate-200 dark:border-neutral-800">
-                        <div class="bg-slate-400 dark:bg-slate-600 h-full rounded-full transition-all duration-1000"
-                             style="width: {{ pct_parcial }}%"></div>
+                        <svg class="block w-full h-full fill-slate-400 dark:fill-slate-600" aria-hidden="true" focusable="false">
+                            <rect data-barra="parcial" width="{{ pct_parcial|unlocalize }}%" height="100%" rx="7"></rect>
+                        </svg>
                     </div>
                 </div>
 
@@ -175,8 +179,9 @@
                         <span class="text-slate-400 dark:text-slate-500 font-bold">{{ pct_sin_abono }}% ({{ count_sin_abono }} pedidos)</span>
                     </div>
                     <div class="w-full bg-slate-100 dark:bg-neutral-900 h-4 rounded-full overflow-hidden border border-slate-200 dark:border-neutral-800">
-                        <div class="bg-slate-200 dark:bg-neutral-800 h-full rounded-full transition-all duration-1000"
-                             style="width: {{ pct_sin_abono }}%"></div>
+                        <svg class="block w-full h-full fill-slate-200 dark:fill-neutral-800" aria-hidden="true" focusable="false">
+                            <rect data-barra="sin_abono" width="{{ pct_sin_abono|unlocalize }}%" height="100%" rx="7"></rect>
+                        </svg>
                     </div>
                 </div>
             </div>

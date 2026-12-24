@@ -1,7 +1,9 @@
 # Iteración 08-08 · Política de seguridad de contenido estricta
 
 - **Épica:** [08 · Frontend](definicion-epica-08.md)
-- **Estado:** **Pendiente (redactada el 2026-12-24; solo documentos).** D1 a D12 abiertas; espera la aprobación de inicio y la consulta previa.
+- **Estado:** **En ejecución (bloque A, desde el 2026-12-24; hecho en local y en revisión).** El bloque B no se ha empezado. Antes: `Pendiente`, redactada el 2026-12-24.
+- **Aprobación (2026-12-24, del desarrollador):** inicio; D1 a D12 con la opción recomendada (A), registradas en la RDA-034; consulta previa para `PedidosApp/settings.py`, `templates/`, `static/` y archivos nuevos en `static/js/`. AUD-03-001 no se reabre. La 08-10 no está decidida.
+- **Conteo de E5 en la réplica local (2026-12-24, [consola] del desarrollador):** Pedido 0, Cotizacion 0, Producto 0. D4 no se adelanta. No es un dato de producción.
 - **Subfase del plan:** nueva; continúa la 04-09.
 - **Depende de:** 04-09, 08-06 y 08-07 (`Terminadas`). Se redacta sobre `v8.8-librerias-locales`.
 - **RDA relacionadas:** RDA-016, RDA-020 (limpieza del HTML del editor), RDA-007 (un despliegue, un propósito), RDA-010, RDA-025, RDA-033. Lo que se decida aquí quedaría en una **RDA-034**.
@@ -238,7 +240,7 @@ Sin dependencias, migraciones ni cambios de consultas. No suma importaciones al 
 
 ## Decisiones
 
-Todas `PENDIENTE_DESARROLLADOR`.
+**Resueltas el 2026-12-24:** en las doce, la opción recomendada (A). Las tablas se conservan como registro.
 
 ### D1 · Los tres scripts: ¿nonce o archivos?
 

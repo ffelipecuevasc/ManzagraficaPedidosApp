@@ -175,6 +175,15 @@ LIBRERIAS_POR_RUTA = [
 ]
 
 
+# Script propio que una pantalla pide además de `index.js` (restaurar: 08-07; el resto: 08-08).
+SCRIPTS_DE_PANTALLA = [
+    (r'^/accounts/login/$', '/static/js/acceso.js'),
+    (r'^/pedidos/nuevo/$|^/pedido/editar/\d+/$', '/static/js/pedido_envio.js'),
+    (r'^/productos/(nuevo|editar/\d+)/$', '/static/js/producto_bruto.js'),
+    (r'^/base_datos/restaurar_bd/$', '/static/js/restaurar_bd.js'),
+]
+
+
 class GuardiaDeLibreriasPorPaginaTests(_PantallasDibujadas, TestCase):
     """G37: cada pantalla pide sus librerías, en orden, y ninguna otra."""
 
@@ -194,8 +203,7 @@ class GuardiaDeLibreriasPorPaginaTests(_PantallasDibujadas, TestCase):
                               NINGUNA)
         self.con_librerias += bool(scripts)
         propios = ['/static/js/index.js']
-        if url == '/base_datos/restaurar_bd/':
-            propios.append('/static/js/restaurar_bd.js')
+        propios += [archivo for patron, archivo in SCRIPTS_DE_PANTALLA if re.match(patron, url)]
         self.assertEqual(scripts_de(html), [*scripts, *propios], url)
         self.assertEqual(hojas_de(html), [*hojas, *HOJAS_PROPIAS], url)
 

@@ -13,6 +13,23 @@ function iconoHtml(nombre, clases) {
 }
 
 /* =========================================
+   ACCIONES DE LOS BOTONES (08-08, D2)
+   =========================================
+   La política de contenido no deja correr código escrito en el HTML (`onclick`): el botón declara
+   `data-accion` y la escucha vive aquí. Va en el documento, así no depende de que el resto de la
+   inicialización termine bien. */
+const ACCIONES = {
+    imprimir: () => window.print(),
+    recargar: () => window.location.reload(),
+};
+
+document.addEventListener('click', function (evento) {
+    const boton = evento.target.closest('[data-accion]');
+    const accion = boton && ACCIONES[boton.dataset.accion];
+    if (accion) accion();
+});
+
+/* =========================================
    1. INICIALIZACIÓN GLOBAL (Se ejecuta al cargar)
    ========================================= */
 document.addEventListener('DOMContentLoaded', function () {
@@ -114,7 +131,13 @@ function initPlugins() {
     if (hayQueActivar('.summernote-editor', 'summernote')) {
         let isDark = document.documentElement.classList.contains('dark');
 
+        // Sin el cuadro de ayuda (08-08, D5): la barra no lo ofrece y armarlo escribe 28 atributos
+        // `style` como texto, que la política de contenido bloquea.
+        const modulos = $.extend({}, $.summernote.options.modules);
+        delete modulos.helpDialog;
+
         $('.summernote-editor').summernote({
+            modules: modulos,
             lang: 'es-ES',
             placeholder: 'Escribe aquí las especificaciones (Solo texto, no imágenes)...',
             tabsize: 2,

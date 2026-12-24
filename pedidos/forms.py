@@ -24,6 +24,18 @@ class FechaInput(forms.DateInput):
         super().__init__(attrs=attrs, format='%Y-%m-%d')
 
 
+class AreaDeEditor(forms.Textarea):
+    """Área de texto que alimenta el editor de texto: entrega el valor ya limpio (08-08, D4).
+
+    El editor inserta como HTML lo que recibe. Lo guardado antes de la 04-07, o escrito sin pasar
+    por un formulario, podría traer código. Se limpia al pintar, también cuando el formulario vuelve
+    con errores; lo guardado no se toca.
+    """
+
+    def format_value(self, value):
+        return sanitizar_html(super().format_value(value))
+
+
 class LimiteAccesoMixin:
     """Revisa el bloqueo ANTES de autenticar (04-08, D1 y D2).
 
@@ -81,6 +93,7 @@ class CotizacionForm(ErroresAccesiblesMixin, forms.ModelForm):
         widgets = {
             # Calendario del navegador, con la fecha en `aaaa-mm-dd` (14-05)
             'fecha_emision': FechaInput(),
+            'detalles': AreaDeEditor(),
         }
 
     def clean_detalles(self):
@@ -108,7 +121,7 @@ class PedidoForm(ErroresAccesiblesMixin, forms.ModelForm):
             'cliente': forms.Select(attrs={'class': 'form-select select2'}),
             'resumen_pedido': forms.TextInput(
                 attrs={'class': 'form-control', 'placeholder': 'Ej: Tarjetas de Presentación'}),
-            'detalles_pedido': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
+            'detalles_pedido': AreaDeEditor(attrs={'class': 'form-control', 'rows': 4}),
 
             # Calendario del navegador, con la fecha en `aaaa-mm-dd`: sin esto, al editar el campo
             # salía vacío y guardar sin retocarlo borraba la fecha (14-05, AUD-05-026)
@@ -253,7 +266,7 @@ class ProductoForm(ErroresAccesiblesMixin, forms.ModelForm):
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Tarjetas de Visita'}),
             'unidad': forms.Select(attrs={'class': 'form-control'}),  # Tres opciones: sin buscador (08-07, D5)
             'valor_neto': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': '0'}),
-            'descripcion': forms.Textarea(attrs={'class': 'form-control summernote-editor', 'rows': 3}),
+            'descripcion': AreaDeEditor(attrs={'class': 'form-control summernote-editor', 'rows': 3}),
         }
         labels = {
             'valor_neto': 'Valor Neto (Sin IVA)',

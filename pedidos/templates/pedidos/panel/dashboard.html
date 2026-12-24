@@ -124,12 +124,24 @@
             </h2>
 
             <div class="flex-1 flex flex-col items-center justify-center">
-                <div class="relative w-40 h-40 rounded-full flex items-center justify-center shadow-inner"
-                     style="background: conic-gradient(
-                        #EF4444 0% {{ donut_stop_1|unlocalize }}%,
-                        #EAB308 {{ donut_stop_1|unlocalize }}% {{ donut_stop_2|unlocalize }}%,
-                        #22C55E {{ donut_stop_2|unlocalize }}% 100%
-                     );">
+                <div class="relative w-40 h-40 rounded-full flex items-center justify-center">
+                    {# SVG y no `style`: la política de contenido no lo deja (08-08, D3). Cada círculo se pinta sobre el anterior: #}
+                    {# verde completo, amarillo hasta el segundo corte y rojo hasta el primero. `unlocalize`: el SVG no entiende la coma decimal. #}
+                    {# Los círculos sobran del dibujo y la máscara los recorta juntos: si no, el borde deja ver el color de abajo. #}
+                    <svg class="absolute inset-0 w-full h-full rounded-full" viewBox="0 0 160 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+                        <mask id="recorte-distribucion" maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="160"><circle cx="80" cy="80" r="80" fill="#FFFFFF"></circle></mask>
+                        <g mask="url(#recorte-distribucion)">
+                            <circle cx="80" cy="80" r="45" fill="none" stroke="#22C55E" stroke-width="90"></circle>
+                            <g transform="rotate(-90 80 80)">
+                                <circle data-tramo="en_proceso" cx="80" cy="80" r="45" fill="none" stroke="#EAB308" stroke-width="90"
+                                        pathLength="100" stroke-dasharray="{{ donut_stop_2|unlocalize }} 100"></circle>
+                                <circle data-tramo="pendientes" cx="80" cy="80" r="45" fill="none" stroke="#EF4444" stroke-width="90"
+                                        pathLength="100" stroke-dasharray="{{ donut_stop_1|unlocalize }} 100"></circle>
+                            </g>
+                        </g>
+                    </svg>
+                    {# La sombra interior va encima del dibujo: en el contenedor quedaría tapada. #}
+                    <div class="absolute inset-0 rounded-full shadow-inner"></div>
                     <div class="bg-white dark:bg-card-dark w-28 h-28 rounded-full flex flex-col items-center justify-center relative z-10">
                         <span class="text-2xl font-black text-slate-900 dark:text-white">{{ total_pedidos }}</span>
                         <span class="text-[10px] text-slate-500 uppercase tracking-widest font-bold">Total</span>
@@ -185,10 +197,10 @@
                         <span class="text-slate-500 whitespace-nowrap">{{ cliente.num_pedidos }} pedidos</span>
                     </div>
                     <div class="w-full bg-slate-100 dark:bg-neutral-800 h-3 rounded-full overflow-hidden">
-                        <div class="h-full rounded-full transition-all duration-1000 ease-out
-                            {% cycle 'bg-primary' 'bg-primary/80' 'bg-primary/60' 'bg-primary/40' 'bg-primary/20' %}"
-                             style="width: {% widthratio cliente.num_pedidos max_pedidos 100 %}%">
-                        </div>
+                        <svg class="block w-full h-full" aria-hidden="true" focusable="false">
+                            <rect data-barra="cliente" width="{% widthratio cliente.num_pedidos max_pedidos 100 %}%" height="100%" rx="6"
+                                  class="{% cycle 'fill-primary' 'fill-primary/80' 'fill-primary/60' 'fill-primary/40' 'fill-primary/20' %}"></rect>
+                        </svg>
                     </div>
                 </div>
                 {% empty %}
