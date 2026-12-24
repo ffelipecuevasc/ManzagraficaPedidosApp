@@ -1,7 +1,7 @@
 # Iteración 08-10 · Candado de precio y aviso de descuento
 
 - **Épica:** [08 · Frontend](definicion-epica-08.md)
-- **Estado:** `En revisión` (2026-12-24): implementada en local, sin commit ni despliegue. ~~`Pendiente`, redactada el 2026-12-24 (solo documentos). Para iniciarla faltan: resolver D1 a D11, aceptar la RDA-035, aprobar el inicio y dar la consulta previa.~~ Resultado en [«Resultado de la ejecución»](#resultado-de-la-ejecución) y en la [bitácora](../../99_bitacora/epica-08-frontend/bitacora-08-10-ejecucion.md).
+- **Estado:** **`Terminada` (2026-12-24):** desplegada como `v8.10-candado-de-precio` sobre `8f498f5` y día 0 conforme ([evidencia](evidencia-08-frontend/evidencia-08-10.md)). Antes: ~~`En revisión` (2026-12-24): implementada en local, sin commit ni despliegue.~~ ~~`Pendiente`, redactada el 2026-12-24 (solo documentos). Para iniciarla faltan: resolver D1 a D11, aceptar la RDA-035, aprobar el inicio y dar la consulta previa.~~ Resultado en [«Resultado de la ejecución»](#resultado-de-la-ejecución) y en la [bitácora](../../99_bitacora/epica-08-frontend/bitacora-08-10-ejecucion.md).
 - **Aprobación (2026-12-24, del desarrollador) [dicho]:** D1 a D11 con la recomendada, la RDA-035, el inicio y la consulta previa (`index.js`, `base.html`, `tailwind.css` y un superusuario temporal en `manzagrafica_e2e`).
 - **Respuestas del dueño (2026-12-24, por medio del desarrollador) [dicho]:** (1) hay ítems gratis, anotados con $0; (2) con un catálogo que subió también quiere el aviso; (3) no lo necesita en cotizaciones; (4) el candado queda abierto mientras arma el pedido; (5) avisa desde $8.499 sobre $10.000, con $8.500 justos no. Coinciden con D6, D5, D3 y D11.
 - **Decidido (2026-12-24, del desarrollador) [dicho]:** la 08-10 se hace en la Épica 08 y **antes de la 08-09**; incluye AUD-05-005 y el candado de precio (ITM-03); en los pedidos **se mantiene el aviso** cuando el precio queda más de 15 % bajo el catálogo, y lo del cotizador es aparte (cierra A-12).
@@ -370,17 +370,19 @@ A 360 px el menú lateral ocupa 256 px (defecto preexistente): se revisa como en
 
 ## Criterios de aceptación
 
-- [x] El campo de precio y el de cada fila vienen cerrados; solo la casilla de un superusuario los abre. *(La rueda del ratón sobre el campo cerrado no se probó.)*
+Marcados al cierre (2026-12-24); las salvedades van en cada uno. **El paso 7 no se cumplió completo:** el agente recorrió F1 a F8 solo a 1280 en claro; el oscuro y los 360 px, por estados ([bitácora](../../99_bitacora/epica-08-frontend/bitacora-08-10-ejecucion.md)).
+
+- [x] El campo de precio y el de cada fila vienen cerrados; solo la casilla de un superusuario los abre. *(La rueda del ratón y Enter en una fila, que el agente no probó, las revisó el desarrollador en local sin errores [dicho].)*
 - [x] La casilla parte desmarcada siempre, también al volver con un error y con «atrás».
 - [x] Con un producto sin precio, el campo parte vacío y no se agrega sin precio (AUD-05-005).
 - [x] En pedidos, el aviso aparece con 10.114 y no con 10.115 (catálogo $11.900), en el campo y en las filas, con texto e ícono, y no impide guardar.
 - [x] En cotizaciones no hay aviso.
 - [x] Editar sin tocar precios conserva los guardados.
-- [ ] El aviso se anuncia una vez y cada campo cerrado tiene nombre accesible. **Con un lector de pantalla real: lo prueba el desarrollador o queda como no verificado.** *(Nombres y texto de la región vistos en el navegador; el lector real, no.)*
+- [x] El aviso se anuncia una vez y cada campo cerrado tiene nombre accesible. **Con un lector de pantalla real: lo prueba el desarrollador o queda como no verificado.** *(Nombres y texto de la región vistos en el navegador. **Con un lector real: no verificado**, como lo admite el criterio.)*
 - [x] Contraste AA del aviso y del campo cerrado en los dos modos, medido.
 - [x] Sin scripts, estilos ni manejadores en línea; consola sin infracciones.
 - [x] Suite en verde, `check` sin errores, sin migraciones y sin consultas nuevas en los formularios. *(Las consultas, por lectura del código: las plantillas solo leen `user.is_superuser`; no se contaron.)*
-- [ ] Día 0 en producción, con evidencia.
+- [x] Día 0 en producción, con evidencia. *([Evidencia](evidencia-08-frontend/evidencia-08-10.md). Salvedades: sin línea base de `nivel=ERROR` ni de `git status`; sin teléfono; sin guardar.)*
 
 ## Despliegue, día 0, retroceso y evidencia
 
@@ -437,7 +439,7 @@ A 360 px el menú lateral ocupa 256 px (defecto preexistente): se revisa como en
 
 ## Textos propuestos para documentos protegidos
 
-Los edita el desarrollador, al ejecutar.
+Los edita el desarrollador, al ejecutar. **Aplicado en `8f498f5` (2026-12-24).**
 
 | Archivo y sección | Hoy | Propuesto | Por qué; si no se hace |
 | :---------------- | :-- | :-------- | :--------------------- |
@@ -451,7 +453,7 @@ Los edita el desarrollador, al ejecutar.
 
 **Contradicciones, resueltas como indicó el desarrollador [dicho]:** (1) en cotizaciones no hay aviso, y el candado y el arreglo del 0 sí; (2) restringir solo en la interfaz queda como excepción temporal en la RDA-035, con su pendiente en la [Épica 09](../epica-09-usuarios-roles/definicion-epica-09.md); (5) A-12 lo registra la RDA-035, sin reescribir la RDA-031 ni la 10-03; (6) y (9) se anotaron en `pruebas.md` y en la auditoría; (7) es `readonly`. **A-01:** el ítem de $0 es legítimo; sigue abierto el precio negativo. La 1 de «Contradicciones» (neto en cotizaciones) sigue igual: es de la Épica 14.
 
-**Agregado al implementar, fuera de D1 a D11** (para que lo revises):
+**Agregado al implementar, fuera de D1 a D11** (~~para que lo revises~~ **(2026-12-24, desarrollador, dicho)** aceptados los tres de comportamiento: la fila vaciada, el borde segmentado y el texto del usuario común):
 
 | Qué | Por qué |
 | :-- | :------ |

@@ -1999,7 +1999,7 @@ El precio de cada ítem viene cerrado con el valor del catálogo, una casilla lo
 
 > **Avisa a quien usa el sistema antes de desplegar:** «Desde hoy el precio viene cerrado con el valor de la lista. Para cambiarlo, marca "Editar el precio". Si queda muy por debajo de la lista, verás un aviso: puedes guardar igual.»
 
-**Estado: pendiente.**
+**Estado: desplegado y verificado (2026-12-24), sin retroceso.** Resultado en el apartado D.
 
 #### A. Antes (en tu PC)
 
@@ -2042,6 +2042,15 @@ python manage.py check
 ```
 
 y **Reload**. No hay datos que deshacer. Vuelven el precio siempre abierto y AUD-05-005.
+
+#### D. Resultado del día 0 (2026-12-24, hora de Chile)
+
+- **Antes [consola PC]:** suite 1327 `OK` (2 omitidas); `makemigrations` sin cambios; `check --deploy` solo con `W005` y `W021`; `v8.10-candado-de-precio` sobre `8f498f5`, publicada; sin cambios en `requirements.txt` ni `pedidos/migrations`. Revisión local sin errores [dicho].
+- **Línea base:** `v8.9-politica-estricta` [consola]. **No se registraron el conteo de `nivel=ERROR` ni `git status --short` previos.** Como referencia, no como línea base: la 08-08 dejó 1 línea.
+- **Despliegue [consola]:** hora previa al checkout 16:19:56; `git describe` posterior `v8.10-candado-de-precio`; `collectstatic` con 2 copiados, 266 sin cambios y 112 post-procesados; `check` sin problemas; `Starting uWSGI` 16:20:47; `aplicacion_lista` 0,22 s.
+- **Después, 16:25:30 [consola]:** `nivel=ERROR` 1, fechada el 2026-12-23, anterior al despliegue [derivado]; 0 `Missing staticfiles`.
+- **Pantallas [dicho]:** sin guardar y con la consola del navegador: pedido nuevo (cerrado, aviso al bajar más de 15 % y precio de lista al desmarcar), editar (precios iguales), cotización (cerrado, con casilla, sin aviso), claro y oscuro, sin errores. Sin teléfono.
+- **Sin verificar:** lector de pantalla, Safari, Firefox, teléfono real y guardar un pedido con la versión nueva. [Evidencia](../../_planificacion/10_epicas/epica-08-frontend/evidencia-08-frontend/evidencia-08-10.md).
 
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
@@ -2098,3 +2107,4 @@ El paso a paso exacto, con las salidas que hay que anotar, está en `../../_plan
 | 2026-12-23 17:45 (inicio 17:45:13; un solo `Starting uWSGI` a las 17:45:42) | `v8.7-iconos-svg` | `7a8c45d` | 08-06, parte B (íconos SVG propios, sin peticiones a Google; partida y retroceso `v8.6-fuentes-locales`); sin migraciones ni `pip`, **con `collectstatic`** (114 copiados, 135 sin cambios, 213 post-procesados) | No aplica (no toca datos ni esquema) | Correcto, sin retroceso [inferido]. `check --deploy` solo `W005` y `W021`; tres huellas iguales a las esperadas; `aplicacion_lista` 0,35 s; `nivel=ERROR` 1 y 1; `staticfiles/` 4,2M → 5,3M [consola]; pantallas sin errores, también en teléfono [dicho]; listado con 13 solicitudes y HTML con gzip [captura]; Safari y Firefox sin verificar. Detalle en 3.31 D. **Desde aquí, el destino de retroceso del despliegue siguiente es `v8.7-iconos-svg`** |
 | 2026-12-23 20:50 (checkout 20:50:49; un solo Reload, `Starting uWSGI` a las 20:51:20) | `v8.8-librerias-locales` | `11fe18f` | 08-07 (jQuery, Select2 y Summernote propios y cargados solo donde se usan; SweetAlert2 retirada; partida y retroceso `v8.7-iconos-svg`); sin migraciones ni `pip`, **con `collectstatic`** (18 copiados, 247 sin cambios, 118 post-procesados) | No aplica (no toca datos ni esquema) | Correcto, sin retroceso [inferido]. `check --deploy` solo `W005` y `W021`; cinco huellas iguales a las del repositorio; `aplicacion_lista` 0,33 s; `nivel=ERROR` 1 y 1; `staticfiles/` 5,3M → 7,2M [consola]; consola sin errores y ninguna petición a otro dominio [dicho]; listado con 6 solicitudes [captura]; teléfono, modo claro, Safari y Firefox sin verificar. Detalle en 3.32 D. **Desde aquí, el destino de retroceso del despliegue siguiente es `v8.8-librerias-locales`** |
 | 2026-12-24 11:32 (checkout 11:32:37; `Starting uWSGI` a las 11:35:06 para observar y a las 11:44:23 para bloquear) | `v8.9-politica-estricta` | `4d951b1` | 08-08 (la política de contenido pasa a bloquear, sin código en línea; `CSP_MODO` para observar o apagar; partida y retroceso `v8.8-librerias-locales`); sin migraciones ni `pip`, **con `collectstatic`** (5 copiados, 263 sin cambios, 112 post-procesados) | No aplica (no toca datos ni esquema) | Correcto, sin retroceso [inferido]. `check --deploy` solo `W005` y `W021`; cinco huellas iguales a las del repositorio; `aplicacion_lista` 0,60 s; `nivel=ERROR` 1 y 1; `staticfiles/` 7,2M → 7,3M [consola]; cabecera que bloquea, sin `CSP_MODO` en el servidor [consola, captura]; pantallas bien en claro, oscuro y teléfono [dicho]; Safari, Firefox y lector de pantalla sin verificar. Detalle en 3.33 E. **Desde aquí, el destino de retroceso del despliegue siguiente es `v8.9-politica-estricta`** |
+| 2026-12-24 16:20 (hora previa al checkout 16:19:56; `Starting uWSGI` a las 16:20:47) | `v8.10-candado-de-precio` | `8f498f5` | 08-10 (precio cerrado con casilla de superusuario, aviso de descuento en pedidos y precio sin catálogo vacío; partida y retroceso `v8.9-politica-estricta`); sin migraciones ni `pip`, **con `collectstatic`** (2 copiados, 266 sin cambios, 112 post-procesados) | No aplica (no toca datos ni esquema) | Correcto, sin retroceso [inferido]. `check --deploy` solo `W005` y `W021`; `aplicacion_lista` 0,22 s; `nivel=ERROR` 1 después, anterior al despliegue (sin línea base); 0 `Missing staticfiles` [consola]; pedido nuevo, edición y cotización bien, en claro y oscuro [dicho]; teléfono, Safari, Firefox, lector de pantalla y guardado sin verificar. Detalle en 3.34 D. **Desde aquí, el destino de retroceso de esta versión es `v8.9-politica-estricta`, y el del despliegue siguiente, `v8.10-candado-de-precio`** |

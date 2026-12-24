@@ -779,6 +779,8 @@ Respuestas del dueño (2026-12-24, por medio del desarrollador): hay ítems grat
 5. El precio guardado de un ítem nunca se reemplaza por el del catálogo al editar.
 6. **No es un control de seguridad.** El servidor no cambia: la garantía es la validación para el operador (ITM-02, 09-01).
 
+**(2026-12-24) Desplegada** como `v8.10-candado-de-precio`; la única cuenta del sistema es de superusuario [dicho], así que hoy el candado evita cambios sin querer y no restringe a nadie. El retroceso es `v8.9-politica-estricta`.
+
 **Excepción declarada y temporal:** el índice de `logica-de-negocio.md` pide no restringir solo en la interfaz. Aquí se hace, a sabiendas, hasta la 09-01. Hoy no hay a quién impedir (un solo usuario, superusuario). **La cierra la validación del servidor de la Épica 09.**
 
 **A-12:** cerrado el 2026-12-24. RDA-031 y la iteración 10-03 lo nombran abierto; no se reescriben, y este es el registro del cierre.

@@ -3,6 +3,7 @@
 - **Fecha:** 2026-12-24
 - **Iteración:** [08-10](../../10_epicas/epica-08-frontend/iteracion-08-10-candado-de-precio-y-aviso-de-descuento.md)
 - **Estado al cierre:** `En revisión`. Sin commit, etiqueta ni despliegue.
+- **Después, el mismo día:** desplegada y `Terminada`. La revisión local (incluidas la rueda y Enter en una fila) y el día 0 están en la [evidencia](../../10_epicas/epica-08-frontend/evidencia-08-frontend/evidencia-08-10.md). Lo de abajo queda como se escribió.
 - **Partida:** `f76c6f2`, árbol limpio. Suite antes de tocar código: **1.317 pruebas `OK`** (2 omitidas, 1.223,9 s); `check` sin problemas.
 
 ## Qué se hizo
