@@ -1915,7 +1915,7 @@ El navegador empieza a **bloquear** todo lo que no salga del sitio y todo lo esc
 
 > **La línea `CSP_MODO=observar` va en el `.env` ANTES del checkout.** Sin ella, la `v8.9` arranca bloqueando.
 
-**Estado: sin desplegar.**
+**Estado: desplegado y verificado (2026-12-24), sin retroceso.** Resultado en el apartado E.
 
 #### A. Antes (en tu PC)
 
@@ -1961,7 +1961,7 @@ Consola Bash de PythonAnywhere, en la raíz del proyecto y con el entorno virtua
 
 5. Borra la línea `CSP_MODO=observar` del `.env` y haz un Reload.
 6. Pestaña **Red**: llega `Content-Security-Policy` y no `…-Report-Only`.
-7. **Sin guardar:** panel (gráfico circular y barras), Finanzas, Trabajo semanal (anillo), «Nuevo pedido» (agregar y quitar un ítem, escribir, cambiar de tema), «Nuevo producto» (el valor bruto se calcula solo), «Imprimir», un PDF, «Restaurar BD» (abrir el diálogo y **cancelar**) y el administrador; en claro, oscuro y en el teléfono. La consola, sin infracciones ni errores.
+7. **Sin guardar:** panel (gráfico circular y barras), Finanzas, Trabajo semanal (anillo), «Nuevo pedido» (agregar y quitar un ítem, escribir, cambiar de tema), «Nuevo producto» (el valor bruto se calcula solo), «Imprimir», un PDF, ~~«Restaurar BD» (abrir el diálogo y **cancelar**)~~ «Restaurar BD» (**solo mirar la pantalla**) y el administrador; en claro, oscuro y en el teléfono. (**Corregido el 2026-12-24:** sin un archivo elegido el diálogo no se abre, porque el campo es obligatorio, y en producción no se elige ninguno. El diálogo se prueba en local, apartado A.) La consola, sin infracciones ni errores.
 8. `server.log`: un solo `Starting uWSGI` por Reload, sin `Missing staticfiles`; `nivel=ERROR` igual antes y después.
 9. Los días siguientes, pregunta a quien usa el sistema si algo dejó de responder.
 
@@ -1982,6 +1982,16 @@ python manage.py check
 ```
 
 El `collectstatic` va antes del Reload. No hay datos que deshacer. Con el nivel 2 vuelve la política en observación y el contenido guardado vuelve a llegar sin limpiar a los formularios de edición.
+
+#### E. Resultado del día 0 (2026-12-24, hora de Chile)
+
+- **Antes [consola PC]:** suite 1317 `OK` (2 omitidas); `check --deploy` solo con `W005` y `W021`; `v8.9-politica-estricta` sobre `4d951b1`. En local, bloqueando: cabecera correcta, F6, «Respaldar BD», estadísticas de la base, administrador, PDF e «Ingresando…», todo bien [dicho].
+- **Línea base [consola]:** árbol limpio, `v8.8-librerias-locales`, `CSP_MODO=observar` en el `.env`, `staticfiles/` 7,2M y 1 línea `nivel=ERROR`.
+- **Etapa 1 [consola]:** checkout 11:32:37; `collectstatic` con 5 copiados, 263 sin cambios y 112 post-procesados; huellas `acceso.e454bbb17237.js`, `index.d0a59fb24ccb.js`, `pedido_envio.3443a88e6c84.js`, `producto_bruto.6535d59c4e22.js` y `tailwind.49d88f0b4733.css`, iguales a las del repositorio; `Starting uWSGI` 11:35:06; `aplicacion_lista` 0,60 s. A las 11:39:43 llega `Content-Security-Policy-Report-Only` [captura].
+- **Etapa 2 [consola y captura]:** sin `CSP_MODO` en el `.env`; `Starting uWSGI` 11:44:23; a las 11:44:45 llega `Content-Security-Policy`, sin `…-Report-Only`, con `frame-ancestors 'none'`.
+- **Después [consola]:** `nivel=ERROR` 1, igual; 0 `Missing staticfiles`; `staticfiles/` 7,3M.
+- **Pantallas [dicho]:** el recorrido de las dos etapas, en claro, oscuro y teléfono, salió bien; el conteo por pantalla no se informó. Panel con las mismas cifras, gráfico y barras en ambas, 6 solicitudes y 103 kB [captura]. «Restaurar BD», solo mirada.
+- **Sin verificar:** Safari, Firefox, lector de pantalla, 404 y 500 reales, y el segundo arranque (`aplicacion_lista` y `ready in`). [Evidencia](../../_planificacion/10_epicas/epica-08-frontend/evidencia-08-frontend/evidencia-08-08.md).
 
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
@@ -2037,3 +2047,4 @@ El paso a paso exacto, con las salidas que hay que anotar, está en `../../_plan
 | 2026-12-23 09:12 (inicio 09:11:12; un solo `Starting uWSGI` a las 09:12:00) | `v8.6-fuentes-locales` | `373f13b` | 08-06, parte A (Inter y Bebas Neue propias y `favicon.ico`; partida y retroceso `v8.5-contraste-amarillo`); sin migraciones ni `pip`, **con `collectstatic`** (6 copiados, 132 sin cambios, 106 post-procesados) | No aplica (no toca datos ni esquema) | Correcto, sin retroceso [inferido]. `check --deploy` solo `W005` y `W021`; cuatro huellas iguales a las esperadas; `aplicacion_lista` 0,45 s; 0 errores; `staticfiles/` 3,9M → 4,2M; `/favicon.ico` 302 [consola]; pantallas sin errores, también en teléfono y PDF [dicho]; Safari y Firefox sin verificar. Detalle en 3.30 D. **Desde aquí, el destino de retroceso del despliegue siguiente es `v8.6-fuentes-locales`** |
 | 2026-12-23 17:45 (inicio 17:45:13; un solo `Starting uWSGI` a las 17:45:42) | `v8.7-iconos-svg` | `7a8c45d` | 08-06, parte B (íconos SVG propios, sin peticiones a Google; partida y retroceso `v8.6-fuentes-locales`); sin migraciones ni `pip`, **con `collectstatic`** (114 copiados, 135 sin cambios, 213 post-procesados) | No aplica (no toca datos ni esquema) | Correcto, sin retroceso [inferido]. `check --deploy` solo `W005` y `W021`; tres huellas iguales a las esperadas; `aplicacion_lista` 0,35 s; `nivel=ERROR` 1 y 1; `staticfiles/` 4,2M → 5,3M [consola]; pantallas sin errores, también en teléfono [dicho]; listado con 13 solicitudes y HTML con gzip [captura]; Safari y Firefox sin verificar. Detalle en 3.31 D. **Desde aquí, el destino de retroceso del despliegue siguiente es `v8.7-iconos-svg`** |
 | 2026-12-23 20:50 (checkout 20:50:49; un solo Reload, `Starting uWSGI` a las 20:51:20) | `v8.8-librerias-locales` | `11fe18f` | 08-07 (jQuery, Select2 y Summernote propios y cargados solo donde se usan; SweetAlert2 retirada; partida y retroceso `v8.7-iconos-svg`); sin migraciones ni `pip`, **con `collectstatic`** (18 copiados, 247 sin cambios, 118 post-procesados) | No aplica (no toca datos ni esquema) | Correcto, sin retroceso [inferido]. `check --deploy` solo `W005` y `W021`; cinco huellas iguales a las del repositorio; `aplicacion_lista` 0,33 s; `nivel=ERROR` 1 y 1; `staticfiles/` 5,3M → 7,2M [consola]; consola sin errores y ninguna petición a otro dominio [dicho]; listado con 6 solicitudes [captura]; teléfono, modo claro, Safari y Firefox sin verificar. Detalle en 3.32 D. **Desde aquí, el destino de retroceso del despliegue siguiente es `v8.8-librerias-locales`** |
+| 2026-12-24 11:32 (checkout 11:32:37; `Starting uWSGI` a las 11:35:06 para observar y a las 11:44:23 para bloquear) | `v8.9-politica-estricta` | `4d951b1` | 08-08 (la política de contenido pasa a bloquear, sin código en línea; `CSP_MODO` para observar o apagar; partida y retroceso `v8.8-librerias-locales`); sin migraciones ni `pip`, **con `collectstatic`** (5 copiados, 263 sin cambios, 112 post-procesados) | No aplica (no toca datos ni esquema) | Correcto, sin retroceso [inferido]. `check --deploy` solo `W005` y `W021`; cinco huellas iguales a las del repositorio; `aplicacion_lista` 0,60 s; `nivel=ERROR` 1 y 1; `staticfiles/` 7,2M → 7,3M [consola]; cabecera que bloquea, sin `CSP_MODO` en el servidor [consola, captura]; pantallas bien en claro, oscuro y teléfono [dicho]; Safari, Firefox y lector de pantalla sin verificar. Detalle en 3.33 E. **Desde aquí, el destino de retroceso del despliegue siguiente es `v8.9-politica-estricta`** |

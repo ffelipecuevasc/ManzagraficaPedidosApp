@@ -1,7 +1,7 @@
 # Iteración 08-08 · Política de seguridad de contenido estricta
 
 - **Épica:** [08 · Frontend](definicion-epica-08.md)
-- **Estado:** **En revisión (bloques A y B hechos en local, 2026-12-24).** Faltan F6, `check --deploy` de producción, el commit y el despliegue en dos etapas ([bitácora del bloque B](../../99_bitacora/epica-08-frontend/bitacora-08-08b-ejecucion.md)). Antes: `En ejecución` (bloque A) y `Pendiente`, redactada el 2026-12-24.
+- **Estado:** **Terminada (2026-12-24):** desplegada como `v8.9-politica-estricta` sobre `4d951b1`, en dos etapas, y día 0 conforme ([evidencia](evidencia-08-frontend/evidencia-08-08.md), [bitácora A](../../99_bitacora/epica-08-frontend/bitacora-08-08-ejecucion.md), [bitácora B](../../99_bitacora/epica-08-frontend/bitacora-08-08b-ejecucion.md)). La política bloquea en producción, con `CSP_MODO` sin definir. Sin verificar: Safari, Firefox, lector de pantalla y las páginas 404 y 500 reales. Antes: `En revisión`, `En ejecución` (bloque A) y `Pendiente`, redactada el 2026-12-24.
 - **Aprobación (2026-12-24, del desarrollador):** inicio; D1 a D12 con la opción recomendada (A), registradas en la RDA-034; consulta previa para `PedidosApp/settings.py`, `templates/`, `static/` y archivos nuevos en `static/js/`. AUD-03-001 no se reabre. La 08-10 no está decidida.
 - **Conteo de E5 en la réplica local (2026-12-24, [consola] del desarrollador):** Pedido 0, Cotizacion 0, Producto 0. D4 no se adelanta. No es un dato de producción.
 - **Subfase del plan:** nueva; continúa la 04-09.
@@ -410,15 +410,17 @@ Las guardias leen código y HTML: **no prueban lo que hace el navegador**. Eso l
 
 ## Criterios de aceptación
 
-- [ ] La respuesta trae `Content-Security-Policy` con la política de D9 y no trae la de observación.
-- [ ] Ninguna plantilla del navegador tiene scripts, estilos ni manejadores en línea (G40 a G43).
-- [ ] F1 a F7 sin infracciones ni errores en la consola.
-- [ ] Barras y gráficos muestran los mismos porcentajes que antes, comparados con las capturas del paso 1.
-- [ ] Imprimir, recargar, el doble envío y el cálculo del bruto funcionan.
-- [ ] El contenido guardado con código no se ejecuta en ningún formulario de edición, **también con `CSP_MODO=apagar`**.
-- [ ] `observar` y `apagar` hacen lo que dicen, probado en local.
-- [ ] Suite en verde, `check` sin errores y sin migraciones.
-- [ ] En producción: día 0 en las dos etapas, con evidencia.
+Marcados al cierre (2026-12-24); las salvedades van en cada uno.
+
+- [x] La respuesta trae `Content-Security-Policy` con la política de D9 y no trae la de observación. (En local y en producción.)
+- [x] Ninguna plantilla del navegador tiene scripts, estilos ni manejadores en línea (G40 a G43).
+- [x] F1 a F7 sin infracciones ni errores en la consola. (F1 a F5 y F7, el agente con Playwright; F6, el desarrollador, «todo bien», sin conteo por pantalla. **Salvedades:** las interacciones, solo a 1280 en claro; la 404 de F7 **no se abrió en un navegador**: la cubren la suite y las guardias.)
+- [x] Barras y gráficos muestran los mismos porcentajes que antes, comparados con las capturas del paso 1.
+- [x] Imprimir, recargar, el doble envío y el cálculo del bruto funcionan. (**Salvedad:** «Ingresando…» se vio [dicho]; el botón del pedido desactivado durante el envío lo fija G48 y no se observó.)
+- [x] El contenido guardado con código no se ejecuta en ningún formulario de edición, **también con `CSP_MODO=apagar`**. (Con registros en memoria y los formularios reales, y con G45; no con un registro guardado en la base.)
+- [x] `observar` y `apagar` hacen lo que dicen, probado en local.
+- [x] Suite en verde, `check` sin errores y sin migraciones.
+- [x] En producción: día 0 en las dos etapas, con evidencia. ([Evidencia](evidencia-08-frontend/evidencia-08-08.md). No se informaron el conteo por pantalla ni las cifras del segundo arranque.)
 
 ## Despliegue, día 0, retroceso y evidencia
 
@@ -435,7 +437,7 @@ Las guardias leen código y HTML: **no prueban lo que hace el navegador**. Eso l
 
 5. Borra la línea `CSP_MODO=observar` y haz un Reload.
 6. Pestaña Red: llega `Content-Security-Policy` y no `…-Report-Only`.
-7. Sin guardar: panel, Finanzas, Trabajo semanal, «Nuevo pedido» (agregar y quitar un ítem, escribir, cambiar de tema), «Nuevo producto» (el bruto), «Imprimir», un PDF, «Restaurar BD» (abrir el diálogo y **cancelar**), administrador, claro, oscuro y teléfono.
+7. Sin guardar: panel, Finanzas, Trabajo semanal, «Nuevo pedido» (agregar y quitar un ítem, escribir, cambiar de tema), «Nuevo producto» (el bruto), «Imprimir», un PDF, ~~«Restaurar BD» (abrir el diálogo y **cancelar**)~~ «Restaurar BD» (solo mirar la pantalla; corregido el 2026-12-24: sin un archivo el diálogo no se abre), administrador, claro, oscuro y teléfono.
 8. Los días siguientes, pregunta a quien usa el sistema si algo dejó de responder.
 
 **Evidencia** (`evidencia-08-frontend/evidencia-08-08.md`, sin nombres ni montos): horas de checkout y Reload, cabeceras de las dos etapas (solo el nombre y las directivas), conteo de infracciones por pantalla, `nivel=ERROR` antes y después y `aplicacion_lista`.
@@ -476,6 +478,8 @@ No hay datos que deshacer. Con el nivel 2 vuelve el modo observación y vuelve E
 
 ## Pendientes de la Épica 08 sin iteración
 
+**Al cierre de la 08-08 (2026-12-24), la 08-10 (AUD-05-005 y candado de precio) sigue sin decidir.** No está redactada.
+
 No se redactan. Propuesta para decidir:
 
 | Pendiente | Propuesta | Motivo |
@@ -487,7 +491,7 @@ No se redactan. Propuesta para decidir:
 
 ## Textos propuestos para documentos protegidos
 
-Los edita el desarrollador, al ejecutar.
+Los edita el desarrollador, al ejecutar. **Aplicado en `4d951b1` (2026-12-24)**, junto con la línea de `CSP_MODO` en `.env.example`.
 
 | Archivo y sección | Hoy | Propuesto | Por qué; si no se hace |
 | :---------------- | :-- | :-------- | :--------------------- |

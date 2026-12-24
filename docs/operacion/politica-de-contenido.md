@@ -2,6 +2,8 @@
 
 Desde la iteración 08-08, la aplicación envía en cada respuesta la cabecera `Content-Security-Policy`: el navegador **bloquea** lo que no cumple. Antes (04-09) solo lo anotaba. Esta página dice qué permite, qué no se puede escribir en el código, cómo leer lo que bloquea y cómo volver atrás sin desplegar.
 
+**Estado (2026-12-24):** en producción desde `v8.9-politica-estricta`, **bloqueando**, con `CSP_MODO` sin definir en el servidor. Retroceso de código: `v8.8-librerias-locales` (`despliegue.md`, 3.33 D), que vuelve a solo observar. Antes de retroceder, prueba con `CSP_MODO=observar` (más abajo).
+
 ## Qué permite
 
 Solo el propio sitio (`'self'`) para scripts, estilos, fuentes, peticiones y envíos de formularios; imágenes del sitio y `data:` (flechas de los selectores, marcas de las casillas y Summernote); ningún objeto incrustado (`object-src 'none'`) y ningún sitio puede mostrar la aplicación en un marco (`frame-ancestors 'none'`, además de `X-Frame-Options: DENY`).

@@ -4,7 +4,7 @@
 - **Fase del plan:** subfases 5.4 y 5.5 (`plan-de-trabajo.md`, «FASE 5») más trabajo nuevo; anexo del plan del 2026-10-27 (RDA-014)
 - **Objetivo:** que el navegador reciba una página liviana, sin compiladores ni librerías desde CDN, y que las plantillas tengan una estructura ordenada y reutilizable con el lenguaje de plantillas de Django (DTL).
 - **Precondición:** Épica 07 completa (las vistas ya están por dominio, así que mover plantillas toca módulos pequeños) y 04-09 desplegada (la política de seguridad de contenido en observación muestra qué recursos externos quedan).
-- **Última revisión:** 2026-12-24 (redacción de la 08-08; enlace en la tabla). Antes, 2026-12-23 (08-07 `Terminada`). Antes, 2026-12-23 (08-07 `En revisión`); 2026-12-23 (inicio de la 08-07: D1 = B, D2 a D15 como se recomendaban, RDA-033). Antes, 2026-12-23 (redacción de la 08-07; la épica pasa a `En curso`). Antes, 2026-12-23 (08-06 `Terminada`); 2026-12-23 (parte A de la 08-06 desplegada); 2026-12-23 (redacción de la 08-06); 2026-12-15 (nota sobre la Épica 15, RDA-032); 2026-11-28 (nota sobre la revisión y la medición con Playwright, RDA-025). Creada el 2026-10-27 a pedido del desarrollador.
+- **Última revisión:** 2026-12-24 (08-08 `Terminada`). Antes, 2026-12-24 (redacción de la 08-08; enlace en la tabla). Antes, 2026-12-23 (08-07 `Terminada`). Antes, 2026-12-23 (08-07 `En revisión`); 2026-12-23 (inicio de la 08-07: D1 = B, D2 a D15 como se recomendaban, RDA-033). Antes, 2026-12-23 (redacción de la 08-07; la épica pasa a `En curso`). Antes, 2026-12-23 (08-06 `Terminada`); 2026-12-23 (parte A de la 08-06 desplegada); 2026-12-23 (redacción de la 08-06); 2026-12-15 (nota sobre la Épica 15, RDA-032); 2026-11-28 (nota sobre la revisión y la medición con Playwright, RDA-025). Creada el 2026-10-27 a pedido del desarrollador.
 
 ## Por qué esta épica (contexto para quien llega)
 
@@ -29,7 +29,8 @@ Node.js y pnpm se usan **solo en la máquina del desarrollador** para compilar e
    - **Interactividad y gráficos:** evaluar HTMX (actualizar partes de una página sin recargarla), Alpine.js (interacciones pequeñas) y Chart.js (gráficos) como alternativas livianas a una aplicación de una sola página.
    - `pedidos/static/pedidos/js/index.js` se revisa y se ordena por página.
    - **Terminada (2026-12-23):** desplegada como `v8.8-librerias-locales`. Summernote y Select2 quedan autoalojadas, SweetAlert2 se retiró y no se agrega ninguna librería (RDA-033). Sigue la 08-08.
-8. **Política de seguridad de contenido estricta (08-08):** sin CDN, `SECURE_CSP` reemplaza al modo observación de la 04-09, con `nonce` para los scripts en línea que queden.
+8. **Política de seguridad de contenido estricta (08-08):** sin CDN, `SECURE_CSP` reemplaza al modo observación de la 04-09, ~~con `nonce` para los scripts en línea que queden~~ sin `nonce`, porque no quedó ningún script en línea (D1 y D2).
+   - **Terminada (2026-12-24):** desplegada como `v8.9-politica-estricta`; la política bloquea en producción, con `CSP_MODO` sin definir (RDA-034). Excepción conocida: la página de falla de CSRF se ve sin formato (D12, la reemplaza la 09-01). Sigue la 08-09.
 9. **Medición final del navegador (08-09):** repetir 08-01 y comparar.
 10. **Hallazgos de producción del 2026-10-27:** medir «Nuevo pedido» en el navegador (peso, librerías externas, tiempo total) en la 08-01 (AUD-04-005); indicador de carga y confirmación visible en todos los envíos en la 08-07 (AUD-04-001); ~~librerías locales con SRI mientras existan~~ librerías locales, en la 08-07 (AUD-03-005, que también explica parte de P1). **(2026-12-23, D3 de la 08-07, RDA-033)** El `integrity` no se usa: un archivo servido desde el mismo sitio no lo necesita. Lo reemplaza un manifiesto con versión, licencia y SHA-256 de cada archivo, que una prueba compara.
 
@@ -79,8 +80,10 @@ La Épica 15 «Diseño visual» se ejecuta después de esta y antes de la 09. **
 | 08-05 | Compilación local de Tailwind con pnpm | 5.4 (antes 05-04) |
 | 08-06 | [Tipografías e íconos autoalojados](iteracion-08-06-tipografias-e-iconos-autoalojados.md) (`Terminada` el 2026-12-23: parte A como `v8.6-fuentes-locales` y parte B como `v8.7-iconos-svg`; D1 a D12 = A) | 5.5 (antes 05-05, parte de recursos) |
 | 08-07 | [Librerías JavaScript sin CDN](iteracion-08-07-librerias-javascript-sin-cdn.md) (`Terminada` el 2026-12-23: `v8.8-librerias-locales`, en una sola parte; RDA-033) | 5.5 (antes 05-05, parte de librerías) |
-| 08-08 | [Política de seguridad de contenido estricta](iteracion-08-08-politica-de-contenido-estricta.md) (`En ejecución`: D1 a D12 resueltas el 2026-12-24, RDA-034; bloque A) | Nueva (continúa la 04-09) |
+| 08-08 | [Política de seguridad de contenido estricta](iteracion-08-08-politica-de-contenido-estricta.md) (`Terminada` el 2026-12-24: `v8.9-politica-estricta`, en dos etapas; D1 a D12 = A, RDA-034) | Nueva (continúa la 04-09) |
 | 08-09 | Medición final del navegador | 5.6 (métricas del navegador) |
+
+**Sin decidir (2026-12-24):** una posible 08-10 con AUD-05-005 (el precio parte en 0) y el candado de precio (ITM-03), que iría antes de la 08-09. No está redactada ni en la tabla; la propuesta está en la [iteración 08-08](iteracion-08-08-politica-de-contenido-estricta.md), «Pendientes de la Épica 08 sin iteración».
 
 ## Decisiones de la épica
 
