@@ -36,6 +36,7 @@ Principios:
 | Texto secundario claro | `#64748B` (slate-500) | Etiquetas y textos de apoyo en modo claro |
 | Texto secundario oscuro | `#94A3B8` (slate-400) | Etiquetas y textos de apoyo en modo oscuro |
 | Peligro | `#DC2626` (red-600) | Botones de acciones destructivas |
+| Advertencia | `#92400E` (amber-800) en claro; `#FCD34D` (amber-300) en oscuro | Avisos que informan y no bloquean, siempre con ícono y texto |
 
 Los colores de estado (verde, azul, rojo, amarillo y violeta de Tailwind en sus variantes 50, 100, 400, 600 y 900) se usan en etiquetas de estado de pedidos y pagos; el violeta se reserva para la zona «Por Agendar» del tablero semanal (pedidos sin fecha de entrega), para que se distinga de los demás estados. Su asignación por estado es `PENDIENTE_DESARROLLADOR`.
 
@@ -58,6 +59,8 @@ Contrastes medidos según WCAG 2.2:
 | Blanco sobre red-600 | 4,83:1 | AA |
 | `#854D0E` sobre blanco | 6,85:1 | AA. Texto `primary` en modo claro |
 | `#854D0E` sobre `background-light` | 6,56:1 | AA |
+| `#92400E` sobre blanco | 7,09:1 | AAA. Aviso en modo claro |
+| `#FCD34D` sobre `card-dark` | 12,43:1 | AAA. Aviso en modo oscuro |
 
 Regla práctica: la clase `text-primary` pinta `#854D0E` en modo claro y `#FBBF24` en modo oscuro, mediante la variable `--texto-primary` (definida en `frontend/entrada.css`; `tailwind.config.js` la asigna solo al color de **texto**). Los fondos `primary` siguen amarillos en los dos modos, con texto negro encima. No uses `text-primary` sobre una superficie oscura que se vea también en modo claro: quedaría café sobre oscuro. Un enlace con `text-primary` oscurece al pasar el puntero en modo claro (`hover:text-yellow-900`) y en modo oscuro declara su propio color con `dark:hover:`.
 
@@ -100,6 +103,7 @@ Reglas:
 | Inputs, selects y áreas de texto | Ancho completo, borde `#D1D5DB` de 1 px, radio `0.5rem`, texto `#111827` sobre blanco en modo claro, con su variante oscura en `index.css`. |
 | Selectores con búsqueda | Select2 para buscar clientes, pedidos y productos; las listas cortas usan el selector nativo. |
 | Editor de texto enriquecido | Summernote solo en los campos de detalle técnico. |
+| Precio con candado | Solo lectura, con borde segmentado; un superusuario lo abre con la casilla «Editar el precio». El estado se explica con texto, no solo con color. |
 | Modal de confirmación | Toda acción irreversible (eliminar, reabrir, restaurar la base) se confirma en un modal que explica la consecuencia antes de ejecutarla. La acción confirmada se envía como formulario POST. |
 | Paginación | Un pie de listado con «Página X de Y» y enlaces a la página anterior y siguiente, que conservan la búsqueda y el estado del listado (con la búsqueda codificada para la dirección). Hoy conviven cuatro presentaciones (íconos, texto, texto con conteo y texto corto); su unificación es de la Épica 15. |
 | Mensajes | Los errores de una acción se muestran en una caja roja con `role="alert"` arriba del contenido; los mensajes de éxito no se muestran (la excepción es el resultado de restaurar la base). |
