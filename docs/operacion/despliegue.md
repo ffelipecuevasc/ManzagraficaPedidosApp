@@ -1838,7 +1838,7 @@ jQuery, Select2 y Summernote se sirven desde `static/vendor/` y solo en las pant
 
 > **Orden: checkout, `collectstatic` y recién Reload.** Con estáticos con huella, una plantilla nueva que pide un archivo de `static/vendor/` responde con error 500 si `collectstatic` no corrió antes.
 
-**Estado: preparado, sin desplegar.**
+**Estado: desplegado y verificado (2026-12-23), sin retroceso.** Resultado en el apartado D.
 
 #### A. Antes (en tu PC)
 
@@ -1899,9 +1899,15 @@ python manage.py check
 
 y **Reload**. El `collectstatic` es **obligatorio** y va antes del Reload: regenera el manifiesto. No hay datos que deshacer. Vuelven los CDN y SweetAlert2.
 
-#### D. Resultado del día 0
+#### D. Resultado del día 0 (2026-12-23, hora de Chile)
 
-Pendiente.
+- **Antes [consola PC]:** `check --deploy` solo con `W005` y `W021`; `v8.8-librerias-locales` sobre `11fe18f`. En local, «Restaurar BD» abre el aviso con Enter, Escape y «Cancelar» no envían, y al confirmar rechaza el archivo de prueba; pedido, cotización, pago y producto con datos reales, correctos [dicho].
+- **Línea base [consola]:** árbol limpio, `v8.7-iconos-svg`, `staticfiles/` 5,3M y 1 línea `nivel=ERROR`.
+- **Despliegue [consola]:** checkout 20:50:49; `collectstatic` con 18 copiados, 247 sin cambios y 118 post-procesados; huellas `index.c86c0ef218de.js`, `restaurar_bd.25d899e97cfc.js`, `tailwind.198025814a50.css`, `jquery.min.2c872dbe60f4.js` y `select2.min.7c98b05dd4f3.js`, iguales a las del repositorio; un solo Reload, con `Starting uWSGI` a las 20:51:20.
+- **Después [consola]:** `aplicacion_lista` 0,33 s; `nivel=ERROR` 1, igual; 0 `Missing staticfiles`; `staticfiles/` 7,2M.
+- **Pantallas [dicho]:** consola sin errores y ninguna petición a otro dominio; buscadores y editor en «Nuevo pedido» sin guardar; «Registrar pago» sin «$ is not defined»; nada se ve distinto. «Restaurar BD» solo se miró: el diálogo no se abrió en producción.
+- **Red, sin caché, escritorio y modo oscuro [captura]:** listado, 6 solicitudes y 104 kB, sin jQuery (en la `v8.7`, 13 y 211 kB); «Nuevo pedido», 14 (2 `data:`) y 223 kB; «Registrar pago», 10 (1 `data:`) y 173 kB.
+- **Sin verificar:** teléfono, modo claro, Safari, Firefox, lector de pantalla, la carga con caché y las cabeceras de `vendor/`. [Evidencia](../../_planificacion/10_epicas/epica-08-frontend/evidencia-08-frontend/evidencia-08-07.md).
 
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
@@ -1956,3 +1962,4 @@ El paso a paso exacto, con las salidas que hay que anotar, está en `../../_plan
 | 2026-12-23 00:34 (inicio 00:33:58; un solo `Starting uWSGI` a las 00:34:27) | `v8.5-contraste-amarillo` | `28b7e8e` | 08-05, parte B (contraste del texto amarillo y respaldo de Bebas Neue; partida y retroceso `v8.4-tailwind-local`); sin migraciones ni `pip`, **con `collectstatic`** (2 copiados, 132 sin cambios, 102 post-procesados) | No aplica (no toca datos ni esquema) | Correcto, sin retroceso [inferido]. `check --deploy` solo `W005` y `W021`; huellas iguales a las esperadas; `aplicacion_lista` 0,48 s; `nivel=ERROR` 9 y 9 [consola]; pantallas conformes, también en teléfono, Safari, Firefox y PDF [dicho]. Detalle en 3.29 D. **Desde aquí, el destino de retroceso del despliegue siguiente es `v8.5-contraste-amarillo`** |
 | 2026-12-23 09:12 (inicio 09:11:12; un solo `Starting uWSGI` a las 09:12:00) | `v8.6-fuentes-locales` | `373f13b` | 08-06, parte A (Inter y Bebas Neue propias y `favicon.ico`; partida y retroceso `v8.5-contraste-amarillo`); sin migraciones ni `pip`, **con `collectstatic`** (6 copiados, 132 sin cambios, 106 post-procesados) | No aplica (no toca datos ni esquema) | Correcto, sin retroceso [inferido]. `check --deploy` solo `W005` y `W021`; cuatro huellas iguales a las esperadas; `aplicacion_lista` 0,45 s; 0 errores; `staticfiles/` 3,9M → 4,2M; `/favicon.ico` 302 [consola]; pantallas sin errores, también en teléfono y PDF [dicho]; Safari y Firefox sin verificar. Detalle en 3.30 D. **Desde aquí, el destino de retroceso del despliegue siguiente es `v8.6-fuentes-locales`** |
 | 2026-12-23 17:45 (inicio 17:45:13; un solo `Starting uWSGI` a las 17:45:42) | `v8.7-iconos-svg` | `7a8c45d` | 08-06, parte B (íconos SVG propios, sin peticiones a Google; partida y retroceso `v8.6-fuentes-locales`); sin migraciones ni `pip`, **con `collectstatic`** (114 copiados, 135 sin cambios, 213 post-procesados) | No aplica (no toca datos ni esquema) | Correcto, sin retroceso [inferido]. `check --deploy` solo `W005` y `W021`; tres huellas iguales a las esperadas; `aplicacion_lista` 0,35 s; `nivel=ERROR` 1 y 1; `staticfiles/` 4,2M → 5,3M [consola]; pantallas sin errores, también en teléfono [dicho]; listado con 13 solicitudes y HTML con gzip [captura]; Safari y Firefox sin verificar. Detalle en 3.31 D. **Desde aquí, el destino de retroceso del despliegue siguiente es `v8.7-iconos-svg`** |
+| 2026-12-23 20:50 (checkout 20:50:49; un solo Reload, `Starting uWSGI` a las 20:51:20) | `v8.8-librerias-locales` | `11fe18f` | 08-07 (jQuery, Select2 y Summernote propios y cargados solo donde se usan; SweetAlert2 retirada; partida y retroceso `v8.7-iconos-svg`); sin migraciones ni `pip`, **con `collectstatic`** (18 copiados, 247 sin cambios, 118 post-procesados) | No aplica (no toca datos ni esquema) | Correcto, sin retroceso [inferido]. `check --deploy` solo `W005` y `W021`; cinco huellas iguales a las del repositorio; `aplicacion_lista` 0,33 s; `nivel=ERROR` 1 y 1; `staticfiles/` 5,3M → 7,2M [consola]; consola sin errores y ninguna petición a otro dominio [dicho]; listado con 6 solicitudes [captura]; teléfono, modo claro, Safari y Firefox sin verificar. Detalle en 3.32 D. **Desde aquí, el destino de retroceso del despliegue siguiente es `v8.8-librerias-locales`** |

@@ -1,7 +1,7 @@
 # Iteración 08-07 · Librerías JavaScript sin CDN
 
 - **Épica:** [08 · Frontend](definicion-epica-08.md)
-- **Estado:** En revisión (2026-12-23), sin desplegar ([bitácora](../../99_bitacora/epica-08-frontend/bitacora-08-07-ejecucion.md)). Inicio y consulta previa aprobados; D1 = B y D2 a D15 = lo recomendado [dicho]
+- **Estado:** **Terminada (2026-12-23)**: desplegada como `v8.8-librerias-locales` sobre `11fe18f` y día 0 conforme ([evidencia](evidencia-08-frontend/evidencia-08-07.md), [bitácora](../../99_bitacora/epica-08-frontend/bitacora-08-07-ejecucion.md)). Sin verificar: teléfono y modo claro en producción, Safari, Firefox y lector de pantalla. ~~En revisión, sin desplegar.~~ Inicio y consulta previa aprobados; D1 = B y D2 a D15 = lo recomendado [dicho]
 - **Subfase del plan:** 5.5 (antes 05-05, parte de librerías)
 - **Depende de:** 08-05 y 04-07 (`Terminadas`). Se redacta sobre la 08-06 ya desplegada (`v8.7-iconos-svg`).
 - **RDA relacionadas:** RDA-016 (librerías y consulta previa), RDA-020 (sanitización del HTML del editor), RDA-010 (pnpm con versiones exactas), RDA-025 (lista de orígenes de Playwright). Lo decidido en D2, D3, D5, D6, D7 y D15 quedó en la **RDA-033**.
@@ -373,16 +373,16 @@ El agente no puede subir archivos con Playwright, así que F6 con archivo elegid
 - [x] Ninguna página pide archivos a `cdn.jsdelivr.net` ni a `code.jquery.com` (en local).
 - [x] Los archivos de `static/vendor/` tienen versión, licencia y SHA-256 anotados, y la guardia los verifica.
 - [x] El editor, sus íconos y los buscadores se ven y funcionan como antes, en claro y oscuro (a 1280).
-- [ ] «Restaurar BD» muestra la confirmación también al pulsar Enter, y «Cancelar» no envía nada. **Falta F6 (desarrollador)**; G36 cubre solo el código.
+- [x] «Restaurar BD» muestra la confirmación también al pulsar Enter, y «Cancelar» no envía nada. (F6 en local, desarrollador; [evidencia](evidencia-08-frontend/evidencia-08-07.md), P1. En producción el diálogo no se abrió.)
 - [x] Suite en verde, `check` sin errores y sin migraciones.
-- [ ] F1 a F7 hechos y anotados. **Falta F6.** A 360 px solo se comprobó la carga: el menú fijo impide completar los flujos (anterior a esta iteración).
+- [x] F1 a F7 hechos y anotados. (**Salvedades:** a 360 px solo se comprobó la carga, porque el menú fijo impide completar los flujos —anterior, AUD-06-001—; de F6 no se informó el modo ni el ancho.)
 
 ### Carga por página (bloque B)
 
 - [x] Cada página carga solo lo de la tabla E2 (con D5); el acceso y los listados no cargan jQuery.
 - [x] Cero errores en consola al cargar las pantallas revisadas, incluido «Ingresar pago».
 - [x] La tabla de ítems funciona sin atributos `on…`: editar precio, Enter y quitar.
-- [ ] Suite en verde y F1 a F7 repetidos. **Falta F6.**
+- [x] Suite en verde y F1 a F7 repetidos. (Con las mismas salvedades; suite 1.296 `OK`, 2 omitidas.)
 
 ## Medición contra la 08-01
 
@@ -394,6 +394,7 @@ El agente no puede subir archivos con Playwright, así que F6 con archivo elegid
 | Listado: librerías de otros dominios (KB transf. / descompr.) | 107,4 / 449,6 | las mismas [inferido] | 0 | 0, y **ninguna librería** |
 | Acceso: peticiones | 12 (jQuery: 30,7 / 87,5 KB) | 8 | 8, con jQuery local | 7, sin jQuery |
 
+- **En producción (2026-12-23, sin caché, modo oscuro) [captura]:** listado 6 solicitudes y 104 / 304 kB (en la `v8.7`, 13 y 211 kB transferidos); «Nuevo pedido» 14 (2 `data:`) y 223 / 720 kB. Con caché, compresión y `Cache-Control`: no informados ([evidencia](evidencia-08-frontend/evidencia-08-07.md), P6 y P7). El riesgo 4 sigue sin medir.
 - El conteo sale de `browser_network_requests`: la API de rendimiento no ve todo (08-01). La 08-01 no muestra la fuente de Summernote entre sus 5 archivos de jsDelivr; hay que contarla.
 - **Ojo con la caché:** jsDelivr deja guardar una versión fija por mucho tiempo; PythonAnywhere no manda `Cache-Control`, así que cada librería autoalojada puede sumar una revalidación por página [inferido]. En el día 0 se miden la carga de «Nuevo pedido» sin caché y con caché, y si vienen comprimidos. La 08-09 compara con el método congelado.
 
@@ -407,7 +408,7 @@ El agente no puede subir archivos con Playwright, así que F6 con archivo elegid
 
 ## Textos propuestos para documentos protegidos
 
-Los edita el desarrollador.
+Los edita el desarrollador. **Aplicados en `11fe18f` (2026-12-23).**
 
 | Archivo y sección | Hoy | Propuesto | Por qué; si no se hace |
 | :---------------- | :-- | :-------- | :--------------------- |
