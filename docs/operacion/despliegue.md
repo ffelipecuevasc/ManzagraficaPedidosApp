@@ -2052,6 +2052,99 @@ y **Reload**. No hay datos que deshacer. Vuelven el precio siempre abierto y AUD
 - **Pantallas [dicho]:** sin guardar y con la consola del navegador: pedido nuevo (cerrado, aviso al bajar más de 15 % y precio de lista al desmarcar), editar (precios iguales), cotización (cerrado, con casilla, sin aviso), claro y oscuro, sin errores. Sin teléfono.
 - **Sin verificar:** lector de pantalla, Safari, Firefox, teléfono real y guardar un pedido con la versión nueva. [Evidencia](../../_planificacion/10_epicas/epica-08-frontend/evidencia-08-frontend/evidencia-08-10.md).
 
+### 3.35 Despliegue de la 15-01 (`v15.1-sistema-visual`): sistema de diseño y tokens
+
+Cambian los estilos: foco visible con el teclado, borde de los campos más marcado, menos movimiento cuando el equipo lo pide y el aviso de descuento en el color urgente. Ninguna pantalla se rediseña. Sin migraciones y sin dependencias nuevas: entre `v8.10-candado-de-precio` y `9d1dfaf` no cambian `pedidos/migrations/` ni `requirements.txt`. **Con `collectstatic`** (cambian `index.css`, `tailwind.css` e `index.js`) y con el respaldo de rutina. Detalle en la [iteración 15-01](../../_planificacion/10_epicas/epica-15-diseno-visual/iteracion-15-01-sistema-de-diseno.md) y su [bitácora](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-01.md). **Etiqueta** `v15.1-sistema-visual`; retroceso: `v8.10-candado-de-precio`.
+
+> **Aviso a quien usa el sistema:** «Los campos se ven con un borde más marcado y, al moverte con el teclado, aparece un contorno. Todo se usa igual.»
+
+**Estado: preparado, sin desplegar.**
+
+#### A. Antes (en tu PC)
+
+1. `python manage.py test pedidos` en verde; `makemigrations --check --dry-run` → `No changes detected`; `check` sin problemas.
+2. `check --deploy` con la configuración de producción (3.33, apartado A): solo `W005` y `W021`.
+3. Commit, `git push` y `git status --short` vacío. Después, la etiqueta:
+
+   ```powershell
+   git tag -a v15.1-sistema-visual -m "15-01: sistema de diseño y tokens"
+   git push origin v15.1-sistema-visual
+   ```
+
+4. `git ls-remote --tags origin v15.1-sistema-visual` devuelve una línea.
+5. `git diff --stat v8.10-candado-de-precio v15.1-sistema-visual -- requirements.txt pedidos/migrations` sale vacío.
+
+#### B. Orden del despliegue (día 0, sin escribir datos de prueba)
+
+La consola de PythonAnywhere marca **UTC**: anota las horas en hora de Chile. El proyecto y el entorno virtual están en `/home/<usuario>/…` (variables `PROYECTO` y `VENV`, sección 0).
+
+1. **Línea base**, antes de tocar nada:
+
+   ```bash
+   cd "$PROYECTO"
+   source "$VENV/bin/activate"
+   git status --short
+   git describe --tags
+   L=/var/log/manzagrafica.pythonanywhere.com.server.log
+   TZ=America/Santiago date "+%F %T"
+   grep -c "nivel=ERROR" $L
+   ```
+
+   Esperado: `git status --short` vacío y `v8.10-candado-de-precio`.
+2. **Respaldo de rutina:** genera, descarga y verifica (`respaldo.md`, secciones 2 y 3). `verificar_respaldo.py` debe dar código `0`.
+3. **Seguidos y sin pausa.** Nunca `git pull` ni `git checkout main` (3.2):
+
+   ```bash
+   git fetch origin --tags
+   git checkout v15.1-sistema-visual
+   git describe --tags
+   python manage.py collectstatic --noinput
+   python manage.py check
+   ```
+
+   Esperado: `v15.1-sistema-visual`; `3 static files copied …, N post-processed`, sin `Traceback`; `check` sin problemas. Si `collectstatic` falla, **no recargues:** retrocede (apartado C).
+4. **Un solo Reload** (3.6).
+5. **`Ctrl+F5` en cada equipo** que use el sistema.
+6. **Comprobaciones**, con la consola del navegador abierta (F12) y **sin guardar nada** (P4 a P8, abajo).
+7. **`server.log`** (hora de Chile):
+
+   ```bash
+   grep "Starting uWSGI" $L | tail -n 2 | cut -c1-19
+   grep "aplicacion_lista" $L | tail -n 1 | grep -o "segundos=[0-9.]*"
+   grep -c "nivel=ERROR" $L
+   grep -c "Missing staticfiles" $L
+   ```
+
+**Qué comprobar y qué evidencia pegar.** Sin nombres, números de pedido, montos ni datos de clientes; no hacen falta capturas.
+
+| # | Comprobación | Resultado esperado | Qué pegar |
+| :- | :----------- | :----------------- | :-------- |
+| P1 | Línea base (paso 1) | Sin cambios locales, `v8.10-candado-de-precio` | Salida y hora de Chile |
+| P2 | Respaldo (paso 2) | `verificar_respaldo.py` termina en `0` | Nombre del archivo y código |
+| P3 | Checkout, `collectstatic`, `check` y Reload | Lo del paso 3 y un solo Reload | Salida, hora del checkout y del Reload |
+| P4 | Acceso: la pantalla de ingreso y entrar | Se ve con sus estilos y entra | Sí o no |
+| P5 | Foco con `Tab` en un botón, un enlace y un campo, en claro y en oscuro | Contorno de 2 px separado: casi negro en claro, amarillo en oscuro; ningún campo con anillo azul | Resultado por modo |
+| P6 | Borde de los campos (ingreso, «Nuevo pedido», la casilla «Editar el precio») | Gris claramente visible en ambos modos | Resultado por modo |
+| P7 | Aviso de descuento: «Nuevo pedido», elegir cliente y producto, «Editar el precio», bajarlo más de 15 %. **Cancela sin guardar** | «Más de 15 % bajo catálogo» en café dorado (claro) o amarillo (oscuro) | Resultado por modo |
+| P8 | Panel y las tres pantallas de la base (respaldar, restaurar, estadísticas). No generes otro respaldo ni restaures | Cargan y se ven como antes | Resultado por pantalla |
+| P9 | Consola del navegador durante P4 a P8 | Sin errores ni bloqueos de la política de contenido. La advertencia «No se encontraron botones de acordeón» en el ingreso ya existía | Cualquier error o bloqueo, o «ninguno» |
+| P10 | `server.log` (paso 7) | Un solo `Starting uWSGI` nuevo; `nivel=ERROR` igual que en P1; `Missing staticfiles` en 0 | La salida de los cuatro comandos |
+
+**No es una falla:** el día, mes o año elegido en un campo de fecha sigue con el azul del navegador (aceptado el 2026-12-25 [dicho]).
+
+Pega las respuestas en la conversación con el agente, que las consolida en `bitacora-15-01-produccion.md`. La iteración sigue `En revisión` hasta entonces.
+
+#### C. Retroceso
+
+```bash
+git checkout v8.10-candado-de-precio
+git describe --tags
+python manage.py collectstatic --noinput
+python manage.py check
+```
+
+y **un** Reload, con `Ctrl+F5` en cada equipo. No hay datos que deshacer. Vuelven el borde claro de los campos, el foco anterior y el aviso de descuento en su color de antes.
+
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
 El paso a paso exacto, con las salidas que hay que anotar, está en `../../_planificacion/10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-05.md`, parte B. Resume lo propio de este despliegue (punto 8 de la lista):

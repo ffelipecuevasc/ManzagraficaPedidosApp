@@ -118,3 +118,13 @@ Ningún campo medido muestra contorno, borde ni sombra azul.
 ## Commit sugerido
 
 `Épica 15 - Iteración 15-01: tokens del sistema de diseño, foco visible, borde de campos, movimiento reducido y aviso de descuento en color urgente.`
+
+## Actualización 2026-12-25 · Preparación del despliegue
+
+Lo de arriba queda como se entregó. El commit de la iteración es `9d1dfaf`.
+
+- **Salvedad aceptada** [dicho]: el desarrollador acepta el resaltado azul del navegador en el día, mes o año del campo de fecha. El criterio de los campos en modo oscuro queda **cumplido con salvedad**.
+- **Revisión local** [dicho]: el desarrollador informa que ya revisó en local, sin detalle por pantalla. El criterio de las 24 pantallas sigue sin marcar.
+- **Diff** `v8.10-candado-de-precio` → `9d1dfaf`: sin cambios en `pedidos/migrations/` ni en `requirements.txt`. Lo que cambia para el servidor son tres estáticos (`index.css`, `tailwind.css`, `index.js`), además de `frontend/entrada.css`, `tailwind.config.js`, una prueba y documentos.
+- **Despliegue:** [`despliegue.md`, 3.35](../../../docs/operacion/despliegue.md), etiqueta `v15.1-sistema-visual`, retroceso a `v8.10-candado-de-precio`. Sin desplegar.
+- **Estado:** `En revisión` hasta la evidencia de producción (P1 a P10 de la 3.35).
