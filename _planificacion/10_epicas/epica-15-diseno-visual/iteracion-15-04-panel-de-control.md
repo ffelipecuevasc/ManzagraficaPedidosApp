@@ -35,6 +35,8 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 5. **Distribución de Pedidos:** gráfico circular en SVG de tres arcos con separación y leyenda al lado. Con `pathLength="100"`, los arcos se dibujan con los valores que la vista ya entrega (`donut_stop_1` y `donut_stop_2`), dentro de `{% localize off %}`. Texto alternativo con las tres cifras. Sin pedidos en el mes: un anillo neutro y «Todavía no hay pedidos este mes».
 6. **Top 5 Clientes:** barras SVG de un solo amarillo, sin opacidades distintas. En claro llevan borde para llegar a 3:1. Bajada: «Pedidos históricos de cada cliente».
 7. **Celular:** botones a todo el ancho, tarjetas de dos en dos y bloques apilados, como la referencia.
+8. **Panel a 360 px (pendiente recibido el 2026-12-24).** Revisarlo a 360 × 800, con el menú de la 15-02 cerrado, y corregir todo lo que se desborde, se corte o quede encimado.
+9. **Color de advertencia (decisión del 2026-12-24).** Los tonos `amber` del panel pasan a los tokens del sistema.
 
 ## Qué no cambia
 
@@ -55,6 +57,8 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 - [ ] Sin `style`, `<style>` ni `animate-pulse` en la plantilla.
 - [ ] Ningún texto bajo el contraste mínimo en ambos modos.
 - [ ] Las cifras coinciden con las de antes del cambio, revisadas por el desarrollador en la réplica.
+- [ ] A 360 × 800, en claro y oscuro: `scrollWidth` del documento no supera su `clientWidth` (medido), las tarjetas van de dos en dos y ningún texto, cifra ni botón queda cortado o encimado.
+- [ ] La plantilla del panel no tiene ningún tono `amber` (búsqueda).
 
 ## Fuera de alcance
 

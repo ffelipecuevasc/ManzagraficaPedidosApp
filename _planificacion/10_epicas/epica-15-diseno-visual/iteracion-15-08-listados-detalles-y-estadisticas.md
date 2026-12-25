@@ -55,9 +55,15 @@ Un commit por bloque y un solo despliegue: el propósito es uno, aplicar el sist
 1. Sistema, contraste y texto mínimo de 12 px, sin cambiar métricas ni gráficos de fondo.
 2. Las barras usan atributos SVG. «Cobrar (WhatsApp)» como botón secundario de al menos 24 px de alto y separado del siguiente.
 
+**D · Recibido el 2026-12-24**
+
+1. **Paginación bajo 640 px.** En `lista_pedidos` y `lista_cotizaciones` los controles hoy no se ven (`templates/partials/_paginacion.html`, estilo `iconos`, con `hidden` bajo 640 px). Deben verse y poder usarse.
+2. **Etiqueta en inglés.** El `aria-label="Pagination"` de ese parcial pasa a «Paginación».
+3. **Color de advertencia.** Los tonos `amber` del detalle de pago pasan a los tokens del sistema.
+
 ## Qué no cambia
 
-- Las consultas, la paginación, el orden y los filtros.
+- Las consultas, la paginación (tamaño de página y enlaces; lo que se ve se corrige en el bloque D), el orden y los filtros.
 - Los textos de WhatsApp y sus enlaces.
 - El HTML enriquecido se sigue mostrando con `html_seguro` (04-07).
 
@@ -77,6 +83,9 @@ Un commit por bloque y un solo despliegue: el propósito es uno, aplicar el sist
 - [ ] Ningún texto bajo el contraste mínimo ni bajo 12 px en las doce.
 - [ ] La orden impresa sale igual que antes.
 - [ ] Mismas consultas que antes en las doce (medido).
+- [ ] A 360 × 800, con más de una página, `lista_pedidos` y `lista_cotizaciones` muestran los controles de paginación, y desde ellos se llega a la página siguiente y se vuelve.
+- [ ] Ninguna plantilla contiene «Pagination» (búsqueda) y la navegación de páginas se anuncia como «Paginación».
+- [ ] La plantilla del detalle de pago no tiene ningún tono `amber` (búsqueda).
 
 ## Fuera de alcance
 

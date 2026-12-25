@@ -37,10 +37,12 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 7. Bloque `prefers-reduced-motion`: sin transiciones ni giros, salvo el indicador de envío, que se mantiene con su texto.
 8. Comprobar que el barrido de clases del compilador incluye plantillas, `index.js` **y los archivos `.py`**: las clases de `base_datos.py` deben estar en el CSS compilado.
 9. Registrar en `DESIGN.md`, sección 9, dónde viven los tokens.
+10. **Color de advertencia (decisión del 2026-12-24).** En `static/js/index.js`, el aviso de descuento pasa de `amber` al token `urgente`. Es el único `amber` que cambia aquí: el del panel va en la 15-04, el del detalle de pago en la 15-08 y el de la confirmación de eliminar pedido en la 15-09. La fila «Advertencia» de `DESIGN.md` nombra hoy esos dos tonos `amber` y `propuesta-design.md` no la trata: al entregar el texto de la tarea 1, incluir su ajuste.
+11. **Foco azul en modo oscuro (pendiente recibido el 2026-12-24).** Comprobar que el foco global de la tarea 6 reemplaza el azul en todo tipo de campo: texto, número, fecha, lista y área de texto.
 
 ## Qué no cambia
 
-- Ninguna plantilla se rediseña aquí. La única diferencia visible permitida es el foco y el borde de los campos.
+- Ninguna plantilla se rediseña aquí. Las únicas diferencias visibles permitidas son el foco, el borde de los campos y, como excepción escrita a «las pantallas se ven igual» (decisión del 2026-12-24), el color del aviso de descuento.
 
 ## Pruebas
 
@@ -53,7 +55,9 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 - [ ] Los tokens existen en claro y en oscuro con los valores de la propuesta (prueba en verde).
 - [ ] El foco se ve con el teclado en un botón, un enlace y un campo, en ambos modos, con contraste de al menos 3:1.
 - [ ] El borde de los campos llega a 3:1 en ambos modos.
-- [ ] Las 24 pantallas se ven igual que antes, salvo el foco y el borde de los campos.
+- [ ] Las 24 pantallas se ven igual que antes, salvo el foco, el borde de los campos y el color del aviso de descuento.
+- [ ] El aviso de descuento usa el token `urgente`: `static/js/index.js` no tiene ningún `amber` (búsqueda), el color calculado de su texto es `#854D0E` en claro y `#FBBF24` en oscuro y llega a 4,5:1 (medido).
+- [ ] En modo oscuro, al enfocar con el teclado un campo de texto, uno de número, uno de fecha, una lista y un área de texto, ninguno muestra contorno, borde ni sombra azul: el contorno es el del token `foco`, `#FBBF24` (medido).
 - [ ] El peso del CSS compilado, antes y después, queda en la bitácora.
 
 ## Fuera de alcance

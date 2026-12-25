@@ -38,6 +38,9 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 7. **Selectores con búsqueda, editor de texto y avisos emergentes:** aplicar los tokens a lo que haya decidido la 08-07.
 8. **404 y 500:** mismo lenguaje visual, qué pasó y un enlace al panel. La 500 no puede depender de la base de datos ni de la sesión.
 9. **Antes de tocar cada plantilla**, listar los identificadores, nombres, clases y atributos `data-` que usa `index.js` y comprobar al final que siguen.
+10. **Formularios y campo de precio a 360 px (pendiente recibido el 2026-12-24).** Ningún formulario de «Qué hay hoy» se desborda ni corta campos, y el campo de precio para agregar un ítem, en pedido y cotización, muestra el número completo (hoy es tan angosto que no se ve).
+11. **Listas del editor de texto (pendiente recibido el 2026-12-24).** Mientras se escribe, las listas con viñetas muestran viñetas y las numeradas, números. Hoy se guardan bien, pero el reinicio de Tailwind las oculta.
+12. **Color de advertencia (decisión del 2026-12-24).** Los tonos `amber` de la confirmación de eliminar pedido pasan a los tokens del sistema.
 
 ## Qué no cambia
 
@@ -58,6 +61,10 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 - [ ] Cada formulario se completa solo con el teclado.
 - [ ] Ningún texto bajo el contraste mínimo ni bajo 12 px, incluidos los textos de ejemplo de los campos.
 - [ ] Consola sin errores ni infracciones de la política de contenido.
+- [ ] A 360 × 800, en cada formulario de «Qué hay hoy», `scrollWidth` del documento no supera su `clientWidth` (medido) y ningún campo queda cortado.
+- [ ] A 360 × 800, en pedido y cotización, el campo de precio para agregar un ítem muestra completo un precio de siete cifras (`1500000`): su `scrollWidth` no supera su `clientWidth` (medido).
+- [ ] En el editor de texto de pedido y de cotización, en claro y oscuro, una lista con viñetas muestra viñetas y una numerada muestra números mientras se escribe.
+- [ ] La plantilla de la confirmación de eliminar pedido no tiene ningún tono `amber` (búsqueda).
 
 ## Fuera de alcance
 

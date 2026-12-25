@@ -71,6 +71,9 @@ Rigen en las diez y no se repiten en cada archivo.
 - **2026-12-07 · Zona «Por Agendar»**, violeta y antes de la Zona Crítica (TAB-03) [dicho].
 - **2026-12-15 · «Pendiente» se mantiene en rojo** [dicho]. Los tres estados usan un punto de color y texto neutro, así el rojo del estado no se confunde con el de la Zona Crítica.
 - **Decisiones con valor por defecto:** la 15-06 y la 15-07 traen una cada una. **Si el desarrollador no dice otra cosa antes de ejecutarlas, rige la opción recomendada.**
+- **2026-12-24 · Color de advertencia** [dicho]. En la 15-01 solo el aviso de descuento (`static/js/index.js`) pasa de `amber` al token `urgente`, como excepción escrita a «las pantallas se ven igual». Los demás `amber` cambian después: el panel en la 15-04, el detalle de pago en la 15-08 y la confirmación de eliminar pedido en la 15-09. La fila «Advertencia» de `DESIGN.md` se ajusta cuando el desarrollador aplique la propuesta.
+- **2026-12-24 · Destino de los pendientes sin iteración** [dicho]. 15-01: foco azul de los campos en modo oscuro. 15-04: panel a 360 px. 15-08: paginación invisible bajo 640 px y etiqueta «Pagination» en inglés. 15-09: formularios y campo de precio a 360 px, y listas del editor sin viñetas ni números. 15-10: pruebas en Safari, Firefox, un teléfono real y un lector de pantalla.
+- **2026-12-24 · AUD-05-003 queda resuelto** por las fuentes propias de la 08-06 [dicho] (`auditoria-tecnica.md`, «Notas del 2026-12-24 · decisiones de la Épica 15»).
 
 ## Fuera de alcance
 
@@ -103,6 +106,7 @@ Rigen en las diez y no se repiten en cada archivo.
 
 ## Notas
 
+- **2026-12-24 · Los pendientes sin iteración ya tienen destino** (decisión del desarrollador; reemplaza el «Sin iteración asignada» de la nota siguiente, que se conserva). Cada iteración lleva su tarea y su criterio: 15-01 (foco azul en oscuro), 15-04 (panel a 360 px), 15-08 (paginación y su etiqueta), 15-09 (formularios y precio a 360 px, listas del editor) y 15-10 (Safari, Firefox, teléfono y lector de pantalla). La 15-01 cambia además el color del aviso de descuento (ver «Decisiones de la épica»). Ver [bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-epica-15-decisiones.md).
 - **2026-12-24 · Pendientes que llegan del cierre de la Épica 08** (destinos aceptados por el desarrollador). No cambian el alcance de ninguna iteración; cada una los revisa en su paso 0.
   - Ya asignados: AUD-05-001 (15-08); AUD-05-006 y 007 (15-02); AUD-05-008, parte 1 (15-04, 15-05 y 15-09); el menú a 360 px, AUD-06-001 (15-02).
   - **Sin iteración asignada:** a 360 px, el campo de precio para agregar un ítem (no se ve el número), los formularios y el panel; el foco azul de los campos en modo oscuro (relacionado con el foco global de la 15-01); las listas del editor sin viñetas ni números mientras se escribe; la paginación de pedidos y cotizaciones, invisible bajo 640 px y con el rótulo `Pagination` en inglés; y las pruebas en Safari, Firefox, un teléfono y un lector de pantalla reales.

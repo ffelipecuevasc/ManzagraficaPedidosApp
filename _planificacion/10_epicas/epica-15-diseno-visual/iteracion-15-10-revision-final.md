@@ -33,6 +33,7 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 6. **Limpieza:** retirar los tokens antiguos, las reglas sin uso de `index.css`, y los parciales e íconos que nadie usa. **Eliminar archivos requiere consulta** (`AGENTS.md`, sección 6).
 7. **Medir** las tres vistas de la 08-09 con el mismo método, y además el acceso.
 8. **Documentos:** `DESIGN.md` sin pendientes visuales (propuesta al desarrollador), `logica-de-negocio.md`, `auditoria-tecnica.md`, y la nota a la Épica 10 con lo que encuentra hecho en el tablero.
+9. **Navegadores, teléfono y lector de pantalla (pendiente recibido el 2026-12-24).** El desarrollador prueba en Safari, en Firefox y en un teléfono real el acceso, el panel, el Trabajo Semanal y un formulario; el lector de pantalla es el de la tarea 3. El agente no puede hacer estas pruebas: su navegador es Edge.
 
 ## Qué no cambia
 
@@ -51,6 +52,7 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 - [ ] Peso y peticiones de las tres vistas: no más de 10 % sobre la 08-09.
 - [ ] AUD-06-001 a AUD-06-005 cerrados con su evidencia.
 - [ ] El desarrollador recorrió la aplicación en la réplica, en escritorio y en su celular, y da por aprobada la épica.
+- [ ] La bitácora registra, para Safari, Firefox, un teléfono real y el lector de pantalla, quién probó, en qué equipo y versión, qué pantallas (al menos las de la tarea 9) y el resultado de cada una. Lo que no se haya podido probar queda escrito como no probado, con el motivo.
 
 ## Fuera de alcance
 
