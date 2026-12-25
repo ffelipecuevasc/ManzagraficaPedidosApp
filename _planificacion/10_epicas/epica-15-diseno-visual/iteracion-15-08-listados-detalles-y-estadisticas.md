@@ -55,6 +55,10 @@ Un commit por bloque y un solo despliegue: el propósito es uno, aplicar el sist
 1. Sistema, contraste y texto mínimo de 12 px, sin cambiar métricas ni gráficos de fondo.
 2. Las barras usan atributos SVG. «Cobrar (WhatsApp)» como botón secundario de al menos 24 px de alto y separado del siguiente.
 
+**Recibido el 2026-12-25 (bloque B)**
+
+6. **Fecha del detalle de pago.** La fila «Fecha y Hora» se lee como «23 23-03 diciembre»: debe leerse «23 de diciembre, 2026» (decisión del 2026-12-25 [dicho]). **Causa (leída en la plantilla, sin ejecutar):** `pago_detail.html:100` usa `date:"d de F, Y"`, y en el filtro `date` las letras sin escapar son códigos de formato: la «d» de «de» repite el día y la «e» escribe la zona horaria (`-03`). El texto literal se escapa (`d \d\e F, Y`), como ya hace `cotizacion_detail.html:33`.
+
 **D · Recibido el 2026-12-24**
 
 1. **Paginación bajo 640 px.** En `lista_pedidos` y `lista_cotizaciones` los controles hoy no se ven (`templates/partials/_paginacion.html`, estilo `iconos`, con `hidden` bajo 640 px). Deben verse y poder usarse.
@@ -78,6 +82,7 @@ Un commit por bloque y un solo despliegue: el propósito es uno, aplicar el sist
 ## Criterios de aceptación
 
 - [ ] `listado-pedidos` y `detalle-pedido` coinciden con sus referencias, a juicio del desarrollador.
+- [ ] **(2026-12-25)** El detalle de pago muestra la fecha como «día de mes, año» (por ejemplo, «23 de diciembre, 2026»), sin números repetidos ni zona horaria, con una prueba que lo compruebe.
 - [ ] AUD-05-001: causa anotada y «Acciones» visible a 1280, 1366 y 1440 px en los seis listados.
 - [ ] A 360 px, las doce pantallas sin desplazamiento horizontal de página.
 - [ ] Ningún texto bajo el contraste mínimo ni bajo 12 px en las doce.

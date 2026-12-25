@@ -1,7 +1,7 @@
 # Iteración 15-02 · Componentes base y navegación adaptable
 
 - **Épica:** 15 · Diseño visual
-- **Estado:** En revisión (2026-12-25): etapas A ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-02-a.md)) y B ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-02-b.md)) hechas, la B en `f4a6917`; despliegue preparado ([`despliegue.md`, 3.36](../../../docs/operacion/despliegue.md)); sin etiqueta ni despliegue. Texto anterior: En revisión (2026-12-25): etapas A y B hechas; la B sin commit; sin etiqueta ni despliegue. Texto anterior: En curso (2026-12-25): aprobada por el desarrollador; etapa A lista para revisión, etapa B sin empezar. Texto anterior: Pendiente.
+- **Estado:** Terminada (2026-12-25), con salvedades: la página 500 sin ver, y las pantallas de la base de datos y la 404 vistas a ancho de celular solo en un teléfono de modelo no informado. Desplegada como `v15.2-navegacion` y verificada, sin retroceso ([producción](../../99_bitacora/epica-15-diseno-visual/bitacora-15-02-produccion.md)). Texto anterior: En revisión (2026-12-25): etapas A ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-02-a.md)) y B ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-02-b.md)) hechas, la B en `f4a6917`; despliegue preparado ([`despliegue.md`, 3.36](../../../docs/operacion/despliegue.md)); sin etiqueta ni despliegue. Texto anterior: En revisión (2026-12-25): etapas A y B hechas; la B sin commit; sin etiqueta ni despliegue. Texto anterior: En curso (2026-12-25): aprobada por el desarrollador; etapa A lista para revisión, etapa B sin empezar. Texto anterior: Pendiente.
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-01
 - **RDA relacionadas:** RDA-016 (plantillas de Django), RDA-032
@@ -44,8 +44,8 @@ Dos etapas y **un solo despliegue** (`v15.2-navegacion`), al final de la B.
 
 | Etapa | Tareas | Estado |
 | :---- | :----- | :----- |
-| A | 3, 4, 5, 6 (ancho máximo y márgenes) y 8 | En `41c3a0a` (2026-12-25) |
-| B | 1, 2, 7, 9 y un solo `<h1>` por página (resto de la 6) | En `f4a6917`, lista para revisión (2026-12-25) |
+| A | 3, 4, 5, 6 (ancho máximo y márgenes) y 8 | En `41c3a0a`; desplegada (2026-12-25) |
+| B | 1, 2, 7, 9 y un solo `<h1>` por página (resto de la 6) | En `f4a6917`; desplegada (2026-12-25) |
 
 ## Qué no cambia
 
@@ -61,12 +61,12 @@ Dos etapas y **un solo despliegue** (`v15.2-navegacion`), al final de la B.
 
 ## Criterios de aceptación
 
-- [ ] A 360 × 800 las 24 pantallas de la Auditoría 06 se usan sin desplazamiento horizontal de página. Las que aún no se rediseñan pueden conservar su tabla ancha dentro de su recuadro. **Parcial (2026-12-25):** 31 direcciones sin desplazamiento; faltan las tres de la base de datos y las páginas de error, no vistas.
-- [x] El menú del celular se abre y se cierra con el dedo y con el teclado, y devuelve el foco. (Con clic emulado y teclado; sin teléfono real.)
-- [x] La sección correcta del menú aparece abierta al entrar a cada pantalla. (Las de la base de datos, solo por las pruebas.)
-- [x] El enlace activo cumple 4,5:1 en ambos modos. (Claro 17,26:1; oscuro 14,54:1; etapa A.)
-- [x] AUD-05-006 y AUD-05-007 comprobados en pantalla, con un error provocado en el servidor de pruebas. (A 360 px, claro y oscuro.)
-- [x] Consola del navegador sin errores, sin avisos propios y sin infracciones de la política de contenido. (En las pantallas vistas.)
+- [x] A 360 × 800 las 24 pantallas de la Auditoría 06 se usan sin desplazamiento horizontal de página. Las que aún no se rediseñan pueden conservar su tabla ancha dentro de su recuadro. **Cumplido con salvedad** (2026-12-25): en local, 31 direcciones a 360 px sin desplazamiento; en producción, en un celular real, sin desplazamiento en las tres de la base de datos y una 404, además de las principales [dicho]. No se informó el modelo del celular, y la página 500 no se vio.
+- [x] El menú del celular se abre y se cierra con el dedo y con el teclado, y devuelve el foco. Con el dedo, en producción, en un celular real (botón, fondo y enlace) [dicho]; teclado y devolución del foco, en local.
+- [x] La sección correcta del menú aparece abierta al entrar a cada pantalla. En local, en las 31 direcciones vistas y por las pruebas (incluidas las de la base de datos); en producción, detalle y edición de pedido y detalle de pago [dicho].
+- [x] El enlace activo cumple 4,5:1 en ambos modos. Claro 17,26:1 y oscuro 14,54:1, medido en local (etapa A); claro y oscuro bien en producción [dicho].
+- [x] AUD-05-006 y AUD-05-007 comprobados en pantalla, con un error provocado en el servidor de pruebas. En local, a 360 px, claro y oscuro. En producción no se provocó.
+- [x] Consola del navegador sin errores, sin avisos propios y sin infracciones de la política de contenido. En local, en las pantallas vistas; en producción, sin errores [dicho].
 
 ## Fuera de alcance
 

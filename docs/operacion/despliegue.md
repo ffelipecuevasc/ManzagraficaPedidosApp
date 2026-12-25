@@ -2161,7 +2161,7 @@ Cambia la navegación y el encabezado de las pantallas (etapas A y B juntas, **u
 
 > **Aviso a quien usa el sistema:** «En el celular, el menú se abre con el botón de arriba a la derecha. Los títulos de las pantallas cambian de letra y cerrar sesión es un ícono junto a tu nombre. Todo se usa igual.»
 
-**Estado: pendiente, sin desplegar.**
+**Estado: desplegado y verificado (2026-12-25), sin retroceso.** Resultado en el apartado D.
 
 #### A. Antes (en tu PC)
 
@@ -2287,15 +2287,15 @@ python manage.py check
 
 y **un** Reload, con `Ctrl+F5` en cada equipo. No hay datos que deshacer. Vuelven el menú fijo sin versión para celular, los encabezados anteriores, el aviso de error sin alinear y las secciones cerradas en detalles y ediciones. `menu.svg` y `logout.svg` quedan en `staticfiles/` sin uso.
 
-#### D. Resultado del día 0
+#### D. Resultado del día 0 (2026-12-25, hora de Chile)
 
-- **Línea base:**
-- **Respaldo previo:**
-- **Despliegue:**
-- **Después:**
-- **Pantallas:**
-- **Salvedades:**
-- **Sin verificar:**
+- **Línea base, 16:48:30 [consola]:** sin cambios locales, `v15.1-sistema-visual`, `nivel=ERROR` 1, `Missing staticfiles` 0.
+- **Respaldo previo [consola]:** `respaldo_25-12-2026_16-48-59.sql`, 1.715.006 bytes, 20 de 20 tablas, `VÁLIDO`, código 0, SHA-256 `407f98edf5308e3e5ff3ef807850a6af5cfba7df282749a4493f121abd1c9869`.
+- **Despliegue [consola]:** checkout a `v15.2-navegacion` (`67e2b91`); `collectstatic` con 4 copiados, 266 sin cambios y 114 post-procesados; `check` sin problemas (16:49:46). Un solo `Starting uWSGI` nuevo, 16:49:58 (el desarrollador anotó el Reload a las 16:50 [dicho]).
+- **Después [consola]:** `aplicacion_lista` 0,49 s; `nivel=ERROR` 1, igual que en la línea base; `Missing staticfiles` 0.
+- **Pantallas [dicho], sin problemas ni errores:** acceso y cierre de sesión con el ícono; menú en un celular real (abrir, cerrar con el botón y tocando el fondo, elegir un enlace); sección abierta en el detalle y la edición de un pedido y en el detalle de un pago; sin desplazamiento horizontal en el celular en panel, listado, detalle, edición, Trabajo semanal, estadísticas, las tres de la base y una página 404; un título por pantalla y sus botones en el computador; las tres pantallas de la base; claro y oscuro; consola sin errores.
+- **Siguen como antes [dicho]:** «Imprimir» sale en blanco y la fecha del detalle de un pago se lee mal (las dos, en la 15-08).
+- **Sin verificar:** modelo del celular y navegador; el conteo de `<h1>` por consola (P8); la barra amarilla de «Productos del Pedido» (P7); Safari, Firefox, lector de pantalla, impresora y página 500. El aviso de error no se provocó en producción (comprobado en local). [Bitácora](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-02-produccion.md).
 
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
@@ -2354,4 +2354,4 @@ El paso a paso exacto, con las salidas que hay que anotar, está en `../../_plan
 | 2026-12-24 11:32 (checkout 11:32:37; `Starting uWSGI` a las 11:35:06 para observar y a las 11:44:23 para bloquear) | `v8.9-politica-estricta` | `4d951b1` | 08-08 (la política de contenido pasa a bloquear, sin código en línea; `CSP_MODO` para observar o apagar; partida y retroceso `v8.8-librerias-locales`); sin migraciones ni `pip`, **con `collectstatic`** (5 copiados, 263 sin cambios, 112 post-procesados) | No aplica (no toca datos ni esquema) | Correcto, sin retroceso [inferido]. `check --deploy` solo `W005` y `W021`; cinco huellas iguales a las del repositorio; `aplicacion_lista` 0,60 s; `nivel=ERROR` 1 y 1; `staticfiles/` 7,2M → 7,3M [consola]; cabecera que bloquea, sin `CSP_MODO` en el servidor [consola, captura]; pantallas bien en claro, oscuro y teléfono [dicho]; Safari, Firefox y lector de pantalla sin verificar. Detalle en 3.33 E. **Desde aquí, el destino de retroceso del despliegue siguiente es `v8.9-politica-estricta`** |
 | 2026-12-24 16:20 (hora previa al checkout 16:19:56; `Starting uWSGI` a las 16:20:47) | `v8.10-candado-de-precio` | `8f498f5` | 08-10 (precio cerrado con casilla de superusuario, aviso de descuento en pedidos y precio sin catálogo vacío; partida y retroceso `v8.9-politica-estricta`); sin migraciones ni `pip`, **con `collectstatic`** (2 copiados, 266 sin cambios, 112 post-procesados) | No aplica (no toca datos ni esquema) | Correcto, sin retroceso [inferido]. `check --deploy` solo `W005` y `W021`; `aplicacion_lista` 0,22 s; `nivel=ERROR` 1 después, anterior al despliegue (sin línea base); 0 `Missing staticfiles` [consola]; pedido nuevo, edición y cotización bien, en claro y oscuro [dicho]; teléfono, Safari, Firefox, lector de pantalla y guardado sin verificar. Detalle en 3.34 D. **Desde aquí, el destino de retroceso de esta versión es `v8.9-politica-estricta`, y el del despliegue siguiente, `v8.10-candado-de-precio`** |
 | 2026-12-25 10:04 (línea base 10:02:07; `Starting uWSGI` a las 10:04:56) | `v15.1-sistema-visual` | `2e21099` | 15-01 (tokens del sistema de diseño, foco visible, borde de campos, movimiento reducido y aviso de descuento en color urgente; partida y retroceso `v8.10-candado-de-precio`); sin migraciones ni `pip`, **con `collectstatic`** (3 copiados, 265 sin cambios, 112 post-procesados) | `93d9d28b32f3` | Correcto, sin retroceso. `aplicacion_lista` 0,31 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` [consola]; pantallas y 404 bien [dicho]; página 500 sin revisar; azul del navegador en el campo de fecha aceptado. Detalle en 3.35 D. **Desde aquí, el destino de retroceso de esta versión es `v8.10-candado-de-precio`, y el del despliegue siguiente, `v15.1-sistema-visual`** |
-| Pendiente | `v15.2-navegacion` | Pendiente | 15-02, etapas A y B (menú para celular, encabezado único por pantalla, aviso de error y sección del menú abierta; partida y retroceso `v15.1-sistema-visual`); sin migraciones ni `pip`, **con `collectstatic`** | Pendiente | Pendiente: sin desplegar. Procedimiento en 3.36 |
+| 2026-12-25 16:49 (línea base 16:48:30; `Starting uWSGI` a las 16:49:58) | `v15.2-navegacion` | `67e2b91` | 15-02, etapas A y B (menú para celular, encabezado único por pantalla, aviso de error y sección del menú abierta; partida y retroceso `v15.1-sistema-visual`); sin migraciones ni `pip`, **con `collectstatic`** (4 copiados, 266 sin cambios, 114 post-procesados) | `407f98edf530` | Correcto, sin retroceso. `aplicacion_lista` 0,49 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` [consola]; menú en celular real, sin desplazamiento horizontal, pantallas de la base, 404, claro, oscuro y consola bien [dicho]; página 500, Safari, Firefox, lector de pantalla e impresora sin verificar. Detalle en 3.36 D. **Desde aquí, el destino de retroceso de esta versión es `v15.1-sistema-visual`, y el del despliegue siguiente, `v15.2-navegacion`** |
