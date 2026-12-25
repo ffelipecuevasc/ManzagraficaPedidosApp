@@ -73,7 +73,7 @@ form select,
 .form-control {
     width: 100%;
     background-color: #ffffff;
-    border: 1px solid #d1d5db; /* border-slate-300 */
+    border: 1px solid rgb(var(--control)); /* 3:1 sobre su fondo (15-01) */
     border-radius: 0.5rem;     /* rounded-lg */
     padding: 0.625rem 1rem;
     font-size: 0.95rem;
@@ -117,7 +117,7 @@ form label,
 .dark .custom-input,
 .dark .form-control {
     background-color: #262626 !important; /* neutral-800 */
-    border-color: #404040 !important;     /* neutral-700 */
+    border-color: rgb(var(--control)) !important;
     color: #ffffff !important;
 }
 
@@ -132,15 +132,27 @@ form label,
     color: #cbd5e1; /* text-slate-300 */
 }
 
+/* --- BORDE DE LOS CAMPOS QUE LAS REGLAS DE ARRIBA NO CUBREN (15-01) --- */
+/* Buscadores (su borde venía de la plantilla) y casillas sin marcar: solo cambia el color del borde. */
+input[type="search"],
+input[type="checkbox"]:not(:checked),
+input[type="radio"]:not(:checked) {
+    border-color: rgb(var(--control)) !important;
+}
+
 /* --- ESTADOS DE FOCO (FOCUS) --- */
-form input:focus,
-form select:focus,
-form textarea:focus,
-.custom-input:focus,
-.form-control:focus {
-    outline: none;
-    border-color: #FBBF24 !important; /* Amarillo Manzagrafica */
-    box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2);
+/* El foco lo dibuja el contorno global (frontend/entrada.css). Aquí solo se quitan el anillo y el borde
+   azules de @tailwindcss/forms y los anillos de color que algunas plantillas ponen en sus campos. */
+input:focus,
+select:focus,
+textarea:focus {
+    box-shadow: none !important;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+    border-color: rgb(var(--control)) !important;
 }
 
 /* =========================================
@@ -160,14 +172,14 @@ input[type="file"] {
     font-size: 0.875rem;
     color: #4b5563;
     background-color: #ffffff;
-    border: 1px solid #d1d5db;
+    border: 1px solid rgb(var(--control));
     border-radius: 0.5rem;
     padding: 0.5rem;
     cursor: pointer;
 }
 .dark input[type="file"] {
     background-color: #262626;
-    border-color: #404040;
+    border-color: rgb(var(--control));
     color: #cbd5e1;
 }
 
@@ -201,7 +213,7 @@ input[type="file"] {
     padding-top: 8px;
     border-radius: 0.5rem !important;
     background-color: #ffffff !important;
-    border: 1px solid #d1d5db !important;
+    border: 1px solid rgb(var(--control)) !important;
 }
 /* Flecha */
 .select2-container--default .select2-selection--single .select2-selection__arrow {
@@ -213,10 +225,20 @@ input[type="file"] {
     color: #111827 !important;
 }
 
+/* Buscador de la lista desplegada */
+.select2-container--default .select2-search--dropdown .select2-search__field {
+    border-color: rgb(var(--control));
+}
+/* Opción resaltada (también con el teclado): el azul de la librería pasa a los tokens. */
+.select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+    background-color: rgb(var(--foco));
+    color: rgb(var(--tarjeta));
+}
+
 /* Modo Oscuro Select2 */
 .dark .select2-container--default .select2-selection--single {
     background-color: #262626 !important;
-    border-color: #404040 !important;
+    border-color: rgb(var(--control)) !important;
 }
 .dark .select2-container--default .select2-selection--single .select2-selection__rendered {
     color: #ffffff !important;
@@ -230,24 +252,29 @@ input[type="file"] {
     color: #ffffff !important;
 }
 .dark .select2-results__option--highlighted {
-    background-color: #FBBF24 !important;
-    color: #000000 !important;
+    background-color: rgb(var(--foco)) !important;
+    color: rgb(var(--tarjeta)) !important;
 }
 .dark .select2-search__field {
     background-color: #171717 !important;
     color: #ffffff !important;
-    border-color: #404040 !important;
+    border-color: rgb(var(--control)) !important;
 }
 
 /* --- SUMMERNOTE --- */
 .note-editor.note-frame {
-    border: 1px solid #d1d5db !important;
+    border: 1px solid rgb(var(--control)) !important;
     border-radius: 0.5rem !important;
     overflow: hidden;
 }
+/* El marco recorta (overflow: hidden) el contorno de foco del área de texto: se dibuja en el marco. */
+.note-editor.note-frame:has(.note-editable:focus-visible) {
+    outline: 2px solid rgb(var(--foco));
+    outline-offset: 2px;
+}
 /* Modo Oscuro Summernote */
 .dark .note-editor.note-frame {
-    border-color: #404040 !important;
+    border-color: rgb(var(--control)) !important;
 }
 .dark .note-toolbar {
     background-color: #171717 !important;

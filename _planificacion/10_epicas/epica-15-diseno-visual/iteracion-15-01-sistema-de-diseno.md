@@ -1,7 +1,7 @@
 # Iteración 15-01 · Sistema de diseño y tokens
 
 - **Épica:** 15 · Diseño visual
-- **Estado:** Pendiente
+- **Estado:** En revisión (2026-12-24; [bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-01.md))
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 08-09 (Épica 08 completa)
 - **RDA relacionadas:** RDA-010 (Tailwind v3), RDA-032
@@ -51,14 +51,14 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 
 ## Criterios de aceptación
 
-- [ ] El desarrollador aplicó `propuesta-design.md` en `DESIGN.md`.
-- [ ] Los tokens existen en claro y en oscuro con los valores de la propuesta (prueba en verde).
-- [ ] El foco se ve con el teclado en un botón, un enlace y un campo, en ambos modos, con contraste de al menos 3:1.
-- [ ] El borde de los campos llega a 3:1 en ambos modos.
+- [x] El desarrollador aplicó `propuesta-design.md` en `DESIGN.md`.
+- [x] Los tokens existen en claro y en oscuro con los valores de la propuesta (prueba en verde).
+- [x] El foco se ve con el teclado en un botón, un enlace y un campo, en ambos modos, con contraste de al menos 3:1.
+- [x] El borde de los campos llega a 3:1 en ambos modos.
 - [ ] Las 24 pantallas se ven igual que antes, salvo el foco, el borde de los campos y el color del aviso de descuento.
-- [ ] El aviso de descuento usa el token `urgente`: `static/js/index.js` no tiene ningún `amber` (búsqueda), el color calculado de su texto es `#854D0E` en claro y `#FBBF24` en oscuro y llega a 4,5:1 (medido).
+- [x] El aviso de descuento usa el token `urgente`: `static/js/index.js` no tiene ningún `amber` (búsqueda), el color calculado de su texto es `#854D0E` en claro y `#FBBF24` en oscuro y llega a 4,5:1 (medido).
 - [ ] En modo oscuro, al enfocar con el teclado un campo de texto, uno de número, uno de fecha, una lista y un área de texto, ninguno muestra contorno, borde ni sombra azul: el contorno es el del token `foco`, `#FBBF24` (medido).
-- [ ] El peso del CSS compilado, antes y después, queda en la bitácora.
+- [x] El peso del CSS compilado, antes y después, queda en la bitácora.
 
 ## Fuera de alcance
 

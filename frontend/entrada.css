@@ -7,13 +7,97 @@
 @tailwind utilities;
 
 /*
- * Color del texto `primary` (AUD-02-017). Los números son rojo, verde y azul, sin `rgb()`, para que Tailwind
- * les pueda agregar la opacidad (ver `textColor` en tailwind.config.js). `.dark` va después de `:root`
- * porque pesan lo mismo y gana el último.
+ * Tokens del sistema de diseño (15-01; los valores son los de DESIGN.md 2.4). Los números son rojo, verde y
+ * azul, sin `rgb()`, para que Tailwind les pueda agregar la opacidad (ver `colors` en tailwind.config.js).
+ * `.dark` va después de `:root` porque pesan lo mismo y gana el último.
+ *
+ * `--texto-primary` es el color del texto `primary` (AUD-02-017) y es el mismo del token `acento`.
  */
 :root {
-    --texto-primary: 133 77 14;  /* #854D0E, café dorado: 6,85:1 sobre blanco */
+    --texto-primary: 133 77 14;          /* #854D0E, café dorado: 6,85:1 sobre blanco */
+    --fondo: 249 250 251;                /* #F9FAFB */
+    --tarjeta: 255 255 255;              /* #FFFFFF */
+    --elevada: 241 245 249;              /* #F1F5F9 */
+    --linea: 226 232 240;                /* #E2E8F0 */
+    --control: 100 116 139;              /* #64748B */
+    --texto: 15 23 42;                   /* #0F172A */
+    --apoyo: 71 85 105;                  /* #475569 */
+    --acento: var(--texto-primary);
+    --foco: 15 23 42;                    /* #0F172A */
+    --marca: 251 191 36;                 /* #FBBF24 */
+
+    --critico: 185 28 28;                /* #B91C1C */
+    --critico-fondo: 254 242 242;        /* #FEF2F2 */
+    --critico-borde: 254 202 202;        /* #FECACA */
+    --urgente: 133 77 14;                /* #854D0E */
+    --urgente-fondo: 254 252 232;        /* #FEFCE8 */
+    --urgente-borde: 253 230 138;        /* #FDE68A */
+    --normal: 4 120 87;                  /* #047857 */
+    --normal-fondo: 236 253 245;         /* #ECFDF5 */
+    --normal-borde: 167 243 208;         /* #A7F3D0 */
+    --agendar: 109 40 217;               /* #6D28D9 */
+    --agendar-fondo: 245 243 255;        /* #F5F3FF */
+    --agendar-borde: 221 214 254;        /* #DDD6FE */
+    --info: 29 78 216;                   /* #1D4ED8 */
+    --info-fondo: 239 246 255;           /* #EFF6FF */
+    --info-borde: 191 219 254;           /* #BFDBFE */
+
+    --sombra-suave: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 .dark {
-    --texto-primary: 251 191 36; /* #FBBF24, el amarillo de siempre */
+    --texto-primary: 251 191 36;         /* #FBBF24, el amarillo de siempre */
+    --fondo: 10 10 10;                   /* #0A0A0A */
+    --tarjeta: 23 23 23;                 /* #171717 */
+    --elevada: 31 31 31;                 /* #1F1F1F */
+    --linea: 38 38 38;                   /* #262626 */
+    --control: 115 115 115;              /* #737373 */
+    --texto: 241 245 249;                /* #F1F5F9 */
+    --apoyo: 148 163 184;                /* #94A3B8 */
+    --acento: var(--texto-primary);
+    --foco: 251 191 36;                  /* #FBBF24 */
+    --marca: 251 191 36;                 /* #FBBF24 */
+
+    --critico: 248 113 113;              /* #F87171 */
+    --critico-fondo: 42 20 20;           /* #2A1414 */
+    --critico-borde: 76 29 29;           /* #4C1D1D */
+    --urgente: 251 191 36;               /* #FBBF24 */
+    --urgente-fondo: 41 33 15;           /* #29210F */
+    --urgente-borde: 77 58 11;           /* #4D3A0B */
+    --normal: 52 211 153;                /* #34D399 */
+    --normal-fondo: 15 35 28;            /* #0F231C */
+    --normal-borde: 20 67 47;            /* #14432F */
+    --agendar: 167 139 250;              /* #A78BFA */
+    --agendar-fondo: 30 25 48;           /* #1E1930 */
+    --agendar-borde: 59 47 102;          /* #3B2F66 */
+    --info: 96 165 250;                  /* #60A5FA */
+    --info-fondo: 19 31 51;              /* #131F33 */
+    --info-borde: 30 58 102;             /* #1E3A66 */
+
+    --sombra-suave: 0 0 #0000;           /* en oscuro no hay sombra */
+}
+
+/*
+ * Foco global (DESIGN.md 5.1): 2 px, separado 2 px, con el token `foco`, en todo lo que se activa con el
+ * teclado. Lleva !important porque las plantillas y las librerías traen `outline-none` y contornos propios.
+ */
+:focus-visible {
+    outline: 2px solid rgb(var(--foco)) !important;
+    outline-offset: 2px !important;
+}
+
+/*
+ * Movimiento reducido (DESIGN.md 8). Las animaciones no se anulan: se acortan a un solo ciclo instantáneo,
+ * para que los gráficos que se dibujan solos queden completos. El indicador de envío deja de girar y conserva
+ * su texto.
+ */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation-duration: 0.01ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+    }
 }

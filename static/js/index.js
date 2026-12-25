@@ -522,7 +522,7 @@ function initProductManager() {
 
     function crearAviso(lineas) {
         const aviso = document.createElement('div');
-        aviso.className = 'mt-1 flex items-start gap-1 text-xs font-semibold text-amber-800 dark:text-amber-300';
+        aviso.className = 'mt-1 flex items-start gap-1 text-xs font-semibold text-urgente';
         aviso.innerHTML = iconoHtml('warning-outline', 'text-sm mt-0.5');
         const texto = document.createElement('span');
         lineas.forEach(linea => {
