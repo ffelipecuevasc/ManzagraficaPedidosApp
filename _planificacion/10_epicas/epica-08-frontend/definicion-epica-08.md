@@ -1,10 +1,10 @@
 # Épica 08 · Frontend: estáticos, plantillas y estilos
 
-- **Estado:** En curso
+- **Estado:** Terminada (2026-12-24, por decisión del desarrollador, con las salvedades de «Cierre de la épica»)
 - **Fase del plan:** subfases 5.4 y 5.5 (`plan-de-trabajo.md`, «FASE 5») más trabajo nuevo; anexo del plan del 2026-10-27 (RDA-014)
 - **Objetivo:** que el navegador reciba una página liviana, sin compiladores ni librerías desde CDN, y que las plantillas tengan una estructura ordenada y reutilizable con el lenguaje de plantillas de Django (DTL).
 - **Precondición:** Épica 07 completa (las vistas ya están por dominio, así que mover plantillas toca módulos pequeños) y 04-09 desplegada (la política de seguridad de contenido en observación muestra qué recursos externos quedan).
-- **Última revisión:** 2026-12-24 (08-09 `En revisión`: medición final hecha; la épica sigue `En curso` hasta que el desarrollador la cierre). Antes, 2026-12-24 (redacción de la 08-09, la última de la épica; enlace en la tabla). Antes, 2026-12-24 (08-10 `Terminada`; la 08-09 queda sin bloqueo). Antes, 2026-12-24 (08-10 `En revisión`). Antes, 2026-12-24 (redacción de la 08-10, que va antes de la 08-09). Antes, 2026-12-24 (08-08 `Terminada`). Antes, 2026-12-24 (redacción de la 08-08; enlace en la tabla). Antes, 2026-12-23 (08-07 `Terminada`). Antes, 2026-12-23 (08-07 `En revisión`); 2026-12-23 (inicio de la 08-07: D1 = B, D2 a D15 como se recomendaban, RDA-033). Antes, 2026-12-23 (redacción de la 08-07; la épica pasa a `En curso`). Antes, 2026-12-23 (08-06 `Terminada`); 2026-12-23 (parte A de la 08-06 desplegada); 2026-12-23 (redacción de la 08-06); 2026-12-15 (nota sobre la Épica 15, RDA-032); 2026-11-28 (nota sobre la revisión y la medición con Playwright, RDA-025). Creada el 2026-10-27 a pedido del desarrollador.
+- **Última revisión:** 2026-12-24 (08-09 y épica `Terminadas`). Antes, 2026-12-24 (08-09 `En revisión`: medición final hecha; la épica sigue `En curso` hasta que el desarrollador la cierre). Antes, 2026-12-24 (redacción de la 08-09, la última de la épica; enlace en la tabla). Antes, 2026-12-24 (08-10 `Terminada`; la 08-09 queda sin bloqueo). Antes, 2026-12-24 (08-10 `En revisión`). Antes, 2026-12-24 (redacción de la 08-10, que va antes de la 08-09). Antes, 2026-12-24 (08-08 `Terminada`). Antes, 2026-12-24 (redacción de la 08-08; enlace en la tabla). Antes, 2026-12-23 (08-07 `Terminada`). Antes, 2026-12-23 (08-07 `En revisión`); 2026-12-23 (inicio de la 08-07: D1 = B, D2 a D15 como se recomendaban, RDA-033). Antes, 2026-12-23 (redacción de la 08-07; la épica pasa a `En curso`). Antes, 2026-12-23 (08-06 `Terminada`); 2026-12-23 (parte A de la 08-06 desplegada); 2026-12-23 (redacción de la 08-06); 2026-12-15 (nota sobre la Épica 15, RDA-032); 2026-11-28 (nota sobre la revisión y la medición con Playwright, RDA-025). Creada el 2026-10-27 a pedido del desarrollador.
 
 ## Por qué esta épica (contexto para quien llega)
 
@@ -84,7 +84,7 @@ La Épica 15 «Diseño visual» se ejecuta después de esta y antes de la 09. **
 | 08-07 | [Librerías JavaScript sin CDN](iteracion-08-07-librerias-javascript-sin-cdn.md) (`Terminada` el 2026-12-23: `v8.8-librerias-locales`, en una sola parte; RDA-033) | 5.5 (antes 05-05, parte de librerías) |
 | 08-08 | [Política de seguridad de contenido estricta](iteracion-08-08-politica-de-contenido-estricta.md) (`Terminada` el 2026-12-24: `v8.9-politica-estricta`, en dos etapas; D1 a D12 = A, RDA-034) | Nueva (continúa la 04-09) |
 | 08-10 | [Candado de precio y aviso de descuento](iteracion-08-10-candado-de-precio-y-aviso-de-descuento.md) (`Terminada` el 2026-12-24: `v8.10-candado-de-precio`; D1 a D11 = A; RDA-035) | Nueva (ITM-03 y AUD-05-005) |
-| 08-09 | [Medición final del navegador](iteracion-08-09-medicion-final-del-navegador.md) (`En revisión`: ejecutada el 2026-12-24; D1 a D7 = A; el criterio de término se cumple en V1 a V3, con las salvedades de la iteración. La épica la cierra el desarrollador) | 5.6 (métricas del navegador) |
+| 08-09 | [Medición final del navegador](iteracion-08-09-medicion-final-del-navegador.md) (`Terminada` el 2026-12-24: sin despliegue ni etiqueta; D1 a D7 = A; `b8d2c2a`) | 5.6 (métricas del navegador) |
 
 **Orden (2026-12-24, decisión del desarrollador):** **08-10 → 08-09.** El número no indica el orden: la 08-09 mide la épica ya completa y conserva su número. ~~**Sin decidir (2026-12-24):** una posible 08-10 con AUD-05-005 (el precio parte en 0) y el candado de precio (ITM-03), que iría antes de la 08-09. No está redactada ni en la tabla; la propuesta está en la [iteración 08-08](iteracion-08-08-politica-de-contenido-estricta.md), «Pendientes de la Épica 08 sin iteración».~~
 
@@ -108,6 +108,60 @@ La Épica 15 «Diseño visual» se ejecuta después de esta y antes de la 09. **
 - Ninguna plantilla de página repite el `<head>`, la navegación o el pie: todas los incluyen desde `templates/partials/`.
 - `pedidos/templates/pedidos/` organizado por dominio, y la suite de pruebas en verde.
 - El paso «compilar estilos» figura en `docs/operacion/despliegue.md`.
+
+## Cierre de la épica (2026-12-24)
+
+Cerrada por decisión del desarrollador [dicho], que aceptó los destinos de sus pendientes. Detalle en la [iteración 08-09](iteracion-08-09-medicion-final-del-navegador.md) y su [bitácora de cierre](../../99_bitacora/epica-08-frontend/bitacora-08-09-cierre.md). Versión estable en producción al cerrar: `v8.10-candado-de-precio`.
+
+### Qué se cumplió
+
+| # | Criterio de término | Resultado |
+| :- | :------------------ | :-------- |
+| 1 | Sin recursos de otro dominio; política estricta sin violaciones | **Cumplido en lo revisado.** Quedan pantallas sin recorrer (salvedades 1 y 2) |
+| 2 | Menos tiempo, peso y peticiones en las tres vistas | **Cumplido** en detalle, listado y Trabajo Semanal, en claro y oscuro |
+| 3 | Cabeza, navegación y pie sin repetir, desde `templates/partials/` | **Cumplido con una diferencia aceptada** (D7 de la 08-09): el pie está una sola vez, en `base.html`, y no en `partials/` |
+| 4 | Plantillas por dominio y suite en verde | **Cumplido:** 1.327 pruebas `OK`, 2 omitidas [consola, 2026-12-24] |
+| 5 | «Compilar estilos» en `despliegue.md` | **Cumplido** [verificado en documentos] |
+
+Entregado, además de la medición: `static/` y `templates/` en la raíz, parciales, plantillas en carpetas por dominio, Tailwind compilado en local, tipografías e íconos propios, librerías autoalojadas, política de contenido que bloquea y el candado de precio con aviso de descuento (`v8.1` a `v8.10`).
+
+No se hizo tal como decía el alcance: `_header.html`, `_footer.html` y `_campo_formulario.html` se difirieron en la 08-03 (D1), y SweetAlert2 se retiró sin agregar librerías (RDA-033).
+
+### Cifras principales
+
+Primer contenido pintado en ms, claro · oscuro, con el «antes» medido el mismo día. Peso y peticiones contra la 08-01. Local, datos inventados [consola]; iguales en los dos modos.
+
+| Vista | Primer contenido pintado | Peso transferido (KB) | Peticiones |
+| :---- | :----------------------- | :-------------------- | :--------- |
+| Detalle de pedido | 336 → 108 · 324 → 108 | 589,3 → 292,2 | 17 → 7 |
+| Listado de pedidos | 348 → 116 · 332 → 108 | 603,4 → 318,2 | 17 → 7 |
+| Trabajo Semanal | 332 → 140 · 328 → 120 | 625,5 → 346,3 | 17 → 7 |
+| Nuevo pedido (fuera del criterio) | 540 → 280 · 380 → 192 | 658,4 → 735,4 (**no baja**) | 17 → 14 |
+
+Las tres vistas pasan de 5 sitios externos a 0. «Nuevo pedido» transfiere más en local porque el servidor de desarrollo no comprime; descomprimido baja de 1.374,8 a 731,2 KB.
+
+### Salvedades
+
+1. **Sin recorrer en la medición:** el panel, y el detalle, la edición, el borrado, la conversión y el PDF de cotización.
+2. **Pantallas de la base de datos en producción:** «sin sitios externos» es **[inferido]** por los nombres de archivo y la política; la columna «Dominio» no se veía.
+3. **Una diferencia sin explicar:** en una carga de producción, el resumen de Red (`DOMContentLoaded` 1,44 s) no calza con el script (3,12 s).
+4. **El primer pedido real con el candado aún no se guarda** [dicho].
+5. **Sin probar:** Safari, Firefox, teléfono y lector de pantalla reales.
+
+Excepción aceptada: la página de falla de CSRF se ve sin formato hasta la 09-01.
+
+### Destino de cada pendiente
+
+| Destino | Pendientes |
+| :------ | :--------- |
+| 09-01 | Página de falla de CSRF; el menú «Base de Datos» se muestra a todos |
+| Épica 09 | Validar precio y total en el servidor (RDA-035) |
+| Épica 14 | AUD-05-004, AUD-05-014, AUD-05-032 (espera tras hibernar), número de pedido con separador de miles, orden que se pierde al cambiar de página, aviso de consola de los acordeones, Enter en la creación rápida, cotización sin «Detalles» que no avisa |
+| Épica 15 | AUD-05-001 (15-08), AUD-05-006 y 007 (15-02), AUD-05-008 parte 1 (15-04, 15-05 y 15-09); a 360 px: menú (15-02), campo de precio, formularios y panel; foco azul en oscuro, viñetas del editor, paginación invisible bajo 640 px y su rótulo en inglés; Safari, Firefox, teléfono y lector de pantalla |
+| Seguimiento en el registro | El primer pedido real con el candado |
+| Sin destino (`PENDIENTE_DESARROLLADOR`) | AUD-05-003 (404 de Inter en local), que no estaba en la tabla de la 08-09 |
+| Cerrados | Contraste con producción, comparación con la 08-01, AUD-04-005, aviso del candado, búsqueda sin codificar en la paginación, botón de guardar con `index.js` viejo |
+| Descartados | Cifras de hoy para la siembra de la medición; filas antiguas con aviso de descuento y muestras únicas de errores y arranque; 404, 500 y «Restaurar BD» en producción; HTML antiguo en la base |
 
 ## Notas
 

@@ -5,7 +5,7 @@
 - **Orden de ejecución:** después de la Épica 08 y **antes** de la 09. El número 15 no sigue el orden de ejecución: es la excepción que fija la RDA-032.
 - **Objetivo:** que la aplicación se vea profesional, se lea sin esfuerzo y funcione en el celular, **perfeccionando** el diseño actual. Se conservan la estructura de las pantallas, la paleta y las funciones.
 - **Precondición:** Épica 08 completa (parciales, Tailwind compilado, tipografías e íconos autoalojados, sin CDN y con la política de contenido estricta) y medida en la 08-09.
-- **Última revisión:** 2026-12-15 (creada a pedido del desarrollador).
+- **Última revisión:** 2026-12-24 (la Épica 08 quedó `Terminada`; pendientes que llegan, en «Notas»). Antes, 2026-12-15 (creada a pedido del desarrollador).
 
 ## Por qué esta épica (contexto para quien llega)
 
@@ -103,4 +103,8 @@ Rigen en las diez y no se repiten en cada archivo.
 
 ## Notas
 
+- **2026-12-24 · Pendientes que llegan del cierre de la Épica 08** (destinos aceptados por el desarrollador). No cambian el alcance de ninguna iteración; cada una los revisa en su paso 0.
+  - Ya asignados: AUD-05-001 (15-08); AUD-05-006 y 007 (15-02); AUD-05-008, parte 1 (15-04, 15-05 y 15-09); el menú a 360 px, AUD-06-001 (15-02).
+  - **Sin iteración asignada:** a 360 px, el campo de precio para agregar un ítem (no se ve el número), los formularios y el panel; el foco azul de los campos en modo oscuro (relacionado con el foco global de la 15-01); las listas del editor sin viñetas ni números mientras se escribe; la paginación de pedidos y cotizaciones, invisible bajo 640 px y con el rótulo `Pagination` en inglés; y las pruebas en Safari, Firefox, un teléfono y un lector de pantalla reales.
+  - **Base de la medición** para el criterio «no aumentan más de 10 %» (08-09, local, sin comprimir [consola]): detalle 292,2 KB, listado 318,2 KB y Trabajo Semanal 346,3 KB, con 7 peticiones cada uno. Se compara con el mismo método.
 - **2026-12-15:** creada a pedido del desarrollador. Absorbe la idea I del tablero (pedidos sin fecha) y la idea D (días de atraso) de la Épica 10. Asume AUD-05-001, AUD-05-006, AUD-05-007 y la parte visual de AUD-05-008, que esperaban iteración en la Épica 08.

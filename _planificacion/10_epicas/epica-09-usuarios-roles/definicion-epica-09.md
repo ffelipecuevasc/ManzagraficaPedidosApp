@@ -4,7 +4,7 @@
 - **Fase del plan:** no existe en el plan original; anexo del plan del 2026-10-27 (RDA-014)
 - **Objetivo:** que el cliente (dueño de Manza Gráfica, superusuario) pueda administrar desde la propia aplicación las cuentas de su equipo, con dos roles: **superusuario** y **operador**. Con varias personas usando el sistema, la tabla de eventos de la Épica 01 pasa a responder de verdad «quién hizo qué».
 - **Precondición:** 04-07 desplegada (**obligatoria**: sin sanitizar el HTML enriquecido, un operador podría ejecutar código en la sesión de un superusuario, AUD-03-001), 04-08 desplegada (más cuentas, más superficie para fuerza bruta), Épicas 07 y 08 completas (el módulo nace en la estructura nueva y con los parciales), **Épica 15 completa (2026-12-15, RDA-032: nace con el diseño definitivo)** y 02-05 terminada (las pruebas de control de acceso son la red de esta épica).
-- **Última revisión:** 2026-12-15 (precondición: Épica 15, RDA-032). Antes, 2026-10-27 (creada a pedido del desarrollador).
+- **Última revisión:** 2026-12-24 (pendientes que llegan del cierre de la Épica 08). Antes, 2026-12-15 (precondición: Épica 15, RDA-032). Antes, 2026-10-27 (creada a pedido del desarrollador).
 
 ## Roles (RDA-017)
 
@@ -33,6 +33,11 @@ No se crean grupos, permisos por modelo ni tablas nuevas: con dos roles, el indi
 4. **Eventos de la gestión de usuarios (en 09-02 y 09-03):** `usuario_creado`, `usuario_modificado`, `rol_cambiado`, `contrasena_restablecida` y `usuario_eliminado`. Amplía el inventario cerrado de RDA-008: se estima de nuevo el crecimiento (despreciable) y se agregan las opciones al campo de tipo (migración de Clase 1).
 
 **Pendiente que viene de la 08-10 (2026-12-24, RDA-035).** El candado de precio es **solo de pantalla**, una excepción temporal y declarada a «no restringir solo en la interfaz». **La cierra esta épica (09-01)** con la validación en el servidor de ITM-02 y RDA-030: el precio y el total de un operador se verifican contra el catálogo, en precio bruto. La validación **tiene que aceptar el precio 0** (hay ítems gratis; el negativo sigue abierto, A-01) y debe decidir qué pasa cuando un operador elige un producto sin precio de catálogo, que hoy no puede agregar. La prueba `test_c2_el_servidor_acepta_otro_precio_de_un_usuario_comun` cambia ahí.
+
+**Pendientes que llegan del cierre de la Épica 08 (2026-12-24), los dos para la 09-01:**
+
+- **Página de falla de CSRF:** hoy se ve sin formato, porque la política de contenido le bloquea el estilo. La 09-01 la reemplaza (D4 de la 08-02 y D12 de la 08-08).
+- **El menú «Base de Datos» se muestra a todos los usuarios**, aunque sus pantallas son solo de superusuario (alcance 1: la navegación no muestra a un operador lo que no puede usar).
 
 ## Iteraciones
 

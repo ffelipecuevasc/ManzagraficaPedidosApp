@@ -1,6 +1,6 @@
 # Iteración 08-09 · Medición final del navegador
 
-- **Estado:** `En revisión` (redactada y ejecutada el 2026-12-24; D1 a D7 = A; [bitácora de ejecución](../../99_bitacora/epica-08-frontend/bitacora-08-09-ejecucion.md)).
+- **Estado:** `Terminada` (2026-12-24, aprobada por el desarrollador; D1 a D7 = A; sin despliegue ni etiqueta; [bitácora de ejecución](../../99_bitacora/epica-08-frontend/bitacora-08-09-ejecucion.md) y [de cierre](../../99_bitacora/epica-08-frontend/bitacora-08-09-cierre.md)).
 - **Épica:** 08 · Frontend ([definición](definicion-epica-08.md)). Es la **última** iteración de la épica.
 - **Fase del plan:** 5, subfase 5.6 (métricas del navegador).
 - **Depende de:** 08-01 a 08-08 y 08-10, todas `Terminada`. Producción corre `v8.10-candado-de-precio` [verificado en documentos: [evidencia 08-10](evidencia-08-frontend/evidencia-08-10.md) y registro; el agente no mira producción]. Sin bloqueos.
@@ -330,7 +330,7 @@ Se decide **ahora**, antes de ver ningún número:
 
 ## Pendientes abiertos de la Épica 08
 
-Lo que se cierra con D1 a D7 está decidido. Los destinos de lo que se mueve o se descarta son los propuestos en la redacción; los confirma el desarrollador al cerrar la épica.
+Lo que se cierra con D1 a D7 está decidido. Los destinos de lo que se mueve o se descarta son los propuestos en la redacción; los confirma el desarrollador al cerrar la épica. **Confirmados el 2026-12-24 [dicho]**, al cerrar la Épica 08; el cuadro final está en la [definición de la épica](definicion-epica-08.md), «Cierre de la épica».
 
 | Pendiente | Resultado al 2026-12-24 | Destino |
 | :-------- | :---------------------- | :------ |
@@ -431,7 +431,7 @@ Lo que se cierra con D1 a D7 está decidido. Los destinos de lo que se mueve o s
 - [x] Veredicto por vista y medida, con las reglas escritas antes de medir.
 - [x] Recorrido sin sitios externos ni infracciones, o lo encontrado informado.
 - [x] Matriz del criterio de término completa y cada pendiente con su destino.
-- [ ] Orígenes de Playwright como estaban y copia del código antiguo borrada. (Orígenes comprobados; **la copia `..\medicion-0801` la borra el desarrollador**, paso 13.)
+- [x] Orígenes de Playwright como estaban y copia del código antiguo borrada. (La copia la borró el desarrollador; comprobado el 2026-12-24 con `git worktree list` [consola].)
 - [x] Suite en verde, `check` sin problemas y `makemigrations --check --dry-run` sin cambios.
 - [x] Puerto 8001 apagado.
 
