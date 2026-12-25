@@ -2155,6 +2155,148 @@ y **un** Reload, con `Ctrl+F5` en cada equipo. No hay datos que deshacer. Vuelve
 - **Salvedades:** el día, mes o año elegido en el campo de fecha sigue con el azul del navegador (aceptado); la página 500 no se revisó.
 - **Sin verificar:** Safari, Firefox, teléfono y lector de pantalla reales. [Bitácora](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-01-produccion.md).
 
+### 3.36 Despliegue de la 15-02 (`v15.2-navegacion`): navegación adaptable y piezas comunes
+
+Cambia la navegación y el encabezado de las pantallas (etapas A y B juntas, **un solo despliegue**): bajo 1.024 px el menú se abre con un botón, cada pantalla tiene un solo título con el mismo diseño, el menú se abre en su sección también en detalles, ediciones y confirmaciones, el aviso de error queda alineado y cerrar sesión es un botón de ícono. Sin migraciones y sin dependencias nuevas: entre `v15.1-sistema-visual` y `f4a6917` no cambian `pedidos/migrations/` ni `requirements.txt`. **Con `collectstatic`** (cambian `index.js` y `tailwind.css`, y se agregan `menu.svg` y `logout.svg`) y con el respaldo de rutina. Detalle en la [iteración 15-02](../../_planificacion/10_epicas/epica-15-diseno-visual/iteracion-15-02-componentes-y-navegacion.md) y en las bitácoras de la [etapa A](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-02-a.md) y la [etapa B](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-02-b.md). **Etiqueta** `v15.2-navegacion`; retroceso: `v15.1-sistema-visual`.
+
+> **Aviso a quien usa el sistema:** «En el celular, el menú se abre con el botón de arriba a la derecha. Los títulos de las pantallas cambian de letra y cerrar sesión es un ícono junto a tu nombre. Todo se usa igual.»
+
+**Estado: pendiente, sin desplegar.**
+
+#### A. Antes (en tu PC)
+
+1. `main` limpio y sincronizado:
+
+   ```powershell
+   git fetch origin
+   git status --short --branch
+   ```
+
+   Esperado: solo la línea `## main...origin/main`.
+2. Estilos, pruebas y revisiones (con el contenedor MySQL encendido):
+
+   ```powershell
+   python scripts/compilar_css.py
+   python manage.py test pedidos
+   python manage.py check
+   python manage.py makemigrations --check --dry-run
+   git status --short
+   ```
+
+   Esperado: suite `OK` (al preparar este despliegue, 1.384 pruebas y 2 omitidas), `check` sin problemas, `No changes detected` y `git status --short` vacío (el CSS compilado no cambia).
+3. `check --deploy` con la configuración de producción (3.33, apartado A): solo `W005` y `W021`.
+
+   ```powershell
+   $env:DEBUG = "False"; $env:SEGURIDAD_PRODUCCION = "True"
+   $env:SECRET_KEY = python -c "import secrets; print(secrets.token_urlsafe(60))"
+   python manage.py check --deploy
+   Remove-Item Env:DEBUG, Env:SEGURIDAD_PRODUCCION, Env:SECRET_KEY
+   ```
+
+4. Commit, `git push` y `git status --short` vacío. Después, **el día del despliegue**, la etiqueta anotada (sección 1):
+
+   ```powershell
+   git status --short
+   $hoy = Get-Date -Format "yyyy-MM-dd"
+   git tag -a v15.2-navegacion -m "Iteración 15-02 · desplegada el $hoy"
+   git push origin v15.2-navegacion
+   git tag -n v15.2-navegacion
+   ```
+
+5. `git ls-remote --tags origin v15.2-navegacion` devuelve una línea.
+6. `git diff --stat v15.1-sistema-visual v15.2-navegacion -- requirements.txt pedidos/migrations` sale vacío.
+
+#### B. Orden del despliegue (día 0, sin escribir datos de prueba)
+
+La consola de PythonAnywhere marca **UTC**: anota las horas en hora de Chile. El proyecto y el entorno virtual están en `/home/<usuario>/…` (variables `PROYECTO` y `VENV`, sección 0). **Sin `pip` y sin `migrate`.** Hazlo con poco uso.
+
+1. **Revisión previa (línea base)**, antes de tocar nada:
+
+   ```bash
+   cd "$PROYECTO"
+   source "$VENV/bin/activate"
+   git status --short
+   git describe --tags
+   L=/var/log/manzagrafica.pythonanywhere.com.server.log
+   TZ=America/Santiago date "+%F %T"
+   grep -c "nivel=ERROR" $L
+   grep -c "Missing staticfiles" $L
+   ```
+
+   Esperado: `git status --short` vacío y `v15.1-sistema-visual`. Anota los dos conteos.
+2. **Respaldo, antes de tocar el código:** genera, descarga y verifica (`respaldo.md`, secciones 2 y 3). `verificar_respaldo.py` debe dar código `0`. **Si no, no sigas.**
+3. **Seguidos y sin pausa** (anota la hora del checkout). Nunca `git pull` ni `git checkout main` (3.2):
+
+   ```bash
+   git fetch origin --tags
+   git checkout v15.2-navegacion
+   git describe --tags
+   python manage.py collectstatic --noinput
+   python manage.py check
+   ```
+
+   Esperado: `v15.2-navegacion`; `4 static files copied …, N post-processed`, sin `Traceback`; `check` sin problemas. Si `collectstatic` falla, **no recargues:** retrocede (apartado C).
+
+   > **No te detengas entre el checkout y el Reload.** El proceso que sigue en marcha no conoce la biblioteca de plantillas nueva (`componentes`): una pantalla que todavía no tenga en memoria puede dar error 500 en ese intervalo [derivado].
+4. **Un solo Reload** (3.6). Anota la hora.
+5. **`Ctrl+F5` en cada equipo** que use el sistema. En el celular, recarga la página.
+6. **Comprobaciones** (P4 a P11, abajo), con la consola del navegador abierta (F12) en el computador y **sin guardar nada**: en las ediciones y altas, mira y vuelve con «Cancelar».
+7. **`server.log`** (hora de Chile):
+
+   ```bash
+   grep "Starting uWSGI" $L | tail -n 2 | cut -c1-19
+   grep "aplicacion_lista" $L | tail -n 1 | grep -o "segundos=[0-9.]*"
+   grep -c "nivel=ERROR" $L
+   grep -c "Missing staticfiles" $L
+   ```
+
+**Qué comprobar y qué evidencia pegar.** Sin nombres, números de pedido, montos ni datos de clientes; no hacen falta capturas.
+
+| # | Comprobación | Resultado esperado | Qué pegar |
+| :- | :----------- | :----------------- | :-------- |
+| P1 | Revisión previa (paso 1) | Sin cambios locales, `v15.1-sistema-visual` | Salida, hora de Chile y los dos conteos |
+| P2 | Respaldo (paso 2) | `verificar_respaldo.py` termina en `0` | Nombre del archivo, código y SHA-256 |
+| P3 | Checkout, `collectstatic`, `check` y Reload | Lo del paso 3 y un solo Reload | Salida, hora del checkout y del Reload |
+| P4 | Acceso: cerrar sesión con el ícono junto al usuario, mirar la pantalla de ingreso y entrar | Vuelve al ingreso, con un título («Bienvenido») y sus estilos, y entra | Sí o no |
+| P5 | **Menú en un celular real:** abrir con el botón, cerrar con su botón, volver a abrir y cerrar tocando el fondo; abrir y elegir un enlace | Se abre encima del contenido con el fondo oscurecido; la página de atrás no se mueve; las tres formas lo cierran | Resultado y modelo de navegador |
+| P6 | **Sección abierta** en un detalle y en una edición (por ejemplo, un pedido: abrir su detalle y luego «Editar»; y el detalle de un pago). No guardes | El menú muestra abierta su sección («Pedidos», «Pagos»), sin ningún enlace marcado | Resultado por pantalla |
+| P7 | **En el celular, sin desplazamiento horizontal:** panel, listado de pedidos, detalle, edición, Trabajo semanal, las estadísticas de pedidos y de pagos y las tres de la base | La página no se mueve hacia los lados (una tabla ancha puede desplazarse dentro de su recuadro); en el pedido, la barra amarilla de «Productos del Pedido» queda dentro de la tarjeta | Las pantallas que fallen, o «ninguna» |
+| P8 | **Un título por pantalla** en el computador, en las mismas pantallas. En la consola: `document.querySelectorAll("h1").length` | `1` en cada una; las acciones del encabezado siguen siendo las de antes | Resultado por pantalla |
+| P9 | **Las tres pantallas de la base de datos** (estadísticas, respaldar, restaurar). **Solo mirar:** no generes otro respaldo, no elijas ningún archivo y no restaures | Cargan con su título y «Base de Datos» abierta en el menú. «Estadísticas BD» escribe como mucho una fila al día (3.7): es normal | Resultado por pantalla |
+| P10 | Claro y oscuro (botón del menú), en el computador y en el celular | Menú, títulos y enlace activo se leen en ambos | Resultado por modo |
+| P11 | Consola del navegador durante P4 a P10 | Sin errores ni bloqueos de la política de contenido | Cualquier error o bloqueo, o «ninguno» |
+| P12 | `server.log` (paso 7) | Un solo `Starting uWSGI` nuevo; `nivel=ERROR` y `Missing staticfiles` iguales que en P1 | La salida de los cuatro comandos |
+
+**El aviso de error no se provoca en producción** (AUD-05-006 y 007): quedó comprobado en el servidor de pruebas (bitácora de la etapa B).
+
+**No es una falla** (es anterior o queda para otra iteración): «Imprimir» de un pedido o de un pago sale en blanco (15-08); la fecha del detalle de un pago se lee como «23 23-03 diciembre»; el medidor «Nivel de presión» de Trabajo semanal se ve ovalado en el celular; los errores dentro de los formularios de pedido y cotización tienen el estilo anterior.
+
+Pega las respuestas en la conversación con el agente, que las consolida en `_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-02-produccion.md`.
+
+#### C. Retroceso
+
+A `v15.1-sistema-visual`, con los mismos cuidados del paso 3:
+
+```bash
+git status --short
+git checkout v15.1-sistema-visual
+git describe --tags
+python manage.py collectstatic --noinput
+python manage.py check
+```
+
+y **un** Reload, con `Ctrl+F5` en cada equipo. No hay datos que deshacer. Vuelven el menú fijo sin versión para celular, los encabezados anteriores, el aviso de error sin alinear y las secciones cerradas en detalles y ediciones. `menu.svg` y `logout.svg` quedan en `staticfiles/` sin uso.
+
+#### D. Resultado del día 0
+
+- **Línea base:**
+- **Respaldo previo:**
+- **Despliegue:**
+- **Después:**
+- **Pantallas:**
+- **Salvedades:**
+- **Sin verificar:**
+
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
 El paso a paso exacto, con las salidas que hay que anotar, está en `../../_planificacion/10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-05.md`, parte B. Resume lo propio de este despliegue (punto 8 de la lista):
@@ -2212,3 +2354,4 @@ El paso a paso exacto, con las salidas que hay que anotar, está en `../../_plan
 | 2026-12-24 11:32 (checkout 11:32:37; `Starting uWSGI` a las 11:35:06 para observar y a las 11:44:23 para bloquear) | `v8.9-politica-estricta` | `4d951b1` | 08-08 (la política de contenido pasa a bloquear, sin código en línea; `CSP_MODO` para observar o apagar; partida y retroceso `v8.8-librerias-locales`); sin migraciones ni `pip`, **con `collectstatic`** (5 copiados, 263 sin cambios, 112 post-procesados) | No aplica (no toca datos ni esquema) | Correcto, sin retroceso [inferido]. `check --deploy` solo `W005` y `W021`; cinco huellas iguales a las del repositorio; `aplicacion_lista` 0,60 s; `nivel=ERROR` 1 y 1; `staticfiles/` 7,2M → 7,3M [consola]; cabecera que bloquea, sin `CSP_MODO` en el servidor [consola, captura]; pantallas bien en claro, oscuro y teléfono [dicho]; Safari, Firefox y lector de pantalla sin verificar. Detalle en 3.33 E. **Desde aquí, el destino de retroceso del despliegue siguiente es `v8.9-politica-estricta`** |
 | 2026-12-24 16:20 (hora previa al checkout 16:19:56; `Starting uWSGI` a las 16:20:47) | `v8.10-candado-de-precio` | `8f498f5` | 08-10 (precio cerrado con casilla de superusuario, aviso de descuento en pedidos y precio sin catálogo vacío; partida y retroceso `v8.9-politica-estricta`); sin migraciones ni `pip`, **con `collectstatic`** (2 copiados, 266 sin cambios, 112 post-procesados) | No aplica (no toca datos ni esquema) | Correcto, sin retroceso [inferido]. `check --deploy` solo `W005` y `W021`; `aplicacion_lista` 0,22 s; `nivel=ERROR` 1 después, anterior al despliegue (sin línea base); 0 `Missing staticfiles` [consola]; pedido nuevo, edición y cotización bien, en claro y oscuro [dicho]; teléfono, Safari, Firefox, lector de pantalla y guardado sin verificar. Detalle en 3.34 D. **Desde aquí, el destino de retroceso de esta versión es `v8.9-politica-estricta`, y el del despliegue siguiente, `v8.10-candado-de-precio`** |
 | 2026-12-25 10:04 (línea base 10:02:07; `Starting uWSGI` a las 10:04:56) | `v15.1-sistema-visual` | `2e21099` | 15-01 (tokens del sistema de diseño, foco visible, borde de campos, movimiento reducido y aviso de descuento en color urgente; partida y retroceso `v8.10-candado-de-precio`); sin migraciones ni `pip`, **con `collectstatic`** (3 copiados, 265 sin cambios, 112 post-procesados) | `93d9d28b32f3` | Correcto, sin retroceso. `aplicacion_lista` 0,31 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` [consola]; pantallas y 404 bien [dicho]; página 500 sin revisar; azul del navegador en el campo de fecha aceptado. Detalle en 3.35 D. **Desde aquí, el destino de retroceso de esta versión es `v8.10-candado-de-precio`, y el del despliegue siguiente, `v15.1-sistema-visual`** |
+| Pendiente | `v15.2-navegacion` | Pendiente | 15-02, etapas A y B (menú para celular, encabezado único por pantalla, aviso de error y sección del menú abierta; partida y retroceso `v15.1-sistema-visual`); sin migraciones ni `pip`, **con `collectstatic`** | Pendiente | Pendiente: sin desplegar. Procedimiento en 3.36 |

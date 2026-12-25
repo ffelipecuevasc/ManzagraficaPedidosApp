@@ -1,7 +1,7 @@
 # Iteración 15-02 · Componentes base y navegación adaptable
 
 - **Épica:** 15 · Diseño visual
-- **Estado:** En revisión (2026-12-25): etapas A ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-02-a.md)) y B ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-02-b.md)) hechas; la B sin commit; sin etiqueta ni despliegue. Texto anterior: En curso (2026-12-25): aprobada por el desarrollador; etapa A lista para revisión, etapa B sin empezar. Texto anterior: Pendiente.
+- **Estado:** En revisión (2026-12-25): etapas A ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-02-a.md)) y B ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-02-b.md)) hechas, la B en `f4a6917`; despliegue preparado ([`despliegue.md`, 3.36](../../../docs/operacion/despliegue.md)); sin etiqueta ni despliegue. Texto anterior: En revisión (2026-12-25): etapas A y B hechas; la B sin commit; sin etiqueta ni despliegue. Texto anterior: En curso (2026-12-25): aprobada por el desarrollador; etapa A lista para revisión, etapa B sin empezar. Texto anterior: Pendiente.
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-01
 - **RDA relacionadas:** RDA-016 (plantillas de Django), RDA-032
@@ -45,7 +45,7 @@ Dos etapas y **un solo despliegue** (`v15.2-navegacion`), al final de la B.
 | Etapa | Tareas | Estado |
 | :---- | :----- | :----- |
 | A | 3, 4, 5, 6 (ancho máximo y márgenes) y 8 | En `41c3a0a` (2026-12-25) |
-| B | 1, 2, 7, 9 y un solo `<h1>` por página (resto de la 6) | Lista para revisión (2026-12-25) |
+| B | 1, 2, 7, 9 y un solo `<h1>` por página (resto de la 6) | En `f4a6917`, lista para revisión (2026-12-25) |
 
 ## Qué no cambia
 

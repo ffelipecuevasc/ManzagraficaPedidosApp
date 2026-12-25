@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-12-25
 - **Agente:** Claude Code (Claude Sonnet 5.6)
-- **Estado final:** `En revisión`. Sin commit, etiqueta ni despliegue.
+- **Estado final:** `En revisión`. En `f4a6917`; sin etiqueta ni despliegue. Texto anterior: Sin commit, etiqueta ni despliegue.
 
 ## Resumen
 
@@ -84,3 +84,10 @@ Ver la iteración: evidencia y salvedades por criterio.
 ## Commit sugerido
 
 `Épica 15 - Iteración 15-02: piezas comunes, encabezado único por pantalla, aviso de error alineado y sección del menú abierta (etapa B).`
+
+## Anotación del 2026-12-25 · Preparación del despliegue
+
+- La etapa B quedó en `f4a6917`, igual a `origin/main` al preparar [consola].
+- Preparado, solo en documentos, el despliegue `v15.2-navegacion` (etapas A y B): [`despliegue.md`, 3.36](../../../docs/operacion/despliegue.md), y su fila pendiente en la sección 5. Retroceso: `v15.1-sistema-visual`.
+- **Requisitos [consola]:** entre `v15.1-sistema-visual` y `f4a6917` no cambian `requirements.txt` ni `pedidos/migrations/`; en `static/` cambian `index.js`, `tailwind.css`, `menu.svg` y `logout.svg` (con `collectstatic`).
+- No se ejecutó la suite de nuevo, no se creó ninguna etiqueta ni se desplegó. La iteración sigue `En revisión`.

@@ -109,7 +109,7 @@ Rigen en las diez y no se repiten en cada archivo.
 
 ## Notas
 
-- **2026-12-25 · 15-02 `En revisión`:** etapas A y B hechas; falta el commit de la B y el despliegue `v15.2-navegacion` ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-02-b.md)).
+- **2026-12-25 · 15-02 `En revisión`:** etapas A y B hechas (la B en `f4a6917`); falta el despliegue `v15.2-navegacion`, preparado en [`despliegue.md`, 3.36](../../../docs/operacion/despliegue.md) ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-02-b.md)).
 - **2026-12-25 · 15-02 `En curso`,** en dos etapas y un solo despliegue (`v15.2-navegacion`). **La página 500 se revisa en la 15-09** (decisión del desarrollador; era salvedad de la 15-01).
 - **2026-12-25 · 15-01 `Terminada`**, desplegada como `v15.1-sistema-visual`, con dos salvedades: el azul del navegador en el campo de fecha y la página 500 sin revisar ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-01-produccion.md)).
 - **2026-12-24 · Los pendientes sin iteración ya tienen destino** (decisión del desarrollador; reemplaza el «Sin iteración asignada» de la nota siguiente, que se conserva). Cada iteración lleva su tarea y su criterio: 15-01 (foco azul en oscuro), 15-04 (panel a 360 px), 15-08 (paginación y su etiqueta), 15-09 (formularios y precio a 360 px, listas del editor) y 15-10 (Safari, Firefox, teléfono y lector de pantalla). La 15-01 cambia además el color del aviso de descuento (ver «Decisiones de la épica»). Ver [bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-epica-15-decisiones.md).
