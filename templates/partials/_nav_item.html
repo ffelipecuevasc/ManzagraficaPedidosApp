@@ -1,11 +1,12 @@
 {% comment %}
-    Un enlace del menú lateral dentro de un acordeón (08-03, D2 = B).
+    Un enlace del menú lateral dentro de un acordeón (08-03, D2 = B; 15-02).
     Parámetros: ruta (nombre de la URL), icono (nombre del ícono) y texto.
-    Se incluye SIN `only`: usa `request` para marcar la ruta activa. La clase `text-primary` de la ruta activa es el
-    contrato con index.js (`.accordion-content a.text-primary` abre el acordeón); no se cambia sin cambiar index.js.
+    Se incluye SIN `only`: usa `request` para marcar la ruta activa. El `aria-current="page"` del enlace activo es
+    el contrato con index.js (`.accordion-content a[aria-current="page"]` abre el acordeón); no se cambia sin
+    cambiar index.js.
 {% endcomment %}{% load iconos %}
-                <a href="{% url ruta %}"
-                   class="flex items-center pl-8 pr-3 py-2 text-sm font-medium rounded-md hover:text-slate-900 dark:hover:text-white transition-colors group/item {% if request.resolver_match.url_name == ruta %}text-primary font-bold{% else %}text-slate-500 dark:text-slate-400{% endif %}">
-                    {% icono icono 'text-lg mr-2 opacity-70 group-hover/item:opacity-100' %}
+                <a href="{% url ruta %}"{% if request.resolver_match.url_name == ruta %} aria-current="page"{% endif %}
+                   class="flex items-center gap-3 min-h-[44px] pl-11 pr-3 rounded-campo text-sm transition-colors {% if request.resolver_match.url_name == ruta %}bg-urgente-fondo text-texto font-semibold{% else %}font-medium text-apoyo hover:bg-elevada hover:text-texto{% endif %}">
+                    {% if request.resolver_match.url_name == ruta %}{% icono icono 'text-lg text-acento' %}{% else %}{% icono icono 'text-lg' %}{% endif %}
                     {{ texto }}
                 </a>

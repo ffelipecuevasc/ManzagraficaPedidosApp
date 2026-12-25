@@ -36,6 +36,11 @@ document.addEventListener('DOMContentLoaded', function () {
     // A. Gestión del Modo Oscuro
     initThemeToggle();
 
+    // A2. Menú lateral: el botón del celular y los acordeones. Antes que las librerías, para que la
+    // navegación responda aunque una de ellas falle.
+    initMenuLateral();
+    initSidebarAccordions();
+
     // B. Inicializar Plugins
     initPlugins();
 
@@ -58,9 +63,6 @@ document.addEventListener('DOMContentLoaded', function () {
     if (document.getElementById('modal-confirmacion')) {
         initDetailModals();
     }
-
-    // G. Efecto acordeón de la Barra de Navegación Lateral
-    initSidebarAccordions();
 
     // H. Lógica de Pago Inicial (Conversión o Nuevo Pedido)
     if (document.getElementById('valor_abonado') || document.getElementById('id_valor_abonado')) {
@@ -946,66 +948,94 @@ function initProductManager() {
 }
 
 /* =========================================
-   11. LÓGICA ACORDEONES SIDEBAR (NUEVO)
+   11. ACORDEONES DEL MENÚ LATERAL
    ========================================= */
+// El acceso no tiene menú: sin botones, no hay nada que hacer.
 function initSidebarAccordions() {
-    console.log("Iniciando Acordeones..."); // <--- AGREGA ESTA LÍNEA PARA VERIFICAR
-
-    const triggers = document.querySelectorAll('.btn-accordion');
-
-    if (triggers.length === 0) {
-        console.warn("No se encontraron botones de acordeón (.btn-accordion)");
-        return;
+    function poner(boton, abierto) {
+        document.querySelector(boton.dataset.target).classList.toggle('hidden', !abierto);
+        boton.setAttribute('aria-expanded', String(abierto));
+        boton.querySelector('.chevron-icon')?.classList.toggle('rotate-180', abierto);
     }
 
-    // 1. Manejo del Click
-    triggers.forEach(btn => {
-        btn.addEventListener('click', function () {
-            const targetId = this.getAttribute('data-target');
-            const content = document.querySelector(targetId);
-            const icon = this.querySelector('.chevron-icon');
-
-            // Toggle visibilidad
-            content.classList.toggle('hidden');
-
-            // Rotar icono (clase rotate-180 de Tailwind o CSS estándar)
-            if (content.classList.contains('hidden')) {
-                icon.classList.remove('rotate-180');
-                // Opcional: quitar color activo al título si se cierra
-                this.classList.remove('text-primary');
-            } else {
-                icon.classList.add('rotate-180');
-                // Opcional: dar color al título si se abre
-                // this.classList.add('text-primary');
-            }
-        });
+    document.querySelectorAll('.btn-accordion').forEach(boton => {
+        boton.addEventListener('click', () => poner(boton, boton.getAttribute('aria-expanded') !== 'true'));
     });
 
-    // 2. Auto-apertura basada en la URL actual (Mejora UX)
-    // Buscamos el enlace que tiene la clase "text-primary" (el activo según Django)
-    // Nota: Usamos contains porque Tailwind puede tener muchas clases.
-    // En tu HTML pusiste: {% if ... %}text-primary font-bold{% endif %}
+    // Se abre la sección de la pantalla actual: su enlace es el que lleva aria-current (15-02).
+    const activo = document.querySelector('.accordion-content a[aria-current="page"]');
+    if (!activo) return;
+    const seccion = activo.closest('.accordion-content');
+    const boton = document.querySelector(`[data-target="#${seccion.id}"]`);
+    if (boton) poner(boton, true);
+}
 
-    const activeLink = document.querySelector('.accordion-content a.text-primary');
+/* =========================================
+   11 B. MENÚ LATERAL BAJO 1024 px (15-02)
+   =========================================
+   El menú es el mismo <aside> de escritorio: aquí se abre encima del contenido. Mientras está abierto, la
+   barra y el contenido quedan `inert` (no reciben foco ni toques) y el foco da la vuelta dentro del menú.
+   Se cierra con su botón, con Escape, tocando el fondo, al elegir un enlace o al ensanchar la ventana. */
+function initMenuLateral() {
+    const menu = document.getElementById('menu-lateral');
+    const abrir = document.getElementById('btn-abrir-menu');
+    const cerrar = document.getElementById('btn-cerrar-menu');
+    const fondo = document.getElementById('fondo-menu');
+    if (!menu || !abrir || !cerrar || !fondo) return;
 
-    if (activeLink) {
-        // Encontramos el contenedor padre (el div hidden)
-        const parentAccordion = activeLink.closest('.accordion-content');
-        if (parentAccordion) {
-            // Lo abrimos
-            parentAccordion.classList.remove('hidden');
+    const escritorio = window.matchMedia('(min-width: 1024px)');
+    let abierto = false;
 
-            // Buscamos el botón que controla este acordeón para rotar su icono
-            const targetId = '#' + parentAccordion.id;
-            const correspondingBtn = document.querySelector(`[data-target="${targetId}"]`);
+    function mostrar(estado) {
+        abierto = estado;
+        menu.classList.toggle('hidden', !estado);
+        menu.classList.toggle('flex', estado);
+        fondo.classList.toggle('hidden', !estado);
+        abrir.setAttribute('aria-expanded', String(estado));
+        document.querySelectorAll('[data-fuera-del-menu]').forEach(parte => {
+            parte.inert = estado;
+        });
+    }
 
-            if (correspondingBtn) {
-                const icon = correspondingBtn.querySelector('.chevron-icon');
-                if (icon) icon.classList.add('rotate-180');
-                // correspondingBtn.classList.add('text-primary'); // Opcional
-            }
+    function cerrarYVolver() {
+        if (!abierto) return;
+        mostrar(false);
+        abrir.focus();
+    }
+
+    function darLaVuelta(evento) {
+        // Solo lo que se ve: los enlaces de una sección cerrada no reciben el foco.
+        const controles = Array.from(menu.querySelectorAll('a[href], button:not([disabled])'))
+            .filter(control => control.getClientRects().length > 0);
+        const primero = controles[0];
+        const ultimo = controles[controles.length - 1];
+        const fueraDelMenu = !menu.contains(document.activeElement);
+        if (evento.shiftKey && (fueraDelMenu || document.activeElement === primero)) {
+            evento.preventDefault();
+            ultimo.focus();
+        } else if (!evento.shiftKey && (fueraDelMenu || document.activeElement === ultimo)) {
+            evento.preventDefault();
+            primero.focus();
         }
     }
+
+    abrir.addEventListener('click', () => {
+        mostrar(true);
+        cerrar.focus();
+    });
+    cerrar.addEventListener('click', cerrarYVolver);
+    fondo.addEventListener('click', cerrarYVolver);
+    menu.addEventListener('click', evento => {
+        if (evento.target.closest('a[href]')) cerrarYVolver();
+    });
+    document.addEventListener('keydown', evento => {
+        if (!abierto) return;
+        if (evento.key === 'Escape') cerrarYVolver();
+        else if (evento.key === 'Tab') darLaVuelta(evento);
+    });
+    escritorio.addEventListener('change', evento => {
+        if (evento.matches && abierto) mostrar(false);
+    });
 }
 
 /* =========================================

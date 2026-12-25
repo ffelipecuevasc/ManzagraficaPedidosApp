@@ -1,37 +1,57 @@
 {% comment %}
-    Barra lateral completa (08-03, D2 = B): marca, menú en acordeones, usuario con cierre de sesión y botón de tema.
-    Se incluye SIN `only`: usa `request`, `user` y `csrf_token` (el cierre de sesión es un formulario POST).
+    Navegación completa (08-03, D2 = B; 15-02): barra del celular, fondo oscurecido y menú lateral con marca,
+    acordeones, usuario con cierre de sesión y botón de tema. Se incluye SIN `only`: usa `request`, `user` y
+    `csrf_token` (el cierre de sesión es un formulario POST).
     Cada enlace es un `_nav_item.html`. El panel de control no va en un acordeón y se queda escrito aquí.
+
+    Desde 1024 px el menú está fijo a la izquierda. Bajo 1024 px está oculto: `initMenuLateral` (index.js) lo
+    abre encima del contenido y deja inerte lo marcado con `data-fuera-del-menu` (la barra y `<main>`).
 {% endcomment %}{% load iconos %}
-<aside class="w-64 border-r border-slate-200 dark:border-border-dark flex flex-col fixed h-full bg-white dark:bg-background-dark z-50 transition-colors duration-300">
-    <div class="p-6">
-        <div class="flex flex-col">
-                <span class="display-font text-3xl tracking-tight text-slate-900 dark:text-white">
-                    MANZA <span class="bg-primary text-black px-1">GRÁFICA</span>
-                </span>
-            <span class="text-[10px] tracking-[0.2em] font-medium opacity-60 mt-1 text-slate-500 dark:text-slate-400">DISEÑO Y PUBLICIDAD</span>
+<header id="barra-movil" data-fuera-del-menu
+        class="lg:hidden print:hidden h-16 shrink-0 flex items-center justify-between gap-3 px-4 border-b border-linea bg-tarjeta dark:bg-fondo">
+    <span class="display-font text-3xl leading-none tracking-tight text-texto">
+        MANZA <span class="bg-marca text-black px-1">GRÁFICA</span>
+    </span>
+    <button type="button" id="btn-abrir-menu" aria-label="Abrir el menú" aria-controls="menu-lateral" aria-expanded="false"
+            class="h-11 w-11 shrink-0 flex items-center justify-center rounded-campo text-texto hover:bg-elevada transition-colors">
+        {% icono 'menu' %}
+    </button>
+</header>
+
+<div id="fondo-menu" class="hidden lg:hidden fixed inset-0 z-40 bg-slate-900/75"></div>
+
+<aside id="menu-lateral"
+       class="hidden lg:flex print:hidden flex-col fixed inset-y-0 left-0 z-50 w-64 max-w-[85vw] lg:static lg:shrink-0 lg:h-full border-r border-linea bg-tarjeta dark:bg-fondo transition-colors duration-300">
+    <div class="flex items-start justify-between gap-2 px-6 pt-6 pb-5">
+        <div class="flex flex-col gap-1.5">
+            <span class="display-font text-3xl leading-none tracking-tight text-texto">
+                MANZA <span class="bg-marca text-black px-1">GRÁFICA</span>
+            </span>
+            <span class="text-leyenda tracking-[0.08em] text-apoyo">DISEÑO Y PUBLICIDAD</span>
         </div>
+        <button type="button" id="btn-cerrar-menu" aria-label="Cerrar el menú"
+                class="lg:hidden -mr-4 -mt-2 h-11 w-11 shrink-0 flex items-center justify-center rounded-campo text-apoyo hover:bg-elevada hover:text-texto transition-colors">
+            {% icono 'close-outline' %}
+        </button>
     </div>
 
-    <nav class="flex-1 px-4 space-y-1 mt-4 overflow-y-auto custom-scrollbar">
-        <a href="{% url 'dashboard' %}"
-           class="flex items-center px-4 py-3 text-sm font-medium rounded-md hover:bg-slate-100 dark:hover:bg-card-dark transition-colors mb-2 {% if request.resolver_match.url_name == 'dashboard' %}bg-primary/10 text-primary{% else %}text-slate-600 dark:text-slate-400{% endif %}">
-            {% icono 'dashboard-outline' 'mr-3' %}
+    <nav aria-label="Principal" class="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scrollbar flex flex-col gap-1 px-3 py-2">
+        <a href="{% url 'dashboard' %}"{% if request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}
+           class="shrink-0 flex items-center gap-3 min-h-[44px] px-3 rounded-campo text-sm transition-colors {% if request.resolver_match.url_name == 'dashboard' %}bg-urgente-fondo text-texto font-semibold{% else %}font-medium text-apoyo hover:bg-elevada hover:text-texto{% endif %}">
+            {% if request.resolver_match.url_name == 'dashboard' %}{% icono 'dashboard-outline' 'text-xl text-acento' %}{% else %}{% icono 'dashboard-outline' 'text-xl' %}{% endif %}
             Panel de Control
         </a>
 
-        <div class="pt-2">
+        <div>
             <button type="button"
-                    class="btn-accordion w-full flex items-center justify-between px-4 py-2 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider hover:bg-slate-50 dark:hover:bg-card-dark/50 rounded-md transition-all group"
-                    data-target="#menu-pedidos">
-                <div class="flex items-center">
-                    {% icono 'assignment-outline' 'text-lg mr-2 group-hover:text-primary transition-colors' %}
-                    <span>Pedidos</span>
-                </div>
-                {% icono 'expand-more' 'text-lg transition-transform duration-200 text-slate-400 group-hover:text-primary chevron-icon' %}
+                    class="btn-accordion w-full flex items-center gap-3 min-h-[44px] px-3 rounded-campo text-sm font-semibold text-apoyo hover:bg-elevada hover:text-texto transition-colors"
+                    data-target="#menu-pedidos" aria-controls="menu-pedidos" aria-expanded="false">
+                {% icono 'assignment-outline' 'text-xl' %}
+                <span class="flex-1 text-left">Pedidos</span>
+                {% icono 'expand-more' 'text-xl transition-transform duration-200 chevron-icon' %}
             </button>
 
-            <div id="menu-pedidos" class="accordion-content hidden space-y-1 mt-1">
+            <div id="menu-pedidos" class="accordion-content hidden space-y-0.5 mt-0.5">
                 {% include 'partials/_nav_item.html' with ruta='estadisticas_pedidos' icono='analytics-outline' texto='Estadísticas Pedidos' %}
                 {% include 'partials/_nav_item.html' with ruta='lista_pedidos' icono='toc-outline' texto='Listado Pedidos' %}
                 {% include 'partials/_nav_item.html' with ruta='crear_pedido' icono='add-circle-outline' texto='Nuevo Pedido' %}
@@ -39,84 +59,74 @@
             </div>
         </div>
 
-        <div class="pt-2">
+        <div>
             <button type="button"
-                    class="btn-accordion w-full flex items-center justify-between px-4 py-2 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider hover:bg-slate-50 dark:hover:bg-card-dark/50 rounded-md transition-all group"
-                    data-target="#menu-pagos">
-                <div class="flex items-center">
-                    {% icono 'payments-outline' 'text-lg mr-2 group-hover:text-primary transition-colors' %}
-                    <span>Pagos</span>
-                </div>
-                {% icono 'expand-more' 'text-lg transition-transform duration-200 text-slate-400 group-hover:text-primary chevron-icon' %}
+                    class="btn-accordion w-full flex items-center gap-3 min-h-[44px] px-3 rounded-campo text-sm font-semibold text-apoyo hover:bg-elevada hover:text-texto transition-colors"
+                    data-target="#menu-pagos" aria-controls="menu-pagos" aria-expanded="false">
+                {% icono 'payments-outline' 'text-xl' %}
+                <span class="flex-1 text-left">Pagos</span>
+                {% icono 'expand-more' 'text-xl transition-transform duration-200 chevron-icon' %}
             </button>
 
-            <div id="menu-pagos" class="accordion-content hidden space-y-1 mt-1">
+            <div id="menu-pagos" class="accordion-content hidden space-y-0.5 mt-0.5">
                 {% include 'partials/_nav_item.html' with ruta='estadisticas_pagos' icono='analytics-outline' texto='Estadísticas Pagos' %}
                 {% include 'partials/_nav_item.html' with ruta='lista_pagos' icono='toc-outline' texto='Listado Pagos' %}
                 {% include 'partials/_nav_item.html' with ruta='ingresar_pago_general' icono='add-circle-outline' texto='Nuevo Pago' %}
             </div>
         </div>
 
-        <div class="pt-2">
+        <div>
             <button type="button"
-                    class="btn-accordion w-full flex items-center justify-between px-4 py-2 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider hover:bg-slate-50 dark:hover:bg-card-dark/50 rounded-md transition-all group"
-                    data-target="#menu-cotizaciones">
-                <div class="flex items-center">
-                    {% icono 'request-quote-outline' 'text-lg mr-2 group-hover:text-primary transition-colors' %}
-                    <span>Cotizaciones</span>
-                </div>
-                {% icono 'expand-more' 'text-lg transition-transform duration-200 text-slate-400 group-hover:text-primary chevron-icon' %}
+                    class="btn-accordion w-full flex items-center gap-3 min-h-[44px] px-3 rounded-campo text-sm font-semibold text-apoyo hover:bg-elevada hover:text-texto transition-colors"
+                    data-target="#menu-cotizaciones" aria-controls="menu-cotizaciones" aria-expanded="false">
+                {% icono 'request-quote-outline' 'text-xl' %}
+                <span class="flex-1 text-left">Cotizaciones</span>
+                {% icono 'expand-more' 'text-xl transition-transform duration-200 chevron-icon' %}
             </button>
 
-            <div id="menu-cotizaciones" class="accordion-content hidden space-y-1 mt-1">
+            <div id="menu-cotizaciones" class="accordion-content hidden space-y-0.5 mt-0.5">
                 {% include 'partials/_nav_item.html' with ruta='lista_cotizaciones' icono='request-quote-outline' texto='Listado Cotizaciones' %}
                 {% include 'partials/_nav_item.html' with ruta='crear_cotizacion' icono='post-add-outline' texto='Nueva Cotización' %}
             </div>
         </div>
 
-        <div class="pt-2">
+        <div>
             <button type="button"
-                    class="btn-accordion w-full flex items-center justify-between px-4 py-2 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider hover:bg-slate-50 dark:hover:bg-card-dark/50 rounded-md transition-all group"
-                    data-target="#menu-productos">
-                <div class="flex items-center">
-                    {% icono 'inventory-2-outline' 'text-lg mr-2 group-hover:text-primary transition-colors' %}
-                    <span>Productos</span>
-                </div>
-                {% icono 'expand-more' 'text-lg transition-transform duration-200 text-slate-400 group-hover:text-primary chevron-icon' %}
+                    class="btn-accordion w-full flex items-center gap-3 min-h-[44px] px-3 rounded-campo text-sm font-semibold text-apoyo hover:bg-elevada hover:text-texto transition-colors"
+                    data-target="#menu-productos" aria-controls="menu-productos" aria-expanded="false">
+                {% icono 'inventory-2-outline' 'text-xl' %}
+                <span class="flex-1 text-left">Productos</span>
+                {% icono 'expand-more' 'text-xl transition-transform duration-200 chevron-icon' %}
             </button>
-            <div id="menu-productos" class="accordion-content hidden space-y-1 mt-1">
+            <div id="menu-productos" class="accordion-content hidden space-y-0.5 mt-0.5">
                 {% include 'partials/_nav_item.html' with ruta='lista_productos' icono='inventory-2-outline' texto='Listado Productos' %}
                 {% include 'partials/_nav_item.html' with ruta='crear_producto' icono='library-add-outline' texto='Nuevo Producto' %}
             </div>
         </div>
 
-        <div class="pt-2">
+        <div>
             <button type="button"
-                    class="btn-accordion w-full flex items-center justify-between px-4 py-2 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider hover:bg-slate-50 dark:hover:bg-card-dark/50 rounded-md transition-all group"
-                    data-target="#menu-clientes">
-                <div class="flex items-center">
-                    {% icono 'contacts-outline' 'text-lg mr-2 group-hover:text-primary transition-colors' %}
-                    <span>Clientes</span>
-                </div>
-                {% icono 'expand-more' 'text-lg transition-transform duration-200 text-slate-400 group-hover:text-primary chevron-icon' %}
+                    class="btn-accordion w-full flex items-center gap-3 min-h-[44px] px-3 rounded-campo text-sm font-semibold text-apoyo hover:bg-elevada hover:text-texto transition-colors"
+                    data-target="#menu-clientes" aria-controls="menu-clientes" aria-expanded="false">
+                {% icono 'contacts-outline' 'text-xl' %}
+                <span class="flex-1 text-left">Clientes</span>
+                {% icono 'expand-more' 'text-xl transition-transform duration-200 chevron-icon' %}
             </button>
-            <div id="menu-clientes" class="accordion-content hidden space-y-1 mt-1">
+            <div id="menu-clientes" class="accordion-content hidden space-y-0.5 mt-0.5">
                 {% include 'partials/_nav_item.html' with ruta='lista_clientes' icono='groups-outline' texto='Directorio Clientes' %}
                 {% include 'partials/_nav_item.html' with ruta='crear_cliente' icono='person-add-outline' texto='Agregar Cliente' %}
             </div>
         </div>
 
-        <div class="pt-2">
+        <div>
             <button type="button"
-                    class="btn-accordion w-full flex items-center justify-between px-4 py-2 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider hover:bg-slate-50 dark:hover:bg-card-dark/50 rounded-md transition-all group"
-                    data-target="#menu-configuracion">
-                <div class="flex items-center">
-                    {% icono 'dns-outline' 'text-lg mr-2 group-hover:text-primary transition-colors' %}
-                    <span>Base de Datos</span>
-                </div>
-                {% icono 'expand-more' 'text-lg transition-transform duration-200 text-slate-400 group-hover:text-primary chevron-icon' %}
+                    class="btn-accordion w-full flex items-center gap-3 min-h-[44px] px-3 rounded-campo text-sm font-semibold text-apoyo hover:bg-elevada hover:text-texto transition-colors"
+                    data-target="#menu-configuracion" aria-controls="menu-configuracion" aria-expanded="false">
+                {% icono 'dns-outline' 'text-xl' %}
+                <span class="flex-1 text-left">Base de Datos</span>
+                {% icono 'expand-more' 'text-xl transition-transform duration-200 chevron-icon' %}
             </button>
-            <div id="menu-configuracion" class="accordion-content hidden space-y-1 mt-1">
+            <div id="menu-configuracion" class="accordion-content hidden space-y-0.5 mt-0.5">
                 {% include 'partials/_nav_item.html' with ruta='estadisticas_bd' icono='analytics-outline' texto='Estadísticas BD' %}
                 {% include 'partials/_nav_item.html' with ruta='respaldar_bd' icono='backup-outline' texto='Respaldar BD' %}
                 {% include 'partials/_nav_item.html' with ruta='restaurar_bd' icono='settings-backup-restore-outline' texto='Restaurar BD' %}
@@ -124,33 +134,32 @@
         </div>
     </nav>
 
-    <div class="p-4 border-t border-slate-200 dark:border-border-dark bg-slate-50 dark:bg-card-dark/50">
+    <div class="shrink-0 flex flex-col gap-2 p-4 border-t border-linea">
         {% if user.is_authenticated %}
-            <div class="flex items-center mb-4 px-2">
-                <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-black font-bold text-xs mr-3">
+            <div class="flex items-center gap-3 px-1">
+                <div class="w-9 h-9 shrink-0 rounded-completo bg-marca flex items-center justify-center text-black font-bold text-[13px]">
                     {{ user.username|slice:":2"|upper }}
                 </div>
-                <div class="flex-1 min-w-0">
-                    <p class="text-sm font-medium text-slate-900 dark:text-white truncate">{{ user.username }}</p>
-                    <form action="{% url 'logout' %}" method="post" class="inline">
-                        {% csrf_token %}
-                        <button type="submit" class="text-xs text-slate-500 hover:text-red-500 transition-colors">Cerrar
-                            Sesión
-                        </button>
-                    </form>
-                </div>
+                <p class="flex-1 min-w-0 truncate text-sm font-semibold text-texto">{{ user.username }}</p>
+                <form action="{% url 'logout' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" aria-label="Cerrar sesión"
+                            class="h-11 w-11 lg:h-10 lg:w-10 flex items-center justify-center rounded-campo text-apoyo hover:bg-elevada hover:text-critico transition-colors">
+                        {% icono 'logout' 'text-xl' %}
+                    </button>
+                </form>
             </div>
         {% else %}
             <a href="{% url 'login' %}"
-               class="block text-center py-2 px-4 border border-slate-300 dark:border-border-dark rounded-md text-sm font-medium hover:bg-slate-100 dark:hover:bg-card-dark transition-colors">
+               class="flex items-center justify-center min-h-[44px] px-4 border border-control rounded-campo text-sm font-medium text-texto hover:bg-elevada transition-colors">
                 Iniciar Sesión
             </a>
         {% endif %}
 
-        <button id="theme-toggle"
-                class="flex items-center justify-center w-full px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-card-dark rounded-md transition-colors">
-            {% icono 'dark-mode-outline' 'mr-2 text-lg dark:hidden' %}
-            {% icono 'light-mode-outline' 'mr-2 text-lg hidden dark:inline-flex' %}
+        <button type="button" id="theme-toggle"
+                class="flex items-center justify-center gap-2 w-full min-h-[44px] lg:min-h-[40px] rounded-campo border border-linea text-sm font-medium text-apoyo hover:bg-elevada hover:text-texto transition-colors">
+            {% icono 'dark-mode-outline' 'text-lg dark:hidden' %}
+            {% icono 'light-mode-outline' 'text-lg hidden dark:inline-flex' %}
             <span class="dark:hidden">Modo Oscuro</span>
             <span class="hidden dark:block">Modo Claro</span>
         </button>

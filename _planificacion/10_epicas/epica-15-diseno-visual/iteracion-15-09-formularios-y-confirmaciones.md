@@ -41,6 +41,7 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 10. **Formularios y campo de precio a 360 px (pendiente recibido el 2026-12-24).** Ningún formulario de «Qué hay hoy» se desborda ni corta campos, y el campo de precio para agregar un ítem, en pedido y cotización, muestra el número completo (hoy es tan angosto que no se ve).
 11. **Listas del editor de texto (pendiente recibido el 2026-12-24).** Mientras se escribe, las listas con viñetas muestran viñetas y las numeradas, números. Hoy se guardan bien, pero el reinicio de Tailwind las oculta.
 12. **Color de advertencia (decisión del 2026-12-24).** Los tonos `amber` de la confirmación de eliminar pedido pasan a los tokens del sistema.
+13. **Revisión de la página 500 (decisión del 2026-12-25; salvedad de la 15-01).** La 500 no se revisó con los estilos de la 15-01, ni en local ni en producción. Se abre dibujada por el navegador, en claro y oscuro, a 360 y 1280 px, con los estilos vigentes y la navegación de la 15-02.
 
 ## Qué no cambia
 
@@ -65,6 +66,7 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 - [ ] A 360 × 800, en pedido y cotización, el campo de precio para agregar un ítem muestra completo un precio de siete cifras (`1500000`): su `scrollWidth` no supera su `clientWidth` (medido).
 - [ ] En el editor de texto de pedido y de cotización, en claro y oscuro, una lista con viñetas muestra viñetas y una numerada muestra números mientras se escribe.
 - [ ] La plantilla de la confirmación de eliminar pedido no tiene ningún tono `amber` (búsqueda).
+- [ ] La página 500 se vio en el navegador, en claro y oscuro, a 360 y 1280 px: se lee completa, con sus estilos, sin desplazamiento horizontal y sin errores de consola. La bitácora dice cómo se provocó.
 
 ## Fuera de alcance
 

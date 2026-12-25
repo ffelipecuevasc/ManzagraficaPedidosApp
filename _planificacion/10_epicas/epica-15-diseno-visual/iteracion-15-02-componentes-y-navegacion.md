@@ -1,7 +1,7 @@
 # Iteración 15-02 · Componentes base y navegación adaptable
 
 - **Épica:** 15 · Diseño visual
-- **Estado:** Pendiente
+- **Estado:** En curso (2026-12-25): aprobada por el desarrollador; etapa A lista para revisión ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-02-a.md)), etapa B sin empezar. Texto anterior: Pendiente.
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-01
 - **RDA relacionadas:** RDA-016 (plantillas de Django), RDA-032
@@ -37,6 +37,15 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 7. **Aviso de error:** ícono alineado con la primera línea. Para el ítem fallido, la primera frase como título y el resto debajo, **con las mismas palabras** (AUD-05-007).
 8. Cerrar sesión sigue siendo un formulario POST con su `csrf_token`; pasa a botón de ícono con `aria-label="Cerrar sesión"`.
 9. Reemplazar el encabezado de cada pantalla por `_encabezado_pagina.html`, sin cambiar su contenido.
+
+## Etapas (decisión del 2026-12-25)
+
+Dos etapas y **un solo despliegue** (`v15.2-navegacion`), al final de la B.
+
+| Etapa | Tareas | Estado |
+| :---- | :----- | :----- |
+| A | 3, 4, 5, 6 (ancho máximo y márgenes) y 8 | Lista para revisión (2026-12-25) |
+| B | 1, 2, 7, 9 y un solo `<h1>` por página (resto de la 6) | Sin empezar |
 
 ## Qué no cambia
 

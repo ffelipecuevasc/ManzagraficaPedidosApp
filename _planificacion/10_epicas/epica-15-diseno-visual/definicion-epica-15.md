@@ -1,6 +1,6 @@
 # Épica 15 · Diseño visual
 
-- **Estado:** En curso (2026-12-25): 15-01 `Terminada`, con salvedades; 15-02 a 15-10 `Pendientes`, sin iniciar. Texto anterior: Pendiente (definición e iteraciones 15-01 a 15-10 redactadas el 2026-12-15; sin ejecutar).
+- **Estado:** En curso (2026-12-25): 15-01 `Terminada`, con salvedades; 15-02 `En curso` (etapa A de dos, aprobada el 2026-12-25); 15-03 a 15-10 `Pendientes`. Texto anterior: En curso (2026-12-25): 15-01 `Terminada`, con salvedades; 15-02 a 15-10 `Pendientes`, sin iniciar. Texto anterior: Pendiente (definición e iteraciones 15-01 a 15-10 redactadas el 2026-12-15; sin ejecutar).
 - **En producción:** `v15.1-sistema-visual` (2026-12-25); retroceso: `v8.10-candado-de-precio`.
 - **Fase del plan:** no existe en el plan original; anexo del plan del 2026-12-15 (5.4) y RDA-032
 - **Orden de ejecución:** después de la Épica 08 y **antes** de la 09. El número 15 no sigue el orden de ejecución: es la excepción que fija la RDA-032.
@@ -107,6 +107,7 @@ Rigen en las diez y no se repiten en cada archivo.
 
 ## Notas
 
+- **2026-12-25 · 15-02 `En curso`,** en dos etapas y un solo despliegue (`v15.2-navegacion`). **La página 500 se revisa en la 15-09** (decisión del desarrollador; era salvedad de la 15-01).
 - **2026-12-25 · 15-01 `Terminada`**, desplegada como `v15.1-sistema-visual`, con dos salvedades: el azul del navegador en el campo de fecha y la página 500 sin revisar ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-01-produccion.md)).
 - **2026-12-24 · Los pendientes sin iteración ya tienen destino** (decisión del desarrollador; reemplaza el «Sin iteración asignada» de la nota siguiente, que se conserva). Cada iteración lleva su tarea y su criterio: 15-01 (foco azul en oscuro), 15-04 (panel a 360 px), 15-08 (paginación y su etiqueta), 15-09 (formularios y precio a 360 px, listas del editor) y 15-10 (Safari, Firefox, teléfono y lector de pantalla). La 15-01 cambia además el color del aviso de descuento (ver «Decisiones de la épica»). Ver [bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-epica-15-decisiones.md).
 - **2026-12-24 · Pendientes que llegan del cierre de la Épica 08** (destinos aceptados por el desarrollador). No cambian el alcance de ninguna iteración; cada una los revisa en su paso 0.

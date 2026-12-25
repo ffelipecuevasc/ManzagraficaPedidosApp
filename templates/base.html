@@ -9,22 +9,25 @@
     {% block estilos_librerias %}{% endblock %}
     {% include 'partials/_head.html' %}
 </head>
-<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 h-screen flex overflow-hidden">
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 h-screen supports-[height:100dvh]:h-dvh flex flex-col lg:flex-row overflow-hidden">
 
 {% include 'partials/_nav.html' %}
 
-<main class="ml-64 flex-1 h-full overflow-y-auto bg-background-light dark:bg-background-dark p-8 transition-colors duration-300">
-    {% include 'partials/_mensajes.html' %}
+<main id="contenido" data-fuera-del-menu
+      class="flex-1 min-w-0 min-h-0 overflow-y-auto bg-background-light dark:bg-background-dark p-4 md:p-6 lg:p-8 transition-colors duration-300">
+    <div class="mx-auto w-full max-w-[1440px]">
+        {% include 'partials/_mensajes.html' %}
 
-    {% block content %}
-    {% endblock %}
+        {% block content %}
+        {% endblock %}
 
-    <footer class="mt-12 py-6 border-t border-slate-200 dark:border-border-dark text-center">
-        <p class="text-xs text-slate-500 dark:text-slate-500 uppercase tracking-widest font-medium">
-            © 2026 MANZA GRÁFICA - SISTEMA DESARROLLADO POR <a href="https://www.linkedin.com/in/ffelipecuevasc"
-                                                               target="_blank">FELIPE CUEVAS</a>
-        </p>
-    </footer>
+        <footer class="mt-12 py-6 border-t border-slate-200 dark:border-border-dark text-center">
+            <p class="text-xs text-slate-500 dark:text-slate-500 uppercase tracking-widest font-medium">
+                © 2026 MANZA GRÁFICA - SISTEMA DESARROLLADO POR <a href="https://www.linkedin.com/in/ffelipecuevasc"
+                                                                   target="_blank">FELIPE CUEVAS</a>
+            </p>
+        </footer>
+    </div>
 </main>
 
 <div id="modal-alerta-global" class="relative z-50 hidden" aria-labelledby="modal-title" role="dialog"

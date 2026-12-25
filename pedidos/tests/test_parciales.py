@@ -81,10 +81,10 @@ def scripts_del_cuerpo(html):
 
 
 def enlaces_activos(html):
-    """Enlaces `<a>` del menú que llevan la clase `text-primary` (la que lee `index.js`) y su acordeón."""
+    """Enlaces `<a>` del menú que llevan `aria-current="page"` (lo que lee `index.js`) y su acordeón."""
     contenedores = [(m.start(), m.group(1)) for m in re.finditer(r'<div id="(menu-[a-z]+)" class="accordion-content', html)]
     activos = []
-    for m in re.finditer(r'<a\s[^>]*class="[^"]*(?<![\w:-])text-primary(?![\w-])[^"]*"[^>]*>(.*?)</a>', html, re.S):
+    for m in re.finditer(r'<a\s[^>]*aria-current="page"[^>]*>(.*?)</a>', html, re.S):
         anteriores = [nombre for inicio, nombre in contenedores if inicio < m.start()]
         # El panel de control va antes de todos los acordeones; los demás, dentro del último que se abrió antes.
         acordeon = anteriores[-1] if anteriores else None
@@ -98,7 +98,7 @@ def enlaces_de_pagina(html):
 
 
 class MenuTests(SimpleTestCase):
-    """C1: el menú lateral marca su ruta y es el contrato con `index.js` (`.accordion-content a.text-primary`)."""
+    """C1: el menú marca su ruta y es el contrato con `index.js` (`.accordion-content a[aria-current="page"]`)."""
 
     def test_cada_ruta_del_menu_marca_su_enlace_y_su_acordeon(self):
         for nombre, (acordeon, enlace) in MENU.items():
