@@ -2058,7 +2058,7 @@ Cambian los estilos: foco visible con el teclado, borde de los campos más marca
 
 > **Aviso a quien usa el sistema:** «Los campos se ven con un borde más marcado y, al moverte con el teclado, aparece un contorno. Todo se usa igual.»
 
-**Estado: preparado, sin desplegar.**
+**Estado: desplegado y verificado (2026-12-25), sin retroceso.** Resultado en el apartado D.
 
 #### A. Antes (en tu PC)
 
@@ -2132,7 +2132,7 @@ La consola de PythonAnywhere marca **UTC**: anota las horas en hora de Chile. El
 
 **No es una falla:** el día, mes o año elegido en un campo de fecha sigue con el azul del navegador (aceptado el 2026-12-25 [dicho]).
 
-Pega las respuestas en la conversación con el agente, que las consolida en `bitacora-15-01-produccion.md`. La iteración sigue `En revisión` hasta entonces.
+Pega las respuestas en la conversación con el agente, que las consolida en [`bitacora-15-01-produccion.md`](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-01-produccion.md).
 
 #### C. Retroceso
 
@@ -2144,6 +2144,16 @@ python manage.py check
 ```
 
 y **un** Reload, con `Ctrl+F5` en cada equipo. No hay datos que deshacer. Vuelven el borde claro de los campos, el foco anterior y el aviso de descuento en su color de antes.
+
+#### D. Resultado del día 0 (2026-12-25, hora de Chile)
+
+- **Línea base, 10:02:07 [consola]:** sin cambios locales, `v8.10-candado-de-precio`, `nivel=ERROR` 1.
+- **Respaldo previo [consola]:** `respaldo_25-12-2026_10-02-23.sql`, 1.714.850 bytes, 20 de 20 tablas, `VÁLIDO`, código 0, SHA-256 `93d9d28b32f30802f428269cb80596472a78ee0704c8917bf9abcba94683cc36`.
+- **Despliegue [consola], 10:04:40:** `v15.1-sistema-visual` (`2e21099`); `collectstatic` con 3 copiados, 265 sin cambios y 112 post-procesados; `check` sin problemas. Un arranque nuevo, `Starting uWSGI` 10:04:56 (el desarrollador anotó el Reload a las 10:05 [dicho]).
+- **Después [consola]:** `aplicacion_lista` 0,31 s; `nivel=ERROR` 1, igual que en la línea base (anterior al despliegue, no investigado); `Missing staticfiles` 0.
+- **Pantallas [dicho]:** ingreso; foco en claro y oscuro, sin azul; borde de los campos; aviso de descuento, sin guardar; panel y pantallas de la base; consola sin errores ni bloqueos (la advertencia del acordeón ya existía); página 404.
+- **Salvedades:** el día, mes o año elegido en el campo de fecha sigue con el azul del navegador (aceptado); la página 500 no se revisó.
+- **Sin verificar:** Safari, Firefox, teléfono y lector de pantalla reales. [Bitácora](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-01-produccion.md).
 
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
@@ -2201,3 +2211,4 @@ El paso a paso exacto, con las salidas que hay que anotar, está en `../../_plan
 | 2026-12-23 20:50 (checkout 20:50:49; un solo Reload, `Starting uWSGI` a las 20:51:20) | `v8.8-librerias-locales` | `11fe18f` | 08-07 (jQuery, Select2 y Summernote propios y cargados solo donde se usan; SweetAlert2 retirada; partida y retroceso `v8.7-iconos-svg`); sin migraciones ni `pip`, **con `collectstatic`** (18 copiados, 247 sin cambios, 118 post-procesados) | No aplica (no toca datos ni esquema) | Correcto, sin retroceso [inferido]. `check --deploy` solo `W005` y `W021`; cinco huellas iguales a las del repositorio; `aplicacion_lista` 0,33 s; `nivel=ERROR` 1 y 1; `staticfiles/` 5,3M → 7,2M [consola]; consola sin errores y ninguna petición a otro dominio [dicho]; listado con 6 solicitudes [captura]; teléfono, modo claro, Safari y Firefox sin verificar. Detalle en 3.32 D. **Desde aquí, el destino de retroceso del despliegue siguiente es `v8.8-librerias-locales`** |
 | 2026-12-24 11:32 (checkout 11:32:37; `Starting uWSGI` a las 11:35:06 para observar y a las 11:44:23 para bloquear) | `v8.9-politica-estricta` | `4d951b1` | 08-08 (la política de contenido pasa a bloquear, sin código en línea; `CSP_MODO` para observar o apagar; partida y retroceso `v8.8-librerias-locales`); sin migraciones ni `pip`, **con `collectstatic`** (5 copiados, 263 sin cambios, 112 post-procesados) | No aplica (no toca datos ni esquema) | Correcto, sin retroceso [inferido]. `check --deploy` solo `W005` y `W021`; cinco huellas iguales a las del repositorio; `aplicacion_lista` 0,60 s; `nivel=ERROR` 1 y 1; `staticfiles/` 7,2M → 7,3M [consola]; cabecera que bloquea, sin `CSP_MODO` en el servidor [consola, captura]; pantallas bien en claro, oscuro y teléfono [dicho]; Safari, Firefox y lector de pantalla sin verificar. Detalle en 3.33 E. **Desde aquí, el destino de retroceso del despliegue siguiente es `v8.9-politica-estricta`** |
 | 2026-12-24 16:20 (hora previa al checkout 16:19:56; `Starting uWSGI` a las 16:20:47) | `v8.10-candado-de-precio` | `8f498f5` | 08-10 (precio cerrado con casilla de superusuario, aviso de descuento en pedidos y precio sin catálogo vacío; partida y retroceso `v8.9-politica-estricta`); sin migraciones ni `pip`, **con `collectstatic`** (2 copiados, 266 sin cambios, 112 post-procesados) | No aplica (no toca datos ni esquema) | Correcto, sin retroceso [inferido]. `check --deploy` solo `W005` y `W021`; `aplicacion_lista` 0,22 s; `nivel=ERROR` 1 después, anterior al despliegue (sin línea base); 0 `Missing staticfiles` [consola]; pedido nuevo, edición y cotización bien, en claro y oscuro [dicho]; teléfono, Safari, Firefox, lector de pantalla y guardado sin verificar. Detalle en 3.34 D. **Desde aquí, el destino de retroceso de esta versión es `v8.9-politica-estricta`, y el del despliegue siguiente, `v8.10-candado-de-precio`** |
+| 2026-12-25 10:04 (línea base 10:02:07; `Starting uWSGI` a las 10:04:56) | `v15.1-sistema-visual` | `2e21099` | 15-01 (tokens del sistema de diseño, foco visible, borde de campos, movimiento reducido y aviso de descuento en color urgente; partida y retroceso `v8.10-candado-de-precio`); sin migraciones ni `pip`, **con `collectstatic`** (3 copiados, 265 sin cambios, 112 post-procesados) | `93d9d28b32f3` | Correcto, sin retroceso. `aplicacion_lista` 0,31 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` [consola]; pantallas y 404 bien [dicho]; página 500 sin revisar; azul del navegador en el campo de fecha aceptado. Detalle en 3.35 D. **Desde aquí, el destino de retroceso de esta versión es `v8.10-candado-de-precio`, y el del despliegue siguiente, `v15.1-sistema-visual`** |
