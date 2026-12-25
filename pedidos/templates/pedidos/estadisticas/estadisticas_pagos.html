@@ -1,27 +1,23 @@
 {% extends 'base.html' %}
-{% load humanize iconos l10n %}
+{% load humanize iconos l10n componentes %}
 
 {% block title %}Finanzas y Cobranza - Manza Gráfica{% endblock %}
 
 {% block content %}
     <div class="max-w-6xl mx-auto animate-fade-in-up">
 
-        <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-            <div>
-                <h1 class="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    Estadísticas de Pagos
-                </h1>
-                <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">
-                    Gestión de saldos pendientes, flujo de caja y estado de cobranza.
-                </p>
-            </div>
+        {% encabezado_pagina %}
+            Estadísticas de Pagos
+        {% bajada %}
+            Gestión de saldos pendientes, flujo de caja y estado de cobranza.
+        {% acciones %}
             <div>
                 <a href="{% url 'lista_pagos' %}"
                    class="text-sm font-bold text-primary hover:text-yellow-900 dark:hover:text-yellow-500 transition-colors flex items-center">
                     Ver Historial Completo {% icono 'arrow-forward-outline' 'text-lg ml-1' %}
                 </a>
             </div>
-        </header>
+        {% fin_encabezado_pagina %}
 
         <div class="w-full bg-emerald-50 dark:bg-emerald-900/10 border border-emerald-200 dark:border-emerald-900/30 rounded-xl p-5 mb-8 flex items-center justify-between shadow-sm relative overflow-hidden h-[120px] group">
 

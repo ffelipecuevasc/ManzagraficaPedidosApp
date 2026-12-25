@@ -168,7 +168,7 @@ class FormulariosConservanLoEscritoTests(TestCase):
                 'abono_inicial': 5_000, 'metodo_pago': 'TRANSFERENCIA', 'items_json': item_inexistente}))
 
         self.assertEqual(respuesta.status_code, 200)
-        self.assertContains(respuesta, ayudas.TEXTO_ITEM_FALLIDO)
+        ayudas.assertAviso(self, respuesta, ayudas.TEXTO_ITEM_FALLIDO)
         self.assertConservaElAbono(respuesta)
 
     def test_crear_pedido_vencido_devuelve_el_abono_y_deja_habilitado_el_metodo_de_pago(self):

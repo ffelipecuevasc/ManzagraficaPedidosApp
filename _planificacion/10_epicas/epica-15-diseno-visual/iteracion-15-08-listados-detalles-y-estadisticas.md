@@ -5,7 +5,7 @@
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-02
 - **RDA relacionadas:** RDA-032
-- **Hallazgos que cierra:** AUD-05-001; aporta a AUD-06-002, AUD-06-003, AUD-06-004 y AUD-06-005
+- **Hallazgos que cierra:** AUD-05-001 y AUD-05-028 (desde el 2026-12-25); aporta a AUD-06-002, AUD-06-003, AUD-06-004 y AUD-06-005
 - **Cambio de esquema:** Ninguno
 - **Respaldo previo al despliegue:** Sí, el de rutina
 - **Etiqueta propuesta:** `v15.8-listados-detalles`
@@ -48,7 +48,7 @@ Un commit por bloque y un solo despliegue: el propósito es uno, aplicar el sist
 2. **Finanzas:** el saldo es la cifra principal. En amarillo si falta, en verde con «Pagado» si es 0. Barra SVG de avance y lo pagado sobre el total.
 3. Las acciones según el estado siguen siendo las de hoy, con los mismos formularios POST y confirmaciones.
 4. El detalle de cotización, pago y producto usa la misma ficha.
-5. «Imprimir Orden» se revisa en la vista previa del navegador: **debe salir igual que antes**.
+5. ~~«Imprimir Orden» se revisa en la vista previa del navegador: **debe salir igual que antes**.~~ **(2026-12-25)** «Imprimir» del detalle de pedido y del detalle de pago sale en blanco: **se arregla aquí** (AUD-05-028 [dicho]). Causa vista en la 15-02: el bloque `@media print` de `static/css/index.css` oculta todo salvo `.card`, y ninguna plantilla tiene esa clase desde `c038776`. Se revisa en la vista previa del navegador.
 
 **C · Estadísticas de pedidos y de pagos**
 
@@ -81,7 +81,7 @@ Un commit por bloque y un solo despliegue: el propósito es uno, aplicar el sist
 - [ ] AUD-05-001: causa anotada y «Acciones» visible a 1280, 1366 y 1440 px en los seis listados.
 - [ ] A 360 px, las doce pantallas sin desplazamiento horizontal de página.
 - [ ] Ningún texto bajo el contraste mínimo ni bajo 12 px en las doce.
-- [ ] La orden impresa sale igual que antes.
+- [ ] ~~La orden impresa sale igual que antes.~~ **(2026-12-25)** La vista previa de impresión del detalle de pedido y del detalle de pago muestra los datos del registro, sin el menú ni los botones, con la aplicación en claro y en oscuro.
 - [ ] Mismas consultas que antes en las doce (medido).
 - [ ] A 360 × 800, con más de una página, `lista_pedidos` y `lista_cotizaciones` muestran los controles de paginación, y desde ellos se llega a la página siguiente y se vuelve.
 - [ ] Ninguna plantilla contiene «Pagination» (búsqueda) y la navegación de páginas se anuncia como «Paginación».
@@ -90,7 +90,7 @@ Un commit por bloque y un solo despliegue: el propósito es uno, aplicar el sist
 ## Fuera de alcance
 
 - Filtros y exportación de clientes, contar cotizaciones y etiquetas de «activos» (AUD-05-021 a AUD-05-024): Épicas 10 y 14.
-- La impresión en blanco del detalle de pago (AUD-05-028) y la alineación del gráfico de pedidos (AUD-05-030): Épica 14. Si ya están resueltas, se conservan.
+- ~~La impresión en blanco del detalle de pago (AUD-05-028) y la alineación del gráfico de pedidos (AUD-05-030): Épica 14.~~ **(2026-12-25)** AUD-05-028 pasó a esta iteración (bloque B, tarea 5). La alineación del gráfico de pedidos (AUD-05-030) sigue en la Épica 14. Si ya está resuelta, se conserva.
 
 ## Datos requeridos del cliente
 

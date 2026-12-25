@@ -1,19 +1,19 @@
 {% extends 'base.html' %}
-{% load iconos %}
+{% load iconos componentes %}
 
 {% block title %}Directorio de Clientes - Manza Gráfica{% endblock %}
 
 {% block content %}
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-        <div>
-            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Administración de Clientes</h1>
-            <p class="text-slate-500 dark:text-slate-400 text-sm">Gestiona la base de datos de tus clientes y sus contactos.</p>
-        </div>
+    {% encabezado_pagina %}
+        Administración de Clientes
+    {% bajada %}
+        Gestiona la base de datos de tus clientes y sus contactos.
+    {% acciones %}
         <a href="{% url 'crear_cliente' %}" class="bg-primary hover:bg-yellow-400 text-black font-bold py-2.5 px-6 rounded-lg shadow-sm inline-flex items-center justify-center transition-colors uppercase tracking-wide text-sm">
             {% icono 'person-add-outline' 'mr-2 text-lg' %}
             Agregar Nuevo Cliente
         </a>
-    </div>
+    {% fin_encabezado_pagina %}
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <div class="bg-white dark:bg-card-dark p-6 border border-slate-200 dark:border-neutral-800 rounded-xl shadow-sm">

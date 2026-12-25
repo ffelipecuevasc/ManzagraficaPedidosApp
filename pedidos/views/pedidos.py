@@ -84,7 +84,7 @@ def crear_pedido(request):
                 # Un ítem no se pudo guardar: el atomic ya revirtió todo. Se registra con la traza y se
                 # devuelve el formulario con lo que escribió el usuario (03-04, decisiones 3-B y 4-A).
                 logger.exception('Un ítem del pedido no se pudo guardar', extra={'request': request})
-                messages.error(request, TEXTO_ITEM_FALLIDO)
+                messages.error(request, TEXTO_ITEM_FALLIDO, extra_tags='con_titulo')
                 # El guardado llegó a asignar un pk al objeto en memoria: se vuelve a armar el formulario.
                 form = PedidoForm(request.POST)
 
@@ -141,7 +141,7 @@ def editar_pedido(request, pk):
                 # Un ítem no se pudo guardar: el atomic ya revirtió todo y la base conserva los ítems y el
                 # valor anteriores. Se devuelve el formulario con lo que escribió el usuario (03-04, 3-B y 4-A).
                 logger.exception('Un ítem del pedido no se pudo guardar al editar', extra={'request': request})
-                messages.error(request, TEXTO_ITEM_FALLIDO)
+                messages.error(request, TEXTO_ITEM_FALLIDO, extra_tags='con_titulo')
         _avisar_si_se_pierde_la_imagen(request)
     else:
         form = PedidoEdicionForm(instance=pedido)

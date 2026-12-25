@@ -85,7 +85,7 @@ class CasosDeItemFallido:
         """Decisiones 3-B y 4-A: 200, el aviso fijo y los ítems que el usuario envió."""
         self.assertEqual(respuesta.status_code, 200)
         self.assertTemplateUsed(respuesta, plantilla)
-        self.assertContains(respuesta, ayudas.TEXTO_ITEM_FALLIDO)
+        ayudas.assertAviso(self, respuesta, ayudas.TEXTO_ITEM_FALLIDO)
         self.assertContains(respuesta, html.escape(items_json))
 
     def assertUnaLineaConTraza(self, capturado, ruta):

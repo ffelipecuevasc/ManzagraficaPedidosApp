@@ -1,21 +1,20 @@
 {% extends 'base.html' %}
-{% load static iconos %}
+{% load static iconos componentes %}
 
 {% block title %}Restaurar Base de Datos - Manza Gráfica{% endblock %}
 
 {% block content %}
 <div class="max-w-6xl mx-auto">
 
-    <div class="mb-8 text-center md:text-left">
-        <h1 class="text-2xl font-bold text-slate-900 dark:text-white flex items-center justify-center md:justify-start gap-2">
-            {% icono 'warning-outline' 'text-red-500 text-3xl' %}
-            Restaurar Base de Datos
-        </h1>
-        <p class="text-slate-500 dark:text-slate-400 text-sm mt-1 max-w-2xl">
+    {% encabezado_pagina %}
+        {% icono 'warning-outline' 'text-red-500 text-3xl mr-2 align-middle' %}
+        Restaurar Base de Datos
+    {% bajada %}
+        <span class="block max-w-2xl">
             Esta acción permite <strong>sobrescribir</strong> toda la información actual del sistema utilizando un archivo de respaldo (.sql).
             <span class="text-red-500 font-bold">Proceda con extrema precaución.</span>
-        </p>
-    </div>
+        </span>
+    {% fin_encabezado_pagina %}
 
     <div class="max-w-4xl mx-auto bg-white dark:bg-card-dark rounded-xl border border-red-200 dark:border-red-900/50 overflow-hidden relative z-10">
         <div class="p-8">

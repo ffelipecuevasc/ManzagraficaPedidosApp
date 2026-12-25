@@ -97,6 +97,43 @@ def valor_pintado(html, nombre):
     return coincidencias[0].get('value') or ''
 
 
+class _LectorDeAvisos(HTMLParser):
+    """El texto visible de cada caja `role="alert"`."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.avisos, self._profundidad = [], 0
+
+    def handle_starttag(self, tag, attrs):
+        if self._profundidad:
+            self._profundidad += tag == 'div'
+        elif tag == 'div' and dict(attrs).get('role') == 'alert':
+            self._profundidad = 1
+            self.avisos.append([])
+
+    def handle_endtag(self, tag):
+        if tag == 'div' and self._profundidad:
+            self._profundidad -= 1
+
+    def handle_data(self, data):
+        if self._profundidad:
+            self.avisos[-1].append(data)
+
+
+def texto_de_los_avisos(html):
+    """Lo que se lee en cada caja `role="alert"`, con los espacios colapsados."""
+    lector = _LectorDeAvisos()
+    lector.feed(html)
+    return [' '.join(' '.join(trozos).split()) for trozos in lector.avisos]
+
+
+def assertAviso(caso, respuesta, texto):
+    """La página responde 200 y uno de sus avisos dice `texto` completo (15-02: puede ir en título y detalle)."""
+    caso.assertEqual(respuesta.status_code, 200)
+    avisos = texto_de_los_avisos(respuesta.content.decode())
+    caso.assertTrue(any(texto in aviso for aviso in avisos), f'ningún aviso dice «{texto}»: {avisos}')
+
+
 def congelar_hora(momento=MEDIODIA):
     """Las vistas usan `timezone.now()` del módulo: se parcha `django.utils.timezone.now`.
 

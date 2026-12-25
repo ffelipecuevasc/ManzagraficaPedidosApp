@@ -1,19 +1,19 @@
 {% extends 'base.html' %}
-{% load humanize l10n iconos %}
+{% load humanize l10n iconos componentes %}
 
 {% block title %}Gestión de Cotizaciones - Manza Gráfica{% endblock %}
 
 {% block content %}
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-        <div>
-            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Gestión de Cotizaciones</h1>
-            <p class="text-slate-500 dark:text-slate-400 text-sm">Crea, envía y convierte presupuestos en pedidos reales.</p>
-        </div>
+    {% encabezado_pagina %}
+        Gestión de Cotizaciones
+    {% bajada %}
+        Crea, envía y convierte presupuestos en pedidos reales.
+    {% acciones %}
         <a href="{% url 'crear_cotizacion' %}" class="bg-primary hover:bg-yellow-400 text-black font-bold py-2.5 px-6 rounded-lg shadow-sm inline-flex items-center justify-center transition-colors uppercase tracking-wide text-sm">
             {% icono 'post-add-outline' 'mr-2 text-lg' %}
             NUEVA COTIZACIÓN
         </a>
-    </div>
+    {% fin_encabezado_pagina %}
 
     <div class="mb-6">
         <form method="get" action="." class="relative w-full">

@@ -214,6 +214,12 @@ MINIMO_INCLUDE = 50
 # _head, _nav, _nav_item, _mensajes, _paginacion, _estado_vacio, _confirmacion_post y los 5 de librerías (08-07)
 MINIMO_PARCIALES = 12
 MINIMO_PARCIALES_SENSIBLES = 4   # _nav, _nav_item, _mensajes y _confirmacion_post
+# 15-02: piezas comunes creadas antes de que alguna pantalla las use, y la iteración que las aplica.
+PARCIALES_PARA_DESPUES = {
+    '_boton.html': '15-04 a 15-09',
+    '_campo_formulario.html': '15-09',
+    '_estado.html': '15-05 y 15-08',
+}
 # Si un parcial usa algo de esto, no puede incluirse con `only` (el contexto aislado lo borra).
 MARCAS_SENSIBLES = ('{% csrf_token %}', 'request.', 'user.', 'messages')
 
@@ -286,9 +292,17 @@ class GuardiaDeParcialesTests(SimpleTestCase):
         archivos = sorted(PARCIALES.glob('_*.html')) if PARCIALES.is_dir() else []
         self.assertGreaterEqual(len(archivos), MINIMO_PARCIALES, 'faltan parciales en templates/partials/')
         incluidos = {nombre for _, nombre, _ in _includes_completos()}
+        # 15-02: el encabezado no se usa con `include` sino con su etiqueta.
+        if any('{% encabezado_pagina' in ruta.read_text(encoding='utf-8') for ruta in _plantillas()):
+            incluidos.add('partials/_encabezado_pagina.html')
         for archivo in archivos:
             with self.subTest(parcial=archivo.name):
-                self.assertIn(f'partials/{archivo.name}', incluidos, f'{archivo.name} no lo incluye nadie')
+                if archivo.name in PARCIALES_PARA_DESPUES:
+                    # La lista se vence sola: en cuanto una pantalla lo usa, hay que sacarlo de ella.
+                    self.assertNotIn(f'partials/{archivo.name}', incluidos,
+                                     f'{archivo.name} ya se usa: sácalo de PARCIALES_PARA_DESPUES')
+                else:
+                    self.assertIn(f'partials/{archivo.name}', incluidos, f'{archivo.name} no lo incluye nadie')
 
     def test_g8_la_configuracion_de_tailwind_aparece_una_sola_vez(self):
         # 08-05: la configuración salió del <head>. Sigue habiendo una sola (un archivo), ninguna plantilla
@@ -329,7 +343,12 @@ class GuardiaDeParcialesDibujablesTests(SimpleTestCase):
     @staticmethod
     def _contextos():
         from django.contrib.messages.storage.base import Message
+        from django import forms
         from django.core.paginator import Paginator
+
+        class Formulario(forms.Form):
+            nombre = forms.CharField()
+
         pagina = Paginator(list(range(25)), 10).page(2)
         return {
             '_head.html': {},
@@ -346,6 +365,11 @@ class GuardiaDeParcialesDibujablesTests(SimpleTestCase):
             '_estado_vacio.html': {'columnas': 6, 'presentacion': 'completa', 'icono': 'inbox', 'texto': 'Nada',
                                    'subtitulo': 'Nada de nada', 'enlace_url': '/x/', 'enlace_texto': 'Crear'},
             '_confirmacion_post.html': {'url_cancelar': '/x/', 'icono': 'delete', 'texto': 'Sí, Eliminar'},
+            '_encabezado_pagina.html': {'titulo': 'Título', 'bajada': 'Bajada', 'acciones': '', 'clases': ''},
+            '_boton.html': {'variante': 'principal', 'texto': 'Guardar'},
+            '_boton_icono.html': {'etiqueta': 'Cerrar', 'icono': 'close-outline'},
+            '_estado.html': {'estado': 'PENDIENTE'},
+            '_campo_formulario.html': {'campo': Formulario()['nombre']},
         }
 
     def test_cada_parcial_tiene_su_contexto_de_prueba(self):

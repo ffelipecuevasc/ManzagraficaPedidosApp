@@ -93,7 +93,7 @@ def crear_cotizacion(request):
             except ERRORES_DE_ITEM:
                 # Un ítem no se pudo guardar: el atomic ya revirtió todo (03-04, decisiones 3-B y 4-A).
                 logger.exception('Un ítem de la cotización no se pudo guardar', extra={'request': request})
-                messages.error(request, TEXTO_ITEM_FALLIDO)
+                messages.error(request, TEXTO_ITEM_FALLIDO, extra_tags='con_titulo')
                 # El guardado llegó a asignar un pk al objeto en memoria: se vuelve a armar el formulario.
                 form = CotizacionForm(request.POST)
     else:
@@ -132,7 +132,7 @@ def editar_cotizacion(request, pk):
                 # valor anteriores. Se devuelve el formulario con lo que escribió el usuario (03-04, 3-B y 4-A).
                 logger.exception('Un ítem de la cotización no se pudo guardar al editar',
                                  extra={'request': request})
-                messages.error(request, TEXTO_ITEM_FALLIDO)
+                messages.error(request, TEXTO_ITEM_FALLIDO, extra_tags='con_titulo')
     else:
         form = CotizacionForm(instance=cotizacion)
 

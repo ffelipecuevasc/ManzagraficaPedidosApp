@@ -1,0 +1,10 @@
+{% comment %}
+    Botón que solo tiene un ícono (15-02). Se incluye CON `only` y todo entra por `with`.
+    `etiqueta` es OBLIGATORIA: es el nombre del botón para el lector de pantalla (una prueba lo revisa).
+    Parámetros: etiqueta, icono; opcionales tipo ('button' por defecto), id, controla (id de lo que abre;
+    agrega aria-controls y aria-expanded="false"), clases (tamaño y color) y clases_icono.
+{% endcomment %}{% load iconos %}
+<button type="{{ tipo|default:'button' }}"{% if id %} id="{{ id }}"{% endif %} aria-label="{{ etiqueta }}"{% if controla %} aria-controls="{{ controla }}" aria-expanded="false"{% endif %}
+        class="shrink-0 flex items-center justify-center rounded-campo hover:bg-elevada transition-colors {{ clases }}">
+    {% icono icono clases_icono %}
+</button>

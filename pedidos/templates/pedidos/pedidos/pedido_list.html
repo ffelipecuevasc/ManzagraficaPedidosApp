@@ -1,19 +1,19 @@
 {% extends 'base.html' %}
-{% load iconos %}
+{% load iconos componentes %}
 
 {% block title %}Gestión de Pedidos - Manza Gráfica{% endblock %}
 
 {% block content %}
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-        <div>
-            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Gestión de Pedidos</h1>
-            <p class="text-slate-500 dark:text-slate-400 text-sm">Administra y realiza el seguimiento de todos los trabajos.</p>
-        </div>
+    {% encabezado_pagina %}
+        Gestión de Pedidos
+    {% bajada %}
+        Administra y realiza el seguimiento de todos los trabajos.
+    {% acciones %}
         <a href="{% url 'crear_pedido' %}" class="bg-primary hover:bg-yellow-400 text-black font-bold py-2.5 px-6 rounded-lg shadow-sm inline-flex items-center justify-center transition-colors uppercase tracking-wide text-sm">
             {% icono 'add-circle-outline' 'mr-2 text-lg' %}
             NUEVO PEDIDO
         </a>
-    </div>
+    {% fin_encabezado_pagina %}
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
 

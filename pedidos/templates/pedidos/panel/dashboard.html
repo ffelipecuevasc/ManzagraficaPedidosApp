@@ -1,14 +1,13 @@
 {% extends 'base.html' %}
 {% load humanize %}
-{% load l10n iconos %} {% block title %}Panel de Control - Manza Gráfica{% endblock %}
+{% load l10n iconos componentes %} {% block title %}Panel de Control - Manza Gráfica{% endblock %}
 
 {% block content %}
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-        <div>
-            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Panel de Control</h1>
-            <p class="text-slate-500 dark:text-slate-400 text-sm">Visión estratégica y métricas de rendimiento.</p>
-        </div>
-
+    {% encabezado_pagina %}
+        Panel de Control
+    {% bajada %}
+        Visión estratégica y métricas de rendimiento.
+    {% acciones %}
         <div class="flex gap-3">
             <a href="{% url 'estadisticas_pagos' %}" class="animate-pulse bg-red-500 hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-700 border border-red-600 dark:border-red-500 text-white font-bold py-2.5 px-4 rounded-lg shadow-sm inline-flex items-center justify-center transition-colors text-sm">
                 {% icono 'analytics-outline' 'mr-2 text-lg' %}
@@ -19,7 +18,7 @@
                 Trabajo Semanal
             </a>
         </div>
-    </div>
+    {% fin_encabezado_pagina %}
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
 

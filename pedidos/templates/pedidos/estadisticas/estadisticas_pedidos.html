@@ -1,21 +1,16 @@
 {% extends 'base.html' %}
-{% load humanize iconos %}
+{% load humanize iconos componentes %}
 
 {% block title %}Estadísticas de Pedidos - Manza Gráfica{% endblock %}
 
 {% block content %}
     <div class="max-w-6xl mx-auto animate-fade-in-up">
 
-        <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
-            <div>
-                <h1 class="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    Estadísticas de Pedidos
-                </h1>
-                <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">
-                    Métricas de rendimiento comercial y eficiencia operacional en la imprenta.
-                </p>
-            </div>
-        </header>
+        {% encabezado_pagina %}
+            Estadísticas de Pedidos
+        {% bajada %}
+            Métricas de rendimiento comercial y eficiencia operacional en la imprenta.
+        {% fin_encabezado_pagina %}
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
 

@@ -1,0 +1,9 @@
+{% comment %}
+    Estado de un pedido (15-02; DESIGN.md 2.2 y 5): punto de color y nombre. El color nunca va solo. Se incluye
+    CON `only`. Parámetro: estado (el valor de `Pedido.estado`). Un valor desconocido sale en gris con su nombre.
+    Todavía no lo usa ninguna pantalla: lo aplican la 15-05 y la 15-08.
+{% endcomment %}
+<span class="inline-flex items-center gap-2 rounded-completo bg-elevada px-3 py-1 text-leyenda font-semibold text-texto">
+    <span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-completo {% if estado == 'PENDIENTE' %}bg-red-500{% elif estado == 'EN_PROCESO' %}bg-marca{% elif estado == 'TERMINADO' %}bg-emerald-500{% else %}bg-slate-400{% endif %}"></span>
+    {% if estado == 'PENDIENTE' %}Pendiente{% elif estado == 'EN_PROCESO' %}En proceso{% elif estado == 'TERMINADO' %}Terminado{% else %}{{ estado }}{% endif %}
+</span>

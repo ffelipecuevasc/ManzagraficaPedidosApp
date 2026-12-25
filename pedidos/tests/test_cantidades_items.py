@@ -168,7 +168,7 @@ class CantidadDeUnItemTests(TestCase):
                     self.assertEqual(guardadas, [])
                     if esperado == AVISO:
                         self.assertEqual(respuesta.status_code, 200)
-                        self.assertContains(respuesta, ayudas.TEXTO_ITEM_FALLIDO)
+                        ayudas.assertAviso(self, respuesta, ayudas.TEXTO_ITEM_FALLIDO)
                     else:
                         self.assertEqual(respuesta.status_code, 500)
 

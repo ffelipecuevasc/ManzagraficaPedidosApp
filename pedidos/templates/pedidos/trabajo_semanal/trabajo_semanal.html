@@ -1,21 +1,21 @@
 {% extends 'base.html' %}
-{% load humanize iconos l10n %}
+{% load humanize iconos l10n componentes %}
 
 {% block title %}Trabajo Semanal - Manza Gráfica{% endblock %}
 
 {% block content %}
-    <header class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
-        <div>
-            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Prioridad de Pedidos</h1>
-            <p class="text-slate-500 dark:text-slate-400 text-sm">Tablero que organiza los pedidos de acuerdo a sus fechas de entrega para establecer prioridad.</p>
-        </div>
+    {% encabezado_pagina %}
+        Prioridad de Pedidos
+    {% bajada %}
+        Tablero que organiza los pedidos de acuerdo a sus fechas de entrega para establecer prioridad.
+    {% acciones %}
         <div class="flex items-center space-x-4">
             <a href="{% url 'crear_pedido' %}" class="bg-primary hover:opacity-90 text-black px-4 py-2 rounded-md font-semibold text-sm flex items-center shadow-sm transition-opacity">
                 {% icono 'add-outline' 'text-sm mr-2' %}
                 Nuevo Pedido
             </a>
         </div>
-    </header>
+    {% fin_encabezado_pagina %}
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
         <div class="bg-white dark:bg-card-dark p-8 rounded-xl border border-slate-200 dark:border-neutral-800 flex items-center justify-between shadow-sm transition-colors duration-300">

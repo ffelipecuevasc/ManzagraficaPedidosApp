@@ -2,13 +2,22 @@
     Mensajes de Django de la base (08-03; 03-04, decisiones 1 y 2): se pintan solo los de error; el resto se recorre
     y se descarta. NO es la tarjeta de resultado de restaurar_bd.html (esa es otra pieza; AUD-05-004, D7 = A).
     Se incluye SIN `only`: usa `messages`, que llega por el contexto.
-{% endcomment %}{% load iconos %}
+    15-02: el ícono mide lo mismo que la primera línea (AUD-05-006). Un aviso con la marca `con_titulo` muestra
+    su primera frase como título y el resto debajo, con las mismas palabras (AUD-05-007).
+{% endcomment %}{% load iconos componentes %}
     {% if messages %}
         {% for message in messages %}
             {% if message.level_tag == 'error' %}
                 <div role="alert" class="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg flex items-start gap-3">
-                    {% icono 'error-outline' 'text-red-600 dark:text-red-400 text-xl mt-0.5' %}
-                    <p class="text-red-800 dark:text-red-300 text-sm font-medium">{{ message }}</p>
+                    {% icono 'error-outline' 'shrink-0 text-red-600 dark:text-red-400 text-xl leading-5' %}
+                    <div class="min-w-0 text-red-800 dark:text-red-300 text-sm leading-5">
+                        {% if message.extra_tags == 'con_titulo' %}
+                            <p class="font-semibold">{{ message.message|primera_frase }}</p>
+                            <p class="font-medium">{{ message.message|demas_frases }}</p>
+                        {% else %}
+                            <p class="font-medium">{{ message }}</p>
+                        {% endif %}
+                    </div>
                 </div>
             {% endif %}
         {% endfor %}

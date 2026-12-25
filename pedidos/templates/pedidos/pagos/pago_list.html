@@ -1,21 +1,20 @@
 {% extends 'base.html' %}
-{% load humanize iconos %}
+{% load humanize iconos componentes %}
 
 {% block title %}Historial de Pagos - Manza Gráfica{% endblock %}
 
 {% block content %}
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-        <div>
-            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Historial de Pagos</h1>
-            <p class="text-slate-500 dark:text-slate-400 text-sm">Registro global de ingresos y flujo de caja.</p>
-        </div>
-
+    {% encabezado_pagina %}
+        Historial de Pagos
+    {% bajada %}
+        Registro global de ingresos y flujo de caja.
+    {% acciones %}
         <a href="{% url 'ingresar_pago_general' %}"
            class="bg-primary hover:bg-yellow-400 text-black font-bold py-2.5 px-6 rounded-lg shadow-sm inline-flex items-center justify-center transition-colors uppercase tracking-wide text-sm">
             {% icono 'attach-money-outline' 'mr-2 text-lg' %}
             Ingresar Pago
         </a>
-    </div>
+    {% fin_encabezado_pagina %}
 
     <div class="bg-white dark:bg-card-dark rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm overflow-hidden mb-8">
         <div class="overflow-x-auto">

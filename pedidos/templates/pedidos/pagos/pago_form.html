@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load widget_tweaks %}
 {% load humanize %}
-{% load l10n iconos %}
+{% load l10n iconos componentes %}
 
 {% block title %}
     {% if form.instance.pk %}Editar Pago #{{ form.instance.id }}{% else %}Registrar Pago{% endif %} - Manza Gráfica
@@ -22,26 +22,22 @@
 {% endblock %}
 
 {% block content %}
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-        <div>
-            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">
-                {% if form.instance.pk %}
-                    Editar Pago <span class="text-emerald-600">#{{ form.instance.id }}</span>
-                {% else %}
-                    Registrar Nuevo Ingreso
-                {% endif %}
-            </h1>
-            <p class="text-slate-500 dark:text-slate-400 text-sm">Gestiona los flujos de dinero asociados a los
-                pedidos.</p>
-        </div>
-
+    {% encabezado_pagina %}
+        {% if form.instance.pk %}
+            Editar Pago <span class="text-emerald-600">#{{ form.instance.id }}</span>
+        {% else %}
+            Registrar Nuevo Ingreso
+        {% endif %}
+    {% bajada %}
+        Gestiona los flujos de dinero asociados a los pedidos.
+    {% acciones %}
         <a href="
                 {% if pedido_obj %}{% url 'detalle_pedido' pedido_obj.id %}{% else %}{% url 'lista_pagos' %}{% endif %}"
            class="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-white transition-colors flex items-center text-sm font-medium">
             {% icono 'arrow-back-outline' 'mr-1 text-lg' %}
             Cancelar y Volver
         </a>
-    </div>
+    {% fin_encabezado_pagina %}
 
     <div class="flex justify-center">
         <div class="w-full max-w-3xl">

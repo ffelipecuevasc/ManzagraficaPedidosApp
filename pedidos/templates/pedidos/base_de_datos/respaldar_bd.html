@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load iconos %}
+{% load iconos componentes %}
 
 {% block title %}Respaldo de Base de Datos - Manza Gráfica{% endblock %}
 
@@ -7,17 +7,12 @@
     {# 06-04, bloque C: la lista sale de pedidos/selectors/respaldos.py (`filas_de_respaldos`, 07-02), por la fecha del NOMBRE. #}
     {# Descargar es un enlace de lectura (GET que no escribe, RDA-028); generar sigue siendo un formulario POST. #}
     <div class="max-w-6xl mx-auto">
-        <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-                <h1 class="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    {% icono 'dns-outline' 'text-primary text-3xl' %}
-                    Respaldos de la Base de Datos
-                </h1>
-                <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">
-                    Monitoreo de registros y copias de seguridad de la base de datos MySQL.
-                </p>
-            </div>
-
+        {% encabezado_pagina %}
+            {% icono 'dns-outline' 'text-primary text-3xl mr-2 align-middle' %}
+            Respaldos de la Base de Datos
+        {% bajada %}
+            Monitoreo de registros y copias de seguridad de la base de datos MySQL.
+        {% acciones %}
             {# Generar un respaldo ejecuta un proceso: formulario POST con CSRF (04-01, AUD-02-006). #}
             {# Sin recarga automática (AUD-03-002): la respuesta es una descarga y la página no navega. #}
             {# El botón se desbloquea a los 10 s porque, con descarga, `pageshow` no llega (bitácora 04-01). #}
@@ -30,7 +25,7 @@
                     Generar Nuevo Respaldo BD
                 </button>
             </form>
-        </div>
+        {% fin_encabezado_pagina %}
 
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
             <div class="bg-white dark:bg-card-dark p-6 rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm">

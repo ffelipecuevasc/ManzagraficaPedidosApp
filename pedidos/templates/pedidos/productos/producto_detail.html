@@ -1,14 +1,14 @@
 {% extends 'base.html' %}
-{% load humanize html_seguro iconos %}
+{% load humanize html_seguro iconos componentes %}
 
 {% block title %}{{ producto.nombre }} - Detalle{% endblock %}
 
 {% block content %}
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 print:hidden">
-        <div>
-            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Ficha del Producto</h1>
-            <p class="text-slate-500 dark:text-slate-400 text-sm">Información técnica y financiera del ítem.</p>
-        </div>
+    {% encabezado_pagina clases="print:hidden" %}
+        Ficha del Producto
+    {% bajada %}
+        Información técnica y financiera del ítem.
+    {% acciones %}
         <div class="flex gap-3">
             <a href="{% url 'lista_productos' %}" class="px-4 py-2 border border-slate-300 dark:border-neutral-700 bg-white dark:bg-card-dark text-slate-700 dark:text-slate-300 font-medium rounded-lg hover:bg-slate-50 dark:hover:bg-neutral-800 transition-colors text-sm flex items-center">
                 {% icono 'arrow-back-outline' 'mr-2 text-lg' %}
@@ -19,7 +19,7 @@
                 Editar
             </a>
         </div>
-    </div>
+    {% fin_encabezado_pagina %}
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 

@@ -213,7 +213,7 @@ class CrearPedidoItemFallidoTests(FlujoBase):
 
                 self.assertEqual(respuesta.status_code, 200)
                 self.assertTemplateUsed(respuesta, 'pedidos/pedidos/pedido_form.html')
-                self.assertContains(respuesta, ayudas.TEXTO_ITEM_FALLIDO)
+                ayudas.assertAviso(self, respuesta, ayudas.TEXTO_ITEM_FALLIDO)
                 self.assertEqual(respuesta.context['items_json'], items_json)
                 # Sigue siendo el formulario de creación, aunque el guardado llegó a asignar un pk.
                 self.assertContains(respuesta, 'Crear Pedido')

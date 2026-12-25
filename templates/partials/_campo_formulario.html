@@ -1,0 +1,12 @@
+{% comment %}
+    Campo de un formulario de Django (15-02): etiqueta, control, ayuda y error. Se incluye CON `only`.
+    Parámetro: campo (un campo ligado, `form['nombre']`). Los ids de la ayuda y del error son los que Django
+    pone en el `aria-describedby` del control.
+    Todavía no lo usa ninguna pantalla: lo aplica la 15-09.
+{% endcomment %}
+<div class="flex flex-col gap-1">
+    <label for="{{ campo.id_for_label }}" class="text-cuerpo font-semibold text-texto">{{ campo.label }}</label>
+    {{ campo }}
+    {% if campo.help_text %}<p id="{{ campo.auto_id }}_helptext" class="text-leyenda text-apoyo">{{ campo.help_text }}</p>{% endif %}
+    {% if campo.errors %}<p id="{{ campo.auto_id }}_error" class="text-leyenda font-medium text-critico">{{ campo.errors|join:" " }}</p>{% endif %}
+</div>

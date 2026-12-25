@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load widget_tweaks iconos static %}
+{% load widget_tweaks iconos static componentes %}
 
 {% block title %}
     {% if form.instance.pk %}Editar Producto{% else %}Nuevo Producto{% endif %} - Manza Gráfica
@@ -15,19 +15,17 @@
 {% endblock %}
 
 {% block content %}
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-        <div>
-            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">
-                {% if form.instance.pk %}Editar Producto{% else %}Crear Nuevo Producto{% endif %}
-            </h1>
-            <p class="text-slate-500 dark:text-slate-400 text-sm">Define los detalles del ítem para tu catálogo.</p>
-        </div>
+    {% encabezado_pagina %}
+        {% if form.instance.pk %}Editar Producto{% else %}Crear Nuevo Producto{% endif %}
+    {% bajada %}
+        Define los detalles del ítem para tu catálogo.
+    {% acciones %}
         <a href="{% url 'lista_productos' %}"
            class="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-white transition-colors flex items-center text-sm font-medium">
             {% icono 'arrow-back-outline' 'mr-1 text-lg' %}
             Volver al inventario
         </a>
-    </div>
+    {% fin_encabezado_pagina %}
 
     <div class="flex justify-center">
         <div class="w-full max-w-3xl">

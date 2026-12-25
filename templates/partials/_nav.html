@@ -6,16 +6,13 @@
 
     Desde 1024 px el menú está fijo a la izquierda. Bajo 1024 px está oculto: `initMenuLateral` (index.js) lo
     abre encima del contenido y deja inerte lo marcado con `data-fuera-del-menu` (la barra y `<main>`).
-{% endcomment %}{% load iconos %}
+{% endcomment %}{% load iconos componentes %}{% seccion_del_menu as seccion_actual %}
 <header id="barra-movil" data-fuera-del-menu
         class="lg:hidden print:hidden h-16 shrink-0 flex items-center justify-between gap-3 px-4 border-b border-linea bg-tarjeta dark:bg-fondo">
     <span class="display-font text-3xl leading-none tracking-tight text-texto">
         MANZA <span class="bg-marca text-black px-1">GRÁFICA</span>
     </span>
-    <button type="button" id="btn-abrir-menu" aria-label="Abrir el menú" aria-controls="menu-lateral" aria-expanded="false"
-            class="h-11 w-11 shrink-0 flex items-center justify-center rounded-campo text-texto hover:bg-elevada transition-colors">
-        {% icono 'menu' %}
-    </button>
+    {% include 'partials/_boton_icono.html' with etiqueta='Abrir el menú' icono='menu' id='btn-abrir-menu' controla='menu-lateral' clases='h-11 w-11 text-texto' only %}
 </header>
 
 <div id="fondo-menu" class="hidden lg:hidden fixed inset-0 z-40 bg-slate-900/75"></div>
@@ -29,10 +26,7 @@
             </span>
             <span class="text-leyenda tracking-[0.08em] text-apoyo">DISEÑO Y PUBLICIDAD</span>
         </div>
-        <button type="button" id="btn-cerrar-menu" aria-label="Cerrar el menú"
-                class="lg:hidden -mr-4 -mt-2 h-11 w-11 shrink-0 flex items-center justify-center rounded-campo text-apoyo hover:bg-elevada hover:text-texto transition-colors">
-            {% icono 'close-outline' %}
-        </button>
+        {% include 'partials/_boton_icono.html' with etiqueta='Cerrar el menú' icono='close-outline' id='btn-cerrar-menu' clases='lg:hidden -mr-4 -mt-2 h-11 w-11 text-apoyo hover:text-texto' only %}
     </div>
 
     <nav aria-label="Principal" class="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scrollbar flex flex-col gap-1 px-3 py-2">
@@ -51,7 +45,7 @@
                 {% icono 'expand-more' 'text-xl transition-transform duration-200 chevron-icon' %}
             </button>
 
-            <div id="menu-pedidos" class="accordion-content hidden space-y-0.5 mt-0.5">
+            <div id="menu-pedidos" class="accordion-content hidden space-y-0.5 mt-0.5"{% if seccion_actual == 'menu-pedidos' %} data-seccion-actual{% endif %}>
                 {% include 'partials/_nav_item.html' with ruta='estadisticas_pedidos' icono='analytics-outline' texto='Estadísticas Pedidos' %}
                 {% include 'partials/_nav_item.html' with ruta='lista_pedidos' icono='toc-outline' texto='Listado Pedidos' %}
                 {% include 'partials/_nav_item.html' with ruta='crear_pedido' icono='add-circle-outline' texto='Nuevo Pedido' %}
@@ -68,7 +62,7 @@
                 {% icono 'expand-more' 'text-xl transition-transform duration-200 chevron-icon' %}
             </button>
 
-            <div id="menu-pagos" class="accordion-content hidden space-y-0.5 mt-0.5">
+            <div id="menu-pagos" class="accordion-content hidden space-y-0.5 mt-0.5"{% if seccion_actual == 'menu-pagos' %} data-seccion-actual{% endif %}>
                 {% include 'partials/_nav_item.html' with ruta='estadisticas_pagos' icono='analytics-outline' texto='Estadísticas Pagos' %}
                 {% include 'partials/_nav_item.html' with ruta='lista_pagos' icono='toc-outline' texto='Listado Pagos' %}
                 {% include 'partials/_nav_item.html' with ruta='ingresar_pago_general' icono='add-circle-outline' texto='Nuevo Pago' %}
@@ -84,7 +78,7 @@
                 {% icono 'expand-more' 'text-xl transition-transform duration-200 chevron-icon' %}
             </button>
 
-            <div id="menu-cotizaciones" class="accordion-content hidden space-y-0.5 mt-0.5">
+            <div id="menu-cotizaciones" class="accordion-content hidden space-y-0.5 mt-0.5"{% if seccion_actual == 'menu-cotizaciones' %} data-seccion-actual{% endif %}>
                 {% include 'partials/_nav_item.html' with ruta='lista_cotizaciones' icono='request-quote-outline' texto='Listado Cotizaciones' %}
                 {% include 'partials/_nav_item.html' with ruta='crear_cotizacion' icono='post-add-outline' texto='Nueva Cotización' %}
             </div>
@@ -98,7 +92,7 @@
                 <span class="flex-1 text-left">Productos</span>
                 {% icono 'expand-more' 'text-xl transition-transform duration-200 chevron-icon' %}
             </button>
-            <div id="menu-productos" class="accordion-content hidden space-y-0.5 mt-0.5">
+            <div id="menu-productos" class="accordion-content hidden space-y-0.5 mt-0.5"{% if seccion_actual == 'menu-productos' %} data-seccion-actual{% endif %}>
                 {% include 'partials/_nav_item.html' with ruta='lista_productos' icono='inventory-2-outline' texto='Listado Productos' %}
                 {% include 'partials/_nav_item.html' with ruta='crear_producto' icono='library-add-outline' texto='Nuevo Producto' %}
             </div>
@@ -112,7 +106,7 @@
                 <span class="flex-1 text-left">Clientes</span>
                 {% icono 'expand-more' 'text-xl transition-transform duration-200 chevron-icon' %}
             </button>
-            <div id="menu-clientes" class="accordion-content hidden space-y-0.5 mt-0.5">
+            <div id="menu-clientes" class="accordion-content hidden space-y-0.5 mt-0.5"{% if seccion_actual == 'menu-clientes' %} data-seccion-actual{% endif %}>
                 {% include 'partials/_nav_item.html' with ruta='lista_clientes' icono='groups-outline' texto='Directorio Clientes' %}
                 {% include 'partials/_nav_item.html' with ruta='crear_cliente' icono='person-add-outline' texto='Agregar Cliente' %}
             </div>
@@ -143,10 +137,7 @@
                 <p class="flex-1 min-w-0 truncate text-sm font-semibold text-texto">{{ user.username }}</p>
                 <form action="{% url 'logout' %}" method="post">
                     {% csrf_token %}
-                    <button type="submit" aria-label="Cerrar sesión"
-                            class="h-11 w-11 lg:h-10 lg:w-10 flex items-center justify-center rounded-campo text-apoyo hover:bg-elevada hover:text-critico transition-colors">
-                        {% icono 'logout' 'text-xl' %}
-                    </button>
+                    {% include 'partials/_boton_icono.html' with etiqueta='Cerrar sesión' icono='logout' tipo='submit' clases='h-11 w-11 lg:h-10 lg:w-10 text-apoyo hover:text-critico' clases_icono='text-xl' only %}
                 </form>
             </div>
         {% else %}

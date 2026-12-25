@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load l10n iconos %}
+{% load l10n iconos componentes %}
 
 {% block title %}Estadísticas de la base de datos - Manza Gráfica{% endblock %}
 
@@ -8,12 +8,11 @@
     {# Contrastes calculados (WCAG 2.2) en _planificacion/99_bitacora/epica-06-mantencion-respaldos/bitacora-06-04-tanda-2-bloque-a.md. #}
     <div class="max-w-6xl mx-auto animate-fade-in-up">
 
-        <header class="mb-8">
-            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Estadísticas de la base de datos</h1>
-            <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">
-                Cuánto disco queda, cuál es el último respaldo, si la mantención diaria está corriendo y cuánto crece la base.
-            </p>
-        </header>
+        {% encabezado_pagina %}
+            Estadísticas de la base de datos
+        {% bajada %}
+            Cuánto disco queda, cuál es el último respaldo, si la mantención diaria está corriendo y cuánto crece la base.
+        {% fin_encabezado_pagina %}
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
 

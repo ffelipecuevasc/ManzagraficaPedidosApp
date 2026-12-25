@@ -1,6 +1,6 @@
 # Épica 15 · Diseño visual
 
-- **Estado:** En curso (2026-12-25): 15-01 `Terminada`, con salvedades; 15-02 `En curso` (etapa A de dos, aprobada el 2026-12-25); 15-03 a 15-10 `Pendientes`. Texto anterior: En curso (2026-12-25): 15-01 `Terminada`, con salvedades; 15-02 a 15-10 `Pendientes`, sin iniciar. Texto anterior: Pendiente (definición e iteraciones 15-01 a 15-10 redactadas el 2026-12-15; sin ejecutar).
+- **Estado:** En curso (2026-12-25): 15-01 `Terminada`, con salvedades; 15-02 `En revisión` (etapas A y B hechas, sin desplegar); 15-03 a 15-10 `Pendientes`. Texto anterior: En curso (2026-12-25): 15-01 `Terminada`, con salvedades; 15-02 `En curso` (etapa A de dos, aprobada el 2026-12-25); 15-03 a 15-10 `Pendientes`. Texto anterior: En curso (2026-12-25): 15-01 `Terminada`, con salvedades; 15-02 a 15-10 `Pendientes`, sin iniciar. Texto anterior: Pendiente (definición e iteraciones 15-01 a 15-10 redactadas el 2026-12-15; sin ejecutar).
 - **En producción:** `v15.1-sistema-visual` (2026-12-25); retroceso: `v8.10-candado-de-precio`.
 - **Fase del plan:** no existe en el plan original; anexo del plan del 2026-12-15 (5.4) y RDA-032
 - **Orden de ejecución:** después de la Épica 08 y **antes** de la 09. El número 15 no sigue el orden de ejecución: es la excepción que fija la RDA-032.
@@ -75,6 +75,8 @@ Rigen en las diez y no se repiten en cada archivo.
 - **2026-12-24 · Color de advertencia** [dicho]. En la 15-01 solo el aviso de descuento (`static/js/index.js`) pasa de `amber` al token `urgente`, como excepción escrita a «las pantallas se ven igual». Los demás `amber` cambian después: el panel en la 15-04, el detalle de pago en la 15-08 y la confirmación de eliminar pedido en la 15-09. La fila «Advertencia» de `DESIGN.md` se ajusta cuando el desarrollador aplique la propuesta.
 - **2026-12-24 · Destino de los pendientes sin iteración** [dicho]. 15-01: foco azul de los campos en modo oscuro. 15-04: panel a 360 px. 15-08: paginación invisible bajo 640 px y etiqueta «Pagination» en inglés. 15-09: formularios y campo de precio a 360 px, y listas del editor sin viñetas ni números. 15-10: pruebas en Safari, Firefox, un teléfono real y un lector de pantalla.
 - **2026-12-24 · AUD-05-003 queda resuelto** por las fuentes propias de la 08-06 [dicho] (`auditoria-tecnica.md`, «Notas del 2026-12-24 · decisiones de la Épica 15»).
+- **2026-12-25 · «Imprimir» sale en blanco y se arregla en la 15-08** [dicho]. Vale para el detalle de pedido y el de pago (AUD-05-028, que iba a la Épica 14). Desde esta decisión, «la impresión de la orden: se comprueba que sigan igual», de «Fuera de alcance», ya no rige para esos dos detalles.
+- **2026-12-25 · El menú en detalles, ediciones y confirmaciones** [dicho]: se abre su sección, sin marcar enlace (15-02, etapa B).
 
 ## Fuera de alcance
 
@@ -107,6 +109,7 @@ Rigen en las diez y no se repiten en cada archivo.
 
 ## Notas
 
+- **2026-12-25 · 15-02 `En revisión`:** etapas A y B hechas; falta el commit de la B y el despliegue `v15.2-navegacion` ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-02-b.md)).
 - **2026-12-25 · 15-02 `En curso`,** en dos etapas y un solo despliegue (`v15.2-navegacion`). **La página 500 se revisa en la 15-09** (decisión del desarrollador; era salvedad de la 15-01).
 - **2026-12-25 · 15-01 `Terminada`**, desplegada como `v15.1-sistema-visual`, con dos salvedades: el azul del navegador en el campo de fecha y la página 500 sin revisar ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-01-produccion.md)).
 - **2026-12-24 · Los pendientes sin iteración ya tienen destino** (decisión del desarrollador; reemplaza el «Sin iteración asignada» de la nota siguiente, que se conserva). Cada iteración lleva su tarea y su criterio: 15-01 (foco azul en oscuro), 15-04 (panel a 360 px), 15-08 (paginación y su etiqueta), 15-09 (formularios y precio a 360 px, listas del editor) y 15-10 (Safari, Firefox, teléfono y lector de pantalla). La 15-01 cambia además el color del aviso de descuento (ver «Decisiones de la épica»). Ver [bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-epica-15-decisiones.md).

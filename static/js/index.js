@@ -964,8 +964,11 @@ function initSidebarAccordions() {
 
     // Se abre la sección de la pantalla actual: su enlace es el que lleva aria-current (15-02).
     const activo = document.querySelector('.accordion-content a[aria-current="page"]');
-    if (!activo) return;
-    const seccion = activo.closest('.accordion-content');
+    // En detalles, ediciones y confirmaciones no hay enlace activo: la plantilla marca la sección (15-02).
+    const seccion = activo
+        ? activo.closest('.accordion-content')
+        : document.querySelector('.accordion-content[data-seccion-actual]');
+    if (!seccion) return;
     const boton = document.querySelector(`[data-target="#${seccion.id}"]`);
     if (boton) poner(boton, true);
 }

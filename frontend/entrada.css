@@ -6,6 +6,13 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Tarjeta (15-02; DESIGN.md 4 y 5). No se llama `.card`: esa clase la usa el bloque de impresión de index.css. */
+@layer components {
+    .tarjeta {
+        @apply bg-tarjeta border border-linea rounded-tarjeta shadow-suave;
+    }
+}
+
 /*
  * Tokens del sistema de diseño (15-01; los valores son los de DESIGN.md 2.4). Los números son rojo, verde y
  * azul, sin `rgb()`, para que Tailwind les pueda agregar la opacidad (ver `colors` en tailwind.config.js).
