@@ -193,7 +193,7 @@ Material Symbols Rounded (Google, licencia Apache 2.0), como SVG propios en `sta
 
 ## 7. Imágenes
 
-1. Las únicas imágenes de contenido son las imágenes de referencia que el equipo sube a un pedido; se guardan en `media/referencias/` y consumen el mismo disco que la base de datos.
+1. Las imágenes de contenido son las de referencia que el equipo sube a un pedido (se guardan en `media/referencias/` y consumen el mismo disco que la base de datos) y la imagen de marca del acceso (`static/img/acceso-marca.svg`, un archivo fijo del proyecto que no se edita).
 2. Formatos aceptados, tamaño máximo y optimización: PENDIENTE_DESARROLLADOR.
 3. Todas con texto alternativo descriptivo en español y dimensiones explícitas.
 
