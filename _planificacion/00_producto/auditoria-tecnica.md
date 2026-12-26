@@ -535,3 +535,7 @@ La paleta, la estructura y la información están bien. Lo que falta es un siste
 - **Resueltos y desplegados** (`v15.2-navegacion`): AUD-06-001, AUD-05-006 y AUD-05-007 ([producción](../99_bitacora/epica-15-diseno-visual/bitacora-15-02-produccion.md)).
 - **AUD-06-003 sigue Abierto.** La 15-02 deja el parcial de estado (`_estado.html`), todavía sin insertar en ninguna pantalla: se aplica en la 15-05 y la 15-08.
 - **AUD-06-004:** sin cambio de estado (resuelto en la 08-06; los nombres por fila quedan para la Épica 15). La 15-02 aporta `_boton_icono.html`, que exige `aria-label`, hoy usado en los botones del menú.
+
+### Notas del 2026-12-26 · Cierre de la 15-03
+
+- **AUD-06-002 sigue Abierto.** La 15-03 (`v15.3-acceso`) aporta la pantalla de ingreso: deja los grises `slate-400` y `slate-500` y usa los tokens con contraste calculado en la 15-01. No se volvió a medir el contraste: la medición de las 24 pantallas es de la 15-10 ([producción](../99_bitacora/epica-15-diseno-visual/bitacora-15-03-produccion.md)).

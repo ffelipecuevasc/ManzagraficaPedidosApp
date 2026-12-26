@@ -2304,7 +2304,7 @@ Cambia **solo la pantalla de ingreso**: imagen de marca y formulario (60/40 desd
 
 > **Aviso a quien usa el sistema:** «La pantalla de ingreso cambia: ahora muestra la imagen de Manza Gráfica junto al formulario. Se entra igual, con el mismo usuario y contraseña. Si ya tienes la sesión abierta, la verás cuando la cierres.»
 
-**Estado: preparado (2026-12-26), sin desplegar.**
+**Estado: desplegado y verificado (2026-12-26), sin retroceso.** Resultado en el apartado D.
 
 #### A. Antes (en tu PC)
 
@@ -2440,9 +2440,17 @@ python manage.py check
 
 y **un** Reload, con `Ctrl+F5` en cada equipo. No hay datos que deshacer. Vuelve la pantalla de ingreso anterior (una tarjeta centrada). `acceso-marca.svg` queda en `staticfiles/` sin uso.
 
-#### D. Resultado del día 0
+#### D. Resultado del día 0 (2026-12-26, hora de Chile)
 
-*(Vacío: se completa después del despliegue.)*
+- **Antes de etiquetar, en el PC (apartado A) [consola]:** huella `a64037c48294`; suite de 1.393 pruebas `OK` (2 omitidas); `check` sin problemas; `No changes detected`; `check --deploy` solo con `W005` y `W021`; sin cambios en `requirements.txt` ni en las migraciones.
+- **Línea base, 00:54:13 [consola]:** sin cambios locales, `v15.2-navegacion`, `nivel=ERROR` 1, `Missing staticfiles` 0.
+- **Respaldo, previo al checkout [consola]:** `respaldo_26-12-2026_00-54-32.sql`, 1.715.195 bytes, 20 de 20 tablas, `VÁLIDO`, código 0, SHA-256 `f9f42e63fa0d44aa4bdf1d86920d02bde002df4c8617e2f8341617ff43f408e8`.
+- **Despliegue [consola]:** checkout a `v15.3-acceso` (`7ca99f9`); `collectstatic` con 2 copiados, 269 sin cambios y 113 post-procesados; `check` sin problemas (00:55:17). Un solo `Starting uWSGI` nuevo, 00:55:28.
+- **Después [consola]:** `aplicacion_lista` 0,29 s. Repetido tras las comprobaciones: `nivel=ERROR` 1, igual que en la línea base, y `Missing staticfiles` 0.
+- **Compresión y peso [captura]:** `acceso-marca.svg` con `content-encoding: gzip`, 34,6 kB transferidos de 208 kB. La página de ingreso: 9 solicitudes, 136 kB transferidos y 435 kB de recursos.
+- **Pantallas [dicho], bien:** computador; celular vertical y apaisado (Samsung Galaxy A55, Chrome); claro y oscuro en ambos; aviso de credenciales con datos inventados, un intento; ingreso con teclado; gestor de contraseñas; consola sin errores. `Ctrl+F5` en los equipos y aviso a quien usa el sistema.
+- **Visto [captura]:** en una ventana emulada de 1961 × 1608, el nombre de la imagen se corta a los lados (la «M» y la «A»). El desarrollador decide verlo en la 15-10.
+- **Sin verificar:** Safari, Firefox, lector de pantalla y el bloqueo por intentos en producción (probado en local). [Bitácora](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-03-produccion.md).
 
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
@@ -2502,4 +2510,4 @@ El paso a paso exacto, con las salidas que hay que anotar, está en `../../_plan
 | 2026-12-24 16:20 (hora previa al checkout 16:19:56; `Starting uWSGI` a las 16:20:47) | `v8.10-candado-de-precio` | `8f498f5` | 08-10 (precio cerrado con casilla de superusuario, aviso de descuento en pedidos y precio sin catálogo vacío; partida y retroceso `v8.9-politica-estricta`); sin migraciones ni `pip`, **con `collectstatic`** (2 copiados, 266 sin cambios, 112 post-procesados) | No aplica (no toca datos ni esquema) | Correcto, sin retroceso [inferido]. `check --deploy` solo `W005` y `W021`; `aplicacion_lista` 0,22 s; `nivel=ERROR` 1 después, anterior al despliegue (sin línea base); 0 `Missing staticfiles` [consola]; pedido nuevo, edición y cotización bien, en claro y oscuro [dicho]; teléfono, Safari, Firefox, lector de pantalla y guardado sin verificar. Detalle en 3.34 D. **Desde aquí, el destino de retroceso de esta versión es `v8.9-politica-estricta`, y el del despliegue siguiente, `v8.10-candado-de-precio`** |
 | 2026-12-25 10:04 (línea base 10:02:07; `Starting uWSGI` a las 10:04:56) | `v15.1-sistema-visual` | `2e21099` | 15-01 (tokens del sistema de diseño, foco visible, borde de campos, movimiento reducido y aviso de descuento en color urgente; partida y retroceso `v8.10-candado-de-precio`); sin migraciones ni `pip`, **con `collectstatic`** (3 copiados, 265 sin cambios, 112 post-procesados) | `93d9d28b32f3` | Correcto, sin retroceso. `aplicacion_lista` 0,31 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` [consola]; pantallas y 404 bien [dicho]; página 500 sin revisar; azul del navegador en el campo de fecha aceptado. Detalle en 3.35 D. **Desde aquí, el destino de retroceso de esta versión es `v8.10-candado-de-precio`, y el del despliegue siguiente, `v15.1-sistema-visual`** |
 | 2026-12-25 16:49 (línea base 16:48:30; `Starting uWSGI` a las 16:49:58) | `v15.2-navegacion` | `67e2b91` | 15-02, etapas A y B (menú para celular, encabezado único por pantalla, aviso de error y sección del menú abierta; partida y retroceso `v15.1-sistema-visual`); sin migraciones ni `pip`, **con `collectstatic`** (4 copiados, 266 sin cambios, 114 post-procesados) | `407f98edf530` | Correcto, sin retroceso. `aplicacion_lista` 0,49 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` [consola]; menú en celular real, sin desplazamiento horizontal, pantallas de la base, 404, claro, oscuro y consola bien [dicho]; página 500, Safari, Firefox, lector de pantalla e impresora sin verificar. Detalle en 3.36 D. **Desde aquí, el destino de retroceso de esta versión es `v15.1-sistema-visual`, y el del despliegue siguiente, `v15.2-navegacion`** |
-| Pendiente | `v15.3-acceso` | Pendiente | 15-03 (inicio de sesión con imagen de marca, avisos sin parpadeo y campos con autocompletado; partida y retroceso `v15.2-navegacion`); sin migraciones ni `pip`, **con `collectstatic`** | Pendiente | Pendiente: sin desplegar. Procedimiento en 3.37 |
+| 2026-12-26 00:55 (línea base 00:54:13; `Starting uWSGI` a las 00:55:28) | `v15.3-acceso` | `7ca99f9` | 15-03 (inicio de sesión con imagen de marca, avisos sin parpadeo y campos con autocompletado; partida y retroceso `v15.2-navegacion`); sin migraciones ni `pip`, **con `collectstatic`** (2 copiados, 269 sin cambios, 113 post-procesados) | `f9f42e63fa0d` | Correcto, sin retroceso. `aplicacion_lista` 0,29 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` [consola]; SVG con gzip, 34,6 kB de 208 kB [captura]; computador, celular (Galaxy A55), claro, oscuro, aviso de credenciales, teclado, gestor y consola bien [dicho]; Safari, Firefox, lector de pantalla y bloqueo en producción sin verificar. Detalle en 3.37 D. **Desde aquí, el destino de retroceso de esta versión es `v15.2-navegacion`, y el del despliegue siguiente, `v15.3-acceso`** |

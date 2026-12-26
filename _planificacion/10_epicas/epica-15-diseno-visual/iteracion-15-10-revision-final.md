@@ -35,6 +35,7 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 8. **Documentos:** `DESIGN.md` sin pendientes visuales (propuesta al desarrollador), `logica-de-negocio.md`, `auditoria-tecnica.md`, y la nota a la Épica 10 con lo que encuentra hecho en el tablero.
 9. **Navegadores, teléfono y lector de pantalla (pendiente recibido el 2026-12-24).** El desarrollador prueba en Safari, en Firefox y en un teléfono real el acceso, el panel, el Trabajo Semanal y un formulario; el lector de pantalla es el de la tarea 3. El agente no puede hacer estas pruebas: su navegador es Edge.
 10. **Título de la pestaña del acceso (pedido del desarrollador el 2026-12-26).** Dice «Login - Manza Gráfica», en inglés (`templates/registration/login.html`): pasa a español, con la misma forma que las otras pantallas. Propuesta: «Iniciar sesión - Manza Gráfica»; se confirma al ejecutar. La prueba `pedidos/tests/test_parciales.py` exige hoy el título antiguo y se actualiza antes del cambio.
+11. **Nombre de la imagen del acceso cortado en ventanas altas (hallazgo del 2026-12-26, producción).** Con una ventana emulada de 1961 × 1608 faltan partes de la «M» y la «A» a los lados; en local ya se veía algo a 1024 × 768. Causa probable, sin probar: desde 1024 px la zona toma el 60 % del ancho y, en ventanas más altas que 16:10, `object-cover` recorta los lados. Se revisa y se decide cómo resolverlo sin modificar el SVG ([producción de la 15-03](../../99_bitacora/epica-15-diseno-visual/bitacora-15-03-produccion.md)).
 
 ## Qué no cambia
 
@@ -53,6 +54,7 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 - [ ] Peso y peticiones de las tres vistas: no más de 10 % sobre la 08-09.
 - [ ] AUD-06-001 a AUD-06-005 cerrados con su evidencia.
 - [ ] La pestaña del acceso tiene su título en español, sin «Login».
+- [ ] En el acceso, a 1961 × 1608 y a 1024 × 768, la «M» y la «A» del nombre se ven completas, o el desarrollador acepta el recorte por escrito.
 - [ ] El desarrollador recorrió la aplicación en la réplica, en escritorio y en su celular, y da por aprobada la épica.
 - [ ] La bitácora registra, para Safari, Firefox, un teléfono real y el lector de pantalla, quién probó, en qué equipo y versión, qué pantallas (al menos las de la tarea 9) y el resultado de cada una. Lo que no se haya podido probar queda escrito como no probado, con el motivo.
 
