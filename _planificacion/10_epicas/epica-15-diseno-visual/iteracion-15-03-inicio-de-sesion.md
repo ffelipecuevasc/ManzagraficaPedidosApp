@@ -1,7 +1,7 @@
 # Iteración 15-03 · Inicio de sesión
 
 - **Épica:** 15 · Diseño visual
-- **Estado:** Pendiente
+- **Estado:** En revisión (2026-12-25): implementada y revisada en local; sin commit, etiqueta ni despliegue ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-03.md)). Texto anterior: Pendiente.
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-02
 - **RDA relacionadas:** RDA-016, RDA-032
@@ -31,7 +31,7 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 1. Copiar `referencias/recursos/acceso-marca.svg` a `static/img/acceso-marca.svg`, **sin modificarlo**. Pesa unos 200 KB; si el servidor lo entrega sin comprimir, ofrecer además una versión `webp` de 1728 × 1800 y usar la que pese menos. Anotar ambos pesos.
 2. **Desde 1024 px:** dos zonas a pantalla completa, **60 % imagen y 40 % formulario**. La imagen cubre su zona sin deformarse (`object-cover`) y va con un `<img>` con texto alternativo, ancho y alto declarados.
 3. **Zona derecha:** fondo `#0A0A0A` en modo oscuro y `#FFFFFF` en modo claro. Logotipo con «GRÁFICA» inclinado, «SISTEMA DE CONTROL INTERNO», «Bienvenido», campos, botón «Ingresar al sistema», pie y cambio de tema. Ancho máximo del formulario: 384 px.
-4. **Bajo 1024 px:** imagen arriba, como banda de 304 px de alto, y formulario debajo, sin repetir el logotipo, como en la referencia de celular. En una pantalla baja o apaisada la banda se reduce para que el botón siga a la vista.
+4. **Bajo 1024 px:** imagen arriba, como banda de 304 px de alto, y formulario debajo, sin repetir el logotipo, como en la referencia de celular. En una pantalla baja o apaisada la banda se reduce para que el botón siga a la vista. **(2026-12-25, decidido en la ejecución [dicho])** En pantallas anchas y altas (tablet) la banda crece hasta el 70 % del ancho, para que el nombre de la imagen no salga cortado; en un celular vertical sigue en 304 px.
 5. **Avisos** sobre el formulario, sin parpadeo, con `role="alert"`, ícono y los textos actuales palabra por palabra.
 6. `autocomplete="username"` y `autocomplete="current-password"` en los campos, que hoy no los tienen.
 7. Mantener el bloqueo de doble envío, el campo `next`, el `csrf_token` y los identificadores `id_username`, `id_password`, `form-acceso`, `btn-acceso` y `theme-toggle`: los usan las pruebas, Playwright y `index.js`.
@@ -49,12 +49,12 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 
 ## Criterios de aceptación
 
-- [ ] A 1280 px la imagen ocupa el 60 % del ancho y el formulario el 40 %, con un margen de 1 punto.
+- [x] A 1280 px la imagen ocupa el 60 % del ancho y el formulario el 40 %, con un margen de 1 punto. Medido en local: 60,00 %.
 - [ ] Coincide con las tres referencias, a juicio del desarrollador.
-- [ ] Aviso de credenciales y de bloqueo revisados en ambos modos y a 360 px.
-- [ ] Se ingresa solo con el teclado y el gestor de contraseñas reconoce los campos.
-- [ ] Doble clic en «Ingresar al sistema» envía una sola vez.
-- [ ] Peso transferido de la página, antes y después, en la bitácora.
+- [x] Aviso de credenciales y de bloqueo revisados en ambos modos y a 360 px. En local.
+- [ ] Se ingresa solo con el teclado y el gestor de contraseñas reconoce los campos. El teclado, comprobado en local; el gestor lo revisa el desarrollador.
+- [x] Doble clic en «Ingresar al sistema» envía una sola vez. En local: un solo POST.
+- [x] Peso transferido de la página, antes y después, en la bitácora.
 
 ## Fuera de alcance
 

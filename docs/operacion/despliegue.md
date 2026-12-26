@@ -2289,6 +2289,7 @@ y **un** Reload, con `Ctrl+F5` en cada equipo. No hay datos que deshacer. Vuelve
 
 #### D. Resultado del día 0 (2026-12-25, hora de Chile)
 
+- **Antes de etiquetar, en el PC (apartado A; anotado el 2026-12-25 en la 15-03):** suite de 1.384 pruebas `OK` (2 omitidas), `check` sin problemas, `No changes detected` y `check --deploy` solo con `W005` y `W021` [consola]. Después del Reload, `Ctrl+F5` en los equipos y aviso a quien usa el sistema [dicho].
 - **Línea base, 16:48:30 [consola]:** sin cambios locales, `v15.1-sistema-visual`, `nivel=ERROR` 1, `Missing staticfiles` 0.
 - **Respaldo previo [consola]:** `respaldo_25-12-2026_16-48-59.sql`, 1.715.006 bytes, 20 de 20 tablas, `VÁLIDO`, código 0, SHA-256 `407f98edf5308e3e5ff3ef807850a6af5cfba7df282749a4493f121abd1c9869`.
 - **Despliegue [consola]:** checkout a `v15.2-navegacion` (`67e2b91`); `collectstatic` con 4 copiados, 266 sin cambios y 114 post-procesados; `check` sin problemas (16:49:46). Un solo `Starting uWSGI` nuevo, 16:49:58 (el desarrollador anotó el Reload a las 16:50 [dicho]).

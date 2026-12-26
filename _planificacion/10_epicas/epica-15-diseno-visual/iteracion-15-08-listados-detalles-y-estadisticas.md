@@ -58,6 +58,7 @@ Un commit por bloque y un solo despliegue: el propósito es uno, aplicar el sist
 **Recibido el 2026-12-25 (bloque B)**
 
 6. **Fecha del detalle de pago.** La fila «Fecha y Hora» se lee como «23 23-03 diciembre»: debe leerse «23 de diciembre, 2026» (decisión del 2026-12-25 [dicho]). **Causa (leída en la plantilla, sin ejecutar):** `pago_detail.html:100` usa `date:"d de F, Y"`, y en el filtro `date` las letras sin escapar son códigos de formato: la «d» de «de» repite el día y la «e» escribe la zona horaria (`-03`). El texto literal se escapa (`d \d\e F, Y`), como ya hace `cotizacion_detail.html:33`.
+7. **(2026-12-25, decidido al iniciar la 15-03) Hora del detalle de pago.** La misma fila muestra la hora con `H:i A`: 24 horas seguido de AM/PM. Se arregla junto con la fecha [dicho]. Se escribe en un solo formato (propuesta: `H:i`, como el pie de la misma pantalla).
 
 **D · Recibido el 2026-12-24**
 
@@ -83,6 +84,7 @@ Un commit por bloque y un solo despliegue: el propósito es uno, aplicar el sist
 
 - [ ] `listado-pedidos` y `detalle-pedido` coinciden con sus referencias, a juicio del desarrollador.
 - [ ] **(2026-12-25)** El detalle de pago muestra la fecha como «día de mes, año» (por ejemplo, «23 de diciembre, 2026»), sin números repetidos ni zona horaria, con una prueba que lo compruebe.
+- [ ] **(2026-12-25)** La hora del detalle de pago no mezcla el formato de 24 horas con AM/PM, con una prueba que lo compruebe.
 - [ ] AUD-05-001: causa anotada y «Acciones» visible a 1280, 1366 y 1440 px en los seis listados.
 - [ ] A 360 px, las doce pantallas sin desplazamiento horizontal de página.
 - [ ] Ningún texto bajo el contraste mínimo ni bajo 12 px en las doce.

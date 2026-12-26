@@ -8,107 +8,96 @@
 
     {% include 'partials/_head.html' %}
 </head>
-<body class="bg-background-light dark:bg-background-dark min-h-screen flex items-center justify-center p-4 transition-colors duration-300">
+<body class="min-h-screen flex flex-col lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] bg-tarjeta dark:bg-fondo text-texto transition-colors duration-300">
 
-<div class="w-full max-w-md">
-    <div class="bg-white dark:bg-card-dark rounded-2xl shadow-xl overflow-hidden border border-slate-200 dark:border-neutral-800">
+{# 15-03: imagen 60 % y formulario 40 % desde 1.024 px; bajo eso, banda arriba (.acceso-banda, frontend/entrada.css). #}
+<div class="acceso-banda {% if form.errors %}acceso-banda-con-aviso{% endif %} relative shrink-0 overflow-hidden bg-marca">
+    <img src="{% static 'img/acceso-marca.svg' %}" width="864" height="900"
+         alt="Composición gráfica en amarillo con el nombre Manza Gráfica: tipografía impresa en trama, capas translúcidas y trazos vectoriales"
+         class="absolute inset-0 h-full w-full object-cover object-[50%_58%] lg:object-center">
+</div>
 
-        <div class="p-8 pb-6 text-center border-b border-slate-100 dark:border-neutral-800">
-            <div class="inline-flex flex-col items-center justify-center">
-                    <span class="display-font text-5xl tracking-tight text-slate-900 dark:text-white">
-                        MANZA <span class="bg-primary text-black px-2 transform -skew-x-6 inline-block">GRÁFICA</span>
-                    </span>
-                <span class="text-[10px] tracking-[0.3em] font-bold text-slate-400 dark:text-slate-500 mt-2 uppercase">Sistema de Control Interno</span>
-            </div>
+<main class="flex min-w-0 flex-1 flex-col items-center gap-8 px-6 pt-7 pb-4 lg:px-12 lg:pt-10 lg:pb-7 [@media(max-height:500px)]:pt-3">
+    <div class="flex w-full max-w-sm flex-1 flex-col gap-8 lg:justify-center">
+
+        {# Bajo 1.024 px el logotipo no se repite: ya está en la imagen. #}
+        <div class="hidden lg:flex flex-col gap-1.5">
+            <span class="display-font flex items-center gap-2.5 text-[3.25rem] leading-none">
+                <span>MANZA</span>
+                <span class="inline-block -skew-x-6 bg-marca px-2 pt-1.5 pb-0.5 text-neutral-950">GRÁFICA</span>
+            </span>
+            <span class="text-leyenda uppercase tracking-[0.08em] text-apoyo">Sistema de control interno</span>
         </div>
 
-        <div class="p-8">
-            <h1 class="text-xl font-semibold text-slate-800 dark:text-white mb-6 text-center">Bienvenido</h1>
+        <div class="flex flex-col gap-5 [@media(max-height:500px)]:gap-3">
+            <div>
+                <h1 class="text-2xl font-semibold">Bienvenido</h1>
+                <p class="mt-1 text-cuerpo text-apoyo lg:hidden">Sistema de control interno</p>
+            </div>
 
             {% if form.bloqueado %}
                 {# 04-08: mismo mensaje exista o no el usuario; sin animación para que se lea con calma. #}
-                <div class="mb-6 bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 p-4 rounded-r flex items-center" role="alert">
-                    <div class="flex-shrink-0">
-                        {% icono 'lock-clock-outline' 'text-red-500 text-2xl' %}
-                    </div>
-                    <div class="ml-3">
-                        <p class="text-sm text-red-700 dark:text-red-400 font-bold">Acceso bloqueado por 15 minutos</p>
-                        <p class="text-xs text-red-600 dark:text-red-300 mt-0.5">{{ form.non_field_errors.0 }}</p>
+                <div role="alert" class="flex items-start gap-3 rounded-campo border border-critico-borde bg-critico-fondo p-4 text-critico">
+                    {% icono 'lock-clock-outline' 'shrink-0 text-2xl leading-none' %}
+                    <div class="min-w-0">
+                        <p class="text-cuerpo font-bold">Acceso bloqueado por 15 minutos</p>
+                        <p class="mt-0.5 text-leyenda">{{ form.non_field_errors.0 }}</p>
                     </div>
                 </div>
             {% elif form.errors %}
-                <div class="mb-6 bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 p-4 rounded-r flex items-center animate-pulse">
-                    <div class="flex-shrink-0">
-                        {% icono 'gpp-bad-outline' 'text-red-500 text-2xl' %}
-                    </div>
-                    <div class="ml-3">
-                        <p class="text-sm text-red-700 dark:text-red-400 font-bold">Credenciales incorrectas</p>
-                        <p class="text-xs text-red-600 dark:text-red-300 mt-0.5">Usuario o contraseña no válidos.</p>
+                <div role="alert" class="flex items-start gap-3 rounded-campo border border-critico-borde bg-critico-fondo p-4 text-critico">
+                    {% icono 'gpp-bad-outline' 'shrink-0 text-2xl leading-none' %}
+                    <div class="min-w-0">
+                        <p class="text-cuerpo font-bold">Credenciales incorrectas</p>
+                        <p class="mt-0.5 text-leyenda">Usuario o contraseña no válidos.</p>
                     </div>
                 </div>
             {% endif %}
 
-            <form method="post" action="{% url 'login' %}" class="space-y-5" id="form-acceso">
+            <form method="post" action="{% url 'login' %}" class="flex flex-col gap-5 [@media(max-height:500px)]:gap-3" id="form-acceso">
                 {% csrf_token %}
 
                 <input type="hidden" name="next" value="{{ next }}">
 
                 <div>
-                    <label for="id_username" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                        Usuario
-                    </label>
-                    <div class="relative">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            {% icono 'person-outline' 'text-slate-400 text-lg' %}
-                        </div>
-                        <input type="text" name="username" id="id_username" required
-                               class="!pl-12 block w-full rounded-lg border-slate-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-slate-900 dark:text-white focus:ring-primary focus:border-primary sm:text-sm shadow-sm transition-all"
-                               placeholder="Ej: admin">
+                    <label for="id_username" class="leading-5 !text-texto">Usuario</label>
+                    <div class="relative flex items-center">
+                        {% icono 'person-outline' 'pointer-events-none absolute left-3.5 text-xl leading-none text-apoyo' %}
+                        <input type="text" name="username" id="id_username" required autocomplete="username"
+                               class="campo-acceso block caret-acento" placeholder="Ej: admin">
                     </div>
                 </div>
 
                 <div>
-                    <label for="id_password" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                        Contraseña
-                    </label>
-                    <div class="relative">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            {% icono 'lock-outline' 'text-slate-400 text-lg' %}
-                        </div>
-                        <input type="password" name="password" id="id_password" required
-                               class="!pl-12 block w-full rounded-lg border-slate-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-slate-900 dark:text-white focus:ring-primary focus:border-primary sm:text-sm shadow-sm transition-all"
-                               placeholder="••••••••">
+                    <label for="id_password" class="leading-5 !text-texto">Contraseña</label>
+                    <div class="relative flex items-center">
+                        {% icono 'lock-outline' 'pointer-events-none absolute left-3.5 text-xl leading-none text-apoyo' %}
+                        <input type="password" name="password" id="id_password" required autocomplete="current-password"
+                               class="campo-acceso block caret-acento" placeholder="••••••••">
                     </div>
                 </div>
 
-                <div class="pt-2">
-                    <button type="submit" id="btn-acceso"
-                            class="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-lg shadow-md text-sm font-bold text-black bg-primary hover:bg-yellow-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 transition-all uppercase tracking-wide transform active:scale-95 disabled:cursor-wait disabled:opacity-75 disabled:hover:bg-primary disabled:active:scale-100">
-                        <span data-texto-normal>Ingresar al Sistema</span>
-                        <span data-texto-procesando class="hidden">Ingresando…</span>
-                        {% icono 'login-outline' 'text-lg ml-2' estado='normal' %}
-                        {% icono 'autorenew-outline' 'text-lg ml-2 animate-spin hidden' estado='procesando' %}
-                    </button>
-                </div>
+                <button type="submit" id="btn-acceso"
+                        class="mt-1 [@media(max-height:500px)]:mt-0 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-campo bg-marca px-4 text-base font-semibold text-neutral-950 transition-colors hover:bg-yellow-400 disabled:cursor-wait disabled:opacity-75 disabled:hover:bg-marca">
+                    <span data-texto-normal>Ingresar al sistema</span>
+                    <span data-texto-procesando class="hidden">Ingresando…</span>
+                    {% icono 'login-outline' 'text-xl leading-none' estado='normal' %}
+                    {% icono 'autorenew-outline' 'text-xl leading-none animate-spin hidden' estado='procesando' %}
+                </button>
             </form>
         </div>
-
-        <div class="px-8 py-4 bg-slate-50 dark:bg-black/20 text-center border-t border-slate-100 dark:border-neutral-800">
-            <p class="text-xs text-slate-500 dark:text-slate-400">
-                &copy; 2026 Manza Gráfica App
-            </p>
-        </div>
     </div>
 
-    <div class="mt-6 text-center">
-        <button id="theme-toggle"
-                class="text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-500 dark:hover:text-slate-300 transition-colors inline-flex items-center gap-2">
-            {% icono 'contrast-outline' 'text-base' %}
-            <span class="hidden dark:inline">Cambiar a Modo Claro</span>
-            <span class="inline dark:hidden">Cambiar a Modo Oscuro</span>
+    <div class="flex w-full max-w-sm flex-wrap items-center justify-between gap-2 text-leyenda-mayor text-apoyo">
+        <span>&copy; 2026 Manza Gráfica App</span>
+        <button type="button" id="theme-toggle"
+                class="inline-flex min-h-[44px] items-center gap-2 rounded-campo px-3 font-medium transition-colors hover:bg-elevada hover:text-texto">
+            {% icono 'contrast-outline' 'text-lg leading-none' %}
+            <span class="hidden dark:inline">Modo claro</span>
+            <span class="inline dark:hidden">Modo oscuro</span>
         </button>
     </div>
-</div>
+</main>
 
 <script src="{% static 'js/index.js' %}"></script>
 <script src="{% static 'js/acceso.js' %}"></script>

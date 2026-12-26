@@ -14,6 +14,55 @@
 }
 
 /*
+ * Acceso (15-03).
+ *
+ * `.acceso-banda`: bajo 1.024 px la imagen es una banda de 304 px que se achica en pantallas bajas para que el
+ * botón siga a la vista (con un aviso, antes; con menos de 500 px de alto el formulario además se compacta).
+ * En pantallas anchas y altas (tablet) crece hasta el 70 % del ancho, que es lo que ocupa el nombre dentro de
+ * la imagen, para que no salga cortado (decidido el 2026-12-25). Desde 1.024 px ocupa su columna.
+ *
+ * `.campo-acceso`: pisa las reglas globales de los campos de index.css. Pesa lo mismo que ellas y gana
+ * porque esta hoja se carga después.
+ */
+@layer components {
+    .acceso-banda {
+        height: 19rem;
+        height: clamp(3rem, calc(100svh - 22.5rem), max(19rem, 70vw));
+    }
+    .acceso-banda.acceso-banda-con-aviso {
+        height: clamp(3rem, calc(100svh - 29rem), max(19rem, 70vw));
+    }
+    @media (max-height: 500px) {
+        .acceso-banda,
+        .acceso-banda.acceso-banda-con-aviso {
+            height: clamp(3rem, calc(100svh - 19.5rem), 19rem);
+        }
+    }
+    @media (min-width: 1024px) {
+        .acceso-banda,
+        .acceso-banda.acceso-banda-con-aviso {
+            height: auto;
+        }
+    }
+
+    form input.campo-acceso {
+        height: 3rem;
+        padding: 0 1rem 0 2.875rem;
+        font-size: 1rem;
+        line-height: 1.5rem;
+        background-color: rgb(var(--tarjeta));
+        color: rgb(var(--texto));
+    }
+    .dark form input.campo-acceso {
+        background-color: rgb(var(--elevada)) !important;
+        color: rgb(var(--texto)) !important;
+    }
+    form input.campo-acceso::placeholder {
+        color: rgb(var(--apoyo));
+    }
+}
+
+/*
  * Tokens del sistema de diseño (15-01; los valores son los de DESIGN.md 2.4). Los números son rojo, verde y
  * azul, sin `rgb()`, para que Tailwind les pueda agregar la opacidad (ver `colors` en tailwind.config.js).
  * `.dark` va después de `:root` porque pesan lo mismo y gana el último.
