@@ -25,12 +25,15 @@ def dashboard(request):
     hoy = ahora.date()  # Día de Chile (06-01, AUD-02-003)
 
     # ==========================================
-    # 1. TARJETA 1 (VERDE): ÚLTIMO RESPALDO BD (Lectura de archivos, no BD)
+    # 1. TARJETA DEL ÚLTIMO RESPALDO BD (Lectura de archivos, no BD)
     # ==========================================
     # 06-04 (P2): la misma función que la pantalla de estadísticas. Por la fecha del nombre, no la de
     # modificación; sin `emergencia_` ni vacíos. Sin consultas a la base.
     ultimo = base_datos.ultimo_respaldo(hoy=hoy)
     ultimo_respaldo_fecha = ultimo.momento if ultimo else None
+    ultimo_respaldo_dias = ultimo.dias if ultimo else None
+    # El mismo criterio de alerta que la pantalla de la base de datos (15-04).
+    respaldo_en_alerta = ultimo is None or ultimo.dias > base_datos.DIAS_ALERTA_RESPALDO
 
     # =========================================================================
     # OPTIMIZACIÓN: 1 SOLA CONSULTA PARA TODAS LAS TARJETAS Y EL GRÁFICO (en el selector, 07-02)
@@ -47,7 +50,7 @@ def dashboard(request):
     en_proceso = conteos['mes_en_proceso']
     completados = conteos['mes_completados']
 
-    # Cálculo de Porcentajes (Conic Gradient CSS)
+    # Cálculo de porcentajes y de los cortes del gráfico circular (SVG)
     if total_pedidos > 0:
         pct_pendientes = (pendientes / total_pedidos) * 100
         pct_en_proceso = (en_proceso / total_pedidos) * 100
@@ -73,6 +76,8 @@ def dashboard(request):
     # ==========================================
     context = {
         'ultimo_respaldo_fecha': ultimo_respaldo_fecha,
+        'ultimo_respaldo_dias': ultimo_respaldo_dias,
+        'respaldo_en_alerta': respaldo_en_alerta,
         'criticos_count': criticos_count,
         'urgentes_count': urgentes_count,
         'pedidos_mes_count': pedidos_mes_count,

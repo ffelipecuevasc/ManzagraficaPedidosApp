@@ -1,7 +1,7 @@
 # Iteración 15-04 · Panel de control
 
 - **Épica:** 15 · Diseño visual
-- **Estado:** Pendiente
+- **Estado:** En revisión (2026-12-26): implementada en local; sin commit ni despliegue ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-04.md))
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-02
 - **RDA relacionadas:** RDA-009 y RDA-026 (mantención en la primera visita), RDA-032
@@ -53,12 +53,12 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 ## Criterios de aceptación
 
 - [ ] Coincide con las tres referencias, a juicio del desarrollador.
-- [ ] Mismo número de consultas que antes (medido).
-- [ ] Sin `style`, `<style>` ni `animate-pulse` en la plantilla.
-- [ ] Ningún texto bajo el contraste mínimo en ambos modos.
+- [x] Mismo número de consultas que antes (medido).
+- [x] Sin `style`, `<style>` ni `animate-pulse` en la plantilla.
+- [x] Ningún texto bajo el contraste mínimo en ambos modos.
 - [ ] Las cifras coinciden con las de antes del cambio, revisadas por el desarrollador en la réplica.
-- [ ] A 360 × 800, en claro y oscuro: `scrollWidth` del documento no supera su `clientWidth` (medido), las tarjetas van de dos en dos y ningún texto, cifra ni botón queda cortado o encimado.
-- [ ] La plantilla del panel no tiene ningún tono `amber` (búsqueda).
+- [x] A 360 × 800, en claro y oscuro: `scrollWidth` del documento no supera su `clientWidth` (medido), las tarjetas van de dos en dos y ningún texto, cifra ni botón queda cortado o encimado.
+- [x] La plantilla del panel no tiene ningún tono `amber` (búsqueda).
 
 ## Fuera de alcance
 

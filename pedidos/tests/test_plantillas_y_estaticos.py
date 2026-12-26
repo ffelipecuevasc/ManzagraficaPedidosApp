@@ -216,7 +216,6 @@ MINIMO_PARCIALES = 12
 MINIMO_PARCIALES_SENSIBLES = 4   # _nav, _nav_item, _mensajes y _confirmacion_post
 # 15-02: piezas comunes creadas antes de que alguna pantalla las use, y la iteración que las aplica.
 PARCIALES_PARA_DESPUES = {
-    '_boton.html': '15-04 a 15-09',
     '_campo_formulario.html': '15-09',
     '_estado.html': '15-05 y 15-08',
 }
