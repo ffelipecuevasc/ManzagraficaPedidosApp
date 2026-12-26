@@ -2298,6 +2298,152 @@ y **un** Reload, con `Ctrl+F5` en cada equipo. No hay datos que deshacer. Vuelve
 - **Siguen como antes [dicho]:** «Imprimir» sale en blanco y la fecha del detalle de un pago se lee mal (las dos, en la 15-08).
 - **Sin verificar:** modelo del celular y navegador; el conteo de `<h1>` por consola (P8); la barra amarilla de «Productos del Pedido» (P7); Safari, Firefox, lector de pantalla, impresora y página 500. El aviso de error no se provocó en producción (comprobado en local). [Bitácora](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-02-produccion.md).
 
+### 3.37 Despliegue de la 15-03 (`v15.3-acceso`): inicio de sesión
+
+Cambia **solo la pantalla de ingreso**: imagen de marca y formulario (60/40 desde 1.024 px; bajo eso, la imagen arriba), avisos sin parpadeo y campos que el gestor de contraseñas reconoce. La vista, el límite de intentos, los mensajes y las rutas no cambian. Sin migraciones y sin dependencias nuevas: entre `v15.2-navegacion` y `465b756` no cambian `pedidos/migrations/` ni `requirements.txt`. **Con `collectstatic`** (cambia `tailwind.css` y se agrega `acceso-marca.svg`) y con el respaldo de rutina. Detalle en la [iteración 15-03](../../_planificacion/10_epicas/epica-15-diseno-visual/iteracion-15-03-inicio-de-sesion.md) y en su [bitácora](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-03.md). **Etiqueta** `v15.3-acceso`; retroceso: `v15.2-navegacion`.
+
+> **Aviso a quien usa el sistema:** «La pantalla de ingreso cambia: ahora muestra la imagen de Manza Gráfica junto al formulario. Se entra igual, con el mismo usuario y contraseña. Si ya tienes la sesión abierta, la verás cuando la cierres.»
+
+**Estado: preparado (2026-12-26), sin desplegar.**
+
+#### A. Antes (en tu PC)
+
+1. `main` limpio y sincronizado:
+
+   ```powershell
+   git fetch origin
+   git status --short --branch
+   ```
+
+   Esperado: solo la línea `## main...origin/main`.
+2. Estilos, pruebas y revisiones (con el contenedor MySQL encendido):
+
+   ```powershell
+   python scripts/compilar_css.py
+   python manage.py test pedidos
+   python manage.py check
+   python manage.py makemigrations --check --dry-run
+   git status --short
+   ```
+
+   Esperado: huella `a64037c48294`; suite `OK` (la 15-03 la dejó en 1.393 pruebas y 2 omitidas), `check` sin problemas, `No changes detected` y `git status --short` vacío (el CSS compilado no cambia).
+3. `check --deploy` con la configuración de producción (3.33, apartado A): solo `W005` y `W021`.
+
+   ```powershell
+   $env:DEBUG = "False"; $env:SEGURIDAD_PRODUCCION = "True"
+   $env:SECRET_KEY = python -c "import secrets; print(secrets.token_urlsafe(60))"
+   python manage.py check --deploy
+   Remove-Item Env:DEBUG, Env:SEGURIDAD_PRODUCCION, Env:SECRET_KEY
+   ```
+
+4. Commit, `git push` y `git status --short` vacío. Después, **el día del despliegue**, la etiqueta anotada (sección 1):
+
+   ```powershell
+   git status --short
+   $hoy = Get-Date -Format "yyyy-MM-dd"
+   git tag -a v15.3-acceso -m "Iteración 15-03 · desplegada el $hoy"
+   git push origin v15.3-acceso
+   git tag -n v15.3-acceso
+   ```
+
+5. `git ls-remote --tags origin v15.3-acceso` devuelve una línea.
+6. `git diff --stat v15.2-navegacion v15.3-acceso -- requirements.txt pedidos/migrations` sale vacío.
+7. `git diff --stat v15.2-navegacion v15.3-acceso -- static pedidos/static templates` lista tres archivos: `static/css/tailwind.css`, `static/img/acceso-marca.svg` y `templates/registration/login.html`.
+
+#### B. Orden del despliegue (día 0, sin escribir datos de prueba)
+
+La consola de PythonAnywhere marca **UTC**: anota las horas en hora de Chile. El proyecto y el entorno virtual están en `/home/<usuario>/…` (variables `PROYECTO` y `VENV`, sección 0). **Sin `pip` y sin `migrate`.** Hazlo con poco uso.
+
+1. **Revisión previa (línea base)**, antes de tocar nada:
+
+   ```bash
+   cd "$PROYECTO"
+   source "$VENV/bin/activate"
+   git status --short
+   git describe --tags
+   L=/var/log/manzagrafica.pythonanywhere.com.server.log
+   TZ=America/Santiago date "+%F %T"
+   grep -c "nivel=ERROR" $L
+   grep -c "Missing staticfiles" $L
+   ```
+
+   Esperado: `git status --short` vacío y `v15.2-navegacion`. Anota los dos conteos.
+2. **Respaldo, antes de tocar el código:** genera, descarga y verifica (`respaldo.md`, secciones 2 y 3). `verificar_respaldo.py` debe dar código `0`. **Si no, no sigas.**
+3. **Seguidos y sin pausa** (anota la hora del checkout). Nunca `git pull` ni `git checkout main` (3.2):
+
+   ```bash
+   git fetch origin --tags
+   git checkout v15.3-acceso
+   git describe --tags
+   python manage.py collectstatic --noinput
+   python manage.py check
+   ```
+
+   Esperado: `v15.3-acceso`; `2 static files copied …, N post-processed`, sin `Traceback`; `check` sin problemas. Si `collectstatic` falla, **no recargues:** retrocede (apartado C).
+
+   > **No te detengas entre el checkout y el Reload.** El proceso que sigue en marcha no conoce `acceso-marca.svg`: en ese intervalo, la pantalla de ingreso puede dar error 500 [derivado].
+4. **Un solo Reload** (3.6). Anota la hora.
+5. **`Ctrl+F5` en cada equipo** que use el sistema. En el celular, recarga la página.
+6. **Comprobaciones** (P4 a P12, abajo), con la consola del navegador abierta (F12) en el computador.
+7. **`server.log`, solo cuando hayas terminado todas las comprobaciones** (hora de Chile):
+
+   ```bash
+   grep "Starting uWSGI" $L | tail -n 2 | cut -c1-19
+   grep "aplicacion_lista" $L | tail -n 1 | grep -o "segundos=[0-9.]*"
+   grep -c "nivel=ERROR" $L
+   grep -c "Missing staticfiles" $L
+   ```
+
+**Qué comprobar y qué evidencia pegar.** Sin nombres de usuario, claves ni datos de clientes; no hacen falta capturas. Para ver la pantalla de ingreso, cierra la sesión o usa una ventana privada: con la sesión abierta, `/accounts/login/` lleva al panel.
+
+| # | Comprobación | Resultado esperado | Qué pegar |
+| :- | :----------- | :----------------- | :-------- |
+| P1 | Revisión previa (paso 1) | Sin cambios locales, `v15.2-navegacion` | Salida, hora de Chile y los dos conteos |
+| P2 | Respaldo (paso 2) | `verificar_respaldo.py` termina en `0` | Nombre del archivo, código y SHA-256 |
+| P3 | Checkout, `collectstatic`, `check` y Reload | Lo del paso 3 y un solo Reload | Salida, hora del checkout y del Reload |
+| P4 | **Computador:** cerrar sesión y mirar el ingreso | Imagen a la izquierda y formulario a la derecha, con el logotipo y «Bienvenido». La imagen se ve con el nombre, no un bloque amarillo vacío ni su texto alternativo | Sí o no |
+| P5 | **Celular vertical** | Imagen arriba y formulario debajo, sin repetir el logotipo; el botón se ve sin desplazar; la página no se mueve hacia los lados | Resultado y modelo de navegador |
+| P6 | **Celular apaisado** | Queda una franja de la imagen y el botón se ve | Resultado |
+| P7 | **Claro y oscuro** (botón al pie), en el computador y en el celular | Textos, campos, botón e imagen se leen en ambos | Resultado por modo |
+| P8 | **Aviso de credenciales:** un usuario y una clave inventados, **un solo intento** | «Credenciales incorrectas» sobre el formulario, sin parpadeo. Si el navegador ofrece guardar esa clave, dile que no | Sí o no |
+| P9 | **Ingreso solo con el teclado:** `Tab` para recorrer y `Enter` para entrar | Orden usuario, contraseña, «Ingresar al sistema» y cambio de tema, con el foco visible; el botón dice «Ingresando…» y entra al panel | Sí o no |
+| P10 | **Gestor de contraseñas**, en la ventana normal | Ofrece la clave guardada, llena los dos campos y entra | Sí o no, y qué gestor |
+| P11 | Consola del navegador durante P4 a P10 | Sin errores ni bloqueos de la política de contenido | Cualquier error o bloqueo, o «ninguno» |
+| P12 | **Peso de la imagen:** en la pantalla de ingreso, F12 → **Red**, marca «Deshabilitar caché», recarga y abre la fila `acceso-marca.<huella>.svg` | Ver abajo | El valor de `content-encoding` (o «no aparece») y, de la columna «Tamaño», lo transferido y el tamaño del recurso |
+| P13 | `server.log` (paso 7) | Un solo `Starting uWSGI` nuevo; `nivel=ERROR` y `Missing staticfiles` iguales que en P1 | La salida de los cuatro comandos |
+
+**Cómo leer P12.** El recurso pesa 208.107 bytes (unos 208 kB). Con `content-encoding: gzip` o `br`, lo transferido debería ser de unas pocas decenas de kB [derivado: 31.956 bytes con gzip -9 en el PC]. Sin esa cabecera se transfieren los 208 kB: **no es motivo de retroceso**, pero se anota, porque la iteración pide en ese caso ofrecer una versión más liviana, en un cambio aparte.
+
+**Límite de intentos y sesiones abiertas.**
+
+- El límite no cambia: 5 fallos por usuario y 20 por dirección en 15 minutos, con bloqueo de 15 minutos.
+- Los contadores viven en la memoria del proceso: **el Reload los borra**, así que quien estuviera bloqueado puede volver a intentar.
+- El intento de P8 suma 1 al usuario inventado y 1 a tu dirección (entrar bien después no borra el de la dirección), y deja una fila de acceso fallido como «usuario desconocido». **No uses un usuario real:** sumaría a su contador y quedaría registrado con su nombre.
+- **El bloqueo no se provoca en producción:** quedó comprobado en el servidor de pruebas (bitácora de la 15-03).
+- **El Reload no cierra las sesiones abiertas** (se guardan en la base) [derivado]. Quien la tenga sigue trabajando y verá la pantalla nueva cuando cierre sesión o cuando venza (dos semanas, el valor por defecto de Django).
+
+**No es una falla** (ya se vio en local): la pestaña dice «Login - Manza Gráfica» (se corrige en la 15-10); en un celular apaisado el nombre de la imagen no se lee; a 1.024 × 768 la imagen recorta unos píxeles de las letras de los extremos.
+
+Pega las respuestas en la conversación con el agente, que las consolida en `_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-03-produccion.md`.
+
+#### C. Retroceso
+
+Si la pantalla de ingreso da error o no se puede entrar. A `v15.2-navegacion`, con los mismos cuidados del paso 3:
+
+```bash
+git status --short
+git checkout v15.2-navegacion
+git describe --tags
+python manage.py collectstatic --noinput
+python manage.py check
+```
+
+y **un** Reload, con `Ctrl+F5` en cada equipo. No hay datos que deshacer. Vuelve la pantalla de ingreso anterior (una tarjeta centrada). `acceso-marca.svg` queda en `staticfiles/` sin uso.
+
+#### D. Resultado del día 0
+
+*(Vacío: se completa después del despliegue.)*
+
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
 El paso a paso exacto, con las salidas que hay que anotar, está en `../../_planificacion/10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-05.md`, parte B. Resume lo propio de este despliegue (punto 8 de la lista):
@@ -2356,3 +2502,4 @@ El paso a paso exacto, con las salidas que hay que anotar, está en `../../_plan
 | 2026-12-24 16:20 (hora previa al checkout 16:19:56; `Starting uWSGI` a las 16:20:47) | `v8.10-candado-de-precio` | `8f498f5` | 08-10 (precio cerrado con casilla de superusuario, aviso de descuento en pedidos y precio sin catálogo vacío; partida y retroceso `v8.9-politica-estricta`); sin migraciones ni `pip`, **con `collectstatic`** (2 copiados, 266 sin cambios, 112 post-procesados) | No aplica (no toca datos ni esquema) | Correcto, sin retroceso [inferido]. `check --deploy` solo `W005` y `W021`; `aplicacion_lista` 0,22 s; `nivel=ERROR` 1 después, anterior al despliegue (sin línea base); 0 `Missing staticfiles` [consola]; pedido nuevo, edición y cotización bien, en claro y oscuro [dicho]; teléfono, Safari, Firefox, lector de pantalla y guardado sin verificar. Detalle en 3.34 D. **Desde aquí, el destino de retroceso de esta versión es `v8.9-politica-estricta`, y el del despliegue siguiente, `v8.10-candado-de-precio`** |
 | 2026-12-25 10:04 (línea base 10:02:07; `Starting uWSGI` a las 10:04:56) | `v15.1-sistema-visual` | `2e21099` | 15-01 (tokens del sistema de diseño, foco visible, borde de campos, movimiento reducido y aviso de descuento en color urgente; partida y retroceso `v8.10-candado-de-precio`); sin migraciones ni `pip`, **con `collectstatic`** (3 copiados, 265 sin cambios, 112 post-procesados) | `93d9d28b32f3` | Correcto, sin retroceso. `aplicacion_lista` 0,31 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` [consola]; pantallas y 404 bien [dicho]; página 500 sin revisar; azul del navegador en el campo de fecha aceptado. Detalle en 3.35 D. **Desde aquí, el destino de retroceso de esta versión es `v8.10-candado-de-precio`, y el del despliegue siguiente, `v15.1-sistema-visual`** |
 | 2026-12-25 16:49 (línea base 16:48:30; `Starting uWSGI` a las 16:49:58) | `v15.2-navegacion` | `67e2b91` | 15-02, etapas A y B (menú para celular, encabezado único por pantalla, aviso de error y sección del menú abierta; partida y retroceso `v15.1-sistema-visual`); sin migraciones ni `pip`, **con `collectstatic`** (4 copiados, 266 sin cambios, 114 post-procesados) | `407f98edf530` | Correcto, sin retroceso. `aplicacion_lista` 0,49 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` [consola]; menú en celular real, sin desplazamiento horizontal, pantallas de la base, 404, claro, oscuro y consola bien [dicho]; página 500, Safari, Firefox, lector de pantalla e impresora sin verificar. Detalle en 3.36 D. **Desde aquí, el destino de retroceso de esta versión es `v15.1-sistema-visual`, y el del despliegue siguiente, `v15.2-navegacion`** |
+| Pendiente | `v15.3-acceso` | Pendiente | 15-03 (inicio de sesión con imagen de marca, avisos sin parpadeo y campos con autocompletado; partida y retroceso `v15.2-navegacion`); sin migraciones ni `pip`, **con `collectstatic`** | Pendiente | Pendiente: sin desplegar. Procedimiento en 3.37 |

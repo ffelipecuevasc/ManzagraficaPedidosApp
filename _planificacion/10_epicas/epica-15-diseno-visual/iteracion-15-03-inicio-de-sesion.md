@@ -1,7 +1,7 @@
 # Iteración 15-03 · Inicio de sesión
 
 - **Épica:** 15 · Diseño visual
-- **Estado:** En revisión (2026-12-25): implementada y revisada en local; sin commit, etiqueta ni despliegue ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-03.md)). Texto anterior: Pendiente.
+- **Estado:** En revisión (2026-12-26): en `465b756`, con el despliegue preparado ([`despliegue.md`, 3.37](../../../docs/operacion/despliegue.md)); sin etiqueta ni despliegue ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-03.md)). Texto anterior: En revisión (2026-12-25): implementada y revisada en local; sin commit, etiqueta ni despliegue. Texto anterior: Pendiente.
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-02
 - **RDA relacionadas:** RDA-016, RDA-032
@@ -50,9 +50,9 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 ## Criterios de aceptación
 
 - [x] A 1280 px la imagen ocupa el 60 % del ancho y el formulario el 40 %, con un margen de 1 punto. Medido en local: 60,00 %.
-- [ ] Coincide con las tres referencias, a juicio del desarrollador.
+- [x] Coincide con las tres referencias, a juicio del desarrollador. **(2026-12-26)** Aprobó todas las capturas de `.playwright-mcp/15-03/` [dicho].
 - [x] Aviso de credenciales y de bloqueo revisados en ambos modos y a 360 px. En local.
-- [ ] Se ingresa solo con el teclado y el gestor de contraseñas reconoce los campos. El teclado, comprobado en local; el gestor lo revisa el desarrollador.
+- [x] Se ingresa solo con el teclado y el gestor de contraseñas reconoce los campos. El teclado, comprobado en local; ~~el gestor lo revisa el desarrollador.~~ **(2026-12-26)** El gestor reconoce los campos en su PC [dicho]. En producción se vuelve a mirar (3.37, P10).
 - [x] Doble clic en «Ingresar al sistema» envía una sola vez. En local: un solo POST.
 - [x] Peso transferido de la página, antes y después, en la bitácora.
 

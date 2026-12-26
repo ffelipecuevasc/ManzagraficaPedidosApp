@@ -107,3 +107,14 @@ Sin la imagen, la página crece 1.065 B.
 ## Commit sugerido
 
 `Épica 15 - Iteración 15-03: inicio de sesión con imagen de marca, avisos sin parpadeo y campos con autocompletado.`
+
+## Anotación del 2026-12-26 · Revisión del desarrollador y preparación del despliegue
+
+- La iteración quedó en `465b756`. Preparado sobre `c38dfd5`, con `main` igual a `origin/main` [consola].
+- **Parecido con las referencias:** aprobó todas las capturas de `.playwright-mcp/15-03/` [dicho]. Criterio cumplido.
+- **Gestor de contraseñas:** reconoce los campos en su PC [dicho]. Con el teclado ya comprobado, el criterio queda cumplido en local.
+- **Título «Login - Manza Gráfica»:** se corrige en la 15-10 (tarea y criterio agregados).
+- **`DESIGN.md`, sección 7, punto 1:** lo actualizó para admitir la imagen de marca [dicho]; está en `c38dfd5` [consola]. La propuesta de arriba queda cerrada.
+- Preparado, solo en documentos, el despliegue `v15.3-acceso`: [`despliegue.md`, 3.37](../../../docs/operacion/despliegue.md), y su fila pendiente en la sección 5. Retroceso: `v15.2-navegacion`.
+- **Requisitos [consola]:** entre `v15.2-navegacion` y `c38dfd5` no cambian `requirements.txt` ni `pedidos/migrations/`; en `static/` cambian `tailwind.css` y `acceso-marca.svg` (con `collectstatic`).
+- No se ejecutó la suite de nuevo, no se creó ninguna etiqueta ni se desplegó. La iteración sigue `En revisión`.
