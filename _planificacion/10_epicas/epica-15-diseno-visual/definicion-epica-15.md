@@ -109,6 +109,7 @@ Rigen en las diez y no se repiten en cada archivo.
 
 ## Notas
 
+- **2026-12-26 · Despliegue de la 15-04 preparado:** `v15.4-panel`, sin desplegar; retroceso `v15.3-acceso` ([`despliegue.md`, 3.38](../../../docs/operacion/despliegue.md)). El desarrollador aprueba el parecido con las referencias y las cifras en la réplica [dicho].
 - **2026-12-26 · 15-04 `En revisión`:** panel nuevo y anclas `zona-critica` y `zona-urgente` en Trabajo Semanal, en local, sin commit ni despliegue. Se borraron los íconos `pie-chart-outline` y `stars-outline`, que quedaban sin uso ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-04.md)).
 - **2026-12-26 · 15-03 `Terminada`**, desplegada como `v15.3-acceso`, con salvedades: sin verificar Safari, Firefox, lector de pantalla ni el bloqueo en producción; el nombre de la imagen se corta en ventanas altas (a la 15-10); y lo transferido «antes» no se midió ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-03-produccion.md)). Sigue la 15-04, sin iniciar.
 - **2026-12-25 · 15-03 `En revisión`:** acceso nuevo hecho en local, sin commit ni despliegue. En tablet, la banda de la imagen crece para que el nombre se vea completo (decisión del desarrollador). La hora del detalle de pago se suma a la 15-08 ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-03.md)).

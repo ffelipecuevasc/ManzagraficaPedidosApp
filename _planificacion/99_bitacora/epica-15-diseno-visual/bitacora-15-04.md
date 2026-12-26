@@ -115,3 +115,16 @@ El agente, con Playwright MCP contra el servidor de pruebas (`manzagrafica_e2e`)
 ## Commit sugerido
 
 `Épica 15 - Iteración 15-04: panel de control con prioridad a las zonas, gráficos nuevos y vista para celular.`
+
+## Anotación del 2026-12-26 · Revisión del desarrollador y preparación del despliegue
+
+- La iteración quedó en `47c61a2`. Preparado sobre `93fffbb` (solo `DESIGN.md`), con `main` igual a `origin/main` [consola].
+- **Parecido con las referencias:** el panel se parece a las tres [dicho]. Criterio cumplido.
+- **Cifras en la réplica:** las de las tarjetas, la leyenda y el Top 5 no cambiaron [dicho]. Criterio cumplido.
+- **`DESIGN.md`, 2.2, fila «Advertencia»:** la actualizó el desarrollador, con la propuesta de arriba (`93fffbb`).
+- **Requisitos del despliegue:** entre `v15.3-acceso` y `93fffbb` no cambian `requirements.txt` ni `pedidos/migrations/` (`git diff` vacío). En `static/` cambia `tailwind.css` y se borran dos íconos.
+- **Preparado, sin desplegar:** `v15.4-panel` en [`despliegue.md`, 3.38](../../../docs/operacion/despliegue.md), con la fila pendiente en su sección 5. No se cambió código y no se volvió a correr la suite; la iteración sigue `En revisión`.
+
+### Commit sugerido de la preparación
+
+`Épica 15 - Iteración 15-04: prepara el despliegue de v15.4-panel; solo documentos.`

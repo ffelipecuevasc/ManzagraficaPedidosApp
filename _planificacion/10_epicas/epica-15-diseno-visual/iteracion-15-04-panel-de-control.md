@@ -1,7 +1,7 @@
 # Iteración 15-04 · Panel de control
 
 - **Épica:** 15 · Diseño visual
-- **Estado:** En revisión (2026-12-26): implementada en local; sin commit ni despliegue ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-04.md))
+- **Estado:** En revisión (2026-12-26): en `47c61a2`; despliegue `v15.4-panel` preparado, sin desplegar ([`despliegue.md`, 3.38](../../../docs/operacion/despliegue.md); [bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-04.md)). Texto anterior: En revisión (2026-12-26): implementada en local; sin commit ni despliegue
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-02
 - **RDA relacionadas:** RDA-009 y RDA-026 (mantención en la primera visita), RDA-032
@@ -52,11 +52,11 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 
 ## Criterios de aceptación
 
-- [ ] Coincide con las tres referencias, a juicio del desarrollador.
+- [x] Coincide con las tres referencias, a juicio del desarrollador (2026-12-26, [dicho]).
 - [x] Mismo número de consultas que antes (medido).
 - [x] Sin `style`, `<style>` ni `animate-pulse` en la plantilla.
 - [x] Ningún texto bajo el contraste mínimo en ambos modos.
-- [ ] Las cifras coinciden con las de antes del cambio, revisadas por el desarrollador en la réplica.
+- [x] Las cifras coinciden con las de antes del cambio, revisadas por el desarrollador en la réplica (2026-12-26, [dicho]: tarjetas, leyenda y Top 5).
 - [x] A 360 × 800, en claro y oscuro: `scrollWidth` del documento no supera su `clientWidth` (medido), las tarjetas van de dos en dos y ningún texto, cifra ni botón queda cortado o encimado.
 - [x] La plantilla del panel no tiene ningún tono `amber` (búsqueda).
 
