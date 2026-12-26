@@ -38,7 +38,7 @@ Principios:
 | Texto secundario claro | `#475569` (slate-600) | Etiquetas y textos de apoyo en modo claro. Las pantallas sin rediseñar todavía usan `#64748B` |
 | Texto secundario oscuro | `#94A3B8` (slate-400) | Etiquetas y textos de apoyo en modo oscuro |
 | Peligro | `#DC2626` (red-600) | Botones de acciones destructivas |
-| Advertencia | Token `urgente`: `#854D0E` en claro; `#FBBF24` en oscuro | Avisos que informan y no bloquean, siempre con ícono y texto. El aviso de descuento cambia en la 15-01; el panel (15-04), el detalle de pago (15-08) y la confirmación de eliminar pedido (15-09) siguen en `amber` hasta su iteración |
+| Advertencia | Token `urgente`: `#854D0E` en claro; `#FBBF24` en oscuro | Avisos que informan y no bloquean, siempre con ícono y texto. El aviso de descuento cambió en la 15-01 y el panel en la 15-04; el detalle de pago (15-08) y la confirmación de eliminar pedido (15-09) siguen en `amber` hasta su iteración |
 
 Los colores de estado (verde, azul, rojo, amarillo y violeta de Tailwind en sus variantes 50, 100, 400, 600 y 900) se usan en etiquetas de estado de pedidos y pagos; el violeta se reserva para la zona «Por Agendar» del tablero semanal (pedidos sin fecha de entrega), para que se distinga de los demás estados. Los estados del pedido se muestran con un punto de color y texto neutro, igual en ambos modos: Pendiente `#EF4444`, En proceso `#FBBF24`, Terminado `#10B981`. El color de una zona del tablero no cambia el color del estado.
 
