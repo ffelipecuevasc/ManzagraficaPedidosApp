@@ -2460,7 +2460,7 @@ El desarrollador ya revisó en local que el panel se parece a las tres referenci
 
 > **Aviso a quien usa el sistema:** «El panel cambia: primero aparecen la Zona Crítica y la Zona Urgente, y al tocarlas llegas a esa zona de Trabajo semanal. El botón de Estadísticas de Pagos ya no parpadea. Las cifras se calculan igual que antes.»
 
-**Estado: preparado, sin desplegar (2026-12-26).**
+**Estado: desplegado y verificado (2026-12-27), sin retroceso.** Resultado en el apartado D.
 
 #### A. Antes (en tu PC)
 
@@ -2603,9 +2603,16 @@ y **un** Reload, con `Ctrl+F5` en cada equipo. No hay datos que deshacer.
 - Vuelve el panel anterior, con el botón de Estadísticas de Pagos parpadeando.
 - Después, `grep -c "No se pudo leer el ícono" $L` debe seguir igual que en la línea base.
 
-#### D. Resultado del día 0
+#### D. Resultado del día 0 (2026-12-27, hora de Chile)
 
-*(Vacío: se completa después del despliegue.)*
+- **Antes de etiquetar, en el PC (apartado A) [consola]:** huella `171908f58e78` (93.876 B); suite de 1.409 pruebas `OK` (2 omitidas); `check` sin problemas; sin migraciones; `check --deploy` solo con `W005` y `W021`; sin cambios en `requirements.txt` ni en las migraciones.
+- **Línea base, 14:39:33 [consola]:** sin cambios locales, `v15.3-acceso`, `nivel=ERROR` 1, `Missing staticfiles` 0, íconos sin leer 0.
+- **Respaldo, previo al checkout [consola]:** `respaldo_27-12-2026_14-40-02.sql`, 1.717.624 bytes, 20 de 20 tablas, código 0, SHA-256 `1eb948f6e1e017b13b5d052c487d8cb1e9d8d3b86a000e79b55de50aab1c5eae`.
+- **Despliegue [consola]:** checkout a `v15.4-panel` (`19cc9a5`) a las 14:41:30; `collectstatic` con 1 copiado, 268 sin cambios y 112 post-procesados; `check` sin problemas. Un Reload; `Starting uWSGI` 14:41:57.
+- **Después, 14:51:04 [consola]:** `aplicacion_lista` 0,83 s; `nivel=ERROR` 1, `Missing staticfiles` 0 e íconos sin leer 0, iguales que en la línea base; un solo arranque nuevo. La mantención corrió y no generó respaldo (el corte del 15-12 ya estaba cubierto).
+- **Cifras, antes y después [captura]:** Zona Crítica 12, Zona Urgente 13, Pedidos al Mes 139; leyenda 12 (9 %), 15 (11 %) y 112 (81 %); Top 5 con 10, 10, 9, 7 y 6. Iguales. La tarjeta del respaldo dice «HOY 14:40».
+- **Pantallas [dicho], bien:** orden de las tarjetas y botones; Crítica y Urgente coinciden con Trabajo semanal; enlaces con ancla; gráfico y Top 5; celular (Samsung Galaxy A55, Chrome); claro y oscuro; consola sin errores ni bloqueos. `Ctrl+F5` en los equipos y aviso a quien usa el sistema.
+- **Sin verificar:** las zonas en 0, un mes sin pedidos y un respaldo antiguo o ausente (no se provocaron en producción); Safari, Firefox y lector de pantalla. [Bitácora](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-04-produccion.md).
 
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
@@ -2666,4 +2673,4 @@ El paso a paso exacto, con las salidas que hay que anotar, está en `../../_plan
 | 2026-12-25 10:04 (línea base 10:02:07; `Starting uWSGI` a las 10:04:56) | `v15.1-sistema-visual` | `2e21099` | 15-01 (tokens del sistema de diseño, foco visible, borde de campos, movimiento reducido y aviso de descuento en color urgente; partida y retroceso `v8.10-candado-de-precio`); sin migraciones ni `pip`, **con `collectstatic`** (3 copiados, 265 sin cambios, 112 post-procesados) | `93d9d28b32f3` | Correcto, sin retroceso. `aplicacion_lista` 0,31 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` [consola]; pantallas y 404 bien [dicho]; página 500 sin revisar; azul del navegador en el campo de fecha aceptado. Detalle en 3.35 D. **Desde aquí, el destino de retroceso de esta versión es `v8.10-candado-de-precio`, y el del despliegue siguiente, `v15.1-sistema-visual`** |
 | 2026-12-25 16:49 (línea base 16:48:30; `Starting uWSGI` a las 16:49:58) | `v15.2-navegacion` | `67e2b91` | 15-02, etapas A y B (menú para celular, encabezado único por pantalla, aviso de error y sección del menú abierta; partida y retroceso `v15.1-sistema-visual`); sin migraciones ni `pip`, **con `collectstatic`** (4 copiados, 266 sin cambios, 114 post-procesados) | `407f98edf530` | Correcto, sin retroceso. `aplicacion_lista` 0,49 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` [consola]; menú en celular real, sin desplazamiento horizontal, pantallas de la base, 404, claro, oscuro y consola bien [dicho]; página 500, Safari, Firefox, lector de pantalla e impresora sin verificar. Detalle en 3.36 D. **Desde aquí, el destino de retroceso de esta versión es `v15.1-sistema-visual`, y el del despliegue siguiente, `v15.2-navegacion`** |
 | 2026-12-26 00:55 (línea base 00:54:13; `Starting uWSGI` a las 00:55:28) | `v15.3-acceso` | `7ca99f9` | 15-03 (inicio de sesión con imagen de marca, avisos sin parpadeo y campos con autocompletado; partida y retroceso `v15.2-navegacion`); sin migraciones ni `pip`, **con `collectstatic`** (2 copiados, 269 sin cambios, 113 post-procesados) | `f9f42e63fa0d` | Correcto, sin retroceso. `aplicacion_lista` 0,29 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` [consola]; SVG con gzip, 34,6 kB de 208 kB [captura]; computador, celular (Galaxy A55), claro, oscuro, aviso de credenciales, teclado, gestor y consola bien [dicho]; Safari, Firefox, lector de pantalla y bloqueo en producción sin verificar. Detalle en 3.37 D. **Desde aquí, el destino de retroceso de esta versión es `v15.2-navegacion`, y el del despliegue siguiente, `v15.3-acceso`** |
-| Pendiente | `v15.4-panel` | Pendiente | 15-04 (panel de control: zonas primero y con enlace, respaldo con alerta, gráficos nuevos y vista para celular; partida y retroceso `v15.3-acceso`); sin migraciones ni `pip`, **con `collectstatic`** | Pendiente | Preparado, sin desplegar (2026-12-26). Pasos en 3.38 |
+| 2026-12-27 14:41 (línea base 14:39:33; `Starting uWSGI` a las 14:41:57) | `v15.4-panel` | `19cc9a5` | 15-04 (panel de control: zonas primero y con enlace, respaldo con alerta, gráficos nuevos y vista para celular; partida y retroceso `v15.3-acceso`); sin migraciones ni `pip`, **con `collectstatic`** (1 copiado, 268 sin cambios, 112 post-procesados) | `1eb948f6e1e0` | Correcto, sin retroceso. `aplicacion_lista` 0,83 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` y 0 íconos sin leer [consola]; cifras iguales antes y después, «HOY 14:40» [captura]; zonas contra Trabajo semanal, anclas, gráfico, celular (Galaxy A55), claro, oscuro y consola bien [dicho]; zonas en 0, mes sin pedidos, respaldo antiguo o ausente, Safari, Firefox y lector de pantalla sin verificar. Detalle en 3.38 D. **Desde aquí, el destino de retroceso de esta versión es `v15.3-acceso`, y el del despliegue siguiente, `v15.4-panel`** |

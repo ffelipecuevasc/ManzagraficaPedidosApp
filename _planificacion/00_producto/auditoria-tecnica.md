@@ -539,3 +539,9 @@ La paleta, la estructura y la información están bien. Lo que falta es un siste
 ### Notas del 2026-12-26 · Cierre de la 15-03
 
 - **AUD-06-002 sigue Abierto.** La 15-03 (`v15.3-acceso`) aporta la pantalla de ingreso: deja los grises `slate-400` y `slate-500` y usa los tokens con contraste calculado en la 15-01. No se volvió a medir el contraste: la medición de las 24 pantallas es de la 15-10 ([producción](../99_bitacora/epica-15-diseno-visual/bitacora-15-03-produccion.md)).
+
+### Notas del 2026-12-27 · Cierre de la 15-04
+
+- **AUD-05-008 sigue Abierto.** La 15-04 (`v15.4-panel`) resuelve la parte del punto 1 en el panel: el botón «Estadísticas de Pagos» ya no parpadea ni es rojo. Quedan la 15-05 (los totales de Trabajo semanal todavía parpadean) y la 15-09.
+- **AUD-06-002 sigue Abierto.** La 15-04 aporta el panel: ningún texto bajo el mínimo en claro ni en oscuro, medido en local a 1280 px ([ejecución](../99_bitacora/epica-15-diseno-visual/bitacora-15-04.md)). La medición de las 24 pantallas es de la 15-10.
+- **AUD-06-005 sigue Abierto.** El panel deja los textos de 10 px; el menor medido en local a 1280 px es de 13 px.
