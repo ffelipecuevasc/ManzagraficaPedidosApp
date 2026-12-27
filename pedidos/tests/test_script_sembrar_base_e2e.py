@@ -180,11 +180,10 @@ class G2SiembraTests(TestCase):
     def test_el_selector_real_clasifica_5_27_y_2_sin_terminados(self):
         self.script.sembrar(self.HOY)
         criticos, urgentes, futuros = self.zonas(self.HOY)
-        self.assertEqual((criticos.count(), urgentes.count(), futuros.count()), (5, 27, 2))
+        self.assertEqual((len(criticos), len(urgentes), len(futuros)), (5, 27, 2))
         for zona in (criticos, urgentes, futuros):
-            self.assertFalse(zona.filter(estado='TERMINADO').exists())
-            self.assertFalse(zona.exclude(estado__in=['PENDIENTE', 'EN_PROCESO']).exists())
-        self.assertEqual(tablero_semanal(self.HOY).activos.count(), 34)
+            self.assertLessEqual({p.estado for p in zona}, {'PENDIENTE', 'EN_PROCESO'})
+        self.assertEqual(len(tablero_semanal(self.HOY).activos), 34)
 
     def test_reparto_de_fechas_de_cada_zona(self):
         self.script.sembrar(self.HOY)
@@ -202,7 +201,7 @@ class G2SiembraTests(TestCase):
         otro_dia = date(2027, 3, 4)
         self.script.sembrar(otro_dia)
         criticos, urgentes, futuros = self.zonas(otro_dia)
-        self.assertEqual((criticos.count(), urgentes.count(), futuros.count()), (5, 27, 2))
+        self.assertEqual((len(criticos), len(urgentes), len(futuros)), (5, 27, 2))
 
     def test_pedido_de_detalle_con_cuatro_items_y_dos_pagos_terminado(self):
         r = self.script.sembrar(self.HOY)

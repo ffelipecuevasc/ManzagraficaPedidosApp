@@ -85,7 +85,7 @@
                 <div class="text-right mt-4 md:mt-0 animate-pulse">
                     <p class="text-[10px] font-bold text-red-400 uppercase tracking-widest mb-1">Total Atrasados</p>
                     <div class="text-5xl font-black text-red-600 dark:text-red-500 leading-none">
-                        {{ criticos.count }}
+                        {{ criticos|length }}
                     </div>
                 </div>
             </div>
@@ -150,7 +150,7 @@
                 <div class="text-right mt-4 md:mt-0 animate-pulse">
                     <p class="text-[10px] font-bold text-yellow-600/70 dark:text-yellow-500/70 uppercase tracking-widest mb-1">Total Semanal</p>
                     <div class="text-5xl font-black text-yellow-600 dark:text-yellow-500 leading-none">
-                        {{ urgentes.count }}
+                        {{ urgentes|length }}
                     </div>
                 </div>
             </div>
@@ -220,7 +220,7 @@
                 <div class="text-right mt-4 md:mt-0 animate-pulse">
                     <p class="text-[10px] font-bold text-emerald-600/70 dark:text-emerald-500/70 uppercase tracking-widest mb-1">Total Futuros</p>
                     <div class="text-5xl font-black text-emerald-600 dark:text-emerald-500 leading-none">
-                        {{ normales.count }}
+                        {{ normales|length }}
                     </div>
                 </div>
             </div>

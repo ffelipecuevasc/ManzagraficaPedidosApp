@@ -1,7 +1,7 @@
 # Iteración 15-05 · Trabajo Semanal: diseño
 
 - **Épica:** 15 · Diseño visual
-- **Estado:** Pendiente
+- **Estado:** En curso (etapa A de dos) (2026-12-27). Aprobada en dos etapas y un solo despliegue (`v15.5-trabajo-semanal`): **A**, lógica y pruebas (hecha en local, sin commit; [bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-05-a.md)); **B**, diseño (sin empezar). Texto anterior: Pendiente
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-02
 - **RDA relacionadas:** RDA-015 (selectores), RDA-032

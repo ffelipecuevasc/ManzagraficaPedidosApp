@@ -236,8 +236,8 @@ class SelectorDelTrabajoSemanalTests(DatosDeLectura):
         from pedidos.selectors import trabajo_semanal
         self.selector = trabajo_semanal
 
-    def test_el_tablero_se_arma_sin_consultar(self):
-        with self.assertNumQueries(0):
+    def test_el_tablero_se_arma_en_una_consulta(self):    # 15-05: antes eran querysets sin evaluar
+        with self.assertNumQueries(1):
             self.selector.tablero_semanal(self.hoy)
 
     def test_clasifica_los_pedidos_activos_por_fecha_de_entrega(self):
@@ -248,10 +248,10 @@ class SelectorDelTrabajoSemanalTests(DatosDeLectura):
         self.assertEqual(list(tablero.normales), [])
         self.assertEqual(len(tablero.activos), 6)    # los terminados no cuentan
 
-    def test_cada_grupo_es_una_consulta_con_el_cliente_cargado(self):
+    def test_recorrer_los_grupos_no_consulta_y_el_cliente_viene_cargado(self):
         tablero = self.selector.tablero_semanal(self.hoy)
 
-        with self.assertNumQueries(3):
+        with self.assertNumQueries(0):
             for grupo in (tablero.criticos, tablero.urgentes, tablero.activos):
                 [p.cliente.nombre for p in grupo]
 
@@ -265,7 +265,7 @@ class SelectorDelTrabajoSemanalTests(DatosDeLectura):
     def test_el_dia_peak_es_el_de_mas_urgentes_y_en_empate_el_mas_cercano(self):
         tablero = self.selector.tablero_semanal(self.hoy)
 
-        with self.assertNumQueries(1):
+        with self.assertNumQueries(0):
             self.assertEqual(self.selector.dia_peak(tablero.urgentes), (self.hoy, 1))
 
     def test_el_dia_peak_con_dos_urgentes_el_mismo_dia(self):
