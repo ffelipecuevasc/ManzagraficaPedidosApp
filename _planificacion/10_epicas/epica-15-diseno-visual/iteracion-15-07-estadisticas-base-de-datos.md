@@ -1,7 +1,7 @@
 # Iteración 15-07 · Estadísticas de la base de datos
 
 - **Épica:** 15 · Diseño visual
-- **Estado:** Pendiente
+- **Estado:** En curso (etapa A de dos) (2026-12-28): veredicto y sus pruebas, en local, sin commit ni despliegue ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-07-a.md)). Texto anterior: Pendiente
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-02
 - **RDA relacionadas:** RDA-027 y RDA-028 (disco y módulo de base de datos), RDA-032
@@ -38,6 +38,8 @@ Se evalúa de arriba abajo y gana la primera que se cumple.
 
 ## Decisión con valor por defecto
 
+**Decidido el 2026-12-28** [dicho]: rige la tabla, sin cambios (D1). La iteración se hace en dos etapas (A: lógica y pruebas; B: diseño) con un solo despliegue, `v15.7-estadisticas-bd`. En la etapa B, la revisión en navegador usa un superusuario temporal (`pruebas.md` 11.9), solo en la 15-07.
+
 **D1 · ¿La tabla de arriba es la regla del veredicto?** El desarrollador aprobó «Todo en orden» en la referencia; los demás textos y casos son propuesta de esta iteración. Si no se decide otra cosa antes de ejecutar, rige la tabla. Un día sin mantención **no** cambia el veredicto, porque significa que nadie abrió el panel (RDA-026).
 
 ## Tareas
@@ -71,7 +73,7 @@ Se evalúa de arriba abajo y gana la primera que se cumple.
 - [ ] Los `<details>` se abren con el teclado.
 - [ ] Coincide con las tres referencias, a juicio del desarrollador.
 - [ ] Una persona que no programa la lee y explica con sus palabras si hay algo que hacer. La prueba la hace el desarrollador; basta una persona.
-- [ ] Una consulta propia, medida.
+- [x] Una consulta propia, medida.
 
 ## Fuera de alcance
 

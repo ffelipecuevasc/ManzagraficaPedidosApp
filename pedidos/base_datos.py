@@ -342,17 +342,49 @@ def datos_del_disco():
 
 
 # ---------------------------------------------------------------------------
+# Veredicto (15-07): sale de los datos ya calculados, sin consultar ni medir
+# ---------------------------------------------------------------------------
+def datos_del_veredicto(respaldo, uso_del_disco, mantencion):
+    """`{'nivel', 'titulo', 'frase'}`: se evalúa de arriba abajo y gana lo primero que se cumple.
+
+    Recibe lo que devuelven `datos_del_respaldo`, `datos_del_disco` y `datos_de_mantencion`. El nivel usa
+    los valores de `disco` (`rojo`, `amarillo`, `normal`). Un día sin mantención no cambia el resultado:
+    significa que nadie abrió el panel (RDA-026).
+    """
+    def veredicto(nivel, titulo, frase):
+        return {'nivel': nivel, 'titulo': titulo, 'frase': frase}
+
+    if respaldo['alerta']:      # sin respaldo reconocido, o más de `DIAS_ALERTA_RESPALDO` días
+        return veredicto(disco.ROJO, 'Hay que respaldar', 'No hay un respaldo reciente. Genera uno ahora.')
+    if uso_del_disco['nivel'] == disco.ROJO:
+        return veredicto(disco.ROJO, 'Queda poco espacio',
+                         'El disco está en nivel crítico. Revisa el detalle antes de subir más archivos.')
+    if uso_del_disco['nivel'] == disco.AMARILLO:
+        return veredicto(disco.AMARILLO, 'Conviene revisar el espacio',
+                         'El disco va pasando el nivel de atención. Todavía no es urgente.')
+    if not uso_del_disco['completa'] or uso_del_disco['sin_base_fija'] or not mantencion['hay']:
+        return veredicto(disco.AMARILLO, 'Falta información', 'No se pudo medir todo. Revisa el detalle.')
+    return veredicto(disco.NORMAL, 'Todo en orden',
+                     f'Queda espacio de sobra, el último respaldo es de {antiguedad(respaldo["dias"]).lower()} '
+                     'y la mantención diaria está corriendo.')
+
+
+# ---------------------------------------------------------------------------
 # Todo junto
 # ---------------------------------------------------------------------------
 def contexto_estadisticas(hoy=None):
     """El contexto de `estadisticas_bd.html`: una sola consulta a la base y una sola medición del disco."""
     hoy = timezone.localdate() if hoy is None else hoy
     registros = leer_historial(hoy)
+    respaldo = datos_del_respaldo(hoy)
+    mantencion = datos_de_mantencion(registros, hoy)
+    uso_del_disco = datos_del_disco()
     return {
-        'respaldo': datos_del_respaldo(hoy),
-        'mantencion': datos_de_mantencion(registros, hoy),
+        'veredicto': datos_del_veredicto(respaldo, uso_del_disco, mantencion),
+        'respaldo': respaldo,
+        'mantencion': mantencion,
         'tamano': datos_de_tamano(registros),
         'tablas': datos_de_tablas(registros),
         'grafico': datos_del_grafico(registros, hoy),
-        'disco': datos_del_disco(),
+        'disco': uso_del_disco,
     }
