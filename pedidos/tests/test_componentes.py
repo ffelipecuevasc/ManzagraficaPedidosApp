@@ -127,9 +127,8 @@ class EncabezadosDeSiempreTests(PantallasRecogidas, TestCase):
         'editar_pedido': ('Editar Pedido #', 'Sigue los pasos para crear la orden de trabajo.', ['/']),
         'detalle_pedido': ('Detalles del Pedido', 'Información completa y seguimiento del trabajo.',
                            ['/pedidos/lista/', 'data-accion="imprimir"']),
-        'trabajo_semanal': ('Prioridad de Pedidos',
-                            'Tablero que organiza los pedidos de acuerdo a sus fechas de entrega para establecer '
-                            'prioridad.', ['/pedidos/nuevo/']),
+        'trabajo_semanal': ('Trabajo Semanal', 'Pedidos activos ordenados por su fecha de entrega.',
+                            ['/pedidos/nuevo/']),
         'estadisticas_pedidos': ('Estadísticas de Pedidos',
                                  'Métricas de rendimiento comercial y eficiencia operacional en la imprenta.', []),
         'lista_clientes': ('Administración de Clientes',
@@ -238,6 +237,14 @@ class BotonDeIconoTests(SimpleTestCase):
         self.assertIn('data-icono="logout"', html)
         self.assertIn('text-apoyo', html)
         self.assertEqual(texto(html), '')
+
+    def test_con_url_es_un_enlace_y_el_numero_completa_la_etiqueta(self):
+        html = parcial('_boton_icono.html', etiqueta='Ver el pedido', numero=357, url='/pedidos/357/',
+                       icono='visibility-outline')
+        self.assertRegex(html, r'^\s*<a href="/pedidos/357/" aria-label="Ver el pedido 357"')
+        self.assertIn('</a>', html)
+        self.assertNotIn('<button', html)
+        self.assertNotIn('type=', html)
 
     def test_cada_uso_entrega_la_etiqueta(self):
         usos = []

@@ -224,8 +224,9 @@ class GraficosSvgTests(TestCase):
                     crear_pedido(fecha_entrega=timezone.localdate() - timedelta(days=1))  # atrasado
                 respuesta, pagina = self.pagina('/pedidos/trabajo-semanal/')
                 self.assertEqual(respuesta.context['nivel_presion'] > 0, hay_pedido)
-                self.assertEqual(dict(PATRON_TRAMO.findall(pagina)),
-                                 {'presion': f'{respuesta.context["nivel_presion"]} 100'})
+                # 15-05: el anillo pasó a ser una barra; la medida sigue yendo en un atributo del SVG.
+                tramos = dict(re.findall(r'<rect data-tramo="(\w+)" x="[^"]*" width="([^"]*)%"', pagina))
+                self.assertEqual(tramos, {'atrasados': '100.0'} if hay_pedido else {})
 
 
 class ScriptsFueraDeLaPaginaTests(TestCase):

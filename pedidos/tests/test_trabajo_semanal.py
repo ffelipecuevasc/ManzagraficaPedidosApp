@@ -5,13 +5,18 @@ Datos inventados y «hoy» fijo (15 de octubre de 2026), para que las fechas no 
 import re
 from datetime import date, timedelta
 from datetime import timezone as tz
+from pathlib import Path
 
+from django.conf import settings
+from django.template.loader import render_to_string
 from django.test import SimpleTestCase, TestCase
+from django.utils.formats import localize
 
 from pedidos.selectors import trabajo_semanal as selector
 
 from . import ayudas
 from .factorias import crear_pedido, crear_usuario, momento_chile
+from .test_parciales import texto
 
 HOY = date(2026, 10, 15)
 # 22:00 de Chile: en UTC ya es el 16.
@@ -157,17 +162,40 @@ class CargaDeLaSemanaTests(_Tablero):
         self.assertFalse(any(d.es_el_mas_exigente for d in carga))
 
 
-class TotalesEnLaPantallaTests(_Tablero):
+class _Pantalla(_Tablero):
+    """Lee el HTML de la pantalla (etapa B)."""
+
+    def html(self):
+        return self.abrir().content.decode('utf-8')
+
+    def seccion(self, html, ancla):
+        # La apertura exacta: el panel y su prueba cuentan con ella.
+        encontrada = re.search(rf'<section id="{ancla}">(.*?)</section>', html, re.S)
+        self.assertIsNotNone(encontrada, f'falta el ancla {ancla}')
+        return encontrada.group(1)
+
+    def filas(self, html):
+        """{id del pedido: HTML de su fila}."""
+        return {int(pk): fila for pk, fila in
+                re.findall(r'<tr[^>]*?data-pedido="(\d+)"[^>]*>(.*?)</tr>', html, re.S)}
+
+    def tramos(self, html):
+        """{clave: ancho} de los tramos dibujados en la barra de presión."""
+        return dict(re.findall(r'<rect data-tramo="(\w+)" x="[^"]*" width="([^"]*)%"', html))
+
+    def columnas_de_la_carga(self, html):
+        return re.findall(r'<li data-dia[^>]*>.*?</li>', html, re.S)
+
+
+class TotalesEnLaPantallaTests(_Pantalla):
     """Las zonas son listas: `lista.count` dejaría el total en blanco sin dar error."""
 
-    ROTULOS = ('Total Atrasados', 'Total Semanal', 'Total Futuros')
-
     def totales(self):
-        html = self.abrir().content.decode('utf-8')
+        html = self.html()
         encontrados = []
-        for rotulo in self.ROTULOS:
-            cifra = re.search(rf'{rotulo}</p>\s*<div[^>]*>\s*(\d*)\s*</div>', html)
-            self.assertIsNotNone(cifra, f'no está el total «{rotulo}»')
+        for ancla in ('zona-critica', 'zona-urgente', 'zona-normal'):
+            cifra = re.search(r'<p data-total[^>]*>\s*(\d*)', self.seccion(html, ancla))
+            self.assertIsNotNone(cifra, f'no está el total de {ancla}')
             encontrados.append(cifra.group(1))
         return encontrados
 
@@ -179,6 +207,197 @@ class TotalesEnLaPantallaTests(_Tablero):
 
     def test_sin_pedidos_los_tres_totales_dicen_cero(self):
         self.assertEqual(self.totales(), ['0', '0', '0'])
+
+
+ZONAS = (
+    ('zona-critica', 'Zona Crítica', 'Pedidos con la entrega vencida, del más atrasado al más reciente.'),
+    ('zona-urgente', 'Zona Urgente', 'Pedidos que se entregan entre hoy y los próximos 7 días.'),
+    ('zona-normal', 'Zona Normal', 'Pedidos con entrega posterior a los próximos 7 días.'),
+)
+
+
+class EncabezadoYZonasTests(_Pantalla):
+
+    def test_titulo_y_bajada(self):
+        html = self.html()
+
+        self.assertEqual(texto(re.search(r'<h1[^>]*>(.*?)</h1>', html, re.S).group(1)), 'Trabajo Semanal')
+        self.assertIn('Pedidos activos ordenados por su fecha de entrega.', html)
+        self.assertNotIn('Prioridad de Pedidos', html)
+
+    def test_las_tres_zonas_tienen_su_ancla_su_nombre_y_su_explicacion(self):
+        html = self.html()
+
+        for ancla, nombre, explicacion in ZONAS:
+            with self.subTest(ancla):
+                seccion = self.seccion(html, ancla)
+                self.assertEqual(texto(re.search(r'<h2[^>]*>(.*?)</h2>', seccion, re.S).group(1)), nombre)
+                self.assertIn(explicacion, seccion)
+
+    def test_cada_zona_tiene_las_seis_columnas(self):
+        for dias in (-1, 0, 9):
+            self.pedido(dias)
+        html = self.html()
+
+        for ancla, _, _ in ZONAS:
+            with self.subTest(ancla):
+                columnas = [texto(th) for th in re.findall(r'<th\b[^>]*scope="col"[^>]*>(.*?)</th>',
+                                                           self.seccion(html, ancla), re.S)]
+                self.assertEqual(columnas, ['Pedido', 'Cliente', 'Resumen', 'Entrega', 'Estado', 'Acción'])
+
+
+class FilasTests(_Pantalla):
+
+    def test_pendiente_se_ve_igual_en_las_tres_zonas(self):
+        pedidos = [self.pedido(dias) for dias in (-1, 0, 9)]
+        filas = self.filas(self.html())
+        esperado = render_to_string('partials/_estado.html', {'estado': 'PENDIENTE'}).strip()
+
+        for pedido in pedidos:
+            with self.subTest(dias=(pedido.fecha_entrega - HOY).days):
+                self.assertIn(esperado, filas[pedido.pk])
+
+    def test_cada_fila_tiene_un_solo_enlace_con_el_numero_en_su_nombre(self):
+        pedidos = [self.pedido(dias) for dias in (-1, 0, 9)]
+        html = self.html()
+        filas = self.filas(html)
+
+        self.assertEqual(sorted(filas), sorted(p.pk for p in pedidos))
+        for pk, fila in filas.items():
+            with self.subTest(pedido=pk):
+                enlaces = re.findall(r'<a\b[^>]*>', fila)
+                self.assertEqual(len(enlaces), 1)
+                self.assertIn(f'href="/pedidos/{pk}/"', enlaces[0])
+                self.assertIn(f'aria-label="Ver el pedido {pk}"', enlaces[0])
+                self.assertNotIn('<button', fila)
+
+    def test_un_numero_de_cuatro_cifras_se_muestra_como_en_el_resto_de_la_aplicacion(self):
+        # El proyecto separa los miles: lo visible va igual que en el listado; atributos, ruta y etiqueta, no.
+        crear_pedido(id=1234, fecha_entrega=en(0))
+        filas = self.filas(self.html())
+
+        self.assertEqual(list(filas), [1234])
+        self.assertIn(f'#{localize(1234)}<', filas[1234])
+        self.assertIn('href="/pedidos/1234/"', filas[1234])
+        self.assertIn('aria-label="Ver el pedido 1234"', filas[1234])
+
+    def test_en_entrega_va_primero_el_plazo_y_debajo_la_fecha(self):
+        atrasado = self.pedido(-9)
+        hoy = self.pedido(0)
+        filas = self.filas(self.html())
+
+        self.assertRegex(texto(filas[atrasado.pk]), r'9 días de atraso 06 [Oo]ct 2026')
+        self.assertRegex(texto(filas[hoy.pk]), r'Hoy 15 [Oo]ct 2026')
+        self.assertRegex(filas[hoy.pk], r'class="[^"]*\btext-critico\b[^"]*">\s*Hoy\s*<')
+
+    def test_en_el_celular_la_fila_entera_es_el_enlace(self):
+        pedido = self.pedido(-1)
+        html = self.html()
+
+        apertura = re.search(rf'<tr[^>]*?data-pedido="{pedido.pk}"[^>]*>', html).group(0)
+        self.assertIn('relative', apertura)                  # la fila es la caja del enlace
+        self.assertIn('max-md:grid', apertura)
+        celda = re.search(r'<td\b[^>]*data-accion-fila[^>]*>', self.filas(html)[pedido.pk]).group(0)
+        # El enlace cubre la fila, con 4 px de margen para que se vea el contorno del foco.
+        for clase in ('max-md:absolute', 'max-md:inset-1'):
+            self.assertIn(clase, celda)
+        # Un solo HTML por pedido.
+        self.assertEqual(len(re.findall(rf'data-pedido="{pedido.pk}"', html)), 1)
+
+    def test_la_tabla_conserva_sus_roles_aunque_se_vea_como_lista(self):
+        self.pedido(-1)
+        seccion = self.seccion(self.html(), 'zona-critica')
+
+        for rol in ('table', 'rowgroup', 'row', 'columnheader', 'rowheader', 'cell'):
+            with self.subTest(rol):
+                self.assertIn(f'role="{rol}"', seccion)
+
+    def test_las_zonas_vacias_conservan_su_mensaje_en_html_valido(self):
+        html = self.html()
+
+        mensajes = ('¡Excelente! No hay pedidos atrasados.', 'No hay pedidos urgentes para esta semana.',
+                    'No hay pedidos programados para el futuro.')
+        for (ancla, _, _), mensaje in zip(ZONAS, mensajes):
+            with self.subTest(ancla):
+                seccion = self.seccion(html, ancla)
+                self.assertIn(mensaje, seccion)
+                self.assertNotIn('<th', seccion)
+                # La fila de `_estado_vacio` va dentro de una tabla.
+                self.assertRegex(seccion, r'<table\b[^>]*>\s*<tbody[^>]*>\s*<tr>')
+
+
+class CargaEnLaPantallaTests(_Pantalla):
+
+    def test_son_ocho_columnas_con_su_cifra_y_una_destacada(self):
+        for dias in (0, 2, 2, 7):
+            self.pedido(dias)
+        html = self.html()
+        columnas = self.columnas_de_la_carga(html)
+
+        self.assertEqual([re.match(r'\d+', texto(c)).group(0) for c in columnas],
+                         ['1', '0', '2', '0', '0', '0', '0', '1'])
+        self.assertIn('Hoy', texto(columnas[0]))
+        self.assertEqual(['data-mas-exigente' in c for c in columnas], [n == 2 for n in range(8)])
+        self.assertIn('Sábado 17', html)
+        self.assertIn('2 entregas programadas', html)
+
+    def test_una_sola_entrega_va_en_singular(self):
+        self.pedido(1)
+
+        self.assertIn('1 entrega programada', self.html())
+
+    def test_sin_entregas_dice_sin_carga(self):
+        self.pedido(-1)
+        html = self.html()
+
+        self.assertIn('Sin carga', html)
+        self.assertIn('Todo tranquilo', html)
+        self.assertEqual(len(self.columnas_de_la_carga(html)), 8)
+        self.assertNotIn('data-mas-exigente', html)
+
+
+class BarraDePresionTests(_Pantalla):
+
+    def leyenda(self, html):
+        return [texto(li) for li in re.findall(r'<li data-leyenda[^>]*>.*?</li>', html, re.S)]
+
+    def test_los_pedidos_sin_fecha_tienen_su_tramo(self):
+        for dias in (-1, 0, 9, None):
+            self.pedido(dias)
+        html = self.html()
+
+        self.assertEqual(self.tramos(html),
+                         {'atrasados': '25.0', 'esta_semana': '25.0', 'futuros': '25.0', 'sin_fecha': '25.0'})
+        self.assertEqual(self.leyenda(html), ['1 Atrasados', '1 Esta semana', '1 Futuros', '1 Sin fecha'])
+
+    def test_un_tramo_en_cero_no_se_dibuja_pero_sale_en_la_leyenda(self):
+        for dias in (-1, 0, 1):
+            self.pedido(dias)
+        html = self.html()
+
+        self.assertEqual(self.tramos(html), {'atrasados': '33.33', 'esta_semana': '66.67'})
+        self.assertEqual(self.leyenda(html), ['1 Atrasados', '2 Esta semana', '0 Futuros', '0 Sin fecha'])
+
+    def test_sin_pedidos_activos(self):
+        self.pedido(-1, estado='TERMINADO')
+        html = self.html()
+
+        self.assertEqual(self.tramos(html), {})
+        self.assertIn('Carga controlada', html)
+        self.assertIn('Sin carga', html)
+        self.assertEqual(self.filas(html), {})
+
+
+class SinCodigoEnLineaNiParpadeoTests(SimpleTestCase):
+
+    def test_las_plantillas_de_la_pantalla(self):
+        base = Path(settings.BASE_DIR)
+        for ruta in (base / 'pedidos/templates/pedidos/trabajo_semanal/trabajo_semanal.html',
+                     base / 'templates/partials/_zona_pedidos.html'):
+            plantilla = ruta.read_text(encoding='utf-8')
+            for prohibido in ('style=', '<style', 'animate-', 'amber'):
+                with self.subTest(plantilla=ruta.name, prohibido=prohibido):
+                    self.assertNotIn(prohibido, plantilla)
 
 
 class ConsultasTests(_Tablero):

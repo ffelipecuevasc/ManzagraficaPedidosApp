@@ -109,6 +109,7 @@ Rigen en las diez y no se repiten en cada archivo.
 
 ## Notas
 
+- **2026-12-27 · 15-05 `En revisión`,** hecha la etapa B (diseño) en local, sin commit ni despliegue: título «Trabajo Semanal», barra de presión, carga de ocho días, tres zonas con ancla y vista de lista bajo 768 px, con las mismas cifras y 3 consultas. Falta el juicio del desarrollador sobre las referencias y las cifras en la réplica ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-05-b.md)).
 - **2026-12-27 · 15-05 `En curso`,** en dos etapas y un solo despliegue (`v15.5-trabajo-semanal`). Etapa A (lógica y pruebas) hecha en local, sin commit: la pantalla se ve igual y baja de 8 a 3 consultas. Falta la etapa B (diseño) ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-05-a.md)).
 - **2026-12-27 · 15-04 `Terminada`**, desplegada como `v15.4-panel`, con salvedades: no se provocaron en producción las zonas en 0, el mes sin pedidos ni un respaldo antiguo o ausente, y no hay evidencia en Safari, Firefox ni lector de pantalla ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-04-produccion.md)). Sigue la 15-05, sin iniciar.
 - **2026-12-26 · Despliegue de la 15-04 preparado:** `v15.4-panel`, sin desplegar; retroceso `v15.3-acceso` ([`despliegue.md`, 3.38](../../../docs/operacion/despliegue.md)). El desarrollador aprueba el parecido con las referencias y las cifras en la réplica [dicho].

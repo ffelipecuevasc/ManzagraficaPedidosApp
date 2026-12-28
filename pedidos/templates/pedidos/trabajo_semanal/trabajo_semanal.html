@@ -1,273 +1,129 @@
 {% extends 'base.html' %}
-{% load humanize iconos l10n componentes %}
+{% load iconos l10n componentes %}
 
 {% block title %}Trabajo Semanal - Manza Gráfica{% endblock %}
 
 {% block content %}
     {% encabezado_pagina %}
-        Prioridad de Pedidos
+        Trabajo Semanal
     {% bajada %}
-        Tablero que organiza los pedidos de acuerdo a sus fechas de entrega para establecer prioridad.
+        Pedidos activos ordenados por su fecha de entrega.
     {% acciones %}
-        <div class="flex items-center space-x-4">
-            <a href="{% url 'crear_pedido' %}" class="bg-primary hover:opacity-90 text-black px-4 py-2 rounded-md font-semibold text-sm flex items-center shadow-sm transition-opacity">
-                {% icono 'add-outline' 'text-sm mr-2' %}
-                Nuevo Pedido
-            </a>
-        </div>
+        {% url 'crear_pedido' as url_nuevo %}
+        {% include 'partials/_boton.html' with variante='principal' texto='Nuevo Pedido' icono='add-outline' url=url_nuevo only %}
     {% fin_encabezado_pagina %}
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-        <div class="bg-white dark:bg-card-dark p-8 rounded-xl border border-slate-200 dark:border-neutral-800 flex items-center justify-between shadow-sm transition-colors duration-300">
-            <div>
-                <h3 class="text-slate-500 dark:text-slate-400 text-sm font-bold uppercase tracking-wider mb-1">Nivel de Presión</h3>
-                <div class="text-5xl font-black mb-2 flex items-baseline text-slate-900 dark:text-white">
-                    {{ nivel_presion }}<span class="text-2xl text-primary">%</span>
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 mb-4">
+        <div class="tarjeta flex flex-col gap-4 min-w-0 p-4 md:p-6">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <h2 class="flex items-center gap-2 text-cuerpo font-semibold text-texto">
+                        {% icono 'speed-outline' 'shrink-0 text-xl text-apoyo' %}
+                        Nivel de Presión
+                    </h2>
+                    <p class="mt-1 text-leyenda-mayor text-apoyo">{% if nivel_presion > 80 %}Carga máxima (no aceptar más pedidos){% elif nivel_presion > 50 %}Carga considerable{% else %}Carga controlada{% endif %}</p>
                 </div>
-                <p class="text-sm text-slate-500 dark:text-slate-400 italic">
-                    {% if nivel_presion > 80 %} Carga máxima (no aceptar más pedidos) {% elif nivel_presion > 50 %} Carga considerable {% else %} Carga controlada {% endif %}
-                </p>
+                <p class="font-display leading-none text-cifra-principal text-texto">{{ nivel_presion }}<span class="text-[2rem] text-acento">%</span></p>
             </div>
-            <div class="relative w-24 h-24 rounded-full flex items-center justify-center shadow-lg">
-                {# Anillo en SVG: un `<style>` con el valor lo bloquea la política de contenido (08-08, D3). #}
-                {# Los círculos sobran del dibujo y la máscara los recorta juntos: si no, el borde deja ver el color de abajo. #}
-                {# En columnas angostas el contenedor se aplasta: `slice` cubre la caja sin deformar el dibujo y `rounded-full` la recorta. #}
-                <svg class="absolute inset-0 w-full h-full rounded-full" viewBox="0 0 96 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-                    <mask id="recorte-presion" maskUnits="userSpaceOnUse" x="0" y="0" width="96" height="96"><circle cx="48" cy="48" r="48" fill="#FFFFFF"></circle></mask>
-                    <g mask="url(#recorte-presion)">
-                        <circle cx="48" cy="48" r="28" fill="none" stroke="#262626" stroke-width="56"></circle>
-                        <circle data-tramo="presion" cx="48" cy="48" r="28" fill="none" stroke="#FBBF24" stroke-width="56"
-                                pathLength="100" stroke-dasharray="{{ nivel_presion|unlocalize }} 100" transform="rotate(-90 48 48)"></circle>
-                    </g>
-                </svg>
-                <div class="relative bg-white dark:bg-card-dark w-16 h-16 rounded-full flex items-center justify-center transition-colors duration-300">
-                    {% icono 'speed-outline' 'text-primary text-3xl' %}
-                </div>
-            </div>
+
+            {# Las medidas van en atributos del SVG: la política de contenido no admite estilos en línea. #}
+            <svg class="mt-auto h-4 w-full overflow-visible" role="img"
+                 aria-label="{{ total_activos }} pedidos activos: {{ tramos_presion.atrasados }} atrasados, {{ tramos_presion.esta_semana }} de esta semana, {{ tramos_presion.futuros }} futuros y {{ tramos_presion.sin_fecha }} sin fecha">
+                {% if not total_activos %}<rect width="100%" height="100%" rx="3" class="fill-elevada"></rect>{% endif %}
+                {% for tramo in barra_presion %}{% if tramo.cantidad %}
+                    <rect data-tramo="{{ tramo.clave }}" x="{{ tramo.x|unlocalize }}%" width="{{ tramo.ancho|unlocalize }}%" y="0.5" height="15" rx="3" stroke-width="1"
+                          class="{% if tramo.clave == 'atrasados' %}fill-red-500 stroke-critico{% elif tramo.clave == 'esta_semana' %}fill-marca stroke-urgente{% elif tramo.clave == 'futuros' %}fill-emerald-500 stroke-normal{% else %}fill-control stroke-apoyo{% endif %}"></rect>
+                    {% if tramo.x %}<line x1="{{ tramo.x|unlocalize }}%" x2="{{ tramo.x|unlocalize }}%" y1="0" y2="100%" stroke-width="3" class="stroke-tarjeta"></line>{% endif %}
+                {% endif %}{% endfor %}
+            </svg>
+
+            <ul class="flex flex-wrap gap-x-5 gap-y-2 text-leyenda-mayor">
+                {% for tramo in barra_presion %}
+                    <li data-leyenda>
+                        {% if tramo.clave != 'sin_fecha' %}<a href="#{% if tramo.clave == 'atrasados' %}zona-critica{% elif tramo.clave == 'esta_semana' %}zona-urgente{% else %}zona-normal{% endif %}" class="inline-flex min-h-[24px] items-center gap-2 rounded-campo hover:underline">{% else %}<span class="inline-flex min-h-[24px] items-center gap-2">{% endif %}
+                            <span aria-hidden="true" class="h-2.5 w-2.5 shrink-0 {% if tramo.clave == 'atrasados' %}bg-red-500{% elif tramo.clave == 'esta_semana' %}bg-marca{% elif tramo.clave == 'futuros' %}bg-emerald-500{% else %}bg-control{% endif %}"></span>
+                            <strong class="font-bold text-texto">{{ tramo.cantidad }}</strong>
+                            <span class="text-apoyo">{% if tramo.clave == 'atrasados' %}Atrasados{% elif tramo.clave == 'esta_semana' %}Esta semana{% elif tramo.clave == 'futuros' %}Futuros{% else %}Sin fecha{% endif %}</span>
+                        {% if tramo.clave != 'sin_fecha' %}</a>{% else %}</span>{% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
         </div>
 
-        <div class="bg-white dark:bg-card-dark p-8 rounded-xl border border-slate-200 dark:border-neutral-800 flex items-center justify-between shadow-sm transition-colors duration-300">
-            <div>
-                <h3 class="text-slate-500 dark:text-slate-400 text-sm font-bold uppercase tracking-wider mb-1">Día Más Exigente</h3>
-                <div class="text-4xl md:text-5xl font-black display-font text-primary tracking-wide uppercase">
-                    {% if dia_peak_date %}
-                        {{ dia_peak_date|date:"l d" }}
-                    {% else %}
-                        Sin Carga
-                    {% endif %}
+        <div class="tarjeta flex flex-col gap-4 min-w-0 p-4 md:p-6">
+            <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+                <div>
+                    <h2 class="flex items-center gap-2 text-cuerpo font-semibold text-texto">
+                        {% icono 'local-fire-department-outline' 'shrink-0 text-xl text-apoyo' %}
+                        Día Más Exigente
+                    </h2>
+                    <p class="mt-1 text-leyenda-mayor text-apoyo">{% if dia_peak_date %}{{ dia_peak_cantidad }} entrega{{ dia_peak_cantidad|pluralize }} programada{{ dia_peak_cantidad|pluralize }}{% else %}Todo tranquilo{% endif %}</p>
                 </div>
-                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 font-medium">
-                    {% if dia_peak_cantidad > 0 %}
-                        {{ dia_peak_cantidad }} Entregas programadas
-                    {% else %}
-                        Todo tranquilo
-                    {% endif %}
-                </p>
+                <p class="font-display uppercase leading-none text-[2.75rem] text-acento">{% if dia_peak_date %}{{ dia_peak_date|date:"l d"|capfirst }}{% else %}Sin carga{% endif %}</p>
             </div>
-            <div class="bg-red-50 dark:bg-red-900/20 p-4 rounded-full transition-colors duration-300">
-                {% icono 'local-fire-department-outline' 'text-red-500 text-5xl' %}
-            </div>
+
+            <ul class="mt-auto grid grid-cols-8 items-end gap-1 md:gap-2" aria-label="Entregas por día, desde hoy">
+                {% for dia in carga_semana %}
+                    <li data-dia{% if dia.es_el_mas_exigente %} data-mas-exigente{% endif %} class="flex min-w-0 flex-col items-center justify-end gap-1 text-leyenda">
+                        <span class="font-semibold text-texto">{{ dia.cantidad }}<span class="sr-only"> entrega{{ dia.cantidad|pluralize }}</span></span>
+                        {% if dia.cantidad %}
+                            {% widthratio dia.cantidad dia_peak_cantidad 48 as alto %}
+                            <svg class="w-full max-w-10" height="{{ alto }}" aria-hidden="true" focusable="false">
+                                <rect width="100%" height="100%" rx="3" class="{% if dia.es_el_mas_exigente %}fill-marca stroke-urgente{% else %}fill-control{% endif %}"></rect>
+                            </svg>
+                        {% else %}
+                            <svg class="w-full max-w-10" height="2" aria-hidden="true" focusable="false">
+                                <rect width="100%" height="100%" class="fill-control"></rect>
+                            </svg>
+                        {% endif %}
+                        <span class="{% if dia.es_el_mas_exigente %}font-bold text-texto{% else %}text-apoyo{% endif %}">{% if forloop.first %}Hoy{% else %}{{ dia.fecha|date:"D"|capfirst }}<span class="max-sm:sr-only"> {{ dia.fecha|date:"d" }}</span>{% endif %}</span>
+                    </li>
+                {% endfor %}
+            </ul>
         </div>
     </div>
 
-    <div class="space-y-12"> <section id="zona-critica">
-            <div class="flex flex-col md:flex-row justify-between items-end mb-4 border-b-2 border-red-100 dark:border-red-900/30 pb-2">
-                <div class="flex items-center gap-3">
-                    {% icono 'gpp-bad-outline' 'text-red-600 dark:text-red-500 text-4xl' %}
-                    <div>
-                        <h2 class="font-black uppercase tracking-tighter text-3xl text-red-600 dark:text-red-500">
-                            Zona Crítica
-                        </h2>
-                        <p class="text-xs text-red-400 font-bold uppercase tracking-widest">Pedidos con Máxima Prioridad</p>
+    <div class="space-y-4">
+        <section id="zona-critica">
+            <div class="tarjeta overflow-hidden">
+                <div class="flex items-center gap-3 border-b border-critico-borde bg-critico-fondo px-4 py-3 md:px-6 md:py-4">
+                    {% icono 'gpp-bad-outline' 'shrink-0 text-2xl md:text-[1.75rem] text-critico' %}
+                    <div class="min-w-0 flex-1">
+                        <h2 class="font-display uppercase leading-none text-titulo-zona-movil md:text-titulo-zona text-critico">Zona Crítica</h2>
+                        <p class="mt-1 text-leyenda-mayor text-texto max-md:sr-only">Pedidos con la entrega vencida, del más atrasado al más reciente.</p>
                     </div>
+                    <p data-total class="font-display leading-none text-[2.125rem] md:text-[2.75rem] text-critico">{{ criticos|length }}<span class="sr-only"> pedidos</span></p>
                 </div>
-
-                <div class="text-right mt-4 md:mt-0 animate-pulse">
-                    <p class="text-[10px] font-bold text-red-400 uppercase tracking-widest mb-1">Total Atrasados</p>
-                    <div class="text-5xl font-black text-red-600 dark:text-red-500 leading-none">
-                        {{ criticos|length }}
-                    </div>
-                </div>
+                {% include 'partials/_zona_pedidos.html' with pedidos=criticos zona='critica' icono='thumb-up-outline' texto_vacio='¡Excelente! No hay pedidos atrasados.' only %}
             </div>
-
-            {% if criticos %}
-            <div class="overflow-hidden rounded-xl border border-red-200 dark:border-red-900/30 bg-white dark:bg-card-dark transition-colors duration-300 shadow-sm">
-                <table class="min-w-full text-left border-collapse">
-                    <thead>
-                    <tr class="bg-red-50 dark:bg-red-500/10 border-b border-red-100 dark:border-red-900/30">
-                        <th class="px-6 py-4 text-[10px] font-black uppercase tracking-wider text-red-800 dark:text-red-400">ID Pedido</th>
-                        <th class="px-6 py-4 text-[10px] font-black uppercase tracking-wider text-red-800 dark:text-red-400">Cliente</th>
-                        <th class="px-6 py-4 text-[10px] font-black uppercase tracking-wider text-red-800 dark:text-red-400">Resumen</th>
-                        <th class="px-6 py-4 text-[10px] font-black uppercase tracking-wider text-red-800 dark:text-red-400">Fecha Entrega</th>
-                        <th class="px-6 py-4 text-[10px] font-black uppercase tracking-wider text-red-800 dark:text-red-400">Estado</th>
-                        <th class="px-6 py-4 text-[10px] font-black uppercase tracking-wider text-red-800 dark:text-red-400 text-center">Acciones</th>
-                    </tr>
-                    </thead>
-                    <tbody class="divide-y divide-red-100 dark:divide-red-900/20">
-                    {% for pedido in criticos %}
-                    <tr class="hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors">
-                        <td class="px-6 py-4 text-sm font-mono text-red-600 dark:text-red-400 font-bold">#{{ pedido.id }}</td>
-                        <td class="px-6 py-4 text-sm font-semibold text-slate-700 dark:text-slate-200">{{ pedido.cliente.nombre }}</td>
-                        <td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-400 text-xs">{{ pedido.resumen_pedido }}</td>
-                        <td class="px-6 py-4 text-sm text-red-600 dark:text-red-500 font-black">{{ pedido.fecha_entrega|date:"d M Y" }}</td>
-                        <td class="px-6 py-4 text-sm">
-                            <span class="bg-red-100 text-red-700 dark:bg-red-500 dark:text-white text-[10px] font-black px-2 py-1 rounded uppercase">
-                                {{ pedido.get_estado_display }}
-                            </span>
-                        </td>
-                        <td class="px-6 py-4 text-sm text-center">
-                            <a href="{% url 'detalle_pedido' pedido.id %}"
-                               class="inline-block p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-all"
-                               title="Ver detalle" aria-label="Ver detalle">
-                                    {% icono 'visibility-outline' 'text-lg' %}
-                            </a>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            {% else %}
-                <div class="p-8 text-center border-2 border-dashed border-slate-200 dark:border-neutral-800 rounded-xl">
-                    {% icono 'thumb-up-outline' 'text-4xl text-slate-300 mb-2' %}
-                    <p class="text-slate-400 font-medium">¡Excelente! No hay pedidos atrasados.</p>
-                </div>
-            {% endif %}
         </section>
 
         <section id="zona-urgente">
-            <div class="flex flex-col md:flex-row justify-between items-end mb-4 border-b-2 border-yellow-100 dark:border-yellow-900/30 pb-2">
-                <div class="flex items-center gap-3">
-                    {% icono 'timer-outline' 'text-yellow-500 text-4xl' %}
-                    <div>
-                        <h2 class="font-black uppercase tracking-tighter text-3xl text-yellow-600 dark:text-yellow-500">
-                            Zona Urgente
-                        </h2>
-                        <p class="text-xs text-yellow-600/70 dark:text-yellow-500/70 font-bold uppercase tracking-widest">Pedidos de esta Semana</p>
+            <div class="tarjeta overflow-hidden">
+                <div class="flex items-center gap-3 border-b border-urgente-borde bg-urgente-fondo px-4 py-3 md:px-6 md:py-4">
+                    {% icono 'timer-outline' 'shrink-0 text-2xl md:text-[1.75rem] text-urgente' %}
+                    <div class="min-w-0 flex-1">
+                        <h2 class="font-display uppercase leading-none text-titulo-zona-movil md:text-titulo-zona text-urgente">Zona Urgente</h2>
+                        <p class="mt-1 text-leyenda-mayor text-texto max-md:sr-only">Pedidos que se entregan entre hoy y los próximos 7 días.</p>
                     </div>
+                    <p data-total class="font-display leading-none text-[2.125rem] md:text-[2.75rem] text-urgente">{{ urgentes|length }}<span class="sr-only"> pedidos</span></p>
                 </div>
-
-                <div class="text-right mt-4 md:mt-0 animate-pulse">
-                    <p class="text-[10px] font-bold text-yellow-600/70 dark:text-yellow-500/70 uppercase tracking-widest mb-1">Total Semanal</p>
-                    <div class="text-5xl font-black text-yellow-600 dark:text-yellow-500 leading-none">
-                        {{ urgentes|length }}
-                    </div>
-                </div>
+                {% include 'partials/_zona_pedidos.html' with pedidos=urgentes zona='urgente' texto_vacio='No hay pedidos urgentes para esta semana.' only %}
             </div>
-
-            {% if urgentes %}
-            <div class="overflow-hidden rounded-xl border border-yellow-200 dark:border-yellow-900/30 bg-white dark:bg-card-dark transition-colors duration-300 shadow-sm">
-                <table class="min-w-full text-left border-collapse">
-                    <thead>
-                    <tr class="bg-yellow-50 dark:bg-yellow-500/10 border-b border-yellow-100 dark:border-yellow-900/30">
-                        <th class="px-6 py-4 text-[10px] font-black uppercase tracking-wider text-yellow-800 dark:text-yellow-500">ID Pedido</th>
-                        <th class="px-6 py-4 text-[10px] font-black uppercase tracking-wider text-yellow-800 dark:text-yellow-500">Cliente</th>
-                        <th class="px-6 py-4 text-[10px] font-black uppercase tracking-wider text-yellow-800 dark:text-yellow-500">Resumen</th>
-                        <th class="px-6 py-4 text-[10px] font-black uppercase tracking-wider text-yellow-800 dark:text-yellow-500">Fecha Entrega</th>
-                        <th class="px-6 py-4 text-[10px] font-black uppercase tracking-wider text-yellow-800 dark:text-yellow-500">Estado</th>
-                        <th class="px-6 py-4 text-[10px] font-black uppercase tracking-wider text-yellow-800 dark:text-yellow-500 text-center">Acciones</th>
-                    </tr>
-                    </thead>
-                    <tbody class="divide-y divide-yellow-100 dark:divide-yellow-900/20">
-                    {% for pedido in urgentes %}
-                    <tr class="hover:bg-yellow-50 dark:hover:bg-yellow-900/10 transition-colors">
-                        <td class="px-6 py-4 text-sm font-mono text-yellow-600 dark:text-yellow-400 font-bold">#{{ pedido.id }}</td>
-                        <td class="px-6 py-4 text-sm font-semibold text-slate-700 dark:text-slate-200">{{ pedido.cliente.nombre }}</td>
-                        <td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-400 text-xs">{{ pedido.resumen_pedido }}</td>
-                        <td class="px-6 py-4 text-sm text-yellow-600 dark:text-yellow-500 font-bold">
-                            {% if pedido.fecha_entrega == hoy %}
-                                <span class="animate-pulse text-red-500 font-black">HOY</span>
-                            {% else %}
-                                {{ pedido.fecha_entrega|date:"d M Y" }}
-                            {% endif %}
-                        </td>
-                        <td class="px-6 py-4 text-sm">
-                            <span class="bg-yellow-100 text-yellow-800 dark:bg-yellow-500 dark:text-black text-[10px] font-black px-2 py-1 rounded uppercase">
-                                {{ pedido.get_estado_display }}
-                            </span>
-                        </td>
-                        <td class="px-6 py-4 text-sm text-center">
-                            <a href="{% url 'detalle_pedido' pedido.id %}"
-                               class="inline-block p-2 text-slate-400 hover:text-yellow-500 hover:bg-yellow-50 dark:hover:bg-yellow-900/30 rounded-lg transition-all"
-                               title="Ver detalle" aria-label="Ver detalle">
-                                    {% icono 'visibility-outline' 'text-lg' %}
-                            </a>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            {% else %}
-                <div class="p-6 text-center border border-slate-100 dark:border-neutral-800 rounded-xl bg-slate-50 dark:bg-card-dark/50">
-                    <p class="text-slate-500 text-sm">No hay pedidos urgentes para esta semana.</p>
-                </div>
-            {% endif %}
         </section>
 
-        <section>
-            <div class="flex flex-col md:flex-row justify-between items-end mb-4 border-b-2 border-emerald-100 dark:border-emerald-900/30 pb-2">
-                <div class="flex items-center gap-3">
-                    {% icono 'event-available-outline' 'text-emerald-600 dark:text-emerald-500 text-4xl' %}
-                    <div>
-                        <h2 class="font-black uppercase tracking-tighter text-3xl text-emerald-600 dark:text-emerald-500">
-                            Zona Normal
-                        </h2>
-                        <p class="text-xs text-emerald-600/70 dark:text-emerald-500/70 font-bold uppercase tracking-widest">Pedidos futuros con prioridad baja</p>
+        <section id="zona-normal">
+            <div class="tarjeta overflow-hidden">
+                <div class="flex items-center gap-3 border-b border-normal-borde bg-normal-fondo px-4 py-3 md:px-6 md:py-4">
+                    {% icono 'event-available-outline' 'shrink-0 text-2xl md:text-[1.75rem] text-normal' %}
+                    <div class="min-w-0 flex-1">
+                        <h2 class="font-display uppercase leading-none text-titulo-zona-movil md:text-titulo-zona text-normal">Zona Normal</h2>
+                        <p class="mt-1 text-leyenda-mayor text-texto max-md:sr-only">Pedidos con entrega posterior a los próximos 7 días.</p>
                     </div>
+                    <p data-total class="font-display leading-none text-[2.125rem] md:text-[2.75rem] text-normal">{{ normales|length }}<span class="sr-only"> pedidos</span></p>
                 </div>
-
-                <div class="text-right mt-4 md:mt-0 animate-pulse">
-                    <p class="text-[10px] font-bold text-emerald-600/70 dark:text-emerald-500/70 uppercase tracking-widest mb-1">Total Futuros</p>
-                    <div class="text-5xl font-black text-emerald-600 dark:text-emerald-500 leading-none">
-                        {{ normales|length }}
-                    </div>
-                </div>
+                {% include 'partials/_zona_pedidos.html' with pedidos=normales zona='normal' texto_vacio='No hay pedidos programados para el futuro.' only %}
             </div>
-
-            {% if normales %}
-            <div class="overflow-hidden rounded-xl border border-emerald-200 dark:border-emerald-900/30 bg-white dark:bg-card-dark transition-colors duration-300 shadow-sm">
-                <table class="min-w-full text-left border-collapse">
-                    <thead>
-                    <tr class="bg-emerald-50 dark:bg-emerald-500/10 border-b border-emerald-100 dark:border-emerald-900/30">
-                        <th class="px-6 py-4 text-[10px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-500">ID Pedido</th>
-                        <th class="px-6 py-4 text-[10px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-500">Cliente</th>
-                        <th class="px-6 py-4 text-[10px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-500">Resumen</th>
-                        <th class="px-6 py-4 text-[10px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-500">Fecha Entrega</th>
-                        <th class="px-6 py-4 text-[10px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-500">Estado</th>
-                        <th class="px-6 py-4 text-[10px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-500 text-center">Acciones</th>
-                    </tr>
-                    </thead>
-                    <tbody class="divide-y divide-emerald-100 dark:divide-emerald-900/20">
-                    {% for pedido in normales %}
-                    <tr class="hover:bg-emerald-50 dark:hover:bg-emerald-900/10 transition-colors">
-                        <td class="px-6 py-4 text-sm font-mono text-emerald-600 dark:text-emerald-400 font-bold">#{{ pedido.id }}</td>
-                        <td class="px-6 py-4 text-sm font-semibold text-slate-700 dark:text-slate-200">{{ pedido.cliente.nombre }}</td>
-                        <td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-400 text-xs">{{ pedido.resumen_pedido }}</td>
-                        <td class="px-6 py-4 text-sm text-emerald-600 dark:text-emerald-500 font-bold">{{ pedido.fecha_entrega|date:"d M Y" }}</td>
-                        <td class="px-6 py-4 text-sm">
-                            <span class="bg-emerald-100 text-emerald-800 dark:bg-emerald-500 dark:text-white text-[10px] font-black px-2 py-1 rounded uppercase">
-                                {{ pedido.get_estado_display }}
-                            </span>
-                        </td>
-                        <td class="px-6 py-4 text-sm text-center">
-                            <a href="{% url 'detalle_pedido' pedido.id %}"
-                               class="inline-block p-2 text-slate-400 hover:text-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 rounded-lg transition-all"
-                               title="Ver detalle" aria-label="Ver detalle">
-                                    {% icono 'visibility-outline' 'text-lg' %}
-                            </a>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            {% else %}
-                <div class="p-6 text-center border border-slate-100 dark:border-neutral-800 rounded-xl bg-slate-50 dark:bg-card-dark/50">
-                    <p class="text-slate-500 text-sm">No hay pedidos programados para el futuro.</p>
-                </div>
-            {% endif %}
         </section>
-
     </div>
 {% endblock %}

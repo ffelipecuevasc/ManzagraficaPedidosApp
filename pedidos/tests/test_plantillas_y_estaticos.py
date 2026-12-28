@@ -217,7 +217,6 @@ MINIMO_PARCIALES_SENSIBLES = 4   # _nav, _nav_item, _mensajes y _confirmacion_po
 # 15-02: piezas comunes creadas antes de que alguna pantalla las use, y la iteración que las aplica.
 PARCIALES_PARA_DESPUES = {
     '_campo_formulario.html': '15-09',
-    '_estado.html': '15-05 y 15-08',
 }
 # Si un parcial usa algo de esto, no puede incluirse con `only` (el contexto aislado lo borra).
 MARCAS_SENSIBLES = ('{% csrf_token %}', 'request.', 'user.', 'messages')
@@ -368,6 +367,7 @@ class GuardiaDeParcialesDibujablesTests(SimpleTestCase):
             '_boton.html': {'variante': 'principal', 'texto': 'Guardar'},
             '_boton_icono.html': {'etiqueta': 'Cerrar', 'icono': 'close-outline'},
             '_estado.html': {'estado': 'PENDIENTE'},
+            '_zona_pedidos.html': {'pedidos': [], 'zona': 'critica', 'texto_vacio': 'Nada'},
             '_campo_formulario.html': {'campo': Formulario()['nombre']},
         }
 
@@ -893,7 +893,7 @@ class GuardiaDeFaviconTests(SimpleTestCase):
 ICONOS = BASE_DIR / 'static' / 'icons'
 PLANTILLA_BASE = PLANTILLAS_GLOBALES / 'base.html'
 MINIMO_ICONOS = 100           # se esperan 110 nombres distintos
-MINIMO_CONTROLES_SOLO_ICONO = 25    # en plantillas; el 26.º lo arma index.js
+MINIMO_CONTROLES_SOLO_ICONO = 23    # en plantillas (15-05: tres «ver» pasaron a un parcial); index.js arma otro
 # Los dos nombres que llegan en una variable: `icono='…'` de los include y el nivel del disco (base_datos.py).
 VARIABLES_DE_ICONO = {'icono', 'disco.icono'}
 PATRON_ICONO_LITERAL = re.compile(r"""\{%\s*icono\s+(['"])(?P<nombre>[^'"]*)\1""")

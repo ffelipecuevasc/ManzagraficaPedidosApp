@@ -8,6 +8,18 @@ from ..selectors.trabajo_semanal import (
 )
 
 
+def barra_de_presion(tramos):
+    """Posición y ancho, en porcentaje, de cada tramo de la barra: solo dibujo, no cambia las cifras."""
+    total = sum(tramos.values())
+    barra, anteriores = [], 0
+    for clave, cantidad in tramos.items():
+        barra.append({'clave': clave, 'cantidad': cantidad,
+                      'x': round(anteriores * 100 / total, 2) if total else 0,
+                      'ancho': round(cantidad * 100 / total, 2) if total else 0})
+        anteriores += cantidad
+    return barra
+
+
 @login_required
 def trabajo_semanal(request):
     hoy = timezone.localdate()  # Día de Chile (06-01)
@@ -21,13 +33,16 @@ def trabajo_semanal(request):
     nivel_presion = int((total_presion / total_activos) * 100) if total_activos else 0
 
     dia_peak_date, dia_peak_cantidad = dia_peak(tablero.urgentes)
+    tramos_presion = tramos_de_presion(tablero)
 
     context = {
         'criticos': tablero.criticos,
         'urgentes': tablero.urgentes,
         'normales': tablero.normales,
         'nivel_presion': nivel_presion,
-        'tramos_presion': tramos_de_presion(tablero),
+        'tramos_presion': tramos_presion,
+        'barra_presion': barra_de_presion(tramos_presion),
+        'total_activos': total_activos,
         'dia_peak_date': dia_peak_date,
         'dia_peak_cantidad': dia_peak_cantidad,
         'carga_semana': carga_de_la_semana(tablero.urgentes, hoy),

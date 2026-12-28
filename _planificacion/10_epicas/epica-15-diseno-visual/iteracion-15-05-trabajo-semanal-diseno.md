@@ -1,7 +1,7 @@
 # Iteración 15-05 · Trabajo Semanal: diseño
 
 - **Épica:** 15 · Diseño visual
-- **Estado:** En curso (etapa A de dos) (2026-12-27). Aprobada en dos etapas y un solo despliegue (`v15.5-trabajo-semanal`): **A**, lógica y pruebas (hecha en local, sin commit; [bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-05-a.md)); **B**, diseño (sin empezar). Texto anterior: Pendiente
+- **Estado:** En revisión (2026-12-27). Dos etapas y un solo despliegue (`v15.5-trabajo-semanal`): **A**, lógica y pruebas, en `4381448` ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-05-a.md)); **B**, diseño, en local y sin commit ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-05-b.md)). Sin desplegar. Texto anterior: En curso (etapa A de dos) (2026-12-27). Texto anterior: Pendiente
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-02
 - **RDA relacionadas:** RDA-015 (selectores), RDA-032
@@ -56,9 +56,9 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 ## Criterios de aceptación
 
 - [ ] Coincide con las referencias, sin contar la zona violeta, a juicio del desarrollador.
-- [ ] Mismas consultas o menos que antes (medido y en la bitácora).
-- [ ] Sin `style`, `<style>` ni `animate-pulse`.
-- [ ] A 360 px se lee cada pedido completo, sin desplazamiento horizontal.
+- [x] Mismas consultas o menos que antes (medido y en la bitácora).
+- [x] Sin `style`, `<style>` ni `animate-pulse`.
+- [x] A 360 px se lee cada pedido completo, sin desplazamiento horizontal.
 - [ ] Las cifras coinciden con las de antes, revisadas por el desarrollador en la réplica.
 
 ## Fuera de alcance

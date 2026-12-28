@@ -1,0 +1,54 @@
+{% comment %}
+    Cuerpo de una zona de Trabajo Semanal (15-05). Recibe la lista y no sabe de dónde salió: la Épica 10 lo usará
+    dos veces por zona. Se incluye CON `only`.
+    Parámetros: pedidos (cada uno con `plazo` y el cliente ya cargado), zona ('critica', 'urgente' o 'normal'),
+    texto_vacio y, opcional, icono (el del estado vacío).
+
+    Un solo HTML por pedido: es una tabla desde 768 px y, bajo eso, cada fila se acomoda como una rejilla de
+    lista. Los `role` van escritos porque al cambiar el `display` de una tabla algunos navegadores dejan de
+    anunciarla como tabla. En el celular el enlace de «Acción» se estira sobre toda la fila (sigue siendo un solo
+    enlace, con su nombre) y los datos que no se ven quedan para el lector de pantalla.
+{% endcomment %}{% load l10n %}
+{% if pedidos %}
+<table role="table" class="w-full text-left text-cuerpo max-md:block">
+    <thead role="rowgroup" class="max-md:sr-only">
+    <tr role="row" class="text-leyenda text-apoyo">
+        <th scope="col" role="columnheader" class="w-[9%] pl-6 pr-2 py-3 font-semibold">Pedido</th>
+        <th scope="col" role="columnheader" class="w-[22%] px-2 py-3 font-semibold">Cliente</th>
+        <th scope="col" role="columnheader" class="w-[28%] px-2 py-3 font-semibold">Resumen</th>
+        <th scope="col" role="columnheader" class="w-[15%] px-2 py-3 font-semibold">Entrega</th>
+        <th scope="col" role="columnheader" class="w-[13%] px-2 py-3 font-semibold">Estado</th>
+        <th scope="col" role="columnheader" class="w-[13%] pl-2 pr-6 py-3 font-semibold text-right">Acción</th>
+    </tr>
+    </thead>
+    <tbody role="rowgroup" class="max-md:block">
+    {% for pedido in pedidos %}
+    <tr role="row" data-pedido="{{ pedido.id|unlocalize }}"
+        class="relative border-t border-linea hover:bg-elevada focus-within:bg-elevada transition-colors md:h-14 max-md:grid max-md:grid-cols-[auto_minmax(0,1fr)_auto] max-md:items-center max-md:gap-x-1.5 max-md:gap-y-1 max-md:px-4 max-md:py-3 max-md:min-h-[44px]">
+        <td role="cell" class="md:pl-6 md:pr-2 md:py-2 whitespace-nowrap font-semibold text-texto max-md:col-start-1 max-md:row-start-2 max-md:font-normal max-md:text-leyenda-mayor max-md:text-apoyo">#{{ pedido.id }}</td>
+        <th scope="row" role="rowheader" class="md:px-2 md:py-2 font-semibold text-texto [overflow-wrap:anywhere] max-md:col-start-1 max-md:col-span-2 max-md:row-start-1 max-md:text-[0.9375rem]">{{ pedido.cliente.nombre }}</th>
+        <td role="cell" class="md:px-2 md:py-2 text-apoyo [overflow-wrap:anywhere] max-md:col-start-2 max-md:row-start-2 max-md:text-leyenda-mayor">
+            <span aria-hidden="true" class="md:hidden">· </span>{{ pedido.resumen_pedido }}
+        </td>
+        <td role="cell" class="md:px-2 md:py-2 md:whitespace-nowrap max-md:col-start-3 max-md:row-start-1 max-md:text-right">
+            <span class="block font-semibold max-md:text-leyenda-mayor {% if pedido.plazo == 'Hoy' %}text-critico{% elif zona == 'critica' %}text-texto max-md:text-critico{% elif zona == 'urgente' %}text-texto max-md:text-urgente{% else %}text-texto max-md:text-normal{% endif %}">{{ pedido.plazo }}</span>
+            <span class="block text-leyenda text-apoyo max-md:sr-only">{{ pedido.fecha_entrega|date:"d M Y"|lower }}</span>
+        </td>
+        <td role="cell" class="md:px-2 md:py-2 md:whitespace-nowrap max-md:col-start-3 max-md:row-start-2 max-md:justify-self-end">
+            {% include 'partials/_estado.html' with estado=pedido.estado only %}
+        </td>
+        <td role="cell" data-accion-fila class="md:pl-2 md:pr-6 md:py-2 max-md:absolute max-md:inset-1">
+            {% url 'detalle_pedido' pedido.id as url_detalle %}
+            {% include 'partials/_boton_icono.html' with url=url_detalle etiqueta='Ver el pedido' numero=pedido.id|unlocalize icono='visibility-outline' clases='ml-auto h-10 w-10 text-apoyo max-md:h-full max-md:w-full max-md:hover:bg-transparent' clases_icono='text-xl max-md:hidden' only %}
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<table class="w-full">
+    <tbody>
+    {% include 'partials/_estado_vacio.html' with columnas=1 presentacion='zona' icono=icono texto=texto_vacio only %}
+    </tbody>
+</table>
+{% endif %}
