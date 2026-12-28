@@ -32,7 +32,7 @@
                 {% if not total_activos %}<rect width="100%" height="100%" rx="3" class="fill-elevada"></rect>{% endif %}
                 {% for tramo in barra_presion %}{% if tramo.cantidad %}
                     <rect data-tramo="{{ tramo.clave }}" x="{{ tramo.x|unlocalize }}%" width="{{ tramo.ancho|unlocalize }}%" y="0.5" height="15" rx="3" stroke-width="1"
-                          class="{% if tramo.clave == 'atrasados' %}fill-red-500 stroke-critico{% elif tramo.clave == 'esta_semana' %}fill-marca stroke-urgente{% elif tramo.clave == 'futuros' %}fill-emerald-500 stroke-normal{% else %}fill-violet-500 stroke-agendar{% endif %}"></rect>
+                          class="{% if tramo.clave == 'atrasados' %}fill-red-500 stroke-critico{% elif tramo.clave == 'esta_semana' %}fill-marca stroke-urgente{% elif tramo.clave == 'futuros' %}fill-emerald-500 stroke-normal{% else %}fill-agendar stroke-agendar{% endif %}"></rect>
                     {% if tramo.x %}<line x1="{{ tramo.x|unlocalize }}%" x2="{{ tramo.x|unlocalize }}%" y1="0" y2="100%" stroke-width="3" class="stroke-tarjeta"></line>{% endif %}
                 {% endif %}{% endfor %}
             </svg>
@@ -42,7 +42,7 @@
                     <li data-leyenda>
                         {# La zona «Por Agendar» no existe cuando está vacía: ahí la leyenda no enlaza. #}
                         {% if tramo.clave != 'sin_fecha' or tramo.cantidad %}<a href="#{% if tramo.clave == 'atrasados' %}zona-critica{% elif tramo.clave == 'esta_semana' %}zona-urgente{% elif tramo.clave == 'futuros' %}zona-normal{% else %}zona-por-agendar{% endif %}" class="inline-flex min-h-[24px] items-center gap-2 rounded-campo hover:underline">{% else %}<span class="inline-flex min-h-[24px] items-center gap-2">{% endif %}
-                            <span aria-hidden="true" class="h-2.5 w-2.5 shrink-0 {% if tramo.clave == 'atrasados' %}bg-red-500{% elif tramo.clave == 'esta_semana' %}bg-marca{% elif tramo.clave == 'futuros' %}bg-emerald-500{% else %}bg-violet-500{% endif %}"></span>
+                            <span aria-hidden="true" class="h-2.5 w-2.5 shrink-0 {% if tramo.clave == 'atrasados' %}bg-red-500{% elif tramo.clave == 'esta_semana' %}bg-marca{% elif tramo.clave == 'futuros' %}bg-emerald-500{% else %}bg-agendar{% endif %}"></span>
                             <strong class="font-bold text-texto">{{ tramo.cantidad }}</strong>
                             <span class="text-apoyo">{% if tramo.clave == 'atrasados' %}Atrasados{% elif tramo.clave == 'esta_semana' %}Esta semana{% elif tramo.clave == 'futuros' %}Futuros{% else %}Por agendar{% endif %}</span>
                         {% if tramo.clave != 'sin_fecha' or tramo.cantidad %}</a>{% else %}</span>{% endif %}

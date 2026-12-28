@@ -62,9 +62,9 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 ## Criterios de aceptación
 
 - [x] En el servidor de pruebas, un pedido sin fecha aparece en la zona, se le asigna fecha con el botón y pasa a la zona que corresponde.
-- [ ] La zona va antes de la Zona Crítica y coincide con las tres referencias. *(Va antes; el parecido lo juzga el desarrollador.)*
+- [x] La zona va antes de la Zona Crítica y coincide con las tres referencias. *(Va antes; coincide: [dicho] del desarrollador, 2026-12-28.)*
 - [x] Sin consultas nuevas (medido).
-- [ ] El desarrollador comprobó en la réplica que la cantidad coincide con el conteo de pedidos activos sin fecha.
+- [x] El desarrollador comprobó en la réplica que la cantidad coincide con el conteo de pedidos activos sin fecha. *([dicho] del desarrollador, 2026-12-28.)*
 - [x] TAB-03 figura como Implementada.
 
 ## Fuera de alcance

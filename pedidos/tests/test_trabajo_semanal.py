@@ -522,8 +522,9 @@ class BarraDePresionTests(_Pantalla):
         leyenda = self.por_agendar_en_la_leyenda(html)
 
         self.assertIn('href="#zona-por-agendar"', leyenda)
-        self.assertIn('bg-violet-500', leyenda)
-        self.assertRegex(html, r'<rect data-tramo="sin_fecha"[^>]*class="fill-violet-500 stroke-agendar"')
+        # El token `agendar` (DESIGN.md, sección 9), no un tono de Tailwind.
+        self.assertRegex(leyenda, r'(?<![\w-])bg-agendar(?![\w-])')
+        self.assertRegex(html, r'<rect data-tramo="sin_fecha"[^>]*class="fill-agendar stroke-agendar"')
         self.assertIn('0 futuros y 1 por agendar', html)    # el nombre accesible de la barra
 
     def test_sin_pedidos_por_agendar_la_leyenda_no_enlaza(self):

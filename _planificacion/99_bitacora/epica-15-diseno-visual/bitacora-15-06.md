@@ -104,3 +104,20 @@ El agente, con Playwright MCP contra el 8001 y la base inventada `manzagrafica_e
 ## Commit sugerido
 
 `Épica 15 - Iteración 15-06: agrega la Zona Por Agendar a Trabajo semanal, con botón para asignar la fecha.`
+
+## Anotación: color del tramo «Por agendar» (2026-12-28)
+
+Ajuste sobre `6e1053c`, antes de preparar el despliegue. Las secciones anteriores describen el cierre antes de este ajuste.
+
+- **Decidido** (desarrollador, 2026-12-28, dicho): el tramo y su punto de leyenda usan el token `agendar` (`DESIGN.md`), no `violet-500`. Reemplaza lo anotado en «Cómo queda» y en «Decisiones tomadas».
+- **Cambios:** en `trabajo_semanal.html`, `fill-violet-500` → `fill-agendar` y `bg-violet-500` → `bg-agendar`; los otros tramos no cambian. La prueba `test_por_agendar_va_en_violeta_y_enlaza_a_su_zona` exige ahora el token (vista fallar antes del cambio). `tailwind.css` compilado por el desarrollador (huella `c93f430741ab`).
+- **Pruebas:** `test_trabajo_semanal` y `test_plantillas_y_estaticos` → 108 pruebas `OK`, 44,6 s. La suite completa no se repitió después del ajuste.
+- **Contraste** contra la tarjeta, del tramo y del punto, a 1440 px (Playwright MCP, base `manzagrafica_e2e` vuelta a sembrar):
+
+| Modo | Color | Antes (`violet-500`) | Ahora (`agendar`) |
+| :--- | :---- | -------------------: | ----------------: |
+| Oscuro | `#A78BFA` sobre `#171717` | 4,23 | 6,59 |
+| Claro | `#6D28D9` sobre blanco | 4,23 | 7,10 |
+
+- **Consola:** sin mensajes. No se volvió a revisar a 360 ni a 768 px.
+- **Criterios:** el desarrollador dice que la pantalla coincide con las referencias y que la cantidad coincide en la réplica (2026-12-28, dicho); quedan marcados en la iteración.
