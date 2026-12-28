@@ -1,7 +1,7 @@
 # Iteración 15-07 · Estadísticas de la base de datos
 
 - **Épica:** 15 · Diseño visual
-- **Estado:** En revisión (2026-12-28): las dos etapas en `main` (`612902e`), criterios cumplidos y despliegue preparado, sin desplegar (`despliegue.md`, 3.41). Texto anterior: En revisión (2026-12-28): etapa B, diseño nuevo, en local, sin commit ni despliegue; faltan las referencias y la lectura, que juzga el desarrollador ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-07-b.md)). Texto anterior: En curso (etapa A de dos) (2026-12-28): veredicto y sus pruebas, en local, sin commit ni despliegue ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-07-a.md)). Texto anterior: Pendiente
+- **Estado:** Terminada, con salvedades (2026-12-28). En producción como `v15.7-estadisticas-bd` (commit `daf917c`); retroceso `v15.6-por-agendar`, no usado ([producción](../../99_bitacora/epica-15-diseno-visual/bitacora-15-07-produccion.md)). Texto anterior: En revisión (2026-12-28): las dos etapas en `main` (`612902e`), criterios cumplidos y despliegue preparado, sin desplegar (`despliegue.md`, 3.41). Texto anterior: En revisión (2026-12-28): etapa B, diseño nuevo, en local, sin commit ni despliegue; faltan las referencias y la lectura, que juzga el desarrollador ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-07-b.md)). Texto anterior: En curso (etapa A de dos) (2026-12-28): veredicto y sus pruebas, en local, sin commit ni despliegue ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-07-a.md)). Texto anterior: Pendiente
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-02
 - **RDA relacionadas:** RDA-027 y RDA-028 (disco y módulo de base de datos), RDA-032
@@ -68,12 +68,22 @@ Se evalúa de arriba abajo y gana la primera que se cumple.
 
 ## Criterios de aceptación
 
-- [x] La lista de textos de la bitácora no tiene ninguno sin destino.
-- [x] Veredicto correcto en sus tres niveles, revisado en el servidor de pruebas (superusuario temporal, `pruebas.md` 11.9).
-- [x] Los `<details>` se abren con el teclado.
+- [x] La lista de textos de la bitácora no tiene ninguno sin destino. *(Evidencia: [etapa A](../../99_bitacora/epica-15-diseno-visual/bitacora-15-07-a.md), con los ⚠ aprobados en la [etapa B](../../99_bitacora/epica-15-diseno-visual/bitacora-15-07-b.md); `test_pantalla_bd_diseno.py` comprueba los textos fijos.)*
+- [x] Veredicto correcto en sus tres niveles, revisado en el servidor de pruebas (superusuario temporal, `pruebas.md` 11.9). *(Evidencia: [etapa B](../../99_bitacora/epica-15-diseno-visual/bitacora-15-07-b.md). En producción solo se vio el que correspondía a las cifras (P4, [dicho]).)*
+- [x] Los `<details>` se abren con el teclado. *(Evidencia: servidor de pruebas; en producción, P8 conforme [dicho].)*
 - [x] Coincide con las tres referencias, a juicio del desarrollador. **(2026-12-28)** En su réplica: se parece; se quedan las cifras en 36 px y el título del veredicto en 28 px [dicho].
 - [x] Una persona que no programa la lee y explica con sus palabras si hay algo que hacer. La prueba la hace el desarrollador; basta una persona. **(2026-12-28)** La leyó y explicó bien qué hacer [dicho].
-- [x] Una consulta propia, medida.
+- [x] Una consulta propia, medida. *(Evidencia: `test_a16`, en la suite de 1.481 `OK` antes de etiquetar.)*
+
+## Cierre (2026-12-28)
+
+Desplegada como `v15.7-estadisticas-bd` y verificada en producción, sin retroceso: las cifras son iguales antes y después, P11 entregó `codigo 302` y las demás comprobaciones de [`despliegue.md`, 3.41](../../../docs/operacion/despliegue.md), conformes [dicho].
+
+**Salvedades:**
+
+- **Desviación:** el respaldo verificado de este despliegue se generó después del Reload, no antes como pide 3.41. Antes del cambio regía el de las 11:05:29, verificado en el despliegue de la 15-06. La versión no cambia datos ni esquema.
+- No se provocaron en producción: los niveles amarillo y rojo del disco; los veredictos «Hay que respaldar», «Queda poco espacio», «Conviene revisar el espacio» y «Falta información»; sin respaldos o con más de 16 días; medición incompleta, sin base fija, sin registros y un solo mes.
+- Sin evidencia en Safari, Firefox ni lector de pantalla (15-10).
 
 ## Fuera de alcance
 
