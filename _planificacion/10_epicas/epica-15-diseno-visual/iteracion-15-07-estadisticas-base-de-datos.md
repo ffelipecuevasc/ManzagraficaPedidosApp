@@ -1,7 +1,7 @@
 # Iteración 15-07 · Estadísticas de la base de datos
 
 - **Épica:** 15 · Diseño visual
-- **Estado:** En revisión (2026-12-28): etapa B, diseño nuevo, en local, sin commit ni despliegue; faltan las referencias y la lectura, que juzga el desarrollador ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-07-b.md)). Texto anterior: En curso (etapa A de dos) (2026-12-28): veredicto y sus pruebas, en local, sin commit ni despliegue ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-07-a.md)). Texto anterior: Pendiente
+- **Estado:** En revisión (2026-12-28): las dos etapas en `main` (`612902e`), criterios cumplidos y despliegue preparado, sin desplegar (`despliegue.md`, 3.41). Texto anterior: En revisión (2026-12-28): etapa B, diseño nuevo, en local, sin commit ni despliegue; faltan las referencias y la lectura, que juzga el desarrollador ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-07-b.md)). Texto anterior: En curso (etapa A de dos) (2026-12-28): veredicto y sus pruebas, en local, sin commit ni despliegue ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-07-a.md)). Texto anterior: Pendiente
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-02
 - **RDA relacionadas:** RDA-027 y RDA-028 (disco y módulo de base de datos), RDA-032
@@ -71,8 +71,8 @@ Se evalúa de arriba abajo y gana la primera que se cumple.
 - [x] La lista de textos de la bitácora no tiene ninguno sin destino.
 - [x] Veredicto correcto en sus tres niveles, revisado en el servidor de pruebas (superusuario temporal, `pruebas.md` 11.9).
 - [x] Los `<details>` se abren con el teclado.
-- [ ] Coincide con las tres referencias, a juicio del desarrollador.
-- [ ] Una persona que no programa la lee y explica con sus palabras si hay algo que hacer. La prueba la hace el desarrollador; basta una persona.
+- [x] Coincide con las tres referencias, a juicio del desarrollador. **(2026-12-28)** En su réplica: se parece; se quedan las cifras en 36 px y el título del veredicto en 28 px [dicho].
+- [x] Una persona que no programa la lee y explica con sus palabras si hay algo que hacer. La prueba la hace el desarrollador; basta una persona. **(2026-12-28)** La leyó y explicó bien qué hacer [dicho].
 - [x] Una consulta propia, medida.
 
 ## Fuera de alcance

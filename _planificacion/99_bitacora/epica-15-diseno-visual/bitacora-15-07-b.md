@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-12-28
 - **Agente:** Claude Code (Claude Sonnet 5.6)
-- **Estado final:** En revisión. Sin commit, etiqueta ni despliegue.
+- **Estado final:** En revisión. Al cerrar la etapa: sin commit, etiqueta ni despliegue. Después: commit `612902e` y despliegue preparado, sin desplegar (ver «Revisión del desarrollador»).
 
 ## Resumen
 
@@ -111,13 +111,33 @@ Ambos quedan como propuesta en `registro-pendientes.md`.
 - [x] La lista de textos no tiene ninguno sin destino (aprobada por el desarrollador).
 - [x] Veredicto correcto en sus tres niveles en el servidor de pruebas.
 - [x] Los `<details>` se abren con el teclado.
-- [ ] Coincide con las tres referencias: a juicio del desarrollador.
-- [ ] Una persona que no programa la entiende: la hace el desarrollador.
+- [x] Coincide con las tres referencias, a juicio del desarrollador [dicho].
+- [x] Una persona que no programa la entiende [dicho].
 - [x] Una consulta propia, medida.
+
+## Revisión del desarrollador (2026-12-28)
+
+En su réplica [dicho]:
+
+- La pantalla se parece a las referencias; se quedan las cifras en 36 px y el título del veredicto en 28 px.
+- Una persona que no programa la leyó y explicó bien qué hacer.
+- Las frases nuevas quedan.
+
+## Preparación del despliegue
+
+`v15.7-estadisticas-bd`, con retroceso `v15.6-por-agendar`, sobre `612902e` ([`despliegue.md`](../../../docs/operacion/despliegue.md), 3.41). Entre `5966bd3` y `612902e` no cambian `requirements.txt`, migraciones ni modelos; en la aplicación cambian `base_datos.py`, `estadisticas_bd.html`, `tailwind.css` y cinco íconos nuevos (`git diff --name-status`).
+
+**Entre el checkout y el Reload**, simulado en el PC con datos inventados (el `base_datos.py` y el CSS de `v15.6` con la plantilla nueva; no se vio en un navegador):
+
+- Si el proceso ya había dibujado la pantalla, sigue mostrando la anterior.
+- Si no, no hay error 500, pero el veredicto sale como un recuadro verde sin título ni frase, las cifras grandes de respaldo y mantención van vacías, las barras quedan fuera de su lugar y faltan 22 clases en el CSS.
+- En el retroceso, el caso inverso deja las barras amontonadas a la izquierda.
+
+**Acceso de un usuario común:** el comando de `despliegue.md` 3.41 (P11) entregó `codigo 302` en local, sin escribir nada.
 
 ## Pendientes y riesgos
 
-- **Desarrollador:** juzgar las referencias y las frases nuevas, hacer la prueba de lectura y revisar la pantalla contra la réplica.
+- **Desarrollador:** repetir la suite completa antes de etiquetar, etiquetar y desplegar.
 - Con la marca de 70 % o de 85 % cubierta por la barra del mismo color, se distingue solo por lo que sobresale arriba y abajo; el nivel lo dicen además la insignia y el veredicto.
 
 ## Commit sugerido

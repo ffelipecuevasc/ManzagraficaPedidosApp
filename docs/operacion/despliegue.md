@@ -2989,6 +2989,186 @@ Texto anterior de este apartado: **Pendiente.**
 - **P4 a P15 [dicho]:** conformes; «Asignar fecha» se abrió en dos filas sin guardar. Celular: Samsung Galaxy A55 con Chrome. `Ctrl+F5` hecho y aviso dado a quien usa el sistema.
 - **Sin verificar:** la zona ausente, «hoy», «hace 1 día», otras zonas vacías, «Sin carga» y el día sin pedidos activos (no se provocaron en producción); no se guardó ninguna fecha; Safari, Firefox y lector de pantalla. [Bitácora](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-06-produccion.md).
 
+### 3.41 Despliegue de la 15-07 (`v15.7-estadisticas-bd`): Estadísticas de la base de datos
+
+La pantalla «Estadísticas de la base de datos», solo para superusuario, cambia de diseño: un veredicto arriba («Todo en orden», «Conviene revisar el espacio», «Hay que respaldar»…), tres preguntas (disco, respaldo y mantención), el tamaño con su gráfico, «Qué hay guardado» y cuatro desplegables con todo el detalle. Los cálculos, los umbrales y la única consulta no cambian. Van juntas las dos etapas. Sin migraciones y sin dependencias nuevas: entre `v15.6-por-agendar` (`5966bd3`) y `612902e` no cambian `requirements.txt`, `pedidos/migrations/` ni los modelos. **Con `collectstatic`** (cambia `tailwind.css` y hay cinco íconos nuevos) y con el respaldo de rutina. Detalle en la [iteración 15-07](../../_planificacion/10_epicas/epica-15-diseno-visual/iteracion-15-07-estadisticas-base-de-datos.md) y en sus bitácoras ([etapa A](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-07-a.md) y [etapa B](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-07-b.md)). **Etiqueta** `v15.7-estadisticas-bd`; retroceso: `v15.6-por-agendar`.
+
+El desarrollador comprobó en su réplica que la pantalla se parece a las referencias (se quedan las cifras en 36 px y el título del veredicto en 28 px), una persona que no programa la leyó y explicó bien qué hacer, y las frases nuevas quedan [dicho, 2026-12-28].
+
+> **Aviso:** la pantalla es solo para superusuario; no hay que avisar a quienes operan el sistema. Si otra persona entra como superusuario: «“Estadísticas BD” ahora dice arriba si hay algo que hacer. El detalle de siempre está más abajo, en “Detalles y explicaciones”.»
+
+**Estado: preparado, sin desplegar (2026-12-28).**
+
+#### A. Antes (en tu PC)
+
+1. `main` limpio y sincronizado, con los documentos de esta preparación ya en `main`:
+
+   ```powershell
+   git fetch origin
+   git status --short --branch
+   ```
+
+   Esperado: solo la línea `## main...origin/main`.
+2. Estilos, pruebas y revisiones (con el contenedor MySQL encendido):
+
+   ```powershell
+   python scripts/compilar_css.py
+   python manage.py test pedidos
+   python manage.py check
+   python manage.py makemigrations --check --dry-run
+   git status --short
+   ```
+
+   Esperado: huella `e16fdb06229b` (96.637 B); suite de 1.481 pruebas `OK` (2 omitidas), `check` sin problemas, `No changes detected` y `git status --short` vacío (el CSS compilado no cambia). **La suite completa se repite aquí:** la última dio 1 falla (un testigo de los estilos), se corrigió y solo se repitió su módulo. **Si no queda `OK`, no etiquetes.**
+3. `check --deploy` con la configuración de producción (3.33, apartado A): solo `W005` y `W021`.
+
+   ```powershell
+   $env:DEBUG = "False"; $env:SEGURIDAD_PRODUCCION = "True"
+   $env:SECRET_KEY = python -c "import secrets; print(secrets.token_urlsafe(60))"
+   python manage.py check --deploy
+   Remove-Item Env:DEBUG, Env:SEGURIDAD_PRODUCCION, Env:SECRET_KEY
+   ```
+
+4. **El día del despliegue**, la etiqueta anotada (sección 1):
+
+   ```powershell
+   git status --short
+   $hoy = Get-Date -Format "yyyy-MM-dd"
+   git tag -a v15.7-estadisticas-bd -m "Iteración 15-07 · desplegada el $hoy"
+   git push origin v15.7-estadisticas-bd
+   git tag -n v15.7-estadisticas-bd
+   ```
+
+5. `git ls-remote --tags origin v15.7-estadisticas-bd` devuelve una línea.
+6. `git diff --stat v15.6-por-agendar v15.7-estadisticas-bd -- requirements.txt pedidos/migrations pedidos/models` sale vacío.
+7. `git diff --name-status v15.6-por-agendar v15.7-estadisticas-bd -- pedidos/base_datos.py pedidos/selectors pedidos/views pedidos/urls.py PedidosApp pedidos/templates templates static` lista ocho archivos: `M` en `pedidos/base_datos.py`, `estadisticas_bd.html` y `static/css/tailwind.css`; `A` en `static/icons/` con `bar-chart.svg`, `check-circle.svg`, `error.svg`, `hard-drive-outline.svg` y `warning.svg`. Fuera de esas rutas solo cambian pruebas y documentos.
+
+#### B. Orden del despliegue (día 0, sin crear, subir ni restaurar nada a mano salvo el respaldo del paso 2)
+
+La consola de PythonAnywhere marca **UTC**: anota las horas en hora de Chile. **Sin `pip` y sin `migrate`.** Hazlo con poco uso, **todo el mismo día de Chile y sin cruzar la medianoche**.
+
+**El orden importa.** El respaldo del paso 2 cambia el último respaldo, el porcentaje de disco y el veredicto; la primera visita del día al panel ejecuta la mantención diaria (`mantencion-diaria.md`), que cambia la mantención, el tamaño, las filas por tabla y el gráfico. Por eso **las cifras de «antes» se anotan después de los dos** (paso 3).
+
+1. **Línea base**, antes de tocar nada. En cada consola nueva se definen primero las variables:
+
+   ```bash
+   PROYECTO="$HOME/ManzagraficaPedidosApp"
+   VENV="$PROYECTO/venv"
+   L=/var/log/manzagrafica.pythonanywhere.com.server.log
+   cd "$PROYECTO"
+   source "$VENV/bin/activate"
+   git status --short
+   git describe --tags
+   TZ=America/Santiago date "+%F %T"
+   grep -c "nivel=ERROR" $L
+   grep -c "Missing staticfiles" $L
+   grep -c "No se pudo leer el ícono" $L
+   ```
+
+   Esperado: `git status --short` vacío y `v15.6-por-agendar`. Anota los tres conteos.
+2. **Respaldo verificado, antes de tocar el código.** Entra **directo** a `/base_datos/respaldar_bd/` (no por el panel), genera y descarga (`respaldo.md`, sección 2). Después, en el servidor:
+
+   ```bash
+   sha256sum "$(ls -t backups/respaldo_*.sql | head -n 1)"
+   ```
+
+   y en tu PC, en la raíz del repositorio (`respaldo.md`, sección 3):
+
+   ```powershell
+   python scripts\verificar_respaldo.py "<ruta del volcado>"
+   $LASTEXITCODE
+   ```
+
+   El código debe ser `0` y el SHA-256 igual en los dos lados. **Si no, no sigas.**
+3. **Cifras con el código anterior**, en este orden:
+   1. Abre el panel **una vez**: corre la mantención del día, si no había corrido. No genera otro respaldo, porque el del paso 2 ya cubre el corte [derivado].
+   2. Anota la tarjeta «Respaldo BD» del panel.
+   3. Abre `/base_datos/estadisticas_bd/` y anota: porcentaje y «X de Y» del disco; el desglose (respaldos, imágenes, referencias, total medido y base fija); fecha y hora del último respaldo y de la última mantención; «Días sin fila» (N de M); tamaño de la base y crecimiento del mes; filas y cambio de cada tabla, y la tabla mes a mes del gráfico. En la pantalla anterior todo está a la vista.
+
+   **Desde aquí hasta comparar:** no generes otro respaldo. Si alguien sube imágenes entremedio, cambian el porcentaje y el desglose, y es correcto.
+4. **Seguidos y sin pausa** (anota la hora del checkout). Nunca `git pull` ni `git checkout main` (3.2):
+
+   ```bash
+   git fetch origin --tags
+   git checkout v15.7-estadisticas-bd
+   git describe --tags
+   python manage.py collectstatic --noinput
+   python manage.py check
+   ```
+
+   Esperado: `v15.7-estadisticas-bd`; `6 static files copied …, 270 unmodified, N post-processed` [derivado], sin `Traceback`; `check` sin problemas. Si `collectstatic` falla, **no recargues:** retrocede (apartado C).
+
+   > **No te detengas entre el checkout y el Reload, y no abras las estadísticas de la base.** Si el proceso en marcha ya había dibujado esa pantalla (por el paso 3, es lo normal), sigue mostrando la anterior completa. Si no la había dibujado desde su último arranque (por ejemplo, porque se reinició después del paso 3 y atendió otras páginas), lee del disco la plantilla nueva y la combina con los datos y el CSS anteriores [derivado de simular la página en el PC con datos inventados; no se vio en un navegador]: no da error 500, pero sale **un recuadro verde de veredicto con su visto bueno, sin título ni frase** (no evaluó nada: no le creas), las cifras grandes de respaldo y mantención vacías, las barras del gráfico fuera de su lugar o de la vista y sin valores, y parte del diseño sin estilos. Se arregla con el Reload. Las demás pantallas no cambian.
+5. **Un solo Reload** (3.6). Anota la hora.
+6. **`Ctrl+F5`** en el computador. En el celular, recarga la página.
+7. **Comprobaciones** (P4 a P15, abajo), solo con superusuario y con la consola del navegador abierta (F12) en el computador.
+8. **`server.log`, solo cuando hayas terminado todas las comprobaciones:**
+
+   ```bash
+   grep "Starting uWSGI" $L | tail -n 2 | cut -c1-19
+   grep "aplicacion_lista" $L | tail -n 1 | grep -o "segundos=[0-9.]*"
+   grep -c "nivel=ERROR" $L
+   grep -c "Missing staticfiles" $L
+   grep -c "No se pudo leer el ícono" $L
+   ```
+
+**Qué comprobar y qué evidencia pegar.** Sin nombres de clientes ni de usuarios, números de pedido, claves ni montos; no hacen falta capturas. **Nada de esto crea ni cambia datos:** no se crean, suben ni restauran respaldos para probar.
+
+| # | Comprobación | Resultado esperado | Qué pegar |
+| :- | :----------- | :----------------- | :-------- |
+| P1 | Línea base (paso 1) | Sin cambios locales, `v15.6-por-agendar` | Salida, hora de Chile y los tres conteos |
+| P2 | Respaldo (paso 2) | Código `0` y el mismo SHA-256 | Nombre del archivo, código y SHA-256 |
+| P3 | Checkout, `collectstatic`, `check` y Reload | Lo del paso 4 y un solo Reload | Salida, hora del checkout y del Reload |
+| P4 | **Veredicto coherente con las cifras** | Con disco bajo 70 %, respaldo de hoy, medición completa y mantención registrada: verde, «Todo en orden», «…el último respaldo es de hoy y la mantención diaria está corriendo», con ícono. Si las cifras dicen otra cosa, rige la tabla de la iteración. **No** sale el aviso de entorno de desarrollo | El título y la frase |
+| P5 | **Cifras, antes y después** | Iguales a las del paso 3: porcentaje, «X de Y» y desglose; último respaldo y última mantención (fecha y hora); tamaño y crecimiento; filas y cambio por tabla. El desglose está en «Cómo se calcula el uso del disco» y «Días sin fila», en «Qué significan las fechas…» | Sí o no; si no, las dos cifras |
+| P6 | **Gráfico** | Una barra por mes con su valor encima, el mes en curso en amarillo y «Diciembre va en curso», sin eje; los valores son los de «Tamaño de la base, mes a mes» y los de antes | Sí o no, y cuántos meses hay |
+| P7 | **Los cuatro desplegables, con mouse** | El del disco viene abierto y los otros tres cerrados; cada uno abre y cierra, y la flecha gira | Sí o no |
+| P8 | **Los cuatro desplegables, con teclado** | Con Tab se llega a cada título, con foco visible; Enter o Espacio abre y cierra | Sí o no |
+| P9 | **«Ver los respaldos»** | El botón del veredicto y el enlace «Ver los respaldos del servidor» abren «Respaldar BD». **Solo mira y vuelve:** no generes, subas, descargues ni restaures | Sí o no |
+| P10 | **Panel** | La tarjeta «Respaldo BD» muestra lo mismo que en el paso 3 y se ve igual | Sí o no |
+| P11 | **Usuario común sin acceso** (sin abrir `/base_datos/` con él) | El comando de abajo entrega `codigo 302` | La última línea |
+| P12 | **Celular real** | Sin desplazamiento horizontal de la página; las tres preguntas, una bajo otra; el botón del veredicto a lo ancho; los desplegables abren al tocar. Con más de nueve meses, el gráfico se desplaza y parte en el mes en curso | Resultado y modelo de navegador |
+| P13 | **Claro y oscuro**, en el computador y en el celular | Veredicto, insignia, barra, gráfico, tabla y desplegables se leen | Resultado por modo |
+| P14 | Consola del navegador durante P4 a P13 | Sin errores ni bloqueos de la política de contenido | Cualquier error o bloqueo, o «ninguno» |
+| P15 | `server.log` (paso 8) | Un solo `Starting uWSGI` nuevo; los tres conteos iguales que en P1 | La salida de los cinco comandos |
+
+Para P11, en la consola del servidor. Llama a la pantalla con un usuario sin superusuario que no existe en la base y no se guarda: solo lee y no inicia sesión.
+
+```bash
+python manage.py shell -c "from django.conf import settings; from django.test import RequestFactory; from django.contrib.auth.models import User; from pedidos import views; r = RequestFactory().get('/', HTTP_HOST=settings.ALLOWED_HOSTS[0]); r.user = User(username='x'); print('codigo', views.estadisticas_bd(r).status_code)"
+```
+
+`302` es la redirección al acceso. **Si entrega `200`, retrocede.**
+
+**No se provoca en producción:** los niveles amarillo y rojo del disco; los veredictos «Hay que respaldar», «Queda poco espacio», «Conviene revisar el espacio» y «Falta información»; sin respaldos o con más de 16 días; medición incompleta, sin base fija, sin registros y un solo mes. Los cubren las pruebas, y los niveles se revisaron en el navegador con archivos ficticios.
+
+**No es una falla:** la cifra grande dice «Hoy, HH:MM» y la fecha completa va debajo; el gráfico ya no tiene eje; las cifras miden algo menos que en las referencias; y el menú «Base de Datos» sigue visible para un usuario común, que no puede entrar (defecto anterior, anotado en el registro).
+
+Pega las respuestas en la conversación con el agente, que las consolida en `_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-07-produccion.md`.
+
+#### C. Retroceso
+
+Si las estadísticas dan error o no se pueden usar, muestran cifras distintas sin explicación, el veredicto contradice las cifras, P11 entrega `200` o cambia la tarjeta del panel. A `v15.6-por-agendar`, con los mismos cuidados del paso 4:
+
+```bash
+git status --short
+git checkout v15.6-por-agendar
+git describe --tags
+python manage.py collectstatic --noinput
+python manage.py check
+```
+
+y **un** Reload, con `Ctrl+F5`. No hay datos que deshacer.
+
+- El `checkout` quita los cinco íconos nuevos de `static/icons/`; sus copias pueden seguir en `staticfiles/`: es normal y no se usan.
+- `collectstatic` debería copiar 1 archivo (`tailwind.css`) [derivado].
+- Entre el checkout y el Reload, si el proceso en marcha no había dibujado las estadísticas, podría combinar la plantilla anterior con los datos nuevos: el gráfico queda con las barras amontonadas a la izquierda [derivado de la misma simulación]. Se arregla con el Reload.
+- Después, `grep -c "nivel=ERROR" $L` no debe seguir subiendo.
+
+#### D. Resultado del día 0
+
+**Pendiente.**
+
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
 El paso a paso exacto, con las salidas que hay que anotar, está en `../../_planificacion/10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-05.md`, parte B. Resume lo propio de este despliegue (punto 8 de la lista):
@@ -3051,3 +3231,4 @@ El paso a paso exacto, con las salidas que hay que anotar, está en `../../_plan
 | 2026-12-27 14:41 (línea base 14:39:33; `Starting uWSGI` a las 14:41:57) | `v15.4-panel` | `19cc9a5` | 15-04 (panel de control: zonas primero y con enlace, respaldo con alerta, gráficos nuevos y vista para celular; partida y retroceso `v15.3-acceso`); sin migraciones ni `pip`, **con `collectstatic`** (1 copiado, 268 sin cambios, 112 post-procesados) | `1eb948f6e1e0` | Correcto, sin retroceso. `aplicacion_lista` 0,83 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` y 0 íconos sin leer [consola]; cifras iguales antes y después, «HOY 14:40» [captura]; zonas contra Trabajo semanal, anclas, gráfico, celular (Galaxy A55), claro, oscuro y consola bien [dicho]; zonas en 0, mes sin pedidos, respaldo antiguo o ausente, Safari, Firefox y lector de pantalla sin verificar. Detalle en 3.38 D. **Desde aquí, el destino de retroceso de esta versión es `v15.3-acceso`, y el del despliegue siguiente, `v15.4-panel`** |
 | 2026-12-28 00:08 (línea base 00:04:47; `Starting uWSGI` a las 00:08:30) | `v15.5-trabajo-semanal` | `8f8f047` | 15-05, etapas A y B (Trabajo semanal con zonas, barra de presión, ocho días y lista para celular; partida y retroceso `v15.4-panel`); sin migraciones ni `pip`, **con `collectstatic`** (1 copiado, 268 sin cambios, 112 post-procesados) | `a6a3dfabd5b6` | Correcto, sin retroceso. `aplicacion_lista` 0,47 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` y 0 íconos sin leer [consola]; cifras iguales antes y después [captura]; P4 a P15 conformes, celular (Galaxy A55) [dicho]; `Ctrl+F5` no informado; zonas vacías, «Sin carga», sin pedidos activos, singular, «Sin fecha» en 0, Safari, Firefox y lector de pantalla sin verificar. Detalle en 3.39 D. Texto anterior: preparado, sin desplegar. **Desde aquí, el destino de retroceso de esta versión es `v15.4-panel`, y el del despliegue siguiente, `v15.5-trabajo-semanal`** |
 | 2026-12-28 11:07 (línea base 11:05:16; `Starting uWSGI` a las 11:07:55) | `v15.6-por-agendar` | `5966bd3` | 15-06 (Zona Por Agendar en Trabajo semanal y «Por agendar» en la barra; partida y retroceso `v15.5-trabajo-semanal`); sin migraciones ni `pip`, **con `collectstatic`** (3 copiados, 268 sin cambios, 114 post-procesados) | `01d1a76f3abc` | Correcto, sin retroceso. `aplicacion_lista` 0,74 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` y 0 íconos sin leer [consola]; cifras iguales antes y después [captura]; P4 a P15 conformes, celular (Galaxy A55) y `Ctrl+F5` hecho [dicho]; no se guardó ninguna fecha; zona ausente, «hoy», «hace 1 día», zonas vacías, «Sin carga», sin pedidos activos, Safari, Firefox y lector de pantalla sin verificar. Detalle en 3.40 D. Texto anterior: fecha, commit y respaldo «Pendiente», «3 copiados [derivado]» y «Preparado, sin desplegar». **Desde aquí, el destino de retroceso de esta versión es `v15.5-trabajo-semanal`, y el del despliegue siguiente, `v15.6-por-agendar`** |
+| Pendiente | `v15.7-estadisticas-bd` | Pendiente | 15-07, etapas A y B (Estadísticas de la base de datos con veredicto, tres preguntas, gráfico y desplegables; partida y retroceso `v15.6-por-agendar`); sin migraciones ni `pip`, **con `collectstatic`** (6 copiados [derivado]) | Pendiente | Preparado, sin desplegar (2026-12-28) |
