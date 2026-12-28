@@ -1,7 +1,7 @@
 # Iteración 15-06 · Trabajo Semanal: zona «Por Agendar»
 
 - **Épica:** 15 · Diseño visual
-- **Estado:** En revisión (2026-12-28): implementada en local; sin commit ni despliegue ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-06.md)). Texto anterior: Pendiente.
+- **Estado:** Terminada, con salvedades (2026-12-28). En producción como `v15.6-por-agendar` (commit `5966bd3`); retroceso `v15.5-trabajo-semanal`, no usado ([producción](../../99_bitacora/epica-15-diseno-visual/bitacora-15-06-produccion.md)). Texto anterior: En revisión (2026-12-28): implementada en local; sin commit ni despliegue ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-06.md)). Texto anterior: Pendiente.
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-05
 - **RDA relacionadas:** RDA-032 (la trae desde la Épica 10), RDA-023
@@ -61,11 +61,21 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 
 ## Criterios de aceptación
 
-- [x] En el servidor de pruebas, un pedido sin fecha aparece en la zona, se le asigna fecha con el botón y pasa a la zona que corresponde.
-- [x] La zona va antes de la Zona Crítica y coincide con las tres referencias. *(Va antes; coincide: [dicho] del desarrollador, 2026-12-28.)*
-- [x] Sin consultas nuevas (medido).
-- [x] El desarrollador comprobó en la réplica que la cantidad coincide con el conteo de pedidos activos sin fecha. *([dicho] del desarrollador, 2026-12-28.)*
-- [x] TAB-03 figura como Implementada.
+- [x] En el servidor de pruebas, un pedido sin fecha aparece en la zona, se le asigna fecha con el botón y pasa a la zona que corresponde. *(Evidencia: Playwright contra la base inventada, cuatro fechas asignadas ([ejecución](../../99_bitacora/epica-15-diseno-visual/bitacora-15-06.md)). En producción no se guardó ninguna fecha.)*
+- [x] La zona va antes de la Zona Crítica y coincide con las tres referencias. *(Va antes; coincide: [dicho] del desarrollador, 2026-12-28.)* *(Producción: va antes de la Crítica [captura]. El parecido se aprobó antes de que el tramo de la barra pasara al color `agendar`.)*
+- [x] Sin consultas nuevas (medido). *(Evidencia: 3 consultas antes y después, `ConsultasTests`, en la suite de 1.453 `OK` sobre `5966bd3`.)*
+- [x] El desarrollador comprobó en la réplica que la cantidad coincide con el conteo de pedidos activos sin fecha. *([dicho] del desarrollador, 2026-12-28.)* *(Producción: la zona muestra 3 [captura] y hay 3 activos sin fecha [consola].)*
+- [x] TAB-03 figura como Implementada. *(Evidencia: `logica-de-negocio.md`, TAB-03.)*
+
+## Cierre (2026-12-28)
+
+Desplegada como `v15.6-por-agendar` y verificada en producción, sin retroceso: las cifras son iguales antes y después, y las comprobaciones P4 a P15 de [`despliegue.md`, 3.40](../../../docs/operacion/despliegue.md), conformes [dicho].
+
+**Salvedades:**
+
+- No se provocaron en producción: la zona ausente, «hoy», «hace 1 día», otras zonas vacías, «Sin carga» ni el día sin pedidos activos. Los cubren las pruebas.
+- No se guardó ninguna fecha desde la zona: «Asignar fecha» se abrió en dos filas sin guardar.
+- Sin evidencia en Safari, Firefox ni lector de pantalla (15-10).
 
 ## Fuera de alcance
 
