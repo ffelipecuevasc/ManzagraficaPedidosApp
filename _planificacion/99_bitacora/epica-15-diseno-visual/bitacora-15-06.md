@@ -121,3 +121,14 @@ Ajuste sobre `6e1053c`, antes de preparar el despliegue. Las secciones anteriore
 
 - **Consola:** sin mensajes. No se volvió a revisar a 360 ni a 768 px.
 - **Criterios:** el desarrollador dice que la pantalla coincide con las referencias y que la cantidad coincide en la réplica (2026-12-28, dicho); quedan marcados en la iteración.
+
+## Anotación: preparación del despliegue (2026-12-28)
+
+Solo documentos, sobre `d59bf18`, con `main` limpio al empezar.
+
+- Preparado `v15.6-por-agendar` ([`despliegue.md`, 3.40](../../../docs/operacion/despliegue.md)); retroceso `v15.5-trabajo-semanal`. La iteración sigue `En revisión`.
+- Entre `v15.5-trabajo-semanal` (`8f8f047`) y `d59bf18` no cambian `requirements.txt`, `pedidos/migrations/` ni los modelos. De aplicación cambian siete archivos [consola].
+- **El parecido aprobado es anterior** al cambio de `violet-500` por `agendar`.
+- **Ventana entre el checkout y el Reload:** evaluada leyendo el código [derivado]. La simulación se intentó y la bloqueó el hook `bloquear_lectura_env.py`, porque el guion definía variables de entorno; no se buscó otro camino. Del CSS sí se comprobó qué clases trae cada versión [consola].
+- La suite completa no se corrió en esta preparación: se repite antes de etiquetar.
+- **Corregido en `despliegue.md`, 3.39:** ya no se nombra la carpeta de respaldos (decisión del desarrollador).

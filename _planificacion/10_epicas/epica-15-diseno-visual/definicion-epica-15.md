@@ -109,6 +109,7 @@ Rigen en las diez y no se repiten en cada archivo.
 
 ## Notas
 
+- **2026-12-28 · `v15.6-por-agendar` preparada, sin desplegar** ([`despliegue.md`, 3.40](../../../docs/operacion/despliegue.md)). El desarrollador comprobó en la réplica el parecido y la cantidad [dicho]; lo que la nota de abajo daba como pendiente queda cerrado.
 - **2026-12-28 · 15-06 `En revisión`,** hecha en local, sin commit ni despliegue: Zona Por Agendar (TAB-03) antes de la Zona Crítica, «Asignar fecha» y «Por agendar» en la barra, con las mismas cifras (D1 = A) y 3 consultas. Faltan el juicio del desarrollador sobre las referencias y la cantidad en la réplica ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-06.md)).
 - **2026-12-28 · 15-05 `Terminada`, con salvedades,** desplegada como `v15.5-trabajo-semanal`: no se provocaron en producción zonas vacías, «Sin carga», el día sin pedidos activos, el singular «1 entrega programada» ni «Sin fecha» en 0, y no hay evidencia en Safari, Firefox ni lector de pantalla ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-05-produccion.md)). Sigue la 15-06, sin iniciar.
 - **2026-12-27 · 15-05 `En revisión`,** hecha la etapa B (diseño) en local, sin commit ni despliegue: título «Trabajo Semanal», barra de presión, carga de ocho días, tres zonas con ancla y vista de lista bajo 768 px, con las mismas cifras y 3 consultas. Falta el juicio del desarrollador sobre las referencias y las cifras en la réplica ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-05-b.md)).

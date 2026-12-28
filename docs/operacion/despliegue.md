@@ -2697,14 +2697,16 @@ La consola de PythonAnywhere marca **UTC**: anota las horas en hora de Chile. **
    sha256sum "$(ls -t backups/respaldo_*.sql | head -n 1)"
    ```
 
-   y en tu PC, en la raíz del repositorio, con la descarga guardada en `..\respaldos` (junto a la raíz del repositorio):
+   y en tu PC, en la raíz del repositorio (`respaldo.md`, sección 3):
 
    ```powershell
-   $r = (Get-ChildItem "..\respaldos\respaldo_*.sql" | Sort-Object LastWriteTime | Select-Object -Last 1).FullName
-   python scripts\verificar_respaldo.py $r
+   python scripts\verificar_respaldo.py "<ruta del volcado>"
+   $LASTEXITCODE
    ```
 
    El código debe ser `0` y el SHA-256 igual en los dos lados. **Si no, no sigas.**
+
+   > **Nota (2026-12-28, decisión del desarrollador):** la ruta de la carpeta de respaldos no se escribe en la documentación. Este paso la nombraba y buscaba ahí el archivo más reciente; ahora usa `<ruta del volcado>`, como `respaldo.md`.
 
    > **Corrección (2026-12-28):** el texto anterior decía «con la descarga en la carpeta Descargas» y buscaba en `$HOME\Downloads\respaldo_*.sql`. Era un error: el respaldo no se guarda en Descargas (`respaldo.md`, sección 2).
 3. **Cifras con el código anterior.** Abre `/pedidos/trabajo-semanal/` y anota «Total Atrasados», «Total Semanal», «Total Futuros», el porcentaje, el día más exigente y su cantidad. Sin nombres de clientes. Anota además los activos:
@@ -2800,6 +2802,183 @@ y **un** Reload, con `Ctrl+F5` en cada equipo. No hay datos que deshacer.
 - **Fecha de la etiqueta:** su mensaje dice «desplegada el 2026-12-27» (se creó el 27 a las 23:54) y el despliegue fue el 28. No se mueve (sección 1).
 - **Sin verificar:** zonas vacías, «Sin carga», el día sin pedidos activos, el singular «1 entrega programada» y «Sin fecha» en 0 (no se provocaron en producción); Safari, Firefox y lector de pantalla. [Bitácora](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-05-produccion.md).
 
+### 3.40 Despliegue de la 15-06 (`v15.6-por-agendar`): Zona Por Agendar
+
+Trabajo semanal suma la **Zona Por Agendar**, antes de la Crítica: los pedidos activos sin fecha de entrega, del más antiguo al más reciente, con el botón «Asignar fecha», que abre la edición del pedido. En la barra de presión, «Sin fecha» pasa a «Por agendar», en violeta, y enlaza a la zona. Las cifras no cambian. Sin migraciones y sin dependencias nuevas: entre `v15.5-trabajo-semanal` (`8f8f047`) y `d59bf18` no cambian `requirements.txt`, `pedidos/migrations/` ni los modelos. **Con `collectstatic`** (cambia `tailwind.css` y hay dos íconos nuevos) y con el respaldo de rutina. Cambia el parcial `templates/partials/_zona_pedidos.html`, que solo usa esta pantalla. Detalle en la [iteración 15-06](../../_planificacion/10_epicas/epica-15-diseno-visual/iteracion-15-06-zona-por-agendar.md) y en su [bitácora](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-06.md). **Etiqueta** `v15.6-por-agendar`; retroceso: `v15.5-trabajo-semanal`.
+
+El desarrollador comprobó en su réplica que la pantalla se parece a las referencias y que la cantidad de la zona coincide [dicho, 2026-12-28], **antes** de que el tramo de la barra pasara de `violet-500` al color `agendar`.
+
+> **Aviso a quien usa el sistema:** «Trabajo Semanal suma la Zona Por Agendar, arriba de todo: son los pedidos sin fecha de entrega. Con “Asignar fecha” se abre el pedido para ponerle una. Lo que antes decía “Sin fecha” ahora dice “Por agendar”. Las cifras se calculan igual que antes.»
+
+**Estado: preparado, sin desplegar (2026-12-28).**
+
+#### A. Antes (en tu PC)
+
+1. `main` limpio y sincronizado:
+
+   ```powershell
+   git fetch origin
+   git status --short --branch
+   ```
+
+   Esperado: solo la línea `## main...origin/main`.
+2. Estilos, pruebas y revisiones (con el contenedor MySQL encendido):
+
+   ```powershell
+   python scripts/compilar_css.py
+   python manage.py test pedidos
+   python manage.py check
+   python manage.py makemigrations --check --dry-run
+   git status --short
+   ```
+
+   Esperado: huella `c93f430741ab` (95.199 B); suite `OK`, `check` sin problemas, `No changes detected` y `git status --short` vacío (el CSS compilado no cambia). **La suite completa se repite aquí:** la última (1.453 pruebas `OK`, 2 omitidas) es de `6e1053c`; después de `d59bf18` solo se corrieron las 108 de Trabajo semanal y de plantillas y estáticos.
+3. `check --deploy` con la configuración de producción (3.33, apartado A): solo `W005` y `W021`.
+
+   ```powershell
+   $env:DEBUG = "False"; $env:SEGURIDAD_PRODUCCION = "True"
+   $env:SECRET_KEY = python -c "import secrets; print(secrets.token_urlsafe(60))"
+   python manage.py check --deploy
+   Remove-Item Env:DEBUG, Env:SEGURIDAD_PRODUCCION, Env:SECRET_KEY
+   ```
+
+4. Commit, `git push` y `git status --short` vacío. Después, **el día del despliegue**, la etiqueta anotada (sección 1):
+
+   ```powershell
+   git status --short
+   $hoy = Get-Date -Format "yyyy-MM-dd"
+   git tag -a v15.6-por-agendar -m "Iteración 15-06 · desplegada el $hoy"
+   git push origin v15.6-por-agendar
+   git tag -n v15.6-por-agendar
+   ```
+
+5. `git ls-remote --tags origin v15.6-por-agendar` devuelve una línea.
+6. `git diff --stat v15.5-trabajo-semanal v15.6-por-agendar -- requirements.txt pedidos/migrations pedidos/models` sale vacío.
+7. `git diff --name-status v15.5-trabajo-semanal v15.6-por-agendar -- pedidos/selectors pedidos/views pedidos/templates templates static` lista siete archivos: `M` en `selectors/trabajo_semanal.py`, `views/trabajo_semanal.py`, `trabajo_semanal.html`, `_zona_pedidos.html` y `static/css/tailwind.css`; `A` en `static/icons/edit-calendar-outline.svg` y `static/icons/event-busy-outline.svg`. Fuera de esas carpetas solo cambian pruebas, `scripts/diagnostico/sembrar_base_e2e.py` (no se corre en el servidor) y documentos.
+
+#### B. Orden del despliegue (día 0, sin crear ni editar pedidos)
+
+La consola de PythonAnywhere marca **UTC**: anota las horas en hora de Chile. **Sin `pip` y sin `migrate`.** Hazlo con poco uso y **sin cruzar la medianoche de Chile**: las zonas, los plazos y los «hace N días» dependen del día.
+
+**La primera visita del día al panel ejecuta la mantención diaria** (`mantencion-diaria.md`). Para el respaldo, abre directamente `/base_datos/respaldar_bd/`: así la mantención recién corre cuando el respaldo manual ya cubre el corte.
+
+1. **Línea base**, antes de tocar nada. En cada consola nueva se definen primero las variables:
+
+   ```bash
+   PROYECTO="$HOME/ManzagraficaPedidosApp"
+   VENV="$PROYECTO/venv"
+   L=/var/log/manzagrafica.pythonanywhere.com.server.log
+   cd "$PROYECTO"
+   source "$VENV/bin/activate"
+   git status --short
+   git describe --tags
+   TZ=America/Santiago date "+%F %T"
+   grep -c "nivel=ERROR" $L
+   grep -c "Missing staticfiles" $L
+   grep -c "No se pudo leer el ícono" $L
+   ```
+
+   Esperado: `git status --short` vacío y `v15.5-trabajo-semanal`. Anota los tres conteos.
+2. **Respaldo verificado, antes de tocar el código.** Genera y descarga (`respaldo.md`, sección 2). Después, en el servidor:
+
+   ```bash
+   sha256sum "$(ls -t backups/respaldo_*.sql | head -n 1)"
+   ```
+
+   y en tu PC, en la raíz del repositorio (`respaldo.md`, sección 3):
+
+   ```powershell
+   python scripts\verificar_respaldo.py "<ruta del volcado>"
+   $LASTEXITCODE
+   ```
+
+   El código debe ser `0` y el SHA-256 igual en los dos lados. **Si no, no sigas.**
+3. **Cifras con el código anterior.** Abre `/pedidos/trabajo-semanal/` y anota los cuatro números de la leyenda («Atrasados», «Esta semana», «Futuros», «Sin fecha»), el porcentaje, el día más exigente, su cantidad y el total de cada zona. Sin nombres de clientes. Anota además los activos:
+
+   ```bash
+   python manage.py shell -c "from pedidos.models import Pedido; a = Pedido.objects.exclude(estado='TERMINADO'); print('activos', a.count(), '- sin fecha', a.filter(fecha_entrega=None).count())"
+   ```
+
+   Solo lee y entrega dos conteos.
+4. **Seguidos y sin pausa** (anota la hora del checkout). Nunca `git pull` ni `git checkout main` (3.2):
+
+   ```bash
+   git fetch origin --tags
+   git checkout v15.6-por-agendar
+   git describe --tags
+   python manage.py collectstatic --noinput
+   python manage.py check
+   ```
+
+   Esperado: `v15.6-por-agendar`; `3 static files copied …, N post-processed` [derivado], sin `Traceback`; `check` sin problemas. Si `collectstatic` falla, **no recargues:** retrocede (apartado C).
+
+   > **No te detengas entre el checkout y el Reload, y no abras Trabajo semanal.** El proceso que sigue en marcha tiene la vista y el selector de `v15.5`. Si todavía no había dibujado esa pantalla, lee del disco la plantilla nueva y la combina con los datos anteriores [derivado de leer el código; no se simuló]: no debería dar error 500 y las tres zonas se verían igual, pero **la Zona Por Agendar no sale** (la vista anterior no entrega su lista) y **la leyenda ya dice «Por agendar» y, si hay pedidos sin fecha, enlaza a una zona que no existe**. Además conserva el nombre del CSS anterior, que no trae `bg-agendar` ni `fill-agendar` [consola]: el punto de la leyenda queda sin color y el tramo de la barra se pinta negro, el relleno por defecto del SVG [derivado]. Si ya la había dibujado, sigue mostrando la pantalla anterior completa. Se arregla con el Reload.
+5. **Un solo Reload** (3.6). Anota la hora.
+6. **`Ctrl+F5` en cada equipo** que use el sistema. En el celular, recarga la página.
+7. **Comprobaciones** (P4 a P15, abajo), con la consola del navegador abierta (F12) en el computador.
+8. **`server.log`, solo cuando hayas terminado todas las comprobaciones:**
+
+   ```bash
+   grep "Starting uWSGI" $L | tail -n 2 | cut -c1-19
+   grep "aplicacion_lista" $L | tail -n 1 | grep -o "segundos=[0-9.]*"
+   grep -c "nivel=ERROR" $L
+   grep -c "Missing staticfiles" $L
+   grep -c "No se pudo leer el ícono" $L
+   ```
+
+**Qué comprobar y qué evidencia pegar.** Sin nombres de clientes ni de usuarios, números de pedido, claves ni montos; no hacen falta capturas. **Nada de esto crea ni cambia datos:** no se crean ni se editan pedidos para probar.
+
+| # | Comprobación | Resultado esperado | Qué pegar |
+| :- | :----------- | :----------------- | :-------- |
+| P1 | Línea base (paso 1) | Sin cambios locales, `v15.5-trabajo-semanal` | Salida, hora de Chile y los tres conteos |
+| P2 | Respaldo (paso 2) | Código `0` y el mismo SHA-256 | Nombre del archivo, código y SHA-256 |
+| P3 | Checkout, `collectstatic`, `check` y Reload | Lo del paso 4 y un solo Reload | Salida, hora del checkout y del Reload |
+| P4 | **Título** | «Trabajo Semanal» y «Pedidos activos ordenados por su fecha de entrega.» | Sí o no |
+| P5 | **Cifras, antes y después** | «Atrasados», «Esta semana», «Futuros», porcentaje de presión, día, su cantidad y los totales de las tres zonas, iguales que en el paso 3. Si alguien editó pedidos entremedio, repite el conteo | Las cifras de antes y después |
+| P6 | **Zona Por Agendar** | Está antes de la Zona Crítica. Su total = activos sin fecha del paso 3 = «Por agendar» de la leyenda = el «Sin fecha» de antes; los cuatro números de la leyenda suman los activos | Las cuatro cifras |
+| P7 | **Barra de presión** | El porcentaje es el del paso 3. El tramo «Por agendar» y su punto son del mismo violeta que la zona | Sí o no |
+| P8 | **Orden** | En «Solicitado», de arriba hacia abajo las fechas van de la más antigua a la más reciente y los «hace N días» no aumentan | Sí o no |
+| P9 | **«Asignar fecha», sin guardar** | En la primera y en otra fila, abre «Editar Pedido» con **el mismo número** de la fila y la fecha de entrega vacía. **No pulses Guardar** ni pongas fecha; vuelve con Atrás del navegador (no con «Cancelar», que lleva al panel) | Sí o no |
+| P10 | **Enlace de la leyenda** | «Por agendar» baja a la zona nueva | Sí o no |
+| P11 | **Las otras zonas, como antes** | Columna «Entrega», plazos en palabras y el ojo abre el pedido de la fila; «Atrasados», «Esta semana» y «Futuros» bajan a su zona; en el panel, las tarjetas Zona Crítica y Zona Urgente llegan a la suya | Resultado |
+| P12 | **Celular real** | Sin desplazamiento horizontal; la zona es una lista; tocar cualquier parte de una fila abre la edición de ese pedido (sin guardar) | Resultado y modelo de navegador |
+| P13 | **Claro y oscuro**, en el computador y en el celular | Zona, barra, leyenda, botón y «hace N días» se leen | Resultado por modo |
+| P14 | **Aviso** | Se avisó a quien usa el sistema (texto de arriba) | Sí o no |
+| P15 | Consola del navegador durante P4 a P13 | Sin errores ni bloqueos de la política de contenido | Cualquier error o bloqueo, o «ninguno» |
+| P16 | `server.log` (paso 8) | Un solo `Starting uWSGI` nuevo; los tres conteos iguales que en P1 | La salida de los cinco comandos |
+
+**Si ese día no hay activos sin fecha** (paso 3 en 0): la zona no aparece y la leyenda dice «0 Por agendar» sin enlace. Es lo correcto; P6, P8, P9, P10 y la parte de la zona de P12 quedan sin verificar. No se crea un pedido para verlos.
+
+**No se provoca en producción:** la zona ausente, «hoy», «hace 1 día», las otras zonas vacías, «Sin carga» ni el día sin pedidos activos. Los cubren las pruebas.
+
+**No es una falla:** la zona va ordenada por antigüedad de la solicitud, no por número de pedido; el violeta del tramo no es el mismo de las referencias (manda `DESIGN.md`); y en el celular, al llegar a una zona por un enlace, la barra superior puede quedar fuera de la vista (defecto anterior, anotado en el registro).
+
+Pega las respuestas en la conversación con el agente, que las consolida en `_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-06-produccion.md`.
+
+#### C. Retroceso
+
+Si Trabajo semanal da error o no se puede usar, muestra cifras distintas, «Asignar fecha» abre un pedido que no es el de la fila, o cambian las otras zonas. A `v15.5-trabajo-semanal`, con los mismos cuidados del paso 4:
+
+```bash
+git status --short
+git checkout v15.5-trabajo-semanal
+git describe --tags
+python manage.py collectstatic --noinput
+python manage.py check
+```
+
+y **un** Reload, con `Ctrl+F5` en cada equipo. No hay datos que deshacer: una fecha asignada desde la zona es un dato válido para las dos versiones.
+
+- El `checkout` quita los dos íconos nuevos de `static/icons/`; sus copias pueden seguir en `staticfiles/`: es normal y no se usan.
+- `collectstatic` debería copiar 1 archivo (`tailwind.css`) [derivado].
+- Vuelve la pantalla anterior, sin la zona y con «Sin fecha» en la barra.
+- Entre el checkout y el Reload, el proceso en marcha podría dibujar la plantilla anterior con el CSS nuevo, que no trae `bg-control` ni `stroke-apoyo` [consola]: el punto «Sin fecha» quedaría sin color y su tramo sin borde [derivado]. Se arregla con el Reload.
+- Después, `grep -c "nivel=ERROR" $L` no debe seguir subiendo.
+
+#### D. Resultado del día 0
+
+**Pendiente.**
+
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
 El paso a paso exacto, con las salidas que hay que anotar, está en `../../_planificacion/10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-05.md`, parte B. Resume lo propio de este despliegue (punto 8 de la lista):
@@ -2861,3 +3040,4 @@ El paso a paso exacto, con las salidas que hay que anotar, está en `../../_plan
 | 2026-12-26 00:55 (línea base 00:54:13; `Starting uWSGI` a las 00:55:28) | `v15.3-acceso` | `7ca99f9` | 15-03 (inicio de sesión con imagen de marca, avisos sin parpadeo y campos con autocompletado; partida y retroceso `v15.2-navegacion`); sin migraciones ni `pip`, **con `collectstatic`** (2 copiados, 269 sin cambios, 113 post-procesados) | `f9f42e63fa0d` | Correcto, sin retroceso. `aplicacion_lista` 0,29 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` [consola]; SVG con gzip, 34,6 kB de 208 kB [captura]; computador, celular (Galaxy A55), claro, oscuro, aviso de credenciales, teclado, gestor y consola bien [dicho]; Safari, Firefox, lector de pantalla y bloqueo en producción sin verificar. Detalle en 3.37 D. **Desde aquí, el destino de retroceso de esta versión es `v15.2-navegacion`, y el del despliegue siguiente, `v15.3-acceso`** |
 | 2026-12-27 14:41 (línea base 14:39:33; `Starting uWSGI` a las 14:41:57) | `v15.4-panel` | `19cc9a5` | 15-04 (panel de control: zonas primero y con enlace, respaldo con alerta, gráficos nuevos y vista para celular; partida y retroceso `v15.3-acceso`); sin migraciones ni `pip`, **con `collectstatic`** (1 copiado, 268 sin cambios, 112 post-procesados) | `1eb948f6e1e0` | Correcto, sin retroceso. `aplicacion_lista` 0,83 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` y 0 íconos sin leer [consola]; cifras iguales antes y después, «HOY 14:40» [captura]; zonas contra Trabajo semanal, anclas, gráfico, celular (Galaxy A55), claro, oscuro y consola bien [dicho]; zonas en 0, mes sin pedidos, respaldo antiguo o ausente, Safari, Firefox y lector de pantalla sin verificar. Detalle en 3.38 D. **Desde aquí, el destino de retroceso de esta versión es `v15.3-acceso`, y el del despliegue siguiente, `v15.4-panel`** |
 | 2026-12-28 00:08 (línea base 00:04:47; `Starting uWSGI` a las 00:08:30) | `v15.5-trabajo-semanal` | `8f8f047` | 15-05, etapas A y B (Trabajo semanal con zonas, barra de presión, ocho días y lista para celular; partida y retroceso `v15.4-panel`); sin migraciones ni `pip`, **con `collectstatic`** (1 copiado, 268 sin cambios, 112 post-procesados) | `a6a3dfabd5b6` | Correcto, sin retroceso. `aplicacion_lista` 0,47 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` y 0 íconos sin leer [consola]; cifras iguales antes y después [captura]; P4 a P15 conformes, celular (Galaxy A55) [dicho]; `Ctrl+F5` no informado; zonas vacías, «Sin carga», sin pedidos activos, singular, «Sin fecha» en 0, Safari, Firefox y lector de pantalla sin verificar. Detalle en 3.39 D. Texto anterior: preparado, sin desplegar. **Desde aquí, el destino de retroceso de esta versión es `v15.4-panel`, y el del despliegue siguiente, `v15.5-trabajo-semanal`** |
+| Pendiente | `v15.6-por-agendar` | Pendiente | 15-06 (Zona Por Agendar en Trabajo semanal y «Por agendar» en la barra; partida y retroceso `v15.5-trabajo-semanal`); sin migraciones ni `pip`, **con `collectstatic`** (3 copiados [derivado]) | Pendiente | Preparado, sin desplegar. Detalle en 3.40 |
