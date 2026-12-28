@@ -93,3 +93,14 @@ Playwright MCP contra el 8001, con la base inventada `manzagrafica_e2e`. No se a
 ## Commit sugerido
 
 `Épica 15 - Iteración 15-05: etapa B, diseño de Trabajo semanal con zonas, barra de presión y vista para celular.`
+
+## Anotación: preparación del despliegue (2026-12-27)
+
+Solo documentos; las secciones anteriores describen el cierre de la etapa B, antes del commit.
+
+- La etapa B quedó en `6fac636`; `main` limpio y sincronizado al empezar.
+- **Aprobado por el desarrollador [dicho, 2026-12-27]:** la pantalla se parece a las referencias y las cifras de su réplica coinciden con las de producción el mismo día. Los criterios quedan marcados en la iteración.
+- Entre `v15.4-panel` y `6fac636` no cambian `requirements.txt` ni `pedidos/migrations/`. De aplicación cambian siete archivos: el selector, la vista, `trabajo_semanal.html`, `_boton_icono.html`, `_estado_vacio.html`, `tailwind.css` y el nuevo `_zona_pedidos.html`.
+- **Ventana entre el checkout y el Reload:** simulada en local, la plantilla nueva con los datos de la vista anterior se dibuja sin error y sin barra, columnas ni plazos.
+- El comando de conteo de activos de la sección 3.39 no se ejecutó: el hook del agente bloquea el código en línea.
+- Preparado `v15.5-trabajo-semanal` ([`despliegue.md`, 3.39](../../../docs/operacion/despliegue.md)). La iteración sigue `En revisión`.
