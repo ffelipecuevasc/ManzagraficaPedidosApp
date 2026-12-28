@@ -25,6 +25,8 @@ from typing import NamedTuple
 
 from django.conf import settings
 from django.utils import timezone
+from django.utils.formats import date_format
+from django.utils.text import capfirst
 
 from . import disco
 from .disco import formatear_mib, formatear_numero
@@ -81,6 +83,11 @@ def antiguedad(dias):
     return f'Hace {formatear_numero(dias)} días'
 
 
+def titular(dias, momento):
+    """La cifra grande de respaldo y mantención (15-07): con la hora solo si fue hoy o ayer."""
+    return f'{antiguedad(dias)}, {momento:%H:%M}' if dias <= 1 else antiguedad(dias)
+
+
 def _fecha(valor):
     return f'{valor:%d-%m-%Y}'
 
@@ -96,6 +103,7 @@ def datos_del_respaldo(hoy):
         'hay': ultimo is not None,
         'fecha_texto': _fecha_hora(ultimo.momento) if ultimo else '',
         'antiguedad_texto': antiguedad(ultimo.dias) if ultimo else '',
+        'titular_texto': titular(ultimo.dias, ultimo.momento) if ultimo else '',
         'dias': ultimo.dias if ultimo else None,
         'alerta': ultimo is None or ultimo.dias > DIAS_ALERTA_RESPALDO,
         'dias_de_alerta': DIAS_ALERTA_RESPALDO,
@@ -191,15 +199,30 @@ def con_signo(valor, decimales):
     return texto
 
 
+def frase_de_mantencion(sin_fila, considerados):
+    """Los días sin visitas en palabras simples (15-07), para la tercera pregunta."""
+    if considerados == 0:
+        return 'Es el primer día con registro de mantención.'
+    if sin_fila == 0:
+        if considerados == 1:
+            return 'Ayer la mantención corrió.'
+        return f'La mantención corrió cada uno de los últimos {considerados} días.'
+    return (f'En {sin_fila} de los últimos {considerados} días nadie abrió el panel, y por eso no corrió. '
+            'No es una falla.')
+
+
 def datos_de_mantencion(registros, hoy):
     if not registros:
         return {'hay': False}
     ultimo = registros[-1]
     sin_fila, considerados = dias_sin_fila(registros, hoy)
+    dias = (hoy - ultimo.momento.date()).days
     return {
         'hay': True,
         'fecha_texto': _fecha_hora(ultimo.momento),
-        'antiguedad_texto': antiguedad((hoy - ultimo.momento.date()).days),
+        'antiguedad_texto': antiguedad(dias),
+        'titular_texto': titular(dias, ultimo.momento),
+        'resumen_texto': frase_de_mantencion(sin_fila, considerados),
         'sin_fila': sin_fila,
         'considerados': considerados,
     }
@@ -239,21 +262,22 @@ def datos_de_tablas(registros):
 # ---------------------------------------------------------------------------
 # Gráfico mensual: barras SVG calculadas en el servidor (sin librerías)
 # ---------------------------------------------------------------------------
-ANCHO, ALTO = 320, 200
-MARGEN_IZQ, MARGEN_DER, MARGEN_SUP, MARGEN_INF = 34, 6, 14, 32
+# Lo horizontal va en porcentaje del ancho y lo vertical en píxeles (15-07): así el texto del gráfico mide
+# 12 px en cualquier pantalla. No hay eje: cada barra lleva su valor encima.
+ALTO = 228                    # Alto del dibujo.
+Y_BASE = 186                  # Donde se apoyan las barras.
+ALTO_DE_BARRA = 166           # La barra del mes más grande; sobre ella queda el espacio de su valor.
+ANCHO_MAXIMO_DE_BARRA = 7.0   # En porcentaje: con pocos meses las barras no se ensanchan.
 
 
 def datos_del_grafico(registros, hoy):
     cierres = cierres_mensuales(registros)[-MESES_EN_GRAFICO:]
     if not cierres:
         return {'hay': False}
-    tope = max(float(cierre.tamano) for cierre in cierres) * 1.15
+    tope = max(float(cierre.tamano) for cierre in cierres)
     tope = tope if tope > 0 else 1.0
-    zona_ancho = ANCHO - MARGEN_IZQ - MARGEN_DER
-    zona_alto = ALTO - MARGEN_SUP - MARGEN_INF
-    base = MARGEN_SUP + zona_alto
-    espacio = zona_ancho / len(cierres)
-    ancho_barra = min(espacio * 0.62, 34.0)
+    espacio = 100 / len(cierres)
+    ancho_barra = min(espacio * 0.72, ANCHO_MAXIMO_DE_BARRA)
 
     meses, barras = [], []
     anterior = None
@@ -261,8 +285,8 @@ def datos_del_grafico(registros, hoy):
         anio, mes = _mes(cierre)
         parcial = (anio, mes) == (hoy.year, hoy.month)
         valor = float(cierre.tamano)
-        alto = valor / tope * zona_alto
-        centro = MARGEN_IZQ + espacio * (indice + 0.5)
+        alto = valor / tope * ALTO_DE_BARRA
+        centro = espacio * (indice + 0.5)
         etiqueta = f'{MESES[mes - 1]} {anio}'
         cambio = '' if anterior is None else con_signo(cierre.tamano - anterior.tamano, 2)
         meses.append({'clave': f'{anio:04d}-{mes:02d}', 'etiqueta': etiqueta,
@@ -270,21 +294,19 @@ def datos_del_grafico(registros, hoy):
                       'parcial': parcial})
         barras.append({
             'clave': f'{anio:04d}-{mes:02d}', 'x': round(centro - ancho_barra / 2, 2),
-            'y': round(base - alto, 2), 'ancho': round(ancho_barra, 2), 'alto': round(alto, 2),
+            'y': round(Y_BASE - alto, 2), 'ancho': round(ancho_barra, 2), 'alto': round(alto, 2),
             'centro': round(centro, 2), 'mes': MESES[mes - 1],
             'anio': f'{anio % 100:02d}' if (indice == 0 or mes == 1) else '',
             'descripcion': f'{etiqueta}: {formatear_numero(valor, 2)} MiB' + (' (parcial)' if parcial else ''),
+            'valor_texto': formatear_numero(valor, 2), 'y_valor': round(Y_BASE - alto - 6, 2),
             'parcial': parcial,
         })
         anterior = cierre
 
-    grilla = [{'y': round(base - zona_alto * fraccion, 2), 'y_texto': round(base - zona_alto * fraccion + 3, 2),
-               'x_texto': MARGEN_IZQ - 4, 'texto': formatear_numero(tope * fraccion, 1)}
-              for fraccion in (0, 0.5, 1)]
     return {
-        'hay': True, 'meses': meses, 'barras': barras, 'grilla': grilla,
-        'ancho': ANCHO, 'alto': ALTO, 'x_izq': MARGEN_IZQ, 'x_der': ANCHO - MARGEN_DER,
-        'y_base': round(base, 2), 'y_texto_mes': round(base + 13, 2), 'y_texto_anio': round(base + 24, 2),
+        'hay': True, 'meses': meses, 'barras': barras,
+        'alto': ALTO, 'y_base': Y_BASE, 'y_texto_mes': Y_BASE + 18, 'y_texto_anio': Y_BASE + 34,
+        'mes_en_curso': capfirst(date_format(hoy, 'F')) if barras[-1]['parcial'] else '',
         'resumen': (f'Tamaño de la base por mes, en MiB: de {meses[0]["etiqueta"]} a {meses[-1]["etiqueta"]}; '
                     f'el último es {meses[-1]["tamano_texto"]} MiB.'),
     }
@@ -295,14 +317,11 @@ def datos_del_grafico(registros, hoy):
 # ---------------------------------------------------------------------------
 NIVELES = {
     'normal': {'texto': 'Normal', 'icono': 'check-circle-outline',
-               'insignia': 'bg-green-50 text-green-900 dark:bg-green-900/30 dark:text-green-300',
-               'relleno': 'fill-green-600 dark:fill-green-400'},
+               'insignia': 'bg-normal-fondo text-normal', 'relleno': 'fill-normal'},
     'amarillo': {'texto': 'Atención', 'icono': 'warning-outline',
-                 'insignia': 'bg-yellow-50 text-yellow-900 dark:bg-yellow-900/30 dark:text-yellow-300',
-                 'relleno': 'fill-yellow-600 dark:fill-yellow-400'},
+                 'insignia': 'bg-urgente-fondo text-urgente', 'relleno': 'fill-urgente'},
     'rojo': {'texto': 'Crítico', 'icono': 'error-outline',
-             'insignia': 'bg-red-50 text-red-900 dark:bg-red-900/30 dark:text-red-300',
-             'relleno': 'fill-red-600 dark:fill-red-400'},
+             'insignia': 'bg-critico-fondo text-critico', 'relleno': 'fill-critico'},
 }
 
 
@@ -322,7 +341,7 @@ def datos_del_disco():
         'nivel_texto': nivel['texto'] if nivel else '',
         'icono': nivel['icono'] if nivel else '',
         'insignia': nivel['insignia'] if nivel else '',
-        'relleno': nivel['relleno'] if nivel else 'fill-slate-500 dark:fill-slate-400',
+        'relleno': nivel['relleno'] if nivel else 'fill-control',
         'porcentaje_texto': texto_porcentaje,
         'ancho': round(ancho, 2),
         'etiqueta': etiqueta,

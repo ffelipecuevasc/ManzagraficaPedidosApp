@@ -527,7 +527,7 @@ VERSIONES_DE_TAILWIND = {
 # las clases que solo están escritas en Python (pedidos/base_datos.py).
 SELECTORES_TESTIGO = (
     r'\.bg-primary(?![\w\\-])', r'\.dark\\:', r'\.prose(?![\w\\-])', r'\.form-select(?![\w\\-])',
-    r'\.fill-green-600(?![\w\\-])', r'\.bg-green-50(?![\w\\-])',
+    r'\.fill-normal(?![\w\\-])', r'\.bg-green-50(?![\w\\-])',
 )
 PATRON_HUELLA = re.compile(r'/\*! huella-fuentes: (?P<huella>[0-9a-f]{64}) \*/\s*$')
 # Los tres colores del tema que la prueba del <head> exigía en la página antes de la 08-05. La herramienta
@@ -541,8 +541,11 @@ COLORES_TESTIGO = {
 _UTILIDADES_DE_COLOR = r'(?:bg|text|border(?:-[trblxyse])?|ring|fill|stroke|from|via|to|outline|divide|decoration|shadow)'
 _FAMILIAS = (r'(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|'
              r'indigo|violet|purple|fuchsia|pink|rose)')
+# Los colores del sistema de diseño (15-01). Desde la 15-07, base_datos.py solo escribe estos.
+_TOKENS = (r'(?:fondo|tarjeta|elevada|linea|control|texto|apoyo|acento|foco|marca|'
+           r'(?:critico|urgente|normal|agendar|info)(?:-(?:fondo|borde))?)')
 PATRON_CLASE_DE_COLOR = re.compile(
-    rf'(?<![\w-]){_UTILIDADES_DE_COLOR}-(?:{_FAMILIAS}-\d{{2,3}}|white|black|primary|background-light|'
+    rf'(?<![\w-]){_UTILIDADES_DE_COLOR}-(?:{_FAMILIAS}-\d{{2,3}}|{_TOKENS}|white|black|primary|background-light|'
     r'background-dark|card-dark|border-dark)(?![\w-])')
 # Armada por partes: el color o el tono llegan desde una etiqueta de plantilla o desde JavaScript.
 PATRONES_DE_CLASE_POR_PARTES = (

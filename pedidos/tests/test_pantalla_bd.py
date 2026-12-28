@@ -197,18 +197,18 @@ class AlertaDeRespaldoTests(PantallaBase):
     def test_a4_corte_vigente_con_y_sin_respaldo(self):
         # hoy = 06-12: el corte vigente es el 01-12. Misma lógica que `hay_respaldo_desde` (fecha del nombre).
         self.respaldo(nombre(30, 11, 2026))
-        texto = seccion(self.html(), 'respaldo')
+        texto = seccion(self.html(), 'pie')
         self.assertIn('Corte vigente: 01-12-2026', texto)
         self.assertIn('sin respaldo', texto)
         self.respaldo(nombre(1, 12, 2026, hora='00-00-01'))
-        texto = seccion(self.html(), 'respaldo')
+        texto = seccion(self.html(), 'pie')
         self.assertIn('Corte vigente: 01-12-2026', texto)
         self.assertIn('con respaldo', texto)
         self.assertNotIn('sin respaldo', texto)
 
     def test_a4_bis_el_corte_del_15(self):
         self.respaldo(nombre(14, 12, 2026))
-        texto = seccion(self.html(factorias.momento_chile(2026, 12, 15, 9)), 'respaldo')
+        texto = seccion(self.html(factorias.momento_chile(2026, 12, 15, 9)), 'pie')
         self.assertIn('Corte vigente: 15-12-2026', texto)
         self.assertIn('sin respaldo', texto)
 
@@ -241,7 +241,7 @@ class UltimaMantencionTests(PantallaBase):
                 self.fila(factorias.momento_chile(2026, 11, dia, 10))
         for dia in range(1, 7):                                  # diciembre, incluido hoy
             self.fila(factorias.momento_chile(2026, 12, dia, 10))
-        texto = seccion(self.html(), 'mantencion')
+        texto = seccion(self.html(), 'pie')
         self.assertIn('<strong>3</strong> de 30', texto)
 
     def test_a6_bis_no_cuenta_los_dias_anteriores_a_la_primera_fila(self):
@@ -250,7 +250,7 @@ class UltimaMantencionTests(PantallaBase):
             self.fila(factorias.momento_chile(2026, 11, dia, 10))
         self.fila(factorias.momento_chile(2026, 12, 4, 10))
         self.fila(factorias.momento_chile(2026, 12, 5, 10))
-        texto = seccion(self.html(), 'mantencion')
+        texto = seccion(self.html(), 'pie')
         # Días 20-11 a 05-12 = 16; con fila: 10 de noviembre + 2 de diciembre = 12; sin fila: 4 (22-11, 01, 02 y 03-12).
         self.assertIn('<strong>4</strong> de 16', texto)
 
@@ -261,11 +261,11 @@ class UltimaMantencionTests(PantallaBase):
         for dia in range(1, 5):
             self.fila(factorias.momento_chile(2026, 12, dia, 10))
         self.fila(factorias.momento_chile(2026, 12, 5, 23, 59))
-        self.assertIn('<strong>0</strong> de 30', seccion(self.html(), 'mantencion'))
+        self.assertIn('<strong>0</strong> de 30', seccion(self.html(), 'pie'))
 
     def test_a6_quater_explica_que_un_dia_sin_fila_no_es_un_fallo(self):
         self.fila(factorias.momento_chile(2026, 12, 5, 10))
-        texto = seccion(self.html(), 'mantencion')
+        texto = seccion(self.html(), 'pie')
         self.assertIn('nadie abrió el panel ese día', texto)
         self.assertNotIn('text-red', texto)        # sin color de alerta (D5 = A de la 06-02)
 
@@ -358,8 +358,9 @@ class CrecimientoMensualTests(PantallaBase):
         self.assertNotIn('dic 2025', grafico)
         self.assertIn('role="img"', grafico)
         self.assertRegex(grafico, r'<svg[^>]*role="img"[^>]*>\s*<title[^>]*>')
-        self.assertIn('<table', grafico)
-        self.assertEqual(len(re.findall(r'<tr[^>]*data-mes-fila', grafico)), 12)
+        tabla = seccion(self.html(), 'pie')
+        self.assertIn('<table', tabla)
+        self.assertEqual(len(re.findall(r'<tr[^>]*data-mes-fila', tabla)), 12)
 
     def test_a10_bis_un_solo_mes_no_divide_por_cero(self):
         self.fila(factorias.momento_chile(2026, 12, 5, 10), tamano='2.50')
@@ -415,8 +416,8 @@ class DiscoEnPantallaTests(PantallaBase):
         texto = seccion(html, 'disco')
         self.assertIn('40,2 %', texto)
         self.assertIn('Normal', texto)
-        self.assertIn('195,7 MiB', texto)             # la base fija
-        self.assertIn('0,012 s', texto)                # los segundos de la medición
+        self.assertIn('195,7 MiB', seccion(html, 'pie'))             # la base fija
+        self.assertIn('0,012 s', seccion(html, 'pie'))                # los segundos de la medición
         self.assertIn('de 512,0 MiB', texto)
 
     def test_a11_bis_los_numeros_salen_de_la_medicion_y_no_de_otra_cuenta(self):
@@ -435,22 +436,22 @@ class DiscoEnPantallaTests(PantallaBase):
 
     def test_a11_quater_el_desglose(self):
         html, _ = self.abrir_con(medicion())
-        texto = seccion(html, 'disco')
+        texto = seccion(html, 'pie')
         for etiqueta in ('Respaldos', 'Imágenes', 'referencias', 'Base fija'):
             with self.subTest(etiqueta=etiqueta):
                 self.assertIn(etiqueta, texto)
 
     def test_a12_el_aviso_de_produccion_siempre_esta(self):
         html, _ = self.abrir_con(medicion())
-        texto = seccion(html, 'disco')
+        texto = seccion(html, 'pie')
         self.assertIn('La base fija es la de producción: fuera de producción el porcentaje y el nivel '
                       'no describen ningún disco real.', texto)
-        self.assertNotIn('entorno de desarrollo', texto)
+        self.assertNotIn('entorno de desarrollo', html)
 
     @override_settings(DEBUG=True)
     def test_a12_bis_con_debug_el_aviso_es_reforzado(self):
         html, _ = self.abrir_con(medicion())
-        texto = seccion(html, 'disco')
+        texto = seccion(html, 'entorno')
         self.assertIn('Estás en un entorno de desarrollo (DEBUG activo): este porcentaje no describe '
                       'ningún disco real.', texto)
 

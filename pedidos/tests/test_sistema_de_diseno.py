@@ -139,8 +139,9 @@ class ClasesDePythonEnElCssCompiladoTests(SimpleTestCase):
         css = CSS_COMPILADO.read_text(encoding='utf-8')
         clases = {clase for nivel in base_datos.NIVELES.values()
                   for clave in ('insignia', 'relleno') for clase in nivel[clave].split()}
-        clases |= {'fill-slate-500', 'dark:fill-slate-400'}  # sin nivel
-        self.assertGreaterEqual(len(clases), 15, 'no se estaría revisando nada')
+        clases |= {'fill-control'}  # sin nivel
+        # Con los tokens cada color es una sola clase para los dos modos: 2 de insignia y 1 de relleno por nivel.
+        self.assertGreaterEqual(len(clases), 10, 'no se estaría revisando nada')
         for clase in sorted(clases):
             selector = '.' + re.sub(r'([:/])', r'\\\1', clase)
             with self.subTest(clase=clase):
