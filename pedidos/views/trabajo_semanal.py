@@ -39,6 +39,7 @@ def trabajo_semanal(request):
         'criticos': tablero.criticos,
         'urgentes': tablero.urgentes,
         'normales': tablero.normales,
+        'por_agendar': tablero.por_agendar,
         'nivel_presion': nivel_presion,
         'tramos_presion': tramos_presion,
         'barra_presion': barra_de_presion(tramos_presion),

@@ -421,10 +421,11 @@ class ClasificacionTests(FlujoBase):
                                  ('normales', 'futura')):
             with self.subTest(categoria):
                 self.assertEqual({p.pk for p in contexto[categoria]}, self.esperado(fecha))
-        # PENDIENTE_CLIENTE (AUD-02-013): los pedidos sin fecha no caen en ninguna categoría,
-        # pero cuentan en el total de activos: 6 de 12 activos en presión → 50 %.
+        # TAB-03 (15-06): los pedidos sin fecha van a «Por Agendar» y a ninguna de las otras tres
+        # categorías, y siguen contando en el total de activos: 6 de 12 activos en presión → 50 %.
         clasificados = {p.pk for c in ('criticos', 'urgentes', 'normales') for p in contexto[c]}
         self.assertTrue(self.esperado('sin fecha').isdisjoint(clasificados))
+        self.assertEqual({p.pk for p in contexto['por_agendar']}, self.esperado('sin fecha'))
         self.assertEqual(contexto['nivel_presion'], 50)
         self.assertEqual(contexto['hoy'], ayudas.MEDIODIA.date())
 

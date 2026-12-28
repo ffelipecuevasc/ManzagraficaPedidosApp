@@ -28,11 +28,11 @@
 
             {# Las medidas van en atributos del SVG: la política de contenido no admite estilos en línea. #}
             <svg class="mt-auto h-4 w-full overflow-visible" role="img"
-                 aria-label="{{ total_activos }} pedidos activos: {{ tramos_presion.atrasados }} atrasados, {{ tramos_presion.esta_semana }} de esta semana, {{ tramos_presion.futuros }} futuros y {{ tramos_presion.sin_fecha }} sin fecha">
+                 aria-label="{{ total_activos }} pedidos activos: {{ tramos_presion.atrasados }} atrasados, {{ tramos_presion.esta_semana }} de esta semana, {{ tramos_presion.futuros }} futuros y {{ tramos_presion.sin_fecha }} por agendar">
                 {% if not total_activos %}<rect width="100%" height="100%" rx="3" class="fill-elevada"></rect>{% endif %}
                 {% for tramo in barra_presion %}{% if tramo.cantidad %}
                     <rect data-tramo="{{ tramo.clave }}" x="{{ tramo.x|unlocalize }}%" width="{{ tramo.ancho|unlocalize }}%" y="0.5" height="15" rx="3" stroke-width="1"
-                          class="{% if tramo.clave == 'atrasados' %}fill-red-500 stroke-critico{% elif tramo.clave == 'esta_semana' %}fill-marca stroke-urgente{% elif tramo.clave == 'futuros' %}fill-emerald-500 stroke-normal{% else %}fill-control stroke-apoyo{% endif %}"></rect>
+                          class="{% if tramo.clave == 'atrasados' %}fill-red-500 stroke-critico{% elif tramo.clave == 'esta_semana' %}fill-marca stroke-urgente{% elif tramo.clave == 'futuros' %}fill-emerald-500 stroke-normal{% else %}fill-violet-500 stroke-agendar{% endif %}"></rect>
                     {% if tramo.x %}<line x1="{{ tramo.x|unlocalize }}%" x2="{{ tramo.x|unlocalize }}%" y1="0" y2="100%" stroke-width="3" class="stroke-tarjeta"></line>{% endif %}
                 {% endif %}{% endfor %}
             </svg>
@@ -40,11 +40,12 @@
             <ul class="flex flex-wrap gap-x-5 gap-y-2 text-leyenda-mayor">
                 {% for tramo in barra_presion %}
                     <li data-leyenda>
-                        {% if tramo.clave != 'sin_fecha' %}<a href="#{% if tramo.clave == 'atrasados' %}zona-critica{% elif tramo.clave == 'esta_semana' %}zona-urgente{% else %}zona-normal{% endif %}" class="inline-flex min-h-[24px] items-center gap-2 rounded-campo hover:underline">{% else %}<span class="inline-flex min-h-[24px] items-center gap-2">{% endif %}
-                            <span aria-hidden="true" class="h-2.5 w-2.5 shrink-0 {% if tramo.clave == 'atrasados' %}bg-red-500{% elif tramo.clave == 'esta_semana' %}bg-marca{% elif tramo.clave == 'futuros' %}bg-emerald-500{% else %}bg-control{% endif %}"></span>
+                        {# La zona «Por Agendar» no existe cuando está vacía: ahí la leyenda no enlaza. #}
+                        {% if tramo.clave != 'sin_fecha' or tramo.cantidad %}<a href="#{% if tramo.clave == 'atrasados' %}zona-critica{% elif tramo.clave == 'esta_semana' %}zona-urgente{% elif tramo.clave == 'futuros' %}zona-normal{% else %}zona-por-agendar{% endif %}" class="inline-flex min-h-[24px] items-center gap-2 rounded-campo hover:underline">{% else %}<span class="inline-flex min-h-[24px] items-center gap-2">{% endif %}
+                            <span aria-hidden="true" class="h-2.5 w-2.5 shrink-0 {% if tramo.clave == 'atrasados' %}bg-red-500{% elif tramo.clave == 'esta_semana' %}bg-marca{% elif tramo.clave == 'futuros' %}bg-emerald-500{% else %}bg-violet-500{% endif %}"></span>
                             <strong class="font-bold text-texto">{{ tramo.cantidad }}</strong>
-                            <span class="text-apoyo">{% if tramo.clave == 'atrasados' %}Atrasados{% elif tramo.clave == 'esta_semana' %}Esta semana{% elif tramo.clave == 'futuros' %}Futuros{% else %}Sin fecha{% endif %}</span>
-                        {% if tramo.clave != 'sin_fecha' %}</a>{% else %}</span>{% endif %}
+                            <span class="text-apoyo">{% if tramo.clave == 'atrasados' %}Atrasados{% elif tramo.clave == 'esta_semana' %}Esta semana{% elif tramo.clave == 'futuros' %}Futuros{% else %}Por agendar{% endif %}</span>
+                        {% if tramo.clave != 'sin_fecha' or tramo.cantidad %}</a>{% else %}</span>{% endif %}
                     </li>
                 {% endfor %}
             </ul>
@@ -84,6 +85,23 @@
     </div>
 
     <div class="space-y-4">
+        {# Solo si hay pedidos sin fecha: una zona vacía al comienzo estorba (15-06). #}
+        {% if por_agendar %}
+        <section id="zona-por-agendar">
+            <div class="tarjeta overflow-hidden">
+                <div class="flex items-center gap-3 border-b border-agendar-borde bg-agendar-fondo px-4 py-3 md:px-6 md:py-4">
+                    {% icono 'event-busy-outline' 'shrink-0 text-2xl md:text-[1.75rem] text-agendar' %}
+                    <div class="min-w-0 flex-1">
+                        <h2 class="font-display uppercase leading-none text-titulo-zona-movil md:text-titulo-zona text-agendar">Zona Por Agendar</h2>
+                        <p class="mt-1 text-leyenda-mayor text-texto max-md:sr-only">Pedidos activos sin fecha de entrega. Asígnales una para que entren a la planificación.</p>
+                    </div>
+                    <p data-total class="font-display leading-none text-[2.125rem] md:text-[2.75rem] text-agendar">{{ por_agendar|length }}<span class="sr-only"> pedidos</span></p>
+                </div>
+                {% include 'partials/_zona_pedidos.html' with pedidos=por_agendar zona='agendar' only %}
+            </div>
+        </section>
+        {% endif %}
+
         <section id="zona-critica">
             <div class="tarjeta overflow-hidden">
                 <div class="flex items-center gap-3 border-b border-critico-borde bg-critico-fondo px-4 py-3 md:px-6 md:py-4">

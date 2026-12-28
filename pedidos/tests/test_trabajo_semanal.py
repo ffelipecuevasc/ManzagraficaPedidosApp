@@ -1,4 +1,5 @@
-"""Trabajo Semanal (15-05, etapa A): zonas, plazo en palabras, carga de ocho días y tramos de presión.
+"""Trabajo Semanal (15-05 y 15-06): zonas, plazo en palabras, carga de ocho días, tramos de presión y la zona
+«Por Agendar» de los pedidos sin fecha de entrega (TAB-03).
 
 Datos inventados y «hoy» fijo (15 de octubre de 2026), para que las fechas no dependan del calendario.
 """
@@ -94,17 +95,58 @@ class ZonasTests(_Tablero):
         self.assertEqual(self.pks(contexto['urgentes']), self.pks([hoy, en_tres_a, en_tres_b]))
         self.assertEqual(self.pks(contexto['normales']), self.pks([futuro_a, futuro_b, futuro_lejano]))
 
-    def test_sin_fecha_no_va_a_ninguna_zona_pero_cuenta_en_el_total(self):
+    def test_sin_fecha_va_solo_a_por_agendar_y_cuenta_en_el_total(self):
         atrasado = self.pedido(-1)
         sin_fecha = self.pedido(None)
         self.pedido(-1, estado='TERMINADO')
+        self.pedido(None, estado='TERMINADO')
 
         contexto = self.abrir().context
 
         zonas = [p.pk for zona in ('criticos', 'urgentes', 'normales') for p in contexto[zona]]
         self.assertEqual(zonas, [atrasado.pk])
-        self.assertNotIn(sin_fecha.pk, zonas)
-        self.assertEqual(contexto['nivel_presion'], 50)    # 1 de 2 activos
+        self.assertEqual(self.pks(contexto['por_agendar']), [sin_fecha.pk])
+        self.assertEqual(contexto['nivel_presion'], 50)    # 1 de 2 activos (D1: el sin fecha sigue contando)
+
+
+class AntiguedadEnPalabrasTests(SimpleTestCase):
+    CASOS = ((0, 'hoy'), (1, 'hace 1 día'), (2, 'hace 2 días'), (47, 'hace 47 días'))
+
+    def test_cada_caso(self):
+        for dias, esperado in self.CASOS:
+            with self.subTest(dias=dias):
+                self.assertEqual(selector.antiguedad_en_palabras(en(-dias), HOY), esperado)
+
+    def test_una_solicitud_con_fecha_futura_dice_hoy(self):
+        # Solo se puede lograr desde fuera de la aplicación: nunca «hace -3 días».
+        self.assertEqual(selector.antiguedad_en_palabras(en(3), HOY), 'hoy')
+
+
+class PorAgendarTests(_Tablero):
+    def solicitado(self, momento, **campos):
+        return crear_pedido(fecha_entrega=None, fecha_solicitud=momento, **campos)
+
+    def test_va_del_mas_antiguo_al_mas_reciente_y_en_empate_por_id(self):
+        mismo_instante = momento_chile(2026, 9, 20)
+        reciente = self.solicitado(momento_chile(2026, 10, 10))
+        # El id mayor se crea primero: el desempate no puede salir del orden de inserción.
+        empate_b = self.solicitado(mismo_instante, id=902)
+        empate_a = self.solicitado(mismo_instante, id=901, estado='EN_PROCESO')
+        antiguo = self.solicitado(momento_chile(2026, 9, 1))
+
+        por_agendar = self.abrir().context['por_agendar']
+
+        self.assertEqual([p.pk for p in por_agendar], [antiguo.pk, empate_a.pk, empate_b.pk, reciente.pk])
+
+    def test_los_dias_se_cuentan_con_el_dia_de_chile(self):
+        anoche = self.solicitado(momento_chile(2026, 10, 14, hora=23))    # en UTC ya es el 15
+        hoy = self.solicitado(momento_chile(2026, 10, 15, hora=21))       # en UTC ya es el 16
+
+        for momento in (ayudas.MEDIODIA, NOCHE):
+            with self.subTest(momento=momento):
+                por_agendar = self.abrir(momento).context['por_agendar']
+                self.assertEqual({p.pk: p.antiguedad for p in por_agendar},
+                                 {anoche.pk: 'hace 1 día', hoy.pk: 'hoy'})
 
 
 class TramosDePresionTests(_Tablero):
@@ -326,6 +368,99 @@ class FilasTests(_Pantalla):
                 self.assertRegex(seccion, r'<table\b[^>]*>\s*<tbody[^>]*>\s*<tr>')
 
 
+class ZonaPorAgendarTests(_Pantalla):
+    ANCLA = 'zona-por-agendar'
+
+    def solicitado(self, momento=momento_chile(2026, 8, 29), **campos):
+        return crear_pedido(fecha_entrega=None, fecha_solicitud=momento, **campos)
+
+    def test_va_antes_de_la_zona_critica_con_su_nombre_explicacion_total_icono_y_color(self):
+        self.solicitado()
+        self.solicitado()
+        self.pedido(-1)
+        html = self.html()
+        seccion = self.seccion(html, self.ANCLA)
+        dibujo = re.search(r' d="([^"]+)"', (Path(settings.BASE_DIR) / 'static/icons/event-busy-outline.svg')
+                           .read_text(encoding='utf-8')).group(1)
+
+        self.assertLess(html.index(f'<section id="{self.ANCLA}">'), html.index('<section id="zona-critica">'))
+        self.assertEqual(texto(re.search(r'<h2[^>]*>(.*?)</h2>', seccion, re.S).group(1)), 'Zona Por Agendar')
+        self.assertIn('Pedidos activos sin fecha de entrega. Asígnales una para que entren a la planificación.',
+                      seccion)
+        self.assertEqual(re.search(r'<p data-total[^>]*>\s*(\d+)', seccion).group(1), '2')
+        self.assertIn(dibujo, seccion)
+        for clase in ('bg-agendar-fondo', 'border-agendar-borde', 'text-agendar'):
+            with self.subTest(clase):
+                self.assertIn(clase, seccion)
+
+    def test_tiene_sus_columnas_y_las_otras_zonas_conservan_las_suyas(self):
+        self.solicitado()
+        self.pedido(-1)
+        html = self.html()
+
+        def columnas(ancla):
+            return [texto(th) for th in
+                    re.findall(r'<th\b[^>]*scope="col"[^>]*>(.*?)</th>', self.seccion(html, ancla), re.S)]
+
+        self.assertEqual(columnas(self.ANCLA), ['Pedido', 'Cliente', 'Resumen', 'Solicitado', 'Estado', 'Acción'])
+        self.assertEqual(columnas('zona-critica'),
+                         ['Pedido', 'Cliente', 'Resumen', 'Entrega', 'Estado', 'Acción'])
+
+    def test_en_solicitado_va_la_fecha_y_hace_cuantos_dias(self):
+        pedido = self.solicitado()
+        fila = self.filas(self.html())[pedido.pk]
+
+        self.assertRegex(texto(fila), r'29 [Aa]go 2026 hace 47 días')
+        self.assertIn(render_to_string('partials/_estado.html', {'estado': 'PENDIENTE'}).strip(), fila)
+
+    def test_la_unica_accion_de_la_fila_es_asignar_fecha_y_lleva_a_editar_ese_pedido(self):
+        primero = self.solicitado()
+        segundo = self.solicitado()
+        filas = self.filas(self.html())
+
+        for pedido in (primero, segundo):
+            with self.subTest(pedido=pedido.pk):
+                fila = filas[pedido.pk]
+                enlaces = re.findall(r'<a\b[^>]*>', fila)
+                self.assertEqual(len(enlaces), 1)
+                self.assertIn(f'href="/pedido/editar/{pedido.pk}/"', enlaces[0])
+                self.assertIn(f'aria-label="Asignar fecha al pedido {pedido.pk}"', enlaces[0])
+                self.assertIn('Asignar fecha', texto(fila))
+                # Nada se escribe desde el tablero.
+                self.assertNotIn('<button', fila)
+                self.assertNotIn('<form', fila)
+                destino = self.client.get(f'/pedido/editar/{pedido.pk}/')
+                self.assertEqual(destino.context['form'].instance.pk, pedido.pk)
+
+    def test_un_numero_de_cuatro_cifras_va_sin_separador_en_atributos_y_ruta(self):
+        self.solicitado(id=1234)
+        filas = self.filas(self.html())
+
+        self.assertIn(f'#{localize(1234)}<', filas[1234])
+        self.assertIn('href="/pedido/editar/1234/"', filas[1234])
+        self.assertIn('aria-label="Asignar fecha al pedido 1234"', filas[1234])
+
+    def test_en_el_celular_la_fila_entera_es_el_enlace(self):
+        pedido = self.solicitado()
+        html = self.html()
+
+        apertura = re.search(rf'<tr[^>]*?data-pedido="{pedido.pk}"[^>]*>', html).group(0)
+        self.assertIn('relative', apertura)
+        self.assertIn('max-md:grid', apertura)
+        celda = re.search(r'<td\b[^>]*data-accion-fila[^>]*>', self.filas(html)[pedido.pk]).group(0)
+        for clase in ('max-md:absolute', 'max-md:inset-1'):
+            self.assertIn(clase, celda)
+        self.assertEqual(len(re.findall(rf'data-pedido="{pedido.pk}"', html)), 1)
+
+    def test_sin_pedidos_por_agendar_la_zona_no_esta_en_la_pagina(self):
+        self.pedido(-1)
+        self.solicitado(estado='TERMINADO')
+        html = self.html()
+
+        self.assertNotIn(self.ANCLA, html)
+        self.assertNotIn('Zona Por Agendar', html)
+
+
 class CargaEnLaPantallaTests(_Pantalla):
 
     def test_son_ocho_columnas_con_su_cifra_y_una_destacada(self):
@@ -368,7 +503,7 @@ class BarraDePresionTests(_Pantalla):
 
         self.assertEqual(self.tramos(html),
                          {'atrasados': '25.0', 'esta_semana': '25.0', 'futuros': '25.0', 'sin_fecha': '25.0'})
-        self.assertEqual(self.leyenda(html), ['1 Atrasados', '1 Esta semana', '1 Futuros', '1 Sin fecha'])
+        self.assertEqual(self.leyenda(html), ['1 Atrasados', '1 Esta semana', '1 Futuros', '1 Por agendar'])
 
     def test_un_tramo_en_cero_no_se_dibuja_pero_sale_en_la_leyenda(self):
         for dias in (-1, 0, 1):
@@ -376,7 +511,25 @@ class BarraDePresionTests(_Pantalla):
         html = self.html()
 
         self.assertEqual(self.tramos(html), {'atrasados': '33.33', 'esta_semana': '66.67'})
-        self.assertEqual(self.leyenda(html), ['1 Atrasados', '2 Esta semana', '0 Futuros', '0 Sin fecha'])
+        self.assertEqual(self.leyenda(html), ['1 Atrasados', '2 Esta semana', '0 Futuros', '0 Por agendar'])
+
+    def por_agendar_en_la_leyenda(self, html):
+        return re.findall(r'<li data-leyenda[^>]*>.*?</li>', html, re.S)[-1]
+
+    def test_por_agendar_va_en_violeta_y_enlaza_a_su_zona(self):
+        self.pedido(None)
+        html = self.html()
+        leyenda = self.por_agendar_en_la_leyenda(html)
+
+        self.assertIn('href="#zona-por-agendar"', leyenda)
+        self.assertIn('bg-violet-500', leyenda)
+        self.assertRegex(html, r'<rect data-tramo="sin_fecha"[^>]*class="fill-violet-500 stroke-agendar"')
+        self.assertIn('0 futuros y 1 por agendar', html)    # el nombre accesible de la barra
+
+    def test_sin_pedidos_por_agendar_la_leyenda_no_enlaza(self):
+        self.pedido(-1)
+
+        self.assertNotIn('<a ', self.por_agendar_en_la_leyenda(self.html()))
 
     def test_sin_pedidos_activos(self):
         self.pedido(-1, estado='TERMINADO')
@@ -424,7 +577,7 @@ class ConsultasTests(_Tablero):
         with self.assertNumQueries(1):
             tablero = selector.tablero_semanal(HOY)
             for grupo in (tablero.activos, tablero.criticos, tablero.urgentes, tablero.normales,
-                          tablero.sin_fecha):
+                          tablero.por_agendar):
                 [p.cliente.nombre for p in grupo]
             selector.carga_de_la_semana(tablero.urgentes, HOY)
             selector.tramos_de_presion(tablero)

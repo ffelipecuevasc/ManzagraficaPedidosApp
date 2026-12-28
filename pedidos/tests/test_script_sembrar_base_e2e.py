@@ -6,8 +6,8 @@ Dos guardias:
   local, si `DATABASE_URL` está definida o si falta el nombre, y sale sin tocar ninguna fila. Son
   `SimpleTestCase`: si el script intentara consultar la base, Django haría fallar la prueba.
 - **G2 (siembra).** Con la base de pruebas efímera de Django, `sembrar(hoy)` deja el volumen declarado, es
-  repetible y el selector real del tablero (`tablero_semanal`) clasifica exactamente 5 críticos, 27 urgentes
-  y 2 futuros. Nada de esto toca `manzagrafica_e2e`: la siembra real se corre a mano.
+  repetible y el selector real del tablero (`tablero_semanal`) clasifica exactamente 5 críticos, 27 urgentes,
+  2 futuros y 4 por agendar (15-06). Nada de esto toca `manzagrafica_e2e`: la siembra real se corre a mano.
 """
 import contextlib
 import importlib.util
@@ -169,12 +169,13 @@ class G2SiembraTests(TestCase):
         r = self.script.sembrar(self.HOY)
         self.assertEqual(Cliente.objects.count(), 872)
         self.assertEqual(Producto.objects.count(), 55)
-        self.assertEqual(Pedido.objects.count(), 5 + 27 + 2 + 20)
+        self.assertEqual(Pedido.objects.count(), 5 + 27 + 2 + 20 + 4)
         self.assertEqual(Pedido.objects.filter(estado='TERMINADO').count(), 20)
-        self.assertEqual(Pedido.objects.filter(fecha_entrega__isnull=True).count(), 0)
+        self.assertEqual(Pedido.objects.filter(fecha_entrega__isnull=True).count(), 4)    # 15-06
         self.assertEqual(r['clientes'], 872)
         self.assertEqual(r['productos'], 55)
-        self.assertEqual(r['pedidos'], 54)
+        self.assertEqual(r['pedidos'], 58)
+        self.assertEqual(r['sin_fecha'], 4)
         self.assertEqual(r['fecha_base'], self.HOY)
 
     def test_el_selector_real_clasifica_5_27_y_2_sin_terminados(self):
@@ -183,7 +184,12 @@ class G2SiembraTests(TestCase):
         self.assertEqual((len(criticos), len(urgentes), len(futuros)), (5, 27, 2))
         for zona in (criticos, urgentes, futuros):
             self.assertLessEqual({p.estado for p in zona}, {'PENDIENTE', 'EN_PROCESO'})
-        self.assertEqual(len(tablero_semanal(self.HOY).activos), 34)
+        self.assertEqual(len(tablero_semanal(self.HOY).activos), 38)
+        por_agendar = tablero_semanal(self.HOY).por_agendar
+        self.assertEqual(len(por_agendar), 4)
+        self.assertLessEqual({p.estado for p in por_agendar}, {'PENDIENTE', 'EN_PROCESO'})
+        # Con antigüedades distintas, para que se vea el orden de la zona.
+        self.assertEqual(len({p.antiguedad for p in por_agendar}), 4)
 
     def test_reparto_de_fechas_de_cada_zona(self):
         self.script.sembrar(self.HOY)
@@ -236,7 +242,7 @@ class G2SiembraTests(TestCase):
         self.assertEqual(primera, segunda)
         self.assertEqual(en_base_1, en_base_2)
         self.assertEqual(Cliente.objects.count(), 872)
-        self.assertEqual(Pedido.objects.count(), 54)
+        self.assertEqual(Pedido.objects.count(), 58)
 
     def test_vacia_lo_que_habia_en_las_tablas_de_negocio(self):
         pedido = crear_pedido()
@@ -247,7 +253,7 @@ class G2SiembraTests(TestCase):
         self.assertFalse(Pedido.objects.filter(pk=pedido.pk).exists())
         self.assertEqual(Pago.objects.filter(pedido_id=pedido.pk).count(), 0)
         self.assertEqual(Cliente.objects.count(), 872)
-        self.assertGreater(ItemPedido.objects.count(), 54)      # al menos un ítem por pedido sembrado
+        self.assertGreater(ItemPedido.objects.count(), 58)      # al menos un ítem por pedido sembrado
 
     def test_no_borra_usuarios_ni_toca_al_usuario_de_pruebas(self):
         usuario = crear_usuario('prueba_e2e')

@@ -1,7 +1,7 @@
 # Iteración 15-06 · Trabajo Semanal: zona «Por Agendar»
 
 - **Épica:** 15 · Diseño visual
-- **Estado:** Pendiente
+- **Estado:** En revisión (2026-12-28): implementada en local; sin commit ni despliegue ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-06.md)). Texto anterior: Pendiente.
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-05
 - **RDA relacionadas:** RDA-032 (la trae desde la Épica 10), RDA-023
@@ -33,6 +33,8 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 | **A (recomendada)** | Siguen contando en el total, como hoy (TAB-01). La barra los muestra, así que el porcentaje se entiende. No cambia ninguna cifra | No cambiar una regla de negocio dentro de una iteración de diseño |
 | B | Salen del total: la presión se calcula solo sobre pedidos con fecha y **sube** (en la referencia, de 56 % a 68 %) | Si el dueño quiere medir solo lo planificado. Cambia TAB-01 y sus pruebas |
 
+**Decidida: A** (desarrollador, 2026-12-28, dicho).
+
 ## Tareas
 
 1. **Lista `por_agendar`:** pedidos que no están `TERMINADO` y no tienen fecha de entrega, del más antiguo al más reciente según `fecha_solicitud`. Sale de los activos ya cargados: **sin consultas nuevas**.
@@ -59,11 +61,11 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 
 ## Criterios de aceptación
 
-- [ ] En el servidor de pruebas, un pedido sin fecha aparece en la zona, se le asigna fecha con el botón y pasa a la zona que corresponde.
-- [ ] La zona va antes de la Zona Crítica y coincide con las tres referencias.
-- [ ] Sin consultas nuevas (medido).
+- [x] En el servidor de pruebas, un pedido sin fecha aparece en la zona, se le asigna fecha con el botón y pasa a la zona que corresponde.
+- [ ] La zona va antes de la Zona Crítica y coincide con las tres referencias. *(Va antes; el parecido lo juzga el desarrollador.)*
+- [x] Sin consultas nuevas (medido).
 - [ ] El desarrollador comprobó en la réplica que la cantidad coincide con el conteo de pedidos activos sin fecha.
-- [ ] TAB-03 figura como Implementada.
+- [x] TAB-03 figura como Implementada.
 
 ## Fuera de alcance
 

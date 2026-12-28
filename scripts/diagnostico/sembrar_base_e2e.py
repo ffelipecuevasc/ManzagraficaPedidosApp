@@ -22,7 +22,9 @@ Qué hace
 
 Volumen (D3): 872 clientes, 55 productos, 5 pedidos críticos, 27 urgentes y 2 futuros (cifras de producción
 dichas por el desarrollador el 2026-12-17) y 20 terminados, uno de ellos el de detalle (4 ítems y 2 pagos).
-La guardia G2 exige que el propio selector del tablero clasifique exactamente 5, 27 y 2.
+Desde la 15-06, además, 4 pedidos activos sin fecha de entrega, para la zona «Por Agendar» (la cantidad que
+había en producción el 2026-11-28). La guardia G2 exige que el propio selector del tablero clasifique
+exactamente 5, 27, 2 y 4.
 
 Uso, desde la raíz del repositorio, con el MySQL local encendido (`docker compose up -d`) y la base ya
 migrada. **Siempre con la base de pruebas explícita**:
@@ -52,6 +54,7 @@ CRITICOS = 5
 URGENTES = 27
 FUTUROS = 2
 TERMINADOS = 20
+SIN_FECHA = 4       # activos sin fecha de entrega (15-06)
 
 RESUMEN_DETALLE = 'Pedido sembrado de detalle'
 ITEMS_DETALLE = 4
@@ -144,6 +147,7 @@ def especificar_pedidos(hoy):
     Reparto determinista: 5 críticos en cinco días distintos (de hoy − 5 a hoy − 1); 27 urgentes por turno
     en los ocho días de hoy a hoy + 7 (los tres primeros días reciben 4 y los otros cinco, 3: 27 = 3 × 4 +
     5 × 3); 2 futuros, a hoy + 8 y a hoy + 15; 20 terminados con entregas pasadas, que el tablero excluye.
+    Al final, 4 activos sin fecha (15-06): van al final para que los demás pedidos queden como antes.
     """
     dias = (
         [-(CRITICOS - i) for i in range(CRITICOS)]
@@ -153,7 +157,8 @@ def especificar_pedidos(hoy):
     activos = [(hoy + timedelta(days=d), 'PENDIENTE' if i % 2 == 0 else 'EN_PROCESO', False)
                for i, d in enumerate(dias)]
     terminados = [(hoy - timedelta(days=10 + i), 'TERMINADO', i == 0) for i in range(TERMINADOS)]
-    return activos + terminados
+    sin_fecha = [(None, 'PENDIENTE' if i % 2 == 0 else 'EN_PROCESO', False) for i in range(SIN_FECHA)]
+    return activos + terminados + sin_fecha
 
 
 def crear_pedidos(hoy, clientes, productos):

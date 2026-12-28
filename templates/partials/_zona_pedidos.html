@@ -1,14 +1,17 @@
 {% comment %}
     Cuerpo de una zona de Trabajo Semanal (15-05). Recibe la lista y no sabe de dónde salió: la Épica 10 lo usará
     dos veces por zona. Se incluye CON `only`.
-    Parámetros: pedidos (cada uno con `plazo` y el cliente ya cargado), zona ('critica', 'urgente' o 'normal'),
+    Parámetros: pedidos (cada uno con el cliente ya cargado), zona ('critica', 'urgente', 'normal' o 'agendar'),
     texto_vacio y, opcional, icono (el del estado vacío).
+    Según la zona (15-06): en 'agendar' cada pedido trae `antiguedad`, la cuarta columna es «Solicitado» y la
+    acción es «Asignar fecha» (lleva a editar el pedido; aquí no se guarda nada). En las otras tres cada pedido
+    trae `plazo`, la columna es «Entrega» y la acción es ver el pedido.
 
     Un solo HTML por pedido: es una tabla desde 768 px y, bajo eso, cada fila se acomoda como una rejilla de
     lista. Los `role` van escritos porque al cambiar el `display` de una tabla algunos navegadores dejan de
     anunciarla como tabla. En el celular el enlace de «Acción» se estira sobre toda la fila (sigue siendo un solo
     enlace, con su nombre) y los datos que no se ven quedan para el lector de pantalla.
-{% endcomment %}{% load l10n %}
+{% endcomment %}{% load iconos l10n %}
 {% if pedidos %}
 <table role="table" class="w-full text-left text-cuerpo max-md:block">
     <thead role="rowgroup" class="max-md:sr-only">
@@ -16,7 +19,7 @@
         <th scope="col" role="columnheader" class="w-[9%] pl-6 pr-2 py-3 font-semibold">Pedido</th>
         <th scope="col" role="columnheader" class="w-[22%] px-2 py-3 font-semibold">Cliente</th>
         <th scope="col" role="columnheader" class="w-[28%] px-2 py-3 font-semibold">Resumen</th>
-        <th scope="col" role="columnheader" class="w-[15%] px-2 py-3 font-semibold">Entrega</th>
+        <th scope="col" role="columnheader" class="w-[15%] px-2 py-3 font-semibold">{% if zona == 'agendar' %}Solicitado{% else %}Entrega{% endif %}</th>
         <th scope="col" role="columnheader" class="w-[13%] px-2 py-3 font-semibold">Estado</th>
         <th scope="col" role="columnheader" class="w-[13%] pl-2 pr-6 py-3 font-semibold text-right">Acción</th>
     </tr>
@@ -31,15 +34,29 @@
             <span aria-hidden="true" class="md:hidden">· </span>{{ pedido.resumen_pedido }}
         </td>
         <td role="cell" class="md:px-2 md:py-2 md:whitespace-nowrap max-md:col-start-3 max-md:row-start-1 max-md:text-right">
+            {% if zona == 'agendar' %}
+            <span class="block font-semibold text-texto max-md:sr-only">{{ pedido.fecha_solicitud|date:"d M Y"|lower }}</span>
+            <span class="block text-leyenda text-apoyo max-md:text-leyenda-mayor max-md:font-semibold">{{ pedido.antiguedad }}</span>
+            {% else %}
             <span class="block font-semibold max-md:text-leyenda-mayor {% if pedido.plazo == 'Hoy' %}text-critico{% elif zona == 'critica' %}text-texto max-md:text-critico{% elif zona == 'urgente' %}text-texto max-md:text-urgente{% else %}text-texto max-md:text-normal{% endif %}">{{ pedido.plazo }}</span>
             <span class="block text-leyenda text-apoyo max-md:sr-only">{{ pedido.fecha_entrega|date:"d M Y"|lower }}</span>
+            {% endif %}
         </td>
         <td role="cell" class="md:px-2 md:py-2 md:whitespace-nowrap max-md:col-start-3 max-md:row-start-2 max-md:justify-self-end">
             {% include 'partials/_estado.html' with estado=pedido.estado only %}
         </td>
         <td role="cell" data-accion-fila class="md:pl-2 md:pr-6 md:py-2 max-md:absolute max-md:inset-1">
+            {% if zona == 'agendar' %}
+            {% url 'editar_pedido' pedido.id as url_editar %}
+            <a href="{{ url_editar }}" aria-label="Asignar fecha al pedido {{ pedido.id|unlocalize }}"
+               class="ml-auto flex w-fit min-h-[40px] items-center justify-center gap-2 whitespace-nowrap rounded-campo border border-control px-3 text-leyenda-mayor font-semibold text-texto hover:bg-elevada transition-colors max-md:h-full max-md:w-full max-md:border-0 max-md:hover:bg-transparent">
+                {% icono 'edit-calendar-outline' 'shrink-0 text-xl text-agendar max-md:hidden' %}
+                <span class="max-md:hidden">Asignar fecha</span>
+            </a>
+            {% else %}
             {% url 'detalle_pedido' pedido.id as url_detalle %}
             {% include 'partials/_boton_icono.html' with url=url_detalle etiqueta='Ver el pedido' numero=pedido.id|unlocalize icono='visibility-outline' clases='ml-auto h-10 w-10 text-apoyo max-md:h-full max-md:w-full max-md:hover:bg-transparent' clases_icono='text-xl max-md:hidden' only %}
+            {% endif %}
         </td>
     </tr>
     {% endfor %}
