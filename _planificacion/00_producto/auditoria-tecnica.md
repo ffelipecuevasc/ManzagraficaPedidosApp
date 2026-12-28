@@ -545,3 +545,11 @@ La paleta, la estructura y la información están bien. Lo que falta es un siste
 - **AUD-05-008 sigue Abierto.** La 15-04 (`v15.4-panel`) resuelve la parte del punto 1 en el panel: el botón «Estadísticas de Pagos» ya no parpadea ni es rojo. Quedan la 15-05 (los totales de Trabajo semanal todavía parpadean) y la 15-09.
 - **AUD-06-002 sigue Abierto.** La 15-04 aporta el panel: ningún texto bajo el mínimo en claro ni en oscuro, medido en local a 1280 px ([ejecución](../99_bitacora/epica-15-diseno-visual/bitacora-15-04.md)). La medición de las 24 pantallas es de la 15-10.
 - **AUD-06-005 sigue Abierto.** El panel deja los textos de 10 px; el menor medido en local a 1280 px es de 13 px.
+
+### Notas del 2026-12-28 · Cierre de la 15-05
+
+Verificado en el código de `8f8f047`, en producción como `v15.5-trabajo-semanal` ([producción](../99_bitacora/epica-15-diseno-visual/bitacora-15-05-produccion.md)).
+
+- **AUD-05-008 sigue Abierto.** La 15-05 aporta Trabajo semanal: la plantilla y su parcial de zona no tienen `animate-pulse` ni `text-red-500`; el punto 1 queda resuelto en el panel (15-04) y en esta pantalla. Falta la 15-09: `producto_confirm_delete.html` conserva los dos. Visto aparte, fuera de las tres plantillas que registra el hallazgo: `restaurar_bd.html` usa `animate-bounce` y `static/js/index.js` un mensaje de error con `text-red-500` y `animate-pulse`.
+- **AUD-06-002 sigue Abierto.** La 15-05 aporta Trabajo semanal, sin clases `slate-`: en local, el texto menor de 24 px tuvo un contraste mínimo de 4,55 en claro a 360 px (el pie de página) y de 6,28 en oscuro a 1440 px (tarjetas y zonas) ([etapa B](../99_bitacora/epica-15-diseno-visual/bitacora-15-05-b.md)). No se midieron la barra ni las columnas como gráficos. Otras pantallas siguen usando los grises `slate-300` y `slate-400`, y la medición de las 24 es de la 15-10.
+- **AUD-06-003 sigue Abierto.** La 15-05 inserta `_estado.html` en Trabajo semanal: «Pendiente» se ve igual en las tres zonas. Falta la 15-08: el parcial no se usa en ninguna otra pantalla; `pedido_list.html` pinta el estado por su cuenta y dice «Completado» (hoy en la línea 187), y `pedido_detail.html` tiene su propio marcado.

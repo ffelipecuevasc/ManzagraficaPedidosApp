@@ -2622,7 +2622,7 @@ El desarrollador ya revisó en local que la pantalla se parece a las referencias
 
 > **Aviso a quien usa el sistema:** «Trabajo Semanal cambia de aspecto. Los pedidos siguen en las zonas Crítica, Urgente y Normal, ahora con los días de atraso o los que faltan. En el celular se toca el pedido para abrirlo. Las cifras se calculan igual que antes.»
 
-**Estado: preparado, sin desplegar.**
+**Estado: desplegado y verificado (2026-12-28), sin retroceso.** Resultado en el apartado D. Texto anterior: preparado, sin desplegar.
 
 #### A. Antes (en tu PC)
 
@@ -2697,14 +2697,16 @@ La consola de PythonAnywhere marca **UTC**: anota las horas en hora de Chile. **
    sha256sum "$(ls -t backups/respaldo_*.sql | head -n 1)"
    ```
 
-   y en tu PC, en la raíz del repositorio, con la descarga en la carpeta Descargas:
+   y en tu PC, en la raíz del repositorio, con la descarga guardada en `..\respaldos` (junto a la raíz del repositorio):
 
    ```powershell
-   $r = (Get-ChildItem "$HOME\Downloads\respaldo_*.sql" | Sort-Object LastWriteTime | Select-Object -Last 1).FullName
+   $r = (Get-ChildItem "..\respaldos\respaldo_*.sql" | Sort-Object LastWriteTime | Select-Object -Last 1).FullName
    python scripts\verificar_respaldo.py $r
    ```
 
    El código debe ser `0` y el SHA-256 igual en los dos lados. **Si no, no sigas.**
+
+   > **Corrección (2026-12-28):** el texto anterior decía «con la descarga en la carpeta Descargas» y buscaba en `$HOME\Downloads\respaldo_*.sql`. Era un error: el respaldo no se guarda en Descargas (`respaldo.md`, sección 2).
 3. **Cifras con el código anterior.** Abre `/pedidos/trabajo-semanal/` y anota «Total Atrasados», «Total Semanal», «Total Futuros», el porcentaje, el día más exigente y su cantidad. Sin nombres de clientes. Anota además los activos:
 
    ```bash
@@ -2785,9 +2787,18 @@ y **un** Reload, con `Ctrl+F5` en cada equipo. No hay datos que deshacer.
 - Entre el checkout y el Reload, el proceso en marcha podría dibujar la plantilla anterior con los datos nuevos y dejar los tres totales en blanco [consola, etapa A]. Se arregla con el Reload.
 - Después, `grep -c "nivel=ERROR" $L` no debe seguir subiendo.
 
-#### D. Resultado del día 0
+#### D. Resultado del día 0 (2026-12-28, hora de Chile)
 
-_Sin completar._
+- **Antes de etiquetar, en el PC (apartado A, 2026-12-27) [consola]:** huella `b6ff805423fc` (94.753 B); suite de 1.440 pruebas `OK` (2 omitidas, 1.297 s; las líneas `ERROR` y el `WARNING` de CSRF los provocan las pruebas); `check` sin problemas; sin cambios de migraciones ni en `requirements.txt`; árbol limpio; `check --deploy` solo con `W005` y `W021`. Etiqueta sobre `8f8f047`, subida (referencia `e88ee838`), con los siete archivos esperados.
+- **Línea base, 00:04:47 [consola]:** sin cambios locales, `v15.4-panel`, `nivel=ERROR` 1, `Missing staticfiles` 0, íconos sin leer 0.
+- **Respaldo, previo al checkout [consola]:** `respaldo_28-12-2026_00-05-25.sql`, 1.717.751 bytes, 20 de 20 tablas, VÁLIDO, código 0, SHA-256 `a6a3dfabd5b66316d446d38e43068c65c4bc07f54fd5738bc44ff3237e293b89`, igual en el servidor y en el PC.
+- **Activos antes [consola]:** 32, de ellos 3 sin fecha.
+- **Despliegue [consola]:** checkout a `v15.5-trabajo-semanal` cerca de las 00:07:59; `collectstatic` con 1 copiado, 268 sin cambios y 112 post-procesados; `check` sin problemas. Un solo arranque, a las 00:08:30.
+- **Después, 00:19:24 [consola]:** `aplicacion_lista` 0,47 s (leída a las 00:10); `nivel=ERROR` 1, `Missing staticfiles` 0 e íconos sin leer 0, iguales que en la línea base. Los conteos de las 00:10 fueron prematuros y se repitieron.
+- **Cifras, antes y después [captura]:** Zona Crítica 12, Zona Urgente 14, futuros 3, presión 81 %, martes 29 con 5. Después: «Sin fecha» 3; 12 + 14 + 3 + 3 = 32; las columnas 1, 5, 3, 4, 0, 0, 0 y 1 suman 14 [derivado].
+- **P4 a P15 [dicho]:** conformes. Celular: Samsung Galaxy A55 con Chrome. Aviso dado a quien usa el sistema. **`Ctrl+F5`: no informado.**
+- **Fecha de la etiqueta:** su mensaje dice «desplegada el 2026-12-27» (se creó el 27 a las 23:54) y el despliegue fue el 28. No se mueve (sección 1).
+- **Sin verificar:** zonas vacías, «Sin carga», el día sin pedidos activos, el singular «1 entrega programada» y «Sin fecha» en 0 (no se provocaron en producción); Safari, Firefox y lector de pantalla. [Bitácora](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-05-produccion.md).
 
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
@@ -2849,4 +2860,4 @@ El paso a paso exacto, con las salidas que hay que anotar, está en `../../_plan
 | 2026-12-25 16:49 (línea base 16:48:30; `Starting uWSGI` a las 16:49:58) | `v15.2-navegacion` | `67e2b91` | 15-02, etapas A y B (menú para celular, encabezado único por pantalla, aviso de error y sección del menú abierta; partida y retroceso `v15.1-sistema-visual`); sin migraciones ni `pip`, **con `collectstatic`** (4 copiados, 266 sin cambios, 114 post-procesados) | `407f98edf530` | Correcto, sin retroceso. `aplicacion_lista` 0,49 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` [consola]; menú en celular real, sin desplazamiento horizontal, pantallas de la base, 404, claro, oscuro y consola bien [dicho]; página 500, Safari, Firefox, lector de pantalla e impresora sin verificar. Detalle en 3.36 D. **Desde aquí, el destino de retroceso de esta versión es `v15.1-sistema-visual`, y el del despliegue siguiente, `v15.2-navegacion`** |
 | 2026-12-26 00:55 (línea base 00:54:13; `Starting uWSGI` a las 00:55:28) | `v15.3-acceso` | `7ca99f9` | 15-03 (inicio de sesión con imagen de marca, avisos sin parpadeo y campos con autocompletado; partida y retroceso `v15.2-navegacion`); sin migraciones ni `pip`, **con `collectstatic`** (2 copiados, 269 sin cambios, 113 post-procesados) | `f9f42e63fa0d` | Correcto, sin retroceso. `aplicacion_lista` 0,29 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` [consola]; SVG con gzip, 34,6 kB de 208 kB [captura]; computador, celular (Galaxy A55), claro, oscuro, aviso de credenciales, teclado, gestor y consola bien [dicho]; Safari, Firefox, lector de pantalla y bloqueo en producción sin verificar. Detalle en 3.37 D. **Desde aquí, el destino de retroceso de esta versión es `v15.2-navegacion`, y el del despliegue siguiente, `v15.3-acceso`** |
 | 2026-12-27 14:41 (línea base 14:39:33; `Starting uWSGI` a las 14:41:57) | `v15.4-panel` | `19cc9a5` | 15-04 (panel de control: zonas primero y con enlace, respaldo con alerta, gráficos nuevos y vista para celular; partida y retroceso `v15.3-acceso`); sin migraciones ni `pip`, **con `collectstatic`** (1 copiado, 268 sin cambios, 112 post-procesados) | `1eb948f6e1e0` | Correcto, sin retroceso. `aplicacion_lista` 0,83 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` y 0 íconos sin leer [consola]; cifras iguales antes y después, «HOY 14:40» [captura]; zonas contra Trabajo semanal, anclas, gráfico, celular (Galaxy A55), claro, oscuro y consola bien [dicho]; zonas en 0, mes sin pedidos, respaldo antiguo o ausente, Safari, Firefox y lector de pantalla sin verificar. Detalle en 3.38 D. **Desde aquí, el destino de retroceso de esta versión es `v15.3-acceso`, y el del despliegue siguiente, `v15.4-panel`** |
-| _Pendiente_ | `v15.5-trabajo-semanal` | _por etiquetar_ | 15-05, etapas A y B (Trabajo semanal con zonas, barra de presión, ocho días y lista para celular; partida y retroceso `v15.4-panel`); sin migraciones ni `pip`, **con `collectstatic`** | _Pendiente_ | _Preparado, sin desplegar_ (3.39) |
+| 2026-12-28 00:08 (línea base 00:04:47; `Starting uWSGI` a las 00:08:30) | `v15.5-trabajo-semanal` | `8f8f047` | 15-05, etapas A y B (Trabajo semanal con zonas, barra de presión, ocho días y lista para celular; partida y retroceso `v15.4-panel`); sin migraciones ni `pip`, **con `collectstatic`** (1 copiado, 268 sin cambios, 112 post-procesados) | `a6a3dfabd5b6` | Correcto, sin retroceso. `aplicacion_lista` 0,47 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` y 0 íconos sin leer [consola]; cifras iguales antes y después [captura]; P4 a P15 conformes, celular (Galaxy A55) [dicho]; `Ctrl+F5` no informado; zonas vacías, «Sin carga», sin pedidos activos, singular, «Sin fecha» en 0, Safari, Firefox y lector de pantalla sin verificar. Detalle en 3.39 D. Texto anterior: preparado, sin desplegar. **Desde aquí, el destino de retroceso de esta versión es `v15.4-panel`, y el del despliegue siguiente, `v15.5-trabajo-semanal`** |

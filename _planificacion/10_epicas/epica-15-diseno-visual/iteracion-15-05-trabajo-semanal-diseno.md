@@ -1,7 +1,7 @@
 # Iteración 15-05 · Trabajo Semanal: diseño
 
 - **Épica:** 15 · Diseño visual
-- **Estado:** En revisión (2026-12-27). Dos etapas y un solo despliegue (`v15.5-trabajo-semanal`): **A**, lógica y pruebas, en `4381448` ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-05-a.md)); **B**, diseño, en `6fac636` ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-05-b.md)). Criterios aprobados [dicho]; despliegue preparado ([`despliegue.md`, 3.39](../../../docs/operacion/despliegue.md)), sin desplegar. Texto anterior: En revisión (2026-12-27): etapa B en local y sin commit. Texto anterior: En curso (etapa A de dos) (2026-12-27). Texto anterior: Pendiente
+- **Estado:** Terminada, con salvedades (2026-12-28). En producción como `v15.5-trabajo-semanal` (commit `8f8f047`); retroceso `v15.4-panel`, no usado ([producción](../../99_bitacora/epica-15-diseno-visual/bitacora-15-05-produccion.md)). Texto anterior: En revisión (2026-12-27). Dos etapas y un solo despliegue (`v15.5-trabajo-semanal`): **A**, lógica y pruebas, en `4381448` ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-05-a.md)); **B**, diseño, en `6fac636` ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-05-b.md)). Criterios aprobados [dicho]; despliegue preparado ([`despliegue.md`, 3.39](../../../docs/operacion/despliegue.md)), sin desplegar. Texto anterior: En revisión (2026-12-27): etapa B en local y sin commit. Texto anterior: En curso (etapa A de dos) (2026-12-27). Texto anterior: Pendiente
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-02
 - **RDA relacionadas:** RDA-015 (selectores), RDA-032
@@ -60,6 +60,15 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 - [x] Sin `style`, `<style>` ni `animate-pulse`.
 - [x] A 360 px se lee cada pedido completo, sin desplazamiento horizontal.
 - [x] Las cifras coinciden con las de antes, revisadas por el desarrollador en la réplica.
+
+## Cierre (2026-12-28)
+
+Desplegada como `v15.5-trabajo-semanal` y verificada en producción, sin retroceso: las cifras son iguales antes y después, y las comprobaciones P4 a P15 de [`despliegue.md`, 3.39](../../../docs/operacion/despliegue.md), conformes [dicho].
+
+**Salvedades:**
+
+- No se provocaron en producción: zonas vacías, «Sin carga», el día sin pedidos activos, el singular «1 entrega programada» ni «Sin fecha» en 0. Los cubren las pruebas.
+- Sin evidencia en Safari, Firefox ni lector de pantalla (15-10).
 
 ## Fuera de alcance
 
