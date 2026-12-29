@@ -1,12 +1,20 @@
 {% comment %}
-    Campo de un formulario de Django (15-02): etiqueta, control, ayuda y error. Se incluye CON `only`.
-    Parámetro: campo (un campo ligado, `form['nombre']`). Los ids de la ayuda y del error son los que Django
-    pone en el `aria-describedby` del control.
-    Todavía no lo usa ninguna pantalla: lo aplica la 15-09.
-{% endcomment %}
+    Campo de un formulario de Django (15-02 y 15-09): etiqueta, control, ayuda y error. Se incluye CON `only`.
+    Parámetros: campo (un campo ligado, `form['nombre']`; admite los filtros de widget_tweaks); opcionales
+    etiqueta (reemplaza a la del formulario), ayuda (reemplaza a la del formulario), prefijo (texto dentro del
+    campo, como «$») y sin_obligatorio (un campo calculado no se anuncia como obligatorio).
+    El id del error es el que el control nombra en su `aria-describedby` (filtro `id_del_error`).
+{% endcomment %}{% load iconos componentes %}
 <div class="flex flex-col gap-1">
-    <label for="{{ campo.id_for_label }}" class="text-cuerpo font-semibold text-texto">{{ campo.label }}</label>
-    {{ campo }}
-    {% if campo.help_text %}<p id="{{ campo.auto_id }}_helptext" class="text-leyenda text-apoyo">{{ campo.help_text }}</p>{% endif %}
-    {% if campo.errors %}<p id="{{ campo.auto_id }}_error" class="text-leyenda font-medium text-critico">{{ campo.errors|join:" " }}</p>{% endif %}
+    <label for="{{ campo.id_for_label }}" class="mb-0 text-cuerpo font-semibold text-texto dark:text-texto">{{ etiqueta|default:campo.label }}{% if campo.field.required and not sin_obligatorio %} <span class="font-normal text-apoyo">(obligatorio)</span>{% endif %}</label>
+    {% if prefijo %}
+        <div class="relative">
+            <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-cuerpo font-semibold text-apoyo">{{ prefijo }}</span>
+            {{ campo }}
+        </div>
+    {% else %}
+        {{ campo }}
+    {% endif %}
+    {% if ayuda or campo.help_text %}<p id="{{ campo.auto_id }}_helptext" class="mb-0 text-leyenda text-apoyo">{{ ayuda|default:campo.help_text }}</p>{% endif %}
+    {% if campo.errors %}<p id="{{ campo|id_del_error }}" role="alert" class="mb-0 flex items-start gap-1 text-leyenda font-medium text-critico">{% icono 'warning-outline' 'text-base' %}<span>{{ campo.errors|join:" " }}</span></p>{% endif %}
 </div>

@@ -6,6 +6,7 @@
   la pantalla, así que `csrf_token`, `request` y los formularios siguen a mano. `bajada` y `acciones` son
   opcionales. Admite `clases="..."` para el `<header>`.
 - `{% seccion_del_menu %}`: la sección del menú de una pantalla que no tiene enlace propio en él.
+- `campo|id_del_error`: el id del mensaje de error de un campo de formulario (15-09).
 - `primera_frase` y `demas_frases`: parten un aviso largo en título y detalle, sin cambiar sus palabras.
 """
 from django import template
@@ -71,6 +72,12 @@ def seccion_del_menu(context):
     # La página 500 se dibuja sin petición ni ruta: no abre ninguna sección.
     ruta = getattr(context.get('request'), 'resolver_match', None)
     return SECCION_DE_RUTA.get(getattr(ruta, 'url_name', None), '')
+
+
+@register.filter
+def id_del_error(campo):
+    """El id del mensaje de error de un campo: el que ya nombra el `aria-describedby` de su control."""
+    return campo.field.widget.attrs.get('aria-describedby') or f'{campo.auto_id}_error'
 
 
 @register.filter

@@ -58,6 +58,8 @@ Hubo una primera lectura del registro a las 13:10, anterior a terminar las compr
 
 `respaldo_29-12-2026_13-04-46.sql`, 1.725.935 bytes, 20 de 20 tablas, código 0, SHA-256 `35ae7408d3cf56904ff587f61d65b8d263799ea3699744f84c81274626dcedd3`, igual en el servidor y en el PC [consola]. Es anterior al checkout (hacia las 13:08), como pide `despliegue.md`, 3.42.
 
+**Agregado el 2026-12-29, durante la 15-09** (se había omitido): la puerta del respaldo (3.42, paso 4) respondió «HAY RESPALDO DE LA ULTIMA HORA», entre las 16:05 y las 16:08 UTC, y `git describe` después del checkout dio `v15.8-listados-detalles` [consola].
+
 ## En el PC del agente
 
 - `git rev-parse`: la etiqueta `v15.8-listados-detalles` es el objeto `293af4e8` sobre `71b4241`, igual que `HEAD` y `origin/main`.
@@ -86,7 +88,7 @@ Los once están marcados en la iteración. **En producción la evidencia es [dic
 
 - **No se provocó en producción** (3.42): un saldo negativo o un total en $0; listados sin registros y cobranza vacía; un cliente sin teléfono; estados de cotización que no existan; los cambios de estado, la conversión, la eliminación, la edición y el registro de pagos.
 - **Sin evidencia:** Safari, Firefox, lector de pantalla ni impresora real (15-10).
-- **No informado:** la salida de la puerta del respaldo (3.42, paso 4), `git describe` posterior al checkout, `ready_in` y el ancho de la ventana del computador.
+- **No informado:** `ready_in` y el ancho de la ventana del computador. ~~La salida de la puerta del respaldo (3.42, paso 4) y `git describe` posterior al checkout.~~ **(Corregido el 2026-12-29, durante la 15-09:** el desarrollador sí pegó la puerta del respaldo y `git describe`; el agente omitió ambos en el encargo del cierre. Ver «Respaldo».)
 - **Arranque:** `aplicacion_lista` 1,19 s es el valor más alto de los arranques anotados en la sección 5 de `despliegue.md` (el mayor anterior, 0,83 s, de la 15-04) [derivado]. Es una sola muestra, sin causa atribuida. Anotado en el registro.
 - **Propuestas en el registro, sin corregir:** la impresión de las demás pantallas (15-10); la consulta por fila en cotizaciones; las dos «×» de los buscadores; el orden que se pierde al pasar de página; el texto de «Zona de Riesgo» de producto; los «,00» del detalle de pedido.
 - **A la 15-09:** sigue, sin iniciar.

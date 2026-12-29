@@ -222,7 +222,11 @@ input[type="file"] {
 /* Texto Renderizado */
 .select2-container--default .select2-selection--single .select2-selection__rendered {
     line-height: 28px !important;
-    color: #111827 !important;
+    color: rgb(var(--texto)) !important;
+}
+/* El gris de la librería (#999) no alcanza el contraste mínimo sobre blanco (15-09). */
+.select2-container--default .select2-selection--single .select2-selection__rendered .select2-selection__placeholder {
+    color: rgb(var(--apoyo));
 }
 
 /* Buscador de la lista desplegada */
@@ -240,24 +244,21 @@ input[type="file"] {
     background-color: #262626 !important;
     border-color: rgb(var(--control)) !important;
 }
-.dark .select2-container--default .select2-selection--single .select2-selection__rendered {
-    color: #ffffff !important;
-}
 .dark .select2-dropdown {
-    background-color: #262626 !important;
-    border-color: #404040 !important;
-    color: #ffffff !important;
+    background-color: rgb(var(--elevada)) !important;
+    border-color: rgb(var(--control)) !important;
+    color: rgb(var(--texto)) !important;
 }
 .dark .select2-results__option {
-    color: #ffffff !important;
+    color: rgb(var(--texto)) !important;
 }
 .dark .select2-results__option--highlighted {
     background-color: rgb(var(--foco)) !important;
     color: rgb(var(--tarjeta)) !important;
 }
 .dark .select2-search__field {
-    background-color: #171717 !important;
-    color: #ffffff !important;
+    background-color: rgb(var(--tarjeta)) !important;
+    color: rgb(var(--texto)) !important;
     border-color: rgb(var(--control)) !important;
 }
 
@@ -277,8 +278,8 @@ input[type="file"] {
     border-color: rgb(var(--control)) !important;
 }
 .dark .note-toolbar {
-    background-color: #171717 !important;
-    border-bottom-color: #404040 !important;
+    background-color: rgb(var(--tarjeta)) !important;
+    border-bottom-color: rgb(var(--linea)) !important;
 }
 .dark .note-editing-area {
     background-color: #262626 !important;
@@ -288,12 +289,26 @@ input[type="file"] {
     color: #ffffff !important;
 }
 .dark .note-btn {
-    background-color: #262626 !important;
-    color: #ffffff !important;
-    border-color: #404040 !important;
+    background-color: rgb(var(--tarjeta)) !important;
+    color: rgb(var(--texto)) !important;
+    border-color: rgb(var(--linea)) !important;
 }
-.dark .note-placeholder {
-    color: #6b7280 !important; /* Gris claro para el placeholder */
+/* Textos de ejemplo legibles (15-09): los grises de las librerías no alcanzaban el contraste mínimo. */
+.note-placeholder {
+    color: rgb(var(--apoyo)) !important;
+}
+.dark form input::placeholder,
+.dark form textarea::placeholder {
+    color: rgb(var(--apoyo));
+}
+/* El reinicio de Tailwind quita viñetas y números: se devuelven mientras se escribe (15-09). */
+.note-editable ul {
+    list-style: disc;
+    padding-left: 2.5rem;
+}
+.note-editable ol {
+    list-style: decimal;
+    padding-left: 2.5rem;
 }
 
 /* =========================================

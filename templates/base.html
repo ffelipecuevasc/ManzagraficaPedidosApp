@@ -30,27 +30,27 @@
     </div>
 </main>
 
-<div id="modal-alerta-global" class="relative z-50 hidden" aria-labelledby="modal-title" role="dialog"
+<div id="modal-alerta-global" class="relative z-50 hidden" aria-labelledby="modal-alerta-titulo" role="dialog"
      aria-modal="true">
     <div class="fixed inset-0 bg-slate-900/75 transition-opacity backdrop-blur-sm"></div>
 
     <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
         <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
-            <div class="relative transform overflow-hidden rounded-2xl bg-white dark:bg-neutral-800 text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-md border border-slate-200 dark:border-neutral-700">
+            <div class="relative transform overflow-hidden rounded-tarjeta bg-tarjeta text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-md border border-linea">
 
-                <div class="bg-white dark:bg-neutral-800 px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
+                <div class="bg-tarjeta px-4 pb-4 pt-5 sm:p-6 sm:pb-4">
                     <div class="sm:flex sm:items-start">
-                        <div class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30 sm:mx-0 sm:h-10 sm:w-10">
-                            {% icono 'gpp-bad-outline' 'text-red-600 dark:text-red-400 text-2xl' %}
+                        <div class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-completo bg-critico-fondo sm:mx-0 sm:h-10 sm:w-10">
+                            {% icono 'gpp-bad-outline' 'text-critico text-2xl' %}
                         </div>
 
                         <div class="mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left">
-                            <h3 class="text-lg font-bold leading-6 text-slate-900 dark:text-white"
+                            <h3 class="text-titulo-tarjeta font-semibold leading-6 text-texto"
                                 id="modal-alerta-titulo">
                                 Acción No Permitida
                             </h3>
                             <div class="mt-2">
-                                <p class="text-sm text-slate-500 dark:text-slate-400" id="modal-alerta-mensaje">
+                                <p class="text-cuerpo text-apoyo" id="modal-alerta-mensaje">
                                     Mensaje de error aquí...
                                 </p>
                             </div>
@@ -58,9 +58,9 @@
                     </div>
                 </div>
 
-                <div class="bg-slate-50 dark:bg-neutral-900/50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
+                <div class="bg-fondo px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6">
                     <button type="button" id="btn-cerrar-alerta"
-                            class="inline-flex w-full justify-center rounded-lg bg-red-600 hover:bg-red-700 px-3 py-2 text-sm font-bold text-white shadow-sm sm:ml-3 sm:w-auto transition-colors uppercase tracking-wide">
+                            class="inline-flex min-h-[44px] w-full items-center justify-center rounded-campo bg-red-600 hover:bg-red-700 px-4 text-cuerpo font-semibold text-white sm:ml-3 sm:w-auto transition-colors">
                         Entendido
                     </button>
                 </div>

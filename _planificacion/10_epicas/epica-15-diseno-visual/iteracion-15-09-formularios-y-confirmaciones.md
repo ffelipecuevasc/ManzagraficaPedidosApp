@@ -1,7 +1,8 @@
 # Iteración 15-09 · Formularios, confirmaciones y páginas de error
 
 - **Épica:** 15 · Diseño visual
-- **Estado:** Pendiente
+- **Estado:** En curso (etapa A de tres)
+- **Etapas (decisión del desarrollador, 2026-12-29):** tres etapas y un solo despliegue. A: crear y editar pedido ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-09-a.md)). B: los demás formularios; «Restaurar BD» se revisa con superusuario temporal. C: confirmaciones, 404 y 500.
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-02
 - **RDA relacionadas:** RDA-013 (mensajes sin detalles técnicos), RDA-032

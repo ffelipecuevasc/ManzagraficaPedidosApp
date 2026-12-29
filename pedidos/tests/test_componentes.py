@@ -124,7 +124,7 @@ class EncabezadosDeSiempreTests(PantallasRecogidas, TestCase):
         'lista_pedidos': ('Gestión de Pedidos', 'Administra y realiza el seguimiento de todos los trabajos.',
                           ['/pedidos/nuevo/']),
         'crear_pedido': ('Registrar Nuevo Pedido', 'Sigue los pasos para crear la orden de trabajo.', ['/']),
-        'editar_pedido': ('Editar Pedido #', 'Sigue los pasos para crear la orden de trabajo.', ['/']),
+        'editar_pedido': ('Editar Pedido #', 'Modifica los datos del pedido y guarda los cambios.', ['/']),
         'detalle_pedido': ('Pedido #','Información completa y seguimiento del trabajo.',
                            ['/pedidos/lista/', 'data-accion="imprimir"']),
         'trabajo_semanal': ('Trabajo Semanal', 'Pedidos activos ordenados por su fecha de entrega.',
@@ -298,7 +298,8 @@ class BarrasDeTarjetaTests(SimpleTestCase):
                 total += 1
                 with self.subTest(plantilla=ruta.name, clases=clases[:60]):
                     self.assertIn('relative', clases.split())
-        self.assertGreaterEqual(total, 7, 'la guardia no estaría revisando nada')
+        # Eran 7 hasta la 15-09: el pedido dejó sus 4 franjas y quedan las 3 de la cotización.
+        self.assertGreaterEqual(total, 3, 'la guardia no estaría revisando nada')
 
 
 class EtiquetaDeEncabezadoTests(SimpleTestCase):

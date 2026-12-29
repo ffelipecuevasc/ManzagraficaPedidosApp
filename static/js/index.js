@@ -128,6 +128,10 @@ function initPlugins() {
                 }
             }
         });
+        // El buscador tapa la lista original: el error del campo se une al control que recibe el foco (15-09).
+        $('.select2[aria-describedby]').each(function () {
+            enlazarConSuError(this, $(this).next('.select2-container').find('.select2-selection')[0]);
+        });
     }
 
     if (hayQueActivar('.summernote-editor', 'summernote')) {
@@ -179,7 +183,24 @@ function initPlugins() {
                 }
             }
         });
+        // El área donde se escribe no es el <textarea>: recibe su nombre y su error (15-09).
+        $('.summernote-editor').each(function () {
+            const area = $(this).next('.note-editor').find('.note-editable')[0];
+            if (!area) return;
+            const etiqueta = this.id && document.querySelector(`label[for="${this.id}"]`);
+            if (etiqueta) area.setAttribute('aria-label', etiqueta.textContent.trim());
+            enlazarConSuError(this, area);
+        });
     }
+}
+
+// Copia al control visible lo que une el campo original con su mensaje de error.
+function enlazarConSuError(campo, control) {
+    if (!control) return;
+    ['aria-describedby', 'aria-invalid'].forEach(atributo => {
+        const valor = campo.getAttribute(atributo);
+        if (valor) control.setAttribute(atributo, valor);
+    });
 }
 
 /* =========================================
@@ -219,38 +240,45 @@ function initPedidoForm() {
                 `;
             }
 
-            if (sectionProductos) {
-                sectionProductos.classList.remove('hidden');
-                setTimeout(() => {
-                    sectionProductos.classList.remove('opacity-0');
-                }, 50);
-            }
-            if (sectionDetalles) {
-                sectionDetalles.classList.remove('hidden');
-                setTimeout(() => {
-                    sectionDetalles.classList.remove('opacity-0');
-                }, 300);
-            }
-            if (sectionPago) {
-                sectionPago.classList.remove('hidden');
-                setTimeout(() => {
-                    sectionPago.classList.remove('opacity-0');
-                }, 500);
-            }
+            abrirPaso(sectionProductos, 50);
+            abrirPaso(sectionDetalles, 300);
+            abrirPaso(sectionPago, 500);
         } else {
-            if (sectionProductos) {
-                sectionProductos.classList.add('opacity-0');
-                setTimeout(() => sectionProductos.classList.add('hidden'), 500);
-            }
-            if (sectionDetalles) {
-                sectionDetalles.classList.add('opacity-0');
-                setTimeout(() => sectionDetalles.classList.add('hidden'), 500);
-            }
-            if (sectionPago) {
-                sectionPago.classList.add('opacity-0');
-                setTimeout(() => sectionPago.classList.add('hidden'), 500);
-            }
+            [sectionProductos, sectionDetalles, sectionPago].forEach(cerrarPaso);
         }
+        // El botón principal del pedido vive fuera de los pasos (15-09): aparece con el cliente.
+        document.querySelectorAll('[data-paso-accion]').forEach(el => el.classList.toggle('hidden', !clienteId));
+    }
+
+    // Un paso con `data-paso-cuerpo` (pedido, 15-09) siempre muestra su título: se abre y se cierra su cuerpo, y
+    // la frase `data-paso-pendiente` ocupa su lugar. Sin esa marca (cotizaciones), se oculta la sección entera.
+    function partesDelPaso(seccion) {
+        const cuerpo = seccion.querySelectorAll('[data-paso-cuerpo]');
+        return cuerpo.length ? Array.from(cuerpo) : [seccion];
+    }
+
+    function avisarPasoPendiente(seccion, pendiente) {
+        seccion.querySelector('[data-paso-pendiente]')?.classList.toggle('hidden', !pendiente);
+    }
+
+    function abrirPaso(seccion, espera) {
+        if (!seccion) return;
+        avisarPasoPendiente(seccion, false);
+        partesDelPaso(seccion).forEach(parte => {
+            parte.classList.remove('hidden');
+            setTimeout(() => parte.classList.remove('opacity-0'), espera);
+        });
+    }
+
+    function cerrarPaso(seccion) {
+        if (!seccion) return;
+        partesDelPaso(seccion).forEach(parte => {
+            parte.classList.add('opacity-0');
+            setTimeout(() => {
+                parte.classList.add('hidden');
+                avisarPasoPendiente(seccion, true);
+            }, 500);
+        });
     }
 
     $selectCliente.on('change', checkClienteSeleccionado);
@@ -372,6 +400,7 @@ function initMoneyValidation() {
     const inputVenta = document.getElementById('id_valor_venta');
     const inputAbono = document.getElementById('id_valor_abonado');
     const btnSubmit = document.getElementById('btn-submit-pedido');
+    let describedPorElServidor = inputAbono ? inputAbono.getAttribute('aria-describedby') : null;
 
     function validarMontos() {
         if (!inputVenta || !inputAbono) return;
@@ -381,15 +410,29 @@ function initMoneyValidation() {
 
         inputAbono.classList.remove('border-red-500', 'focus:ring-red-500');
         let errorMsg = document.getElementById('error-monto-js');
-        if (errorMsg) errorMsg.remove();
+        if (errorMsg) {
+            errorMsg.remove();
+            // Vuelve a lo que traía del servidor, si traía algo.
+            if (describedPorElServidor) inputAbono.setAttribute('aria-describedby', describedPorElServidor);
+            else ['aria-describedby', 'aria-invalid'].forEach(a => inputAbono.removeAttribute(a));
+        }
 
         if (abono > venta) {
+            // Este mensaje reemplaza al que trajo el servidor: nunca dos a la vez por el mismo abono (15-09).
+            if (describedPorElServidor) {
+                document.getElementById(describedPorElServidor)?.remove();
+                describedPorElServidor = null;
+            }
+            inputAbono.setAttribute('aria-invalid', 'true');
             inputAbono.classList.add('border-red-500', 'focus:ring-red-500');
             const p = document.createElement('p');
             p.id = 'error-monto-js';
-            p.className = 'text-red-500 text-xs mt-1 font-bold flex items-center animate-pulse';
-            p.innerHTML = iconoHtml('cancel-outline', 'text-sm mr-1') + ' El abono no puede ser mayor al valor total.';
-            inputAbono.parentNode.appendChild(p);
+            p.className = 'mb-0 flex items-start gap-1 text-leyenda font-medium text-critico';
+            p.setAttribute('role', 'alert');
+            p.innerHTML = iconoHtml('cancel-outline', 'text-base') + ' El abono no puede ser mayor al valor total.';
+            // Después de la caja del «$», no dentro: así el signo sigue centrado en el campo.
+            inputAbono.parentNode.after(p);
+            inputAbono.setAttribute('aria-describedby', p.id);
 
             if (btnSubmit) {
                 btnSubmit.disabled = true;
@@ -467,12 +510,16 @@ function showGlobalAlert(titulo, mensaje) {
 
     document.getElementById('modal-alerta-titulo').innerText = titulo;
     document.getElementById('modal-alerta-mensaje').innerHTML = mensaje;
+    const anterior = document.activeElement;
     modal.classList.remove('hidden');
 
+    // El foco pasa al botón y vuelve a donde estaba: el aviso se usa solo con el teclado (15-09).
     const btnCerrar = document.getElementById('btn-cerrar-alerta');
     btnCerrar.onclick = function () {
         modal.classList.add('hidden');
-    }
+        if (anterior) anterior.focus();
+    };
+    btnCerrar.focus();
 }
 
 /* =========================================
@@ -740,6 +787,37 @@ function initProductManager() {
     }
 
     // D. RENDERIZAR TABLA
+    // Con `data-en-bloques` (pedido, 15-09) cada fila es un bloque bajo 768 px, con el nombre de cada dato
+    // escrito por CSS: el texto de la celda no cambia. Sin la marca (cotizaciones) las filas son las de antes.
+    const enBloques = Boolean(tableBody && tableBody.closest('table').hasAttribute('data-en-bloques'));
+    const clasesDeFila = enBloques ? {
+        fila: 'hover:bg-elevada transition-colors max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:items-center max-md:gap-x-3 max-md:gap-y-2 max-md:p-3',
+        producto: 'px-4 py-3 font-medium text-texto [overflow-wrap:anywhere] max-md:col-start-1 max-md:row-start-1 max-md:p-0',
+        unidad: "px-4 py-3 text-center text-leyenda text-apoyo max-md:col-span-2 max-md:flex max-md:justify-between max-md:gap-3 max-md:p-0 max-md:before:content-['Unidad']",
+        cantidad: "px-4 py-3 text-right font-bold text-texto max-md:col-span-2 max-md:flex max-md:justify-between max-md:gap-3 max-md:p-0 max-md:before:font-normal max-md:before:text-apoyo max-md:before:content-['Cantidad']",
+        precio: "px-4 py-3 text-right w-32 max-md:col-span-2 max-md:flex max-md:w-auto max-md:flex-wrap max-md:items-center max-md:justify-between max-md:gap-x-3 max-md:p-0 max-md:before:text-apoyo max-md:before:content-['Precio_unitario']",
+        cajaPrecio: 'relative min-w-[8rem] max-md:w-40',
+        peso: 'text-apoyo text-leyenda font-bold',
+        campoPrecio: 'block w-full !pl-6 !pr-2 text-right tabular-nums max-md:min-h-[44px] max-md:!text-campo md:!text-cuerpo read-only:bg-slate-100 read-only:text-slate-700 read-only:border-dashed dark:read-only:!text-slate-300',
+        total: "px-4 py-3 text-right font-bold text-texto whitespace-nowrap max-md:col-span-2 max-md:flex max-md:justify-between max-md:gap-3 max-md:p-0 max-md:before:font-normal max-md:before:text-apoyo max-md:before:content-['Total']",
+        quitar: 'px-4 py-3 text-center max-md:col-start-2 max-md:row-start-1 max-md:p-0',
+        boton: 'inline-flex h-10 w-10 max-md:h-11 max-md:w-11 items-center justify-center rounded-campo text-apoyo hover:text-critico hover:bg-critico-fondo transition-colors',
+        aviso: 'md:whitespace-nowrap max-md:w-full',
+    } : {
+        fila: 'hover:bg-slate-50 dark:hover:bg-neutral-800/50 transition-colors border-b border-slate-100 dark:border-neutral-800 last:border-0',
+        producto: 'px-4 py-3 font-medium text-slate-700 dark:text-slate-200',
+        unidad: 'px-4 py-3 text-center text-xs text-slate-500 font-mono bg-slate-50 dark:bg-neutral-800 rounded mx-2',
+        cantidad: 'px-4 py-3 text-center text-slate-600 dark:text-slate-400 font-bold',
+        precio: 'px-4 py-3 text-right w-32',
+        cajaPrecio: 'relative rounded-md shadow-sm',
+        peso: 'text-slate-400 sm:text-xs font-bold',
+        campoPrecio: 'block w-full rounded border-0 py-1.5 pl-6 pr-2 text-right text-gray-900 ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-primary sm:text-sm sm:leading-6 dark:bg-neutral-800 dark:text-white dark:ring-neutral-700 read-only:bg-slate-100 read-only:text-slate-700 read-only:border-dashed dark:read-only:!text-slate-300',
+        total: 'px-4 py-3 text-right font-bold text-slate-900 dark:text-white',
+        quitar: 'px-4 py-3 text-center',
+        boton: 'p-1 text-slate-400 hover:text-red-500 transition-colors rounded-full hover:bg-red-50 dark:hover:bg-red-900/20',
+        aviso: 'whitespace-nowrap',
+    };
+
     window.renderTable = function () {
         tableBody.innerHTML = '';
         let totalAcumulado = 0;
@@ -752,28 +830,28 @@ function initProductManager() {
 
                 const tr = document.createElement('tr');
                 tr.dataset.indice = index;
-                tr.className = "hover:bg-slate-50 dark:hover:bg-neutral-800/50 transition-colors border-b border-slate-100 dark:border-neutral-800 last:border-0";
+                tr.className = clasesDeFila.fila;
+                if (enBloques) tr.setAttribute('role', 'row');
 
                 // El nombre y la unidad se escriben después, como texto: vienen del catálogo, no son HTML.
+                const rol = enBloques ? ' role="cell"' : '';
                 tr.innerHTML = `
-                    <td class="px-4 py-3 font-medium text-slate-700 dark:text-slate-200"></td>
-                    <td class="px-4 py-3 text-center text-xs text-slate-500 font-mono bg-slate-50 dark:bg-neutral-800 rounded mx-2"></td>
-                    <td class="px-4 py-3 text-center text-slate-600 dark:text-slate-400 font-bold">${item.cantidad}</td>
-                    
-                    <td class="px-4 py-3 text-right w-32">
-                        <div class="relative rounded-md shadow-sm">
+                    <td${rol} class="${clasesDeFila.producto}"></td>
+                    <td${rol} class="${clasesDeFila.unidad}"></td>
+                    <td${rol} class="${clasesDeFila.cantidad}">${item.cantidad}</td>
+
+                    <td${rol} class="${clasesDeFila.precio}">
+                        <div class="${clasesDeFila.cajaPrecio}">
                             <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2">
-                                <span class="text-slate-400 sm:text-xs font-bold">$</span>
+                                <span class="${clasesDeFila.peso}">$</span>
                             </div>
-                            <input type="number"
-                                   class="block w-full rounded border-0 py-1.5 pl-6 pr-2 text-right text-gray-900 ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-primary sm:text-sm sm:leading-6 dark:bg-neutral-800 dark:text-white dark:ring-neutral-700 read-only:bg-slate-100 read-only:text-slate-700 read-only:border-dashed dark:read-only:!text-slate-300"
-                                   value="${item.precio_unitario}">
+                            <input type="number" class="${clasesDeFila.campoPrecio}" value="${item.precio_unitario}">
                         </div>
                     </td>
 
-                    <td class="px-4 py-3 text-right font-bold text-slate-900 dark:text-white">$${item.subtotal.toLocaleString('es-CL')}</td>
-                    <td class="px-4 py-3 text-center">
-                        <button type="button" class="p-1 text-slate-400 hover:text-red-500 transition-colors rounded-full hover:bg-red-50 dark:hover:bg-red-900/20" aria-label="Quitar ítem">
+                    <td${rol} class="${clasesDeFila.total}">$${item.subtotal.toLocaleString('es-CL')}</td>
+                    <td${rol} class="${clasesDeFila.quitar}">
+                        <button type="button" class="${clasesDeFila.boton}" aria-label="Quitar ítem">
                             ${iconoHtml('delete-outline', 'text-lg')}
                         </button>
                     </td>
@@ -791,7 +869,7 @@ function initProductManager() {
                         [`Más de ${umbral} % bajo catálogo`, `Catálogo: ${textoPesos(catalogo)}`]);
                     aviso.id = `aviso-precio-fila-${index}`;
                     // Dos líneas y no cinco (D10): la columna se ensancha y la tabla ya desplaza en horizontal.
-                    aviso.classList.add('justify-end', 'whitespace-nowrap');
+                    aviso.classList.add('justify-end', ...clasesDeFila.aviso.split(' '));
                     precioFila.setAttribute('aria-describedby', aviso.id);
                     tr.cells[3].appendChild(aviso);
                 }

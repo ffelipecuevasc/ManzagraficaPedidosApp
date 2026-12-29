@@ -215,9 +215,7 @@ MINIMO_INCLUDE = 50
 MINIMO_PARCIALES = 12
 MINIMO_PARCIALES_SENSIBLES = 4   # _nav, _nav_item, _mensajes y _confirmacion_post
 # 15-02: piezas comunes creadas antes de que alguna pantalla las use, y la iteración que las aplica.
-PARCIALES_PARA_DESPUES = {
-    '_campo_formulario.html': '15-09',
-}
+PARCIALES_PARA_DESPUES = {}
 # Si un parcial usa algo de esto, no puede incluirse con `only` (el contexto aislado lo borra).
 MARCAS_SENSIBLES = ('{% csrf_token %}', 'request.', 'user.', 'messages')
 
