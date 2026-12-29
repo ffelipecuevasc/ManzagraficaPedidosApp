@@ -9,164 +9,108 @@
     {% bajada %}
         Revisa los detalles antes de enviar o convertir.
     {% acciones %}
-        <div class="flex gap-3">
-            <a href="{% url 'lista_cotizaciones' %}" class="px-4 py-2 border border-slate-300 dark:border-neutral-700 bg-white dark:bg-card-dark text-slate-700 dark:text-slate-300 font-medium rounded-lg hover:bg-slate-50 dark:hover:bg-neutral-800 transition-colors text-sm flex items-center">
-                {% icono 'arrow-back-outline' 'mr-2 text-lg' %}
-                Volver
-            </a>
-            
-            <a href="{% url 'exportar_cotizacion_pdf' cotizacion.id %}" target="_blank" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition-colors text-sm flex items-center shadow-sm">
-                {% icono 'picture-as-pdf-outline' 'mr-2 text-lg' %}
-                Descargar PDF
-            </a>
-        </div>
+        {% url 'lista_cotizaciones' as url_lista %}
+        {% include 'partials/_boton.html' with url=url_lista variante='secundario' icono='arrow-back-outline' texto='Volver' only %}
+        <a href="{% url 'exportar_cotizacion_pdf' cotizacion.id %}" target="_blank"
+           class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-campo border border-control bg-tarjeta px-4 text-sm font-semibold text-texto hover:bg-elevada transition-colors">
+            {% icono 'picture-as-pdf-outline' 'text-xl' %}
+            Descargar PDF
+        </a>
     {% fin_encabezado_pagina %}
 
-    <div class="bg-white dark:bg-card-dark rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm overflow-hidden">
-
-        <div class="bg-slate-50 dark:bg-neutral-900/50 border-b border-slate-200 dark:border-neutral-800 p-6 md:p-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div>
-                <h2 class="text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                    Cotización <span class="text-primary">#{{ cotizacion.folio|unlocalize }}</span>
-                </h2>
-                <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">
-                    Emitida el {{ cotizacion.fecha_emision|date:"d \d\e F Y" }}
-                </p>
+    <section class="tarjeta overflow-hidden mb-4">
+        <div class="flex flex-col xl:flex-row xl:items-start xl:justify-between gap-4 p-5 md:p-6 border-b border-linea">
+            <div class="min-w-0 flex flex-col items-start gap-2">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    {% include 'partials/_estado.html' with estado=cotizacion.estado only %}
+                    <span class="text-leyenda-mayor font-semibold text-texto">Cotización #{{ cotizacion.folio|unlocalize }}</span>
+                    <span class="text-leyenda-mayor text-apoyo">Emitida el {{ cotizacion.fecha_emision|date:"d \d\e F Y" }}</span>
+                </div>
+                <h2 class="text-[1.375rem] leading-[1.875rem] font-semibold text-texto [overflow-wrap:anywhere]">{{ cotizacion.resumen }}</h2>
             </div>
 
-            <div>
-                {% if cotizacion.estado == 'BORRADOR' %}
-                    <span class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-bold bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-300 dark:border-slate-700">
-                        {% icono 'edit-note-outline' 'mr-1.5 text-base' %} BORRADOR
-                    </span>
-                {% elif cotizacion.estado == 'ENVIADA' %}
-                    <span class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-bold bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400 border border-blue-200 dark:border-blue-800/50">
-                        {% icono 'send-outline' 'mr-1.5 text-base' %} ENVIADA
-                    </span>
-                {% elif cotizacion.estado == 'ACEPTADA' %}
-                    <span class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-bold bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 border border-green-200 dark:border-green-800/50">
-                        {% icono 'check-circle-outline' 'mr-1.5 text-base' %} ACEPTADA
-                    </span>
-                {% elif cotizacion.estado == 'EXPIRADA' %}
-                    <span class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-bold bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400 border border-orange-200 dark:border-orange-800/50">
-                        {% icono 'history-outline' 'mr-1.5 text-base' %} EXPIRADA
-                    </span>
-                {% elif cotizacion.estado == 'RECHAZADA' %}
-                    <span class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-bold bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400 border border-red-200 dark:border-red-800/50">
-                        {% icono 'cancel-outline' 'mr-1.5 text-base' %} RECHAZADA
-                    </span>
-                {% endif %}
+            {% if cotizacion.estado != 'ACEPTADA' %}
+                <div class="flex flex-col sm:flex-row xl:shrink-0 gap-2">
+                    {% url 'editar_cotizacion' cotizacion.id as url_editar %}
+                    {% include 'partials/_boton.html' with url=url_editar variante='secundario' icono='edit-outline' texto='Editar' only %}
+                    {% url 'eliminar_cotizacion' cotizacion.id as url_eliminar %}
+                    {% include 'partials/_boton.html' with url=url_eliminar variante='eliminar' icono='delete-outline' texto='Eliminar' only %}
+                </div>
+            {% endif %}
+        </div>
+
+        {% if cotizacion.estado != 'ACEPTADA' %}
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-5 md:px-6 border-b border-linea">
+                <div>
+                    <h3 class="flex items-center gap-2 text-cuerpo font-semibold text-texto">
+                        {% icono 'help-outline' 'text-lg text-acento' %}
+                        ¿Cliente Aprobó la Cotización?
+                    </h3>
+                    <p class="text-cuerpo text-apoyo">Convierte esta cotización en un <strong>Pedido</strong> oficial.</p>
+                </div>
+                <div class="flex flex-col sm:shrink-0">
+                    {% url 'convertir_a_pedido' cotizacion.id as url_convertir %}
+                    {% include 'partials/_boton.html' with url=url_convertir variante='principal' icono='published-with-changes' texto='Convertir en Pedido' only %}
+                </div>
+            </div>
+        {% else %}
+            <div class="flex items-center gap-3 p-5 md:px-6 border-b border-linea bg-normal-fondo">
+                {% icono 'check-circle-outline' 'text-2xl text-normal' %}
+                <div>
+                    <h3 class="text-cuerpo font-semibold text-normal">¡Cotización Convertida!</h3>
+                    <p class="text-cuerpo text-texto">Ya existe un pedido asociado a este presupuesto.</p>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="flex flex-col gap-2 p-5 md:p-6">
+            <h3 class="text-cuerpo font-semibold text-texto">Descripción Técnica</h3>
+            <div class="prose prose-sm dark:prose-invert max-w-[65ch] text-apoyo [overflow-wrap:anywhere]">
+                {{ cotizacion.detalles|html_seguro }}
             </div>
         </div>
 
-        <div class="p-6 md:p-8">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
-
-                <div>
-                    <h3 class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-4 border-b border-slate-100 dark:border-neutral-800 pb-2">
-                        Cliente
-                    </h3>
-                    <div class="bg-slate-50 dark:bg-neutral-900/30 rounded-lg p-5 border border-slate-100 dark:border-neutral-800 mb-8">
-                        <p class="text-lg font-bold text-slate-900 dark:text-white mb-1">{{ cotizacion.cliente.nombre }}</p>
-
-                        <div class="flex items-center gap-2 text-slate-600 dark:text-slate-300 mb-2 text-sm">
-                            {% icono 'badge-outline' 'text-base text-slate-400' %}
-                            <span>RUT {{ cotizacion.cliente.rut }}</span>
-                        </div>
-
-                        <div class="flex items-center gap-2 text-slate-600 dark:text-slate-300 mb-2 text-sm">
-                            {% icono 'call-outline' 'text-base text-slate-400' %}
-                            {{ cotizacion.cliente.telefono }}
-                        </div>
-
-                        <div class="flex items-center gap-2 text-slate-600 dark:text-slate-300 text-sm">
-                            {% icono 'mail-outline' 'text-base text-slate-400' %}
-                            {{ cotizacion.cliente.email|default:"No registrado" }}
-                        </div>
-                    </div>
-
-                    <h3 class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-4 border-b border-slate-100 dark:border-neutral-800 pb-2">
-                        Condiciones
-                    </h3>
-                    <div class="flex items-center gap-4 mb-8">
-                        <div class="p-3 bg-yellow-50 dark:bg-yellow-900/10 rounded-lg border border-yellow-100 dark:border-yellow-900/30">
-                            <span class="block text-xs text-yellow-600 dark:text-yellow-500 font-bold uppercase">Validez</span>
-                            <span class="text-lg font-black text-slate-900 dark:text-white">{{ cotizacion.validez }} Días</span>
-                        </div>
-                        <div class="p-3 {% if cotizacion.esta_vencida %}bg-red-50 dark:bg-red-900/10 border-red-100{% else %}bg-slate-50 dark:bg-neutral-900/30 border-slate-100{% endif %} rounded-lg border">
-                            <span class="block text-xs text-slate-500 dark:text-slate-400 font-bold uppercase">Vence el</span>
-                            <span class="text-lg font-bold {% if cotizacion.esta_vencida %}text-red-600{% else %}text-slate-700 dark:text-slate-200{% endif %}">
-                                {{ cotizacion.fecha_vencimiento|date:"d M Y" }}
-                            </span>
-                        </div>
-                    </div>
-
-                    {% if cotizacion.estado != 'ACEPTADA' %}
-                        <div class="bg-yellow-50 dark:bg-yellow-900/10 p-6 rounded-xl text-center border border-yellow-200 dark:border-yellow-700/50 shadow-sm">
-                            <h4 class="text-yellow-800 dark:text-yellow-500 font-bold mb-2 flex items-center justify-center gap-2">
-                                {% icono 'help-outline' %}
-                                ¿Cliente Aprobó la Cotización?
-                            </h4>
-                            <p class="text-yellow-700/80 dark:text-yellow-400/80 text-sm mb-4">
-                                Convierte esta cotización en un <strong>Pedido</strong> oficial.
-                            </p>
-                            
-                            <a href="{% url 'convertir_a_pedido' cotizacion.id %}" 
-                               class="w-full py-3 px-4 bg-primary hover:bg-yellow-400 text-black font-black rounded-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center uppercase tracking-wide text-sm transform hover:scale-105">
-                                {% icono 'published-with-changes' 'mr-2' %}
-                                Convertir en Pedido
-                            </a>
-                        </div>
-                    {% else %}
-                        <div class="bg-green-50 dark:bg-green-900/20 p-6 rounded-xl text-center border border-green-200 dark:border-green-900/30">
-                            {% icono 'check-circle-outline' 'text-4xl text-green-500 mb-2' %}
-                            <h4 class="text-green-800 dark:text-green-400 font-bold">¡Cotización Convertida!</h4>
-                            <p class="text-green-600 dark:text-green-300 text-sm mt-1">Ya existe un pedido asociado a este presupuesto.</p>
-                        </div>
-                    {% endif %}
-                    
-                    {% if cotizacion.estado != 'ACEPTADA' %}
-                    <div class="mt-6 flex justify-center gap-4">
-                        <a href="{% url 'editar_cotizacion' cotizacion.id %}" class="text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 text-sm font-medium flex items-center transition-colors">
-                            {% icono 'edit-outline' 'mr-1 text-base' %} Editar
-                        </a>
-                        <a href="{% url 'eliminar_cotizacion' cotizacion.id %}" class="text-slate-500 hover:text-red-600 dark:text-slate-400 dark:hover:text-red-400 text-sm font-medium flex items-center transition-colors">
-                            {% icono 'delete-outline' 'mr-1 text-base' %} Eliminar
-                        </a>
-                    </div>
-                    {% endif %}
-                </div>
-
-                <div>
-                    <h3 class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-4 border-b border-slate-100 dark:border-neutral-800 pb-2">
-                        Detalle de la Propuesta
-                    </h3>
-
-                    <div class="mb-6">
-                        <label class="text-xs text-slate-500 uppercase mb-1 block">Título</label>
-                        <p class="text-xl font-bold text-slate-900 dark:text-white leading-tight">
-                            {{ cotizacion.resumen }}
-                        </p>
-                    </div>
-
-                    <div class="mb-8">
-                        <label class="text-xs text-slate-500 uppercase mb-1 block">Descripción Técnica</label>
-                        <div class="prose prose-sm dark:prose-invert max-w-none text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-neutral-900/30 p-4 rounded-lg border border-slate-100 dark:border-neutral-800">
-                            {{ cotizacion.detalles|html_seguro }}
-                        </div>
-                    </div>
-
-                    <div class="border-t-2 border-dashed border-slate-200 dark:border-neutral-700 pt-6 mt-6">
-                        <div class="flex justify-between items-center">
-                            <span class="text-lg font-medium text-slate-500 dark:text-slate-400">Total Neto</span>
-                            <span class="text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-                                ${{ cotizacion.valor_total|intcomma }}
-                            </span>
-                        </div>
-                        <p class="text-right text-xs text-slate-400 mt-2">* Valores incluyen impuestos si aplica.</p>
-                    </div>
-                </div>
+        <div class="px-5 md:px-6 py-4 border-t border-control">
+            <div class="flex flex-wrap items-baseline justify-end gap-x-4">
+                <span class="text-cuerpo font-semibold text-texto">Total Neto</span>
+                <span class="font-display text-cifra-secundaria leading-none text-texto">${{ cotizacion.valor_total|intcomma }}</span>
             </div>
+            <p class="mt-1 text-right text-leyenda text-apoyo">* Valores incluyen impuestos si aplica.</p>
         </div>
+    </section>
+
+    <div class="flex flex-wrap items-stretch gap-4">
+        <section class="tarjeta flex flex-[2_1_320px] min-w-0 flex-col gap-3 p-5 md:p-6">
+            <h2 class="text-titulo-tarjeta font-semibold text-texto">Cliente</h2>
+            <p class="text-titulo-tarjeta font-semibold text-texto [overflow-wrap:anywhere]">{{ cotizacion.cliente.nombre }}</p>
+            <p class="flex items-center gap-2.5 text-cuerpo text-apoyo">
+                {% icono 'badge-outline' 'text-lg' %}
+                <span>RUT {{ cotizacion.cliente.rut }}</span>
+            </p>
+            <p class="flex items-center gap-2.5 text-cuerpo text-apoyo">
+                {% icono 'call-outline' 'text-lg' %}
+                <span class="sr-only">Teléfono:</span>
+                {{ cotizacion.cliente.telefono }}
+            </p>
+            <p class="flex items-center gap-2.5 text-cuerpo text-apoyo">
+                {% icono 'mail-outline' 'text-lg' %}
+                <span class="sr-only">Email:</span>
+                <span class="min-w-0 [overflow-wrap:anywhere]">{{ cotizacion.cliente.email|default:"No registrado" }}</span>
+            </p>
+        </section>
+
+        <section class="tarjeta flex flex-[1_1_280px] min-w-0 flex-col gap-3 p-5 md:p-6">
+            <h2 class="text-titulo-tarjeta font-semibold text-texto">Condiciones</h2>
+            <dl class="flex flex-wrap gap-x-10 gap-y-3">
+                <div>
+                    <dt class="text-leyenda-mayor text-apoyo">Validez</dt>
+                    <dd class="text-titulo-tarjeta font-semibold text-texto">{{ cotizacion.validez }} Días</dd>
+                </div>
+                <div>
+                    <dt class="text-leyenda-mayor text-apoyo">Vence el</dt>
+                    <dd class="text-titulo-tarjeta font-semibold {% if cotizacion.esta_vencida %}text-critico{% else %}text-texto{% endif %}">{{ cotizacion.fecha_vencimiento|date:"d M Y" }}</dd>
+                </div>
+            </dl>
+        </section>
     </div>
 {% endblock %}

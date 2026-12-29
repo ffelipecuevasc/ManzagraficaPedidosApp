@@ -1,7 +1,7 @@
 # Iteración 15-08 · Listados, detalles y estadísticas de negocio
 
 - **Épica:** 15 · Diseño visual
-- **Estado:** En curso (etapa A de tres) (2026-12-29): listados y paginación en local, sin commit; [bitácora de la etapa A](../../99_bitacora/epica-15-diseno-visual/bitacora-15-08-a.md). Texto anterior: Pendiente
+- **Estado:** En curso (etapa B de tres) (2026-12-29): detalles en local, sin commit; [bitácora de la etapa B](../../99_bitacora/epica-15-diseno-visual/bitacora-15-08-b.md). Antes: listados y paginación, [bitácora de la etapa A](../../99_bitacora/epica-15-diseno-visual/bitacora-15-08-a.md). Texto anterior: Pendiente
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-02
 - **RDA relacionadas:** RDA-032

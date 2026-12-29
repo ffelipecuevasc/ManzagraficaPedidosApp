@@ -326,6 +326,26 @@ input[type="file"] {
     .print\:bg-white {
         background-color: #fff !important;
     }
+
+    /* data-imprimible: inicio (15-08, AUD-05-028). El bloque de arriba oculta todo lo que no sea `.card`, que
+       ninguna plantilla usa, así que las pantallas salen en blanco. Aquí se deja ver lo marcado con
+       data-imprimible (detalles de pedido y de pago). Todo selector depende de la marca: las demás pantallas
+       no cambian. Sale en negro sobre blanco, también si la pantalla está en modo oscuro. */
+    html:has([data-imprimible]), body:has([data-imprimible]), body:has([data-imprimible]) main {
+        display: block;
+        height: auto;
+        overflow: visible;
+        background: #fff !important;
+    }
+    body:has([data-imprimible]) footer {
+        display: none;
+    }
+    [data-imprimible], [data-imprimible] * {
+        visibility: visible;
+        color: #000 !important;
+        background-color: transparent !important;
+        box-shadow: none !important;
+    }
 }
 
 /* =========================================

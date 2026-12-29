@@ -125,7 +125,7 @@ class EncabezadosDeSiempreTests(PantallasRecogidas, TestCase):
                           ['/pedidos/nuevo/']),
         'crear_pedido': ('Registrar Nuevo Pedido', 'Sigue los pasos para crear la orden de trabajo.', ['/']),
         'editar_pedido': ('Editar Pedido #', 'Sigue los pasos para crear la orden de trabajo.', ['/']),
-        'detalle_pedido': ('Detalles del Pedido', 'Información completa y seguimiento del trabajo.',
+        'detalle_pedido': ('Pedido #','Información completa y seguimiento del trabajo.',
                            ['/pedidos/lista/', 'data-accion="imprimir"']),
         'trabajo_semanal': ('Trabajo Semanal', 'Pedidos activos ordenados por su fecha de entrega.',
                             ['/pedidos/nuevo/']),

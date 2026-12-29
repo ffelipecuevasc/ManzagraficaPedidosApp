@@ -8,12 +8,14 @@ from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST, require_http_methods
 
 from .. import envio_unico
 from ..forms import ClienteForm, PedidoEdicionForm, PedidoForm, ReabrirPedidoForm
 from ..models import Cliente, Pedido, Producto
 from ..selectors.pedidos import con_saldos, conteos_por_estado, pedido_con_pagos, pedidos_de_la_lista
+from ..selectors.trabajo_semanal import plazo_en_palabras
 from ..services import pedidos as servicios_pedidos
 from ..services.items import ERRORES_DE_ITEM
 from .comun import TEXTO_ITEM_FALLIDO, _avisar_formulario_vencido
@@ -195,7 +197,17 @@ def eliminar_pedido(request, pk):
 def detalle_pedido(request, pk):
     # 05-02: el pagado y el saldo vienen anotados en la misma consulta (antes, 3 consultas extra).
     pedido = get_object_or_404(con_saldos(Pedido.objects.all()), pk=pk)
-    return render(request, 'pedidos/pedidos/pedido_detail.html', {'pedido': pedido})
+    # 15-08: el plazo se dice solo en lo que sigue abierto, con las frases del trabajo semanal.
+    plazo, atrasado = None, False
+    if pedido.estado in ('PENDIENTE', 'EN_PROCESO') and pedido.fecha_entrega:
+        hoy = timezone.localdate()
+        plazo = plazo_en_palabras(pedido.fecha_entrega, hoy)
+        atrasado = pedido.fecha_entrega < hoy
+    # La barra usa lo ya anotado: `porcentaje_pagado` volvería a sumar los pagos. Misma regla (PAG-04 y
+    # PAG-06: se trunca y con total 0 es 100), sin pasar del ancho de la barra.
+    avance = 100 if pedido.valor_venta == 0 else min(100, pedido.pagado_db * 100 // pedido.valor_venta)
+    return render(request, 'pedidos/pedidos/pedido_detail.html',
+                  {'pedido': pedido, 'plazo': plazo, 'atrasado': atrasado, 'avance': avance})
 
 
 @login_required

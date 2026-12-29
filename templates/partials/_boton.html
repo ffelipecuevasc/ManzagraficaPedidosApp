@@ -1,11 +1,12 @@
 {% comment %}
     Botón con texto (15-02; DESIGN.md 5.1). Se incluye CON `only` y todo entra por `with`. Con `url` es un
     enlace; sin ella, un <button>.
-    Parámetros: texto; variante ('principal', 'secundario' o 'peligro'); opcionales icono, url y tipo
-    ('button' por defecto; 'submit' dentro de un formulario).
+    Parámetros: texto; variante ('principal', 'secundario', 'peligro' o 'eliminar'); opcionales icono, url,
+    tipo ('button' por defecto; 'submit' dentro de un formulario) y accion (`data-accion` de index.js).
+    'eliminar' es el botón que abre una confirmación; 'peligro', el que ejecuta (DESIGN.md 5.1).
 {% endcomment %}{% load iconos %}
-{% if url %}<a href="{{ url }}"{% else %}<button type="{{ tipo|default:'button' }}"{% endif %}
-   class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-campo text-sm font-semibold transition-colors {% if variante == 'peligro' %}bg-red-600 text-white hover:bg-red-700{% elif variante == 'secundario' %}border border-control bg-tarjeta text-texto hover:bg-elevada{% else %}bg-marca text-black hover:bg-yellow-400{% endif %}">
+{% if url %}<a href="{{ url }}"{% else %}<button type="{{ tipo|default:'button' }}"{% endif %}{% if accion %} data-accion="{{ accion }}"{% endif %}
+   class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-campo text-sm font-semibold transition-colors {% if variante == 'peligro' %}bg-red-600 text-white hover:bg-red-700{% elif variante == 'eliminar' %}border border-control bg-tarjeta text-critico hover:bg-critico-fondo{% elif variante == 'secundario' %}border border-control bg-tarjeta text-texto hover:bg-elevada{% else %}bg-marca text-black hover:bg-yellow-400{% endif %}">
     {% if icono %}{% icono icono 'text-xl' %}{% endif %}
     {{ texto }}
 {% if url %}</a>{% else %}</button>{% endif %}

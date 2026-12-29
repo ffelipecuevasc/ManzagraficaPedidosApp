@@ -9,100 +9,68 @@
     {% bajada %}
         Información técnica y financiera del ítem.
     {% acciones %}
-        <div class="flex gap-3">
-            <a href="{% url 'lista_productos' %}" class="px-4 py-2 border border-slate-300 dark:border-neutral-700 bg-white dark:bg-card-dark text-slate-700 dark:text-slate-300 font-medium rounded-lg hover:bg-slate-50 dark:hover:bg-neutral-800 transition-colors text-sm flex items-center">
-                {% icono 'arrow-back-outline' 'mr-2 text-lg' %}
-                Volver
-            </a>
-            <a href="{% url 'editar_producto' producto.id %}" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition-colors text-sm flex items-center shadow-sm">
-                {% icono 'edit-outline' 'mr-2 text-lg' %}
-                Editar
-            </a>
-        </div>
+        {% url 'lista_productos' as url_lista %}
+        {% include 'partials/_boton.html' with url=url_lista variante='secundario' icono='arrow-back-outline' texto='Volver' only %}
+        {% url 'editar_producto' producto.id as url_editar %}
+        {% include 'partials/_boton.html' with url=url_editar variante='secundario' icono='edit-outline' texto='Editar' only %}
     {% fin_encabezado_pagina %}
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-        <div class="lg:col-span-2 space-y-6">
-
-            <div class="bg-white dark:bg-card-dark rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm overflow-hidden">
-                <div class="p-6 md:p-8 border-b border-slate-100 dark:border-neutral-800">
-                    <div class="flex justify-between items-start">
-                        <div>
-                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1 block">Producto #{{ producto.id }}</span>
-                            <h2 class="text-3xl font-bold text-slate-900 dark:text-white mb-2">{{ producto.nombre }}</h2>
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-800 dark:bg-neutral-700 dark:text-slate-300 border border-slate-200 dark:border-neutral-600 font-mono">
-                                Unidad: {{ producto.get_unidad_display }}
-                            </span>
-                        </div>
-                        <div class="text-right">
-                            <span class="text-xs text-slate-400 block mb-1">Fecha Creación</span>
-                            <span class="text-sm font-medium text-slate-700 dark:text-slate-300">{{ producto.fecha_ingreso|date:"d M Y" }}</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="p-6 md:p-8">
-                    <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase mb-4 flex items-center">
-                        {% icono 'description-outline' 'text-lg mr-2 text-primary' %}
-                        Descripción y Especificaciones
-                    </h3>
-
-                    {% if producto.descripcion %}
-                        <div class="prose prose-sm dark:prose-invert max-w-none text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-neutral-900/30 p-5 rounded-lg border border-slate-100 dark:border-neutral-800">
-                            {{ producto.descripcion|html_seguro }}
-                        </div>
-                    {% else %}
-                        <div class="text-center py-8 bg-slate-50 dark:bg-neutral-900/30 rounded-lg border border-dashed border-slate-300 dark:border-neutral-700">
-                            <p class="text-slate-400 text-sm italic">Este producto no tiene descripción detallada.</p>
-                        </div>
-                    {% endif %}
-                </div>
+    <section class="tarjeta overflow-hidden mb-4">
+        <div class="flex flex-col items-start gap-2 p-5 md:p-6 border-b border-linea">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span class="rounded-completo bg-elevada px-3 py-1 text-leyenda font-semibold text-texto">Unidad: {{ producto.get_unidad_display }}</span>
+                <span class="text-leyenda-mayor font-semibold text-texto">Producto #{{ producto.id }}</span>
+                <span class="text-leyenda-mayor text-apoyo">Fecha Creación {{ producto.fecha_ingreso|date:"d M Y" }}</span>
             </div>
-
+            <h2 class="text-[1.375rem] leading-[1.875rem] font-semibold text-texto [overflow-wrap:anywhere]">{{ producto.nombre }}</h2>
         </div>
 
-        <div class="lg:col-span-1 space-y-6">
-
-            <div class="bg-white dark:bg-card-dark rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm overflow-hidden">
-                <div class="p-5 border-b border-slate-100 dark:border-neutral-800 bg-slate-50 dark:bg-neutral-900/50">
-                    <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase flex items-center">
-                        {% icono 'payments-outline' 'text-lg mr-2 text-green-600' %}
-                        Estructura de Precio
-                    </h3>
+        <div class="flex flex-col gap-2 p-5 md:p-6">
+            <h3 class="flex items-center gap-2 text-cuerpo font-semibold text-texto">
+                {% icono 'description-outline' 'text-lg text-acento' %}
+                Descripción y Especificaciones
+            </h3>
+            {% if producto.descripcion %}
+                <div class="prose prose-sm dark:prose-invert max-w-[65ch] text-apoyo [overflow-wrap:anywhere]">
+                    {{ producto.descripcion|html_seguro }}
                 </div>
-
-                <div class="p-6 space-y-4">
-                    <div class="flex justify-between items-center pb-4 border-b border-slate-100 dark:border-neutral-800">
-                        <span class="text-sm text-slate-500 dark:text-slate-400">Valor Neto</span>
-                        <span class="text-lg font-medium text-slate-700 dark:text-slate-300 font-mono">${{ producto.valor_neto|intcomma }}</span>
-                    </div>
-
-                    <div class="flex justify-between items-center pb-4 border-b border-slate-100 dark:border-neutral-800">
-                        <span class="text-sm text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                            IVA (19%)
-                            {% icono 'info-outline' 'text-xs text-slate-300' etiqueta='Impuesto al Valor Agregado' titulo='Impuesto al Valor Agregado' %}
-                        </span>
-                        <span class="text-lg font-medium text-slate-700 dark:text-slate-300 font-mono">+ ${{ producto.iva|intcomma }}</span>
-                    </div>
-
-                    <div class="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg border border-green-100 dark:border-green-900/30 text-center">
-                        <span class="text-xs font-bold text-green-600 dark:text-green-400 uppercase tracking-wide block mb-1">Precio Final (Bruto)</span>
-                        <span class="text-3xl font-bold text-green-700 dark:text-green-300 font-mono block">${{ producto.valor_bruto|intcomma }}</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-white dark:bg-card-dark rounded-xl border border-red-200 dark:border-red-900/30 shadow-sm overflow-hidden p-6">
-                <h3 class="text-xs font-bold text-red-500 uppercase mb-3">Zona de Riesgo</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
-                    Si eliminas este producto, desaparecerá del inventario pero los pedidos antiguos mantendrán su registro histórico.
-                </p>
-                <a href="{% url 'eliminar_producto' producto.id %}" class="w-full py-2 px-4 border border-red-200 dark:border-red-800/50 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg text-sm font-bold text-center block transition-colors">
-                    Eliminar Producto
-                </a>
-            </div>
-
+            {% else %}
+                <p class="text-cuerpo text-apoyo">Este producto no tiene descripción detallada.</p>
+            {% endif %}
         </div>
+    </section>
+
+    <div class="flex flex-wrap items-stretch gap-4">
+        <section class="tarjeta flex flex-[2_1_320px] min-w-0 flex-col gap-3 p-5 md:p-6">
+            <h2 class="text-titulo-tarjeta font-semibold text-texto">Estructura de Precio</h2>
+            <dl class="flex flex-col text-cuerpo tabular-nums">
+                <div class="flex items-center justify-between gap-4 py-3 border-b border-linea">
+                    <dt class="text-apoyo">Valor Neto</dt>
+                    <dd class="font-semibold text-texto">${{ producto.valor_neto|intcomma }}</dd>
+                </div>
+                <div class="flex items-center justify-between gap-4 py-3 border-b border-control">
+                    <dt class="flex items-center gap-1 text-apoyo">
+                        IVA (19%)
+                        {% icono 'info-outline' 'text-base' etiqueta='Impuesto al Valor Agregado' titulo='Impuesto al Valor Agregado' %}
+                    </dt>
+                    <dd class="font-semibold text-texto">+ ${{ producto.iva|intcomma }}</dd>
+                </div>
+                <div class="flex flex-wrap items-baseline justify-between gap-x-4 pt-4">
+                    <dt class="font-semibold text-texto">Precio Final (Bruto)</dt>
+                    <dd class="font-display text-cifra-secundaria-mayor leading-none text-normal">${{ producto.valor_bruto|intcomma }}</dd>
+                </div>
+            </dl>
+        </section>
+
+        <section class="tarjeta flex flex-[1_1_280px] min-w-0 flex-col gap-3 p-5 md:p-6">
+            <h2 class="text-titulo-tarjeta font-semibold text-critico">Zona de Riesgo</h2>
+            <p class="text-cuerpo text-apoyo">
+                Si eliminas este producto, desaparecerá del inventario pero los pedidos antiguos mantendrán su registro histórico.
+            </p>
+            <div class="mt-auto flex flex-col">
+                {% url 'eliminar_producto' producto.id as url_eliminar %}
+                {% include 'partials/_boton.html' with url=url_eliminar variante='eliminar' texto='Eliminar Producto' only %}
+            </div>
+        </section>
     </div>
 {% endblock %}

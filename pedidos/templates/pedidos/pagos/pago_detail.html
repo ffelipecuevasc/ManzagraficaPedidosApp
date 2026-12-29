@@ -4,165 +4,111 @@
 {% block title %}Detalle de Pago #{{ pago.id }} - Manza Gráfica{% endblock %}
 
 {% block content %}
+    {# Lo que se imprime (15-08, AUD-05-028): index.css muestra lo que está dentro de data-imprimible. #}
+    <div data-imprimible>
     {% encabezado_pagina %}
         Detalle del Pago
     {% bajada %}
         Comprobante de transacción y auditoría.
     {% acciones %}
-        <div class="flex items-center gap-3 w-full md:w-auto">
-            <a href="{% url 'lista_pagos' %}"
-               class="bg-white dark:bg-card-dark border border-slate-200 dark:border-neutral-700 hover:bg-slate-50 dark:hover:bg-neutral-800 text-slate-700 dark:text-slate-200 px-4 py-2 rounded-lg font-medium text-sm flex items-center justify-center transition-colors shadow-sm">
-                {% icono 'arrow-back-outline' 'text-base mr-2' %}
-                Volver
-            </a>
-            <a href="{% url 'editar_pago' pago.id %}"
-               class="bg-white dark:bg-card-dark border border-slate-200 dark:border-neutral-700 hover:bg-slate-50 dark:hover:bg-neutral-800 text-slate-700 dark:text-slate-200 px-4 py-2 rounded-lg font-medium text-sm flex items-center justify-center transition-colors shadow-sm">
-                {% icono 'edit-outline' 'text-base mr-2' %}
-                Editar
-            </a>
-            <button type="button" data-accion="imprimir"
-                    class="bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-200 text-white dark:text-black px-4 py-2 rounded-lg font-bold text-sm flex items-center justify-center shadow-md transition-colors">
-                {% icono 'print-outline' 'text-base mr-2' %}
-                Imprimir
-            </button>
+        <div class="contents print:hidden">
+            {% url 'lista_pagos' as url_lista %}
+            {% include 'partials/_boton.html' with url=url_lista variante='secundario' icono='arrow-back-outline' texto='Volver' only %}
+            {% url 'editar_pago' pago.id as url_editar %}
+            {% include 'partials/_boton.html' with url=url_editar variante='secundario' icono='edit-outline' texto='Editar' only %}
+            {% include 'partials/_boton.html' with variante='secundario' icono='print-outline' texto='Imprimir' accion='imprimir' only %}
         </div>
     {% fin_encabezado_pagina %}
 
-    <div class="space-y-6">
-
-        <section
-                class="bg-white dark:bg-card-dark rounded-xl border border-slate-200 dark:border-neutral-800 overflow-hidden shadow-sm">
-            <div class="p-6 flex flex-col md:flex-row justify-between items-center gap-6">
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 w-full md:w-auto flex-1">
-                    <div class="border-l-4 border-primary pl-4">
-                        <p class="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-1">
-                            ID Transacción
-                        </p>
-                        <p class="text-xl md:text-2xl font-bold font-mono text-slate-900 dark:text-white">
-                            #PAY-{{ pago.id }}
-                        </p>
-                    </div>
-
-                    <div class="border-l-4 border-slate-200 dark:border-neutral-700 pl-4">
-                        <p class="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-1">
-                            Cliente
-                        </p>
-                        <p class="text-xl md:text-2xl font-bold text-slate-900 dark:text-white truncate">
-                            {{ pago.pedido.cliente.nombre }}
-                        </p>
-                    </div>
-
-                    <div class="border-l-4 border-emerald-200 dark:border-emerald-900/50 pl-4">
-                        <p class="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold mb-1">
-                            Monto Recibido
-                        </p>
-                        <p class="text-xl md:text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
-                            ${{ pago.monto|intcomma }}
-                        </p>
-                    </div>
+    <section class="tarjeta overflow-hidden mb-4">
+        <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 p-5 md:p-6">
+            <dl class="flex min-w-0 flex-wrap items-end gap-x-10 gap-y-4">
+                <div>
+                    <dt class="text-leyenda-mayor text-apoyo">Monto Recibido</dt>
+                    <dd class="font-display text-cifra-secundaria-mayor leading-none text-normal">${{ pago.monto|intcomma }}</dd>
                 </div>
-
-                <div class="shrink-0 w-full md:w-auto">
-                    <a href="{% url 'detalle_pedido' pago.pedido.id %}"
-                       class="w-full md:w-auto bg-primary hover:bg-yellow-400 text-black px-6 py-3 rounded-lg font-bold text-sm flex items-center justify-center transition-colors shadow-sm">
-                        {% icono 'receipt-long-outline' 'text-lg mr-2' %}
-                        Ver Pedido Asociado
-                    </a>
+                <div class="min-w-0">
+                    <dt class="text-leyenda-mayor text-apoyo">Cliente</dt>
+                    <dd class="text-titulo-tarjeta font-semibold text-texto [overflow-wrap:anywhere]">{{ pago.pedido.cliente.nombre }}</dd>
                 </div>
+                <div>
+                    <dt class="text-leyenda-mayor text-apoyo">ID Transacción</dt>
+                    <dd class="text-titulo-tarjeta font-semibold text-texto">#PAY-{{ pago.id }}</dd>
+                </div>
+            </dl>
+            <div class="flex flex-col sm:flex-row lg:shrink-0 print:hidden">
+                {% url 'detalle_pedido' pago.pedido.id as url_pedido %}
+                {% include 'partials/_boton.html' with url=url_pedido variante='principal' icono='receipt-long-outline' texto='Ver Pedido Asociado' only %}
             </div>
-        </section>
+        </div>
+    </section>
 
-        <section
-                class="bg-white dark:bg-card-dark rounded-xl border border-slate-200 dark:border-neutral-800 overflow-hidden shadow-sm flex flex-col h-full">
-            <div class="p-6 border-b border-slate-200 dark:border-neutral-800 flex justify-between items-center bg-slate-50/50 dark:bg-neutral-900/30">
-                <h3 class="font-bold text-lg flex items-center text-slate-900 dark:text-white">
-                    {% icono 'info-outline' 'mr-2 text-primary' %}
-                    Información Técnica del Pago
-                </h3>
-            </div>
+    <section class="tarjeta overflow-hidden">
+        <h2 class="px-5 md:px-6 py-4 text-titulo-tarjeta font-semibold text-texto border-b border-linea">
+            Información Técnica del Pago
+        </h2>
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm">
-                    <thead class="bg-slate-50 dark:bg-neutral-900/50 text-slate-500 dark:text-slate-400 uppercase text-xs font-semibold border-b border-slate-200 dark:border-neutral-800">
-                    <tr>
-                        <th class="px-6 py-4">Concepto</th>
-                        <th class="px-6 py-4">Detalle</th>
-                    </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-200 dark:divide-neutral-800">
+        <table role="table" class="w-full text-left text-cuerpo max-md:block">
+            <thead role="rowgroup" class="max-md:sr-only">
+            <tr role="row" class="text-leyenda text-apoyo">
+                <th scope="col" role="columnheader" class="w-1/3 px-6 py-2.5 font-semibold">Concepto</th>
+                <th scope="col" role="columnheader" class="px-6 py-2.5 font-semibold">Detalle</th>
+            </tr>
+            </thead>
+            <tbody role="rowgroup" class="max-md:block">
+            <tr role="row" class="border-t border-linea md:h-[52px] max-md:block max-md:px-5 max-md:py-3">
+                <th scope="row" role="rowheader" class="font-medium text-apoyo md:px-6 md:py-3 max-md:block">Fecha y Hora</th>
+                <td role="cell" class="text-texto md:px-6 md:py-3 max-md:block">
+                    {{ pago.fecha|date:"d \d\e F, Y" }} <span class="mx-2 text-apoyo">|</span> {{ pago.fecha|date:"H:i" }}
+                </td>
+            </tr>
+            <tr role="row" class="border-t border-linea md:h-[52px] max-md:block max-md:px-5 max-md:py-3">
+                <th scope="row" role="rowheader" class="font-medium text-apoyo md:px-6 md:py-3 max-md:block">Método de Pago</th>
+                <td role="cell" class="text-texto md:px-6 md:py-3 max-md:block">
+                    <span class="inline-flex items-center gap-2">
+                        {% if pago.metodo == 'EFECTIVO' %}
+                            {% icono 'payments-outline' 'text-lg text-apoyo' %}
+                        {% elif pago.metodo == 'TRANSFERENCIA' %}
+                            {% icono 'account-balance-outline' 'text-lg text-apoyo' %}
+                        {% else %}
+                            {% icono 'credit-card-outline' 'text-lg text-apoyo' %}
+                        {% endif %}
+                        {{ pago.get_metodo_display }}
+                    </span>
+                </td>
+            </tr>
+            <tr role="row" class="border-t border-linea md:h-[52px] max-md:block max-md:px-5 max-md:py-3">
+                <th scope="row" role="rowheader" class="font-medium text-apoyo md:px-6 md:py-3 max-md:block">Observación / Nota</th>
+                <td role="cell" class="text-texto [overflow-wrap:anywhere] md:px-6 md:py-3 max-md:block">{{ pago.nota|default:"Sin notas adicionales." }}</td>
+            </tr>
+            <tr role="row" class="border-t border-linea md:h-[52px] max-md:block max-md:px-5 max-md:py-3">
+                <th scope="row" role="rowheader" class="font-medium text-apoyo md:px-6 md:py-3 max-md:block">Registrado Por</th>
+                <td role="cell" class="text-texto md:px-6 md:py-3 max-md:block">
+                    <span class="inline-flex items-center gap-2">
+                        <span aria-hidden="true" class="flex h-6 w-6 items-center justify-center rounded-completo bg-elevada text-leyenda font-semibold text-texto">{{ pago.registrado_por.username|slice:":1"|upper }}</span>
+                        {{ pago.registrado_por.username|default:"Sistema" }}
+                    </span>
+                </td>
+            </tr>
+            <tr role="row" class="border-t border-linea md:h-[52px] max-md:block max-md:px-5 max-md:py-3">
+                <th scope="row" role="rowheader" class="font-medium text-apoyo md:px-6 md:py-3 max-md:block">Estado Actual del Pedido</th>
+                <td role="cell" class="md:px-6 md:py-3 max-md:block max-md:pt-1">
+                    <span data-estado-de-pago class="inline-flex items-center rounded-completo px-3 py-1 text-leyenda font-semibold {% if pago.pedido.saldo_db <= 0 %}bg-normal-fondo text-normal{% else %}bg-urgente-fondo text-urgente{% endif %}">
+                        {% if pago.pedido.saldo_db <= 0 %}
+                            Pagado Totalmente
+                        {% else %}
+                            Saldo Pendiente: ${{ pago.pedido.saldo_db|intcomma }}
+                        {% endif %}
+                    </span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
 
-                    <tr class="hover:bg-slate-50 dark:hover:bg-neutral-800/30 transition-colors">
-                        <td class="px-6 py-4 w-1/3 font-medium text-slate-600 dark:text-slate-400">
-                            Fecha y Hora
-                        </td>
-                        <td class="px-6 py-4 text-slate-900 dark:text-white">
-                            {{ pago.fecha|date:"d de F, Y" }} <span
-                                class="text-slate-400 mx-2">|</span> {{ pago.fecha|date:"H:i A" }}
-                        </td>
-                    </tr>
-
-                    <tr class="hover:bg-slate-50 dark:hover:bg-neutral-800/30 transition-colors">
-                        <td class="px-6 py-4 w-1/3 font-medium text-slate-600 dark:text-slate-400">
-                            Método de Pago
-                        </td>
-                        <td class="px-6 py-4 text-slate-900 dark:text-white flex items-center gap-2">
-                            {% if pago.metodo == 'EFECTIVO' %}
-                                {% icono 'payments-outline' 'text-green-500' %}
-                            {% elif pago.metodo == 'TRANSFERENCIA' %}
-                                {% icono 'account-balance-outline' 'text-blue-500' %}
-                            {% else %}
-                                {% icono 'credit-card-outline' 'text-slate-400' %}
-                            {% endif %}
-                            {{ pago.get_metodo_display }}
-                        </td>
-                    </tr>
-
-                    <tr class="hover:bg-slate-50 dark:hover:bg-neutral-800/30 transition-colors">
-                        <td class="px-6 py-4 w-1/3 font-medium text-slate-600 dark:text-slate-400">
-                            Observación / Nota
-                        </td>
-                        <td class="px-6 py-4 text-slate-700 dark:text-slate-300 italic">
-                            {{ pago.nota|default:"Sin notas adicionales." }}
-                        </td>
-                    </tr>
-
-                    <tr class="hover:bg-slate-50 dark:hover:bg-neutral-800/30 transition-colors">
-                        <td class="px-6 py-4 w-1/3 font-medium text-slate-600 dark:text-slate-400">
-                            Registrado Por
-                        </td>
-                        <td class="px-6 py-4 text-slate-900 dark:text-white flex items-center gap-2">
-                                <span class="bg-slate-200 dark:bg-neutral-700 text-slate-600 dark:text-slate-300 rounded-full h-6 w-6 flex items-center justify-center text-xs font-bold">
-                                    {{ pago.registrado_por.username|slice:":1"|upper }}
-                                </span>
-                            {{ pago.registrado_por.username|default:"Sistema" }}
-                        </td>
-                    </tr>
-
-                    <tr class="hover:bg-slate-50 dark:hover:bg-neutral-800/30 transition-colors">
-                        <td class="px-6 py-4 w-1/3 font-medium text-slate-600 dark:text-slate-400">
-                            Estado Actual del Pedido
-                        </td>
-                        <td class="px-6 py-4">
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wide
-                                    {% if pago.pedido.saldo_db <= 0 %} bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 border border-green-200 dark:border-green-800
-                                    {% else %} bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400 border border-amber-200 dark:border-amber-800 {% endif %}">
-                                    {% if pago.pedido.saldo_db <= 0 %}
-                                        Pagado Totalmente
-                                    {% else %}
-                                        Saldo Pendiente: ${{ pago.pedido.saldo_db|intcomma }}
-                                    {% endif %}
-                                </span>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="p-4 border-t border-slate-200 dark:border-neutral-800 bg-slate-50 dark:bg-neutral-900/50 text-xs text-slate-500 dark:text-slate-400 flex justify-between items-center">
-                <span>Registro creado el {{ pago.fecha|date:"d/m/Y H:i" }}</span>
-                <span>Manza Gráfica v2.0</span>
-            </div>
-        </section>
+        <div class="flex flex-wrap justify-between items-center gap-2 px-5 md:px-6 py-4 border-t border-linea text-leyenda text-apoyo">
+            <span>Registro creado el {{ pago.fecha|date:"d/m/Y H:i" }}</span>
+            <span>Manza Gráfica v2.0</span>
+        </div>
+    </section>
     </div>
 {% endblock %}
