@@ -3399,6 +3399,278 @@ Texto anterior de este apartado: **Pendiente.**
 - **P4 a P16 [dicho]:** conformes y sin errores. Celular: Samsung Galaxy A55 con Chrome. `Ctrl+F5` hecho. Aviso dado a quien usa el sistema.
 - **Sin verificar:** no se provocaron en producción un saldo negativo o un total en $0, listados sin registros y cobranza vacía, un cliente sin teléfono, estados de cotización que no existan, ni los cambios de estado, la conversión, la eliminación, la edición y el registro de pagos; sin Safari, Firefox, lector de pantalla ni impresora real (la impresión se vio en la vista previa). [Bitácora](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-08-produccion.md).
 
+### 3.43 Despliegue de la 15-09 (`v15.9-formularios`): formularios, confirmaciones y páginas de error
+
+Cambian de diseño los formularios (pedido, cotización, convertir, reabrir, pago, cliente, producto y «Restaurar BD»), las cinco confirmaciones de eliminar, el aviso emergente y las páginas 404 y 500. Lo que se guarda, los cálculos, los permisos y las consultas son los de antes. Van juntas las tres etapas. **Sin migraciones y sin dependencias nuevas:** entre `v15.8-listados-detalles` (`71b4241`) y `1fdbc70` no cambian `requirements.txt`, `pedidos/migrations/`, los modelos, las rutas ni `PedidosApp/` [verificado con `git diff`]. **Con `collectstatic`** (cambian `index.css`, `index.js` y `tailwind.css`) y con el respaldo de rutina. Entran los commits `504e9a8` (solo documentos), `fd54eeb` (etapa A), `bce88c0` (etapa B) y `1fdbc70` (etapa C), más el de esta preparación. Detalle en la [iteración 15-09](../../_planificacion/10_epicas/epica-15-diseno-visual/iteracion-15-09-formularios-y-confirmaciones.md) y sus bitácoras ([A](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-09-a.md), [B](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-09-b.md) y [C](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-09-c.md)). **Etiqueta** `v15.9-formularios`; retroceso: `v15.8-listados-detalles`.
+
+El desarrollador probó en su réplica las confirmaciones de eliminar, Editar cliente, Editar producto y un pedido solo con teclado, y todo estuvo bien [dicho, 2026-12-29].
+
+> **Aviso: sí, hay que avisar a quienes operan el sistema.** Cambian las pantallas donde ingresan los datos.
+>
+> Antes: «Voy a actualizar el sistema ahora. No lo usen hasta que les avise; serán unos minutos. Si tienen algo a medio escribir, guárdenlo antes.»
+>
+> Después: «Listo. Recarguen la página. Las pantallas para crear y editar pedidos, cotizaciones, pagos, clientes y productos, y las de eliminar, se ven distintas pero se usan igual. “Cancelar” queda abajo. Los botones de eliminar dicen qué eliminan. Si algo se ve raro o un número no cuadra, avísenme.»
+
+**Estado: preparado, sin desplegar (2026-12-29).**
+
+#### A. Antes (en tu PC)
+
+1. `main` limpio y sincronizado, con los documentos de esta preparación ya en `main`, y el contenedor MySQL encendido:
+
+   **[PC · PowerShell 7]**
+
+   ```powershell
+   docker compose up -d
+   git fetch origin
+   git status --short --branch
+   ```
+
+   Esperado: solo la línea `## main...origin/main`.
+2. Estilos, pruebas y revisiones:
+
+   ```powershell
+   python scripts/compilar_css.py
+   python manage.py test pedidos
+   python manage.py check
+   python manage.py makemigrations --check --dry-run
+   git status --short
+   ```
+
+   Esperado: huella `e79d0014d631` (81.296 bytes); 1.602 pruebas `OK` (2 omitidas), `check` sin problemas, `No changes detected` y `git status --short` vacío. La suite tarda unos 26 minutos. **Si no queda `OK`, no etiquetes.**
+3. `check --deploy` con la configuración de producción: solo `W005` y `W021`.
+
+   ```powershell
+   $env:DEBUG = "False"; $env:SEGURIDAD_PRODUCCION = "True"
+   $env:SECRET_KEY = python -c "import secrets; print(secrets.token_urlsafe(60))"
+   python manage.py check --deploy
+   Remove-Item Env:DEBUG, Env:SEGURIDAD_PRODUCCION, Env:SECRET_KEY
+   ```
+
+4. Qué entra en el despliegue:
+
+   ```powershell
+   git diff --stat v15.8-listados-detalles HEAD -- requirements.txt pedidos/migrations pedidos/models pedidos/urls.py PedidosApp
+   git diff --stat 1fdbc70 HEAD -- . ":(exclude)_planificacion" ":(exclude)docs"
+   git diff --name-status v15.8-listados-detalles HEAD -- pedidos/views pedidos/selectors pedidos/services pedidos/templatetags pedidos/forms.py pedidos/base_datos.py pedidos/templates templates static
+   ```
+
+   Esperado: los dos primeros, vacíos; el tercero, 25 archivos, todos `M`:
+
+   | Carpeta | Archivos |
+   | :------ | :------- |
+   | `pedidos/` (3) | `forms.py`, `templatetags/componentes.py`, `views/errores.py` |
+   | `pedidos/templates/pedidos/` (13) | `base_de_datos/restaurar_bd.html`, `clientes/cliente_confirm_delete.html`, `clientes/cliente_form.html`, `cotizaciones/cotizacion_confirm_delete.html`, `cotizaciones/cotizacion_convertir.html`, `cotizaciones/cotizacion_form.html`, `pagos/pago_confirm_delete.html`, `pagos/pago_form.html`, `pedidos/pedido_confirm_delete.html`, `pedidos/pedido_duplicar.html`, `pedidos/pedido_form.html`, `productos/producto_confirm_delete.html`, `productos/producto_form.html` |
+   | `templates/` (6) | `404.html`, `500.html`, `base.html`, `partials/_campo_formulario.html`, `partials/_confirmacion_post.html`, `partials/_nav.html` |
+   | `static/` (3) | `css/index.css`, `css/tailwind.css`, `js/index.js` |
+
+5. **El día del despliegue**, la etiqueta anotada (sección 1). Lo único que se edita es la fecha:
+
+   ```powershell
+   $fecha = "AAAA-MM-DD"
+   git status --short
+   if ($fecha -match '^\d{4}-\d{2}-\d{2}$') { git tag -a v15.9-formularios -m "Iteración 15-09 · desplegada el $fecha" } else { "FALTA LA FECHA: no se creó la etiqueta" }
+   git push origin v15.9-formularios
+   git tag -n v15.9-formularios
+   ```
+
+6. Verificación de la etiqueta:
+
+   ```powershell
+   git ls-remote --tags origin v15.9-formularios
+   git rev-parse "v15.9-formularios^{commit}"
+   git rev-parse HEAD
+   ```
+
+   Esperado: una línea en `ls-remote` y el mismo hash en los dos `rev-parse`.
+
+#### Entre el checkout y el Reload
+
+**En este despliegue una pantalla puede dar error 500 en ese intervalo.** El proceso en marcha conserva el código anterior y, en memoria, las plantillas que ya dibujó. Los formularios nuevos incluyen `_campo_formulario.html`, que ninguna pantalla de producción usaba y que pide el filtro `id_del_error`, agregado en la 15-09 a `componentes.py`. Si el proceso lee del disco un formulario nuevo, no conoce ese filtro y la plantilla no se puede dibujar [derivado de leer el código; no se probó].
+
+| Pantallas | Qué podría pasar |
+| :-------- | :--------------- |
+| Nuevo y editar de **pedido, cotización, cliente y producto**; **ingresar y editar pago** | **Error 500**, si el proceso no la había dibujado desde su último arranque |
+| Confirmaciones de eliminar, «Convertir», «Reabrir», «Restaurar BD» y la 404 | Diseño nuevo con los estilos anteriores: partes sin estilo. No se espera error |
+| Las demás | Se ven como antes |
+
+**No abras ni recargues esas pantallas entre el checkout y el Reload**, pide que nadie use el sistema en esos minutos y pega el paso 5 entero, seguido del Reload. Todo se arregla con el Reload. Un error de este intervalo deja en `server.log` una línea `nivel=ERROR` con `TemplateSyntaxError` y la hora de esos minutos.
+
+#### B. Orden del despliegue (día 0, sin guardar, convertir, reabrir, eliminar ni restaurar nada)
+
+La consola de PythonAnywhere marca **UTC**: anota las horas en hora de Chile. **Sin `pip` y sin `migrate`.** Hazlo con poco uso, el mismo día de Chile y sin cruzar la medianoche. Si la web app está cerca de vencer (2027-01-15 [dicho]), renuévala antes.
+
+1. **Línea base**, antes de tocar nada:
+
+   **[PA · Bash]**
+
+   ```bash
+   PROYECTO="$HOME/ManzagraficaPedidosApp"
+   VENV="$PROYECTO/venv"
+   L="/var/log/$USER.pythonanywhere.com.server.log"
+   cd "$PROYECTO"
+   source "$VENV/bin/activate"
+   test -f "$L" && echo "REGISTRO OK"
+   git status --short
+   git describe --tags
+   TZ=America/Santiago date "+%F %T"
+   grep -c "nivel=ERROR" "$L"
+   grep -c "Missing staticfiles" "$L"
+   grep -c "No se pudo leer el ícono" "$L"
+   ```
+
+   Esperado: `REGISTRO OK`, `git status --short` vacío y `v15.8-listados-detalles`. Anota los tres conteos.
+2. **ALTO. Respaldo verificado, antes de tocar el código.** Sin este paso completo no hay despliegue. Entra **directo** a `/base_datos/respaldar_bd/` (no por el panel), genera y descarga (`respaldo.md`, sección 2). Después, en el servidor:
+
+   ```bash
+   sha256sum "$(ls -t backups/respaldo_*.sql | head -n 1)"
+   ```
+
+   y en tu PC, en la raíz del repositorio (`respaldo.md`, sección 3):
+
+   **[PC · PowerShell 7]**
+
+   ```powershell
+   python scripts\verificar_respaldo.py "<ruta del volcado>"
+   $LASTEXITCODE
+   ```
+
+   El código debe ser `0` y el SHA-256 que imprime el guion, igual al del servidor. **Anota el nombre del archivo, el código y el SHA-256. Si falta alguno o no coincide, detente aquí.**
+3. **Cifras «antes», con el código anterior.** Guárdalas para ti: **no pegues en la conversación capturas, montos, nombres ni números de pedido.**
+   1. Un pedido con pagos y saldo: en la ficha, total, saldo y cantidad de ítems; abre «Editar», anota el total que muestra y **sal sin guardar**. Si la ficha y «Editar» ya difieren, es el descuadre conocido: después deben diferir igual.
+   2. Una cotización sin aceptar: el total en la ficha y el de «Editar» (**sin guardar**).
+   3. `/pedidos/estadisticas/`: pedidos del mes. `/pagos/estadisticas/`: ingresos del mes.
+   4. Deja elegidos también: un pedido terminado (para «Reabrir»), un pago, **un cliente con pedidos** y **un producto ya usado** (así, si se pulsa eliminar por error, el sistema lo rechaza).
+4. **Puerta antes del checkout.** Este comando solo mira si hay un archivo de respaldo de la última hora:
+
+   **[PA · Bash]**
+
+   ```bash
+   find backups -maxdepth 1 -name 'respaldo_*.sql' -mmin -60 | grep -q . && echo "HAY RESPALDO DE LA ULTIMA HORA" || echo "SIN RESPALDO RECIENTE: NO SIGAS"
+   ```
+
+   Sigue **solo** si responde que hay respaldo **y** tienes anotados el código `0` y el SHA-256 del paso 2.
+5. **Seguidos y sin pausa** (anota la hora). Nunca `git pull` ni `git checkout main` (3.2). El bloque se detiene en el primer comando que falle:
+
+   ```bash
+   git fetch origin --tags && git checkout v15.9-formularios && git describe --tags && python manage.py collectstatic --noinput && python manage.py check
+   ```
+
+   Esperado: `v15.9-formularios`; `3 static files copied …, 268 unmodified, N post-processed` [derivado], sin `Traceback`, y `check` sin problemas. Si `collectstatic` o `check` fallan, **no recargues:** retrocede (apartado C).
+6. **Un solo Reload** (3.6). Anota la hora.
+7. **`Ctrl+F5`** en el computador; en el celular, recarga la página. Mira de inmediato que las cifras del mes sean las del paso 3 (P4).
+8. **Aviso** «Listo» a quienes operan el sistema.
+9. **Comprobaciones** (apartado D), con la consola del navegador abierta (F12) en el computador.
+10. **`server.log`** (apartado E), solo cuando hayas terminado las comprobaciones.
+
+#### C. Retroceso
+
+Si una pantalla da error o no se puede usar; un formulario no deja guardar; un total o un saldo difiere del de antes sin explicación (el descuadre conocido no es motivo); o falta el botón de una confirmación. A `v15.8-listados-detalles`:
+
+1. Pide que nadie use el sistema.
+2. En una consola con las variables del paso 1 de B:
+
+   **[PA · Bash]**
+
+   ```bash
+   git status --short
+   git checkout v15.8-listados-detalles && git describe --tags && python manage.py collectstatic --noinput && python manage.py check
+   ```
+
+   Esperado: `git status --short` vacío, `v15.8-listados-detalles`, 3 archivos copiados y `check` sin problemas.
+3. **Un** Reload y `Ctrl+F5` en cada equipo.
+4. Comprueba que abren «Nuevo pedido» y la ficha de un pedido, **sin guardar**.
+5. `grep -c "nivel=ERROR" "$L"` no debe seguir subiendo.
+6. Avisa que el sistema volvió a como estaba.
+
+No hay datos que deshacer: lo guardado con las pantallas nuevas tiene el mismo formato. Entre el checkout y el Reload del retroceso no se espera error 500, porque las plantillas anteriores no piden nada que el código nuevo no tenga; puede verse parte del diseño sin estilos [derivado].
+
+#### D. Comprobaciones
+
+**Reglas, antes de empezar:**
+
+- **No guardes nada.** No pulses «Guardar», «Crear», «Registrar», «Convertir», «Sí, Reabrir», «Eliminar …» (dentro de una confirmación) ni «Restaurar».
+- **No uses las altas rápidas** (cliente o producto nuevo dentro de un formulario): su «Guardar» escribe al instante.
+- **No pulses Enter** en ningún campo: puede enviar el formulario.
+- ⚠ **En «Editar pedido» y «Editar cotización» no pulses Guardar:** el descuadre de montos (cantidades guardadas con 2 decimales) podría cambiar un total real sin aviso.
+- **No abras el panel.** Para entrar, usa `/accounts/login/?next=/pedidos/lista/`. En la 404 y en «Restaurar BD», mira el enlace al panel sin pulsarlo.
+- Sal de cada pantalla con «Cancelar» o con el menú.
+- Sin nombres, números de pedido, montos ni claves en lo que pegues; no hacen falta capturas.
+
+**Evidencia del servidor:**
+
+| # | Comprobación | Resultado esperado | Qué pegar |
+| :- | :----------- | :----------------- | :-------- |
+| P1 | Línea base (B, paso 1) | Sin cambios locales, `v15.8-listados-detalles` | Salida, hora de Chile y los tres conteos |
+| P2 | Respaldo (B, pasos 2 y 4) | Código `0`, el mismo SHA-256 y hecho antes del checkout | Nombre del archivo, código y SHA-256 |
+| P3 | Checkout, `collectstatic`, `check` y Reload | Lo del paso 5 y un solo Reload | Salida, hora del checkout y del Reload |
+| P4 | Cifras del mes, antes y después | Las mismas del paso 3 | Iguales: sí o no |
+
+**Pantallas** (marca computador y celular por separado):
+
+| # | Pantalla | Qué hacer y qué debe verse | PC | Celular |
+| :- | :------- | :------------------------- | :- | :------ |
+| P5 | **Nuevo pedido** | Antes de elegir cliente, los pasos dicen «Completa el paso anterior». Elige un cliente existente y agrega un ítem: el total cambia y el precio se ve completo. Con un producto por unidad, pon 1.5 y pulsa «Agregar»: sale el aviso con el nombre del producto y «Entendido». En el editor, una lista muestra sus viñetas. «Cancelar» está abajo. **Sal sin guardar** | ☐ | ☐ |
+| P6 | **Editar pedido** (el del paso 3) | Dice «Modifica los datos del pedido y guarda los cambios.»; salen sus ítems y pagos, y el total es el que anotaste de «Editar». **No guardes** | ☐ | ☐ |
+| P7 | **Nueva cotización** | Pasos, ítems y total como en el pedido. **Sal sin guardar** | ☐ | ☐ |
+| P8 | **Editar cotización** (la del paso 3) | Sus ítems y el total que anotaste. **No guardes** | ☐ | ☐ |
+| P9 | **Convertir** (desde la ficha de esa cotización) | Abre con el total de la cotización, la fecha de entrega y el abono. **No conviertas** | ☐ | ☐ |
+| P10 | **Reabrir** (desde la ficha del pedido terminado) | Pide la fecha de entrega. **No pulses «Sí, Reabrir»** | ☐ | ☐ |
+| P11 | **Ingresar pago** (`/pagos/ingresar/` y desde la ficha del pedido con saldo) | Abre, y desde el pedido muestra su saldo. **No registres** | ☐ | ☐ |
+| P12 | **Editar pago** | Sale con su monto y su método. **No guardes** | ☐ | ☐ |
+| P13 | **Cliente**, nuevo y editar | Dice «Teléfono» con tilde; los obligatorios dicen «(obligatorio)»; editar trae los datos. **No guardes** | ☐ | ☐ |
+| P14 | **Producto**, nuevo y editar | Dice «Descripción» con tilde; al escribir el neto en «nuevo», aparece el precio con IVA. **No guardes** | ☐ | ☐ |
+| P15 | **Restaurar BD** (superusuario) | Dice «Procede con extrema precaución.» y tiene «Cancelar». **No elijas archivo ni restaures** | ☐ | ☐ |
+| P16 | **Confirmación de pedido** (el que tiene pagos) | Dice cuántos pagos se borrarían, pide escribir la palabra y el botón dice «Eliminar pedido». **No escribas nada; pulsa «Cancelar»** | ☐ | ☐ |
+| P17 | **Confirmaciones de cotización y de pago** | Dicen qué se elimina; botones «Eliminar cotización» y «Eliminar pago». ⚠ Estas dos **no tienen segunda barrera:** pulsa solo «Cancelar» (en el celular está arriba del botón rojo) | ☐ | ☐ |
+| P18 | **Confirmaciones de cliente y de producto** (los elegidos, con historial) | Botones «Eliminar cliente» y «Eliminar producto»; la nota del producto dice que no se puede deshacer. **Pulsa «Cancelar»** | ☐ | ☐ |
+| P19 | **404** (`/no-existe/`) | «404 ERROR», con estilos, y el botón «Volver al Panel de Control» (no lo pulses) | ☐ | ☐ |
+| P20 | **Claro y oscuro** | P5, una confirmación y la 404 se leen en los dos modos, sin desplazar la página hacia los lados | ☐ | ☐ |
+| P21 | **Usuario común** | «Nuevo pedido» abre, sin la casilla «Editar el precio»; una confirmación abre y se cancela | ☐ | ☐ |
+| P22 | Consola del navegador durante P5 a P21 | Sin errores ni bloqueos de la política de contenido; en P19, solo el aviso del 404 | ☐ | — |
+
+**No se provoca en producción:** un error 500, un rechazo de «Eliminar», un error de validación, ni ningún guardado.
+
+**No es una falla:** algunos montos salen con espacio («$21 420»); en «Convertir», con abono 0, el método de pago se ve atenuado; bajo 768 px el Tab llega primero a «Cancelar»; el total guardado puede no coincidir con la suma de los ítems (descuadre conocido). Todo está anotado en el registro.
+
+#### E. `server.log`, solo después de las comprobaciones
+
+**[PA · Bash]**
+
+```bash
+grep "Starting uWSGI" "$L" | tail -n 2 | cut -c1-19
+grep "aplicacion_lista" "$L" | tail -n 1 | grep -o "segundos=[0-9.]*"
+grep -c "nivel=ERROR" "$L"
+grep -c "Missing staticfiles" "$L"
+grep -c "No se pudo leer el ícono" "$L"
+```
+
+**P23:** un solo `Starting uWSGI` nuevo y los tres conteos iguales a los de P1. Pega la salida de los cinco comandos. Si `nivel=ERROR` subió, mira la hora de las líneas nuevas: `grep "nivel=ERROR" "$L" | tail -n 3 | cut -c1-200` (no las pegues sin revisar que no traigan datos).
+
+#### F. Qué queda sin comprobar y el primer pedido real
+
+**Sin comprobar en producción:** guardar cualquier formulario (crear o editar), convertir, reabrir, registrar un pago, eliminar y restaurar; los errores de validación junto a su campo, incluido el de «Detalles» en la cotización; las altas rápidas; el rechazo al eliminar un producto usado; la página 500; Safari, Firefox y lector de pantalla. Los cubren las pruebas y la revisión en la réplica, salvo Safari, Firefox y lector de pantalla.
+
+**Primer pedido real después del despliegue** (solo mirando):
+
+1. Pide a quien lo ingrese que te avise, y pregúntale si el total que vio al guardar es el que quería.
+2. Abre su **ficha** (no «Editar»): el total contra la suma de los subtotales, y el saldo igual a total menos pagado. Una diferencia por cantidades con 3 decimales, o de hasta $1 por medias unidades, es el descuadre conocido y no es motivo de retroceso.
+3. En el servidor, los últimos envíos de formularios y los errores:
+
+   **[PA · Bash]**
+
+   ```bash
+   L="/var/log/$USER.pythonanywhere.com.server.log"
+   A="/var/log/$USER.pythonanywhere.com.access.log"
+   grep -c "nivel=ERROR" "$L"
+   grep -E '"POST /(pedidos/nuevo|pedido/editar|cotizaciones/|pagos/(ingresar|editar)|clientes/(nuevo|editar)|productos/(nuevo|editar))' "$A" | tail -n 10 | awk '{print $4, $7, $9}' | sed -E 's#/[0-9]+/#/N/#g'
+   ```
+
+   La hora de `access.log` es UTC. Al final de cada línea: `302`, se guardó; `200`, el formulario volvió con un error para corregir (si se repite, pregunta qué mensaje vio); `500`, falló: apartado C. Si las columnas no calzan con esto, avisa [derivado del formato habitual del registro].
+
+#### G. Resultado del día 0
+
+**Pendiente.**
+
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
 El paso a paso exacto, con las salidas que hay que anotar, está en `../../_planificacion/10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-05.md`, parte B. Resume lo propio de este despliegue (punto 8 de la lista):

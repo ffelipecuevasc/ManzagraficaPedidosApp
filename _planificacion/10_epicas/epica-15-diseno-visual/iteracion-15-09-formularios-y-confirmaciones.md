@@ -3,6 +3,7 @@
 - **Épica:** 15 · Diseño visual
 - **Estado:** En revisión (2026-12-29)
 - **Etapas (decisión del desarrollador, 2026-12-29):** tres etapas y un solo despliegue. A: crear y editar pedido ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-09-a.md)). B: los demás formularios; «Restaurar BD» se revisa con superusuario temporal ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-09-b.md)). C: confirmaciones, 404 y 500 ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-09-c.md)).
+- **Despliegue (2026-12-29):** `v15.9-formularios` preparado, sin desplegar ([`despliegue.md`, 3.43](../../../docs/operacion/despliegue.md)); retroceso, `v15.8-listados-detalles`. El desarrollador probó en su réplica las confirmaciones, «Editar cliente», «Editar producto» y un pedido solo con teclado [dicho]; los criterios sin marcar no quedan cubiertos con eso.
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-02
 - **RDA relacionadas:** RDA-013 (mensajes sin detalles técnicos), RDA-032

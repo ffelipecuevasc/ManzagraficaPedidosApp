@@ -136,6 +136,18 @@ Se marcaron en la [iteración](../../10_epicas/epica-15-diseno-visual/iteracion-
 
 1. **`revisar_evaluate_playwright.py`:** rechazó una medición en el navegador porque usaba `location`. Se quitó y se siguió, como decía el mensaje; no se avisó en ese momento.
 2. **`bloquear_lectura_env.py`:** no dejó ejecutar un guion de la carpeta temporal (`restos.py`) que solo contaba los datos inventados que quedaban. No se reintentó ni se buscó otra vía. **Los datos inventados de `manzagrafica_e2e` no se contaron.**
+3. **`guardian.sh`** (hook de guarda ajeno al repositorio; en la preparación del despliegue): rechazó un `git diff --name-only` porque entre las rutas iba `.env.example`. Solo habría listado nombres de archivo; incluirlo fue un descuido del agente. No se reintentó, se avisó y no se tocó el hook.
+
+**Denegación:** en la misma preparación, el modo automático denegó un comando que juntaba `git log` y `git rev-parse` con `git tag -l`, porque `git tag` está entre los comandos prohibidos. Los datos se confirmaron después con `git log` y `git rev-parse`, un comando por llamada.
+
+## Preparación del despliegue (2026-12-29)
+
+Sobre `1fdbc70`, solo documentos: [`despliegue.md`, 3.43](../../../docs/operacion/despliegue.md). Sin etiqueta ni despliegue.
+
+- **Decidido [dicho]:** el contraste de «Convertir» con abono 0 y las cuatro propuestas van a la 15-10; el descuadre de montos, a una iteración aparte después de la 15-09.
+- **Probado por el desarrollador en su réplica [dicho]:** confirmaciones de eliminar, «Editar cliente», «Editar producto» y un pedido solo con teclado; todo bien. No cubre consola, 360 px ni contraste, y es un pedido, no cada formulario: **no se marcó ningún criterio nuevo**.
+- **Verificado con git:** `v15.8-listados-detalles` apunta a `71b4241`; entran `504e9a8`, `fd54eeb`, `bce88c0` y `1fdbc70` (43 archivos, 25 de la aplicación); sin cambios en `requirements.txt`, migraciones, modelos, rutas ni `PedidosApp/`.
+- **Riesgo encontrado al preparar:** entre el checkout y el Reload, los formularios nuevos pueden dar error 500, porque el proceso en marcha no conoce el filtro `id_del_error` que usa `_campo_formulario.html`. Deducido del código, sin probar. Mitigación en la 3.43.
 
 ## Contradicciones encontradas
 
