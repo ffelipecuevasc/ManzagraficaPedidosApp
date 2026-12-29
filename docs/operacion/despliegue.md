@@ -3411,7 +3411,7 @@ El desarrollador probó en su réplica las confirmaciones de eliminar, Editar cl
 >
 > Después: «Listo. Recarguen la página. Las pantallas para crear y editar pedidos, cotizaciones, pagos, clientes y productos, y las de eliminar, se ven distintas pero se usan igual. “Cancelar” queda abajo. Los botones de eliminar dicen qué eliminan. Si algo se ve raro o un número no cuadra, avísenme.»
 
-**Estado: preparado, sin desplegar (2026-12-29).**
+**Estado: desplegado y verificado el 2026-12-29, sin retroceso (apartado G).** Texto anterior: preparado, sin desplegar.
 
 #### A. Antes (en tu PC)
 
@@ -3669,7 +3669,14 @@ grep -c "No se pudo leer el ícono" "$L"
 
 #### G. Resultado del día 0
 
-**Pendiente.**
+**Desplegado el 2026-12-29, sin retroceso** (hora de Chile). Antes de etiquetar: suite de 1.602 `OK` (2 omitidas), huella `e79d0014d631` y `check --deploy` solo con `W005` y `W021`; etiqueta sobre `59eab9a`.
+
+- Línea base 20:18:19, en `v15.8-listados-detalles`. Respaldo `respaldo_29-12-2026_20-18-28.sql`, código 0, SHA-256 `e392d0e5c74c…`, igual en el servidor y en el PC, y puerta a las 23:19 UTC.
+- Checkout a las 23:19 UTC; `collectstatic` 3 / 268 / 112; `check` sin problemas; un arranque nuevo a las 20:19:58 (`aplicacion_lista` 0,50 s).
+- P4 y P5 a P22 sin errores [dicho]. `server.log` a las 20:26:58: `nivel=ERROR` 1, `Missing staticfiles` 0 e íconos 0, iguales a la línea base.
+- **Desviación:** el SHA-256 del servidor se leyó a las 20:26:58, después del checkout; el paso 2 pide compararlo antes. La verificación en el PC sí fue antes [dicho].
+
+Detalle en la [bitácora de producción](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-09-produccion.md).
 
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
@@ -3735,3 +3742,4 @@ El paso a paso exacto, con las salidas que hay que anotar, está en `../../_plan
 | 2026-12-28 11:07 (línea base 11:05:16; `Starting uWSGI` a las 11:07:55) | `v15.6-por-agendar` | `5966bd3` | 15-06 (Zona Por Agendar en Trabajo semanal y «Por agendar» en la barra; partida y retroceso `v15.5-trabajo-semanal`); sin migraciones ni `pip`, **con `collectstatic`** (3 copiados, 268 sin cambios, 114 post-procesados) | `01d1a76f3abc` | Correcto, sin retroceso. `aplicacion_lista` 0,74 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` y 0 íconos sin leer [consola]; cifras iguales antes y después [captura]; P4 a P15 conformes, celular (Galaxy A55) y `Ctrl+F5` hecho [dicho]; no se guardó ninguna fecha; zona ausente, «hoy», «hace 1 día», zonas vacías, «Sin carga», sin pedidos activos, Safari, Firefox y lector de pantalla sin verificar. Detalle en 3.40 D. Texto anterior: fecha, commit y respaldo «Pendiente», «3 copiados [derivado]» y «Preparado, sin desplegar». **Desde aquí, el destino de retroceso de esta versión es `v15.5-trabajo-semanal`, y el del despliegue siguiente, `v15.6-por-agendar`** |
 | 2026-12-28 14:31 (línea base 14:26; Reload a las 14:31:52) | `v15.7-estadisticas-bd` | `daf917c` | 15-07, etapas A y B (Estadísticas de la base de datos con veredicto, tres preguntas, gráfico y desplegables; partida y retroceso `v15.6-por-agendar`); sin migraciones ni `pip`, **con `collectstatic`** (6 copiados, 270 sin cambios, 117 post-procesados) | `01d1a76f3abc` (el de las 11:05:29, de la 15-06; el de esta versión, `5f40466da644`, es posterior al Reload) | Correcto, sin retroceso, con el respaldo hecho después del Reload. `aplicacion_lista` 0,70 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` y 0 íconos sin leer [consola]; cifras iguales antes y después [captura]; P4 a P10 y P12 a P14 conformes, celular (Galaxy A55) y `Ctrl+F5` hecho [dicho]; P11 `302` [consola]; niveles de atención y críticos, casos sin datos, Safari, Firefox y lector de pantalla sin verificar. Detalle en 3.41 D. Texto anterior: fecha, commit y respaldo «Pendiente», «6 copiados [derivado]» y «Preparado, sin desplegar». **Desde aquí, el destino de retroceso de esta versión es `v15.6-por-agendar`, y el del despliegue siguiente, `v15.7-estadisticas-bd`** |
 | 2026-12-29 13:09 (línea base 13:04:35; checkout hacia las 13:08; inicio a las 13:09:06) | `v15.8-listados-detalles` | `71b4241` | 15-08, etapas A, B y C (listados, fichas y estadísticas de negocio con el sistema de diseño; partida y retroceso `v15.7-estadisticas-bd`); sin migraciones ni `pip`, **con `collectstatic`** (3 copiados, 268 sin cambios, 112 post-procesados) | `35ae7408d3cf` | Correcto, sin retroceso. `aplicacion_lista` 1,19 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` y 0 íconos sin leer [consola]; P4 a P16 conformes y sin errores, celular (Galaxy A55) y `Ctrl+F5` hecho [dicho]; casos no provocados, Safari, Firefox, lector de pantalla e impresora real sin verificar. Detalle en 3.42 D. Texto anterior: fecha, commit y respaldo «Pendiente» y «Preparado, sin desplegar». **Desde aquí, el destino de retroceso de esta versión es `v15.7-estadisticas-bd`, y el del despliegue siguiente, `v15.8-listados-detalles`** |
+| 2026-12-29 20:19 (línea base 20:18:19; checkout a las 23:19 UTC; inicio a las 20:19:58) | `v15.9-formularios` | `59eab9a` | 15-09, etapas A, B y C (formularios, confirmaciones, aviso emergente, 404 y 500 con el sistema de diseño; partida y retroceso `v15.8-listados-detalles`); sin migraciones ni `pip`, **con `collectstatic`** (3 copiados, 268 sin cambios, 112 post-procesados) | `e392d0e5c74c` | Correcto, sin retroceso. `aplicacion_lista` 0,50 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` y 0 íconos sin leer [consola]; P4 y P5 a P22 sin errores, celular (Galaxy A55) y `Ctrl+F5` hecho [dicho]. El SHA-256 del servidor se leyó después del checkout. Guardar, convertir, reabrir, pagar, eliminar, restaurar, validaciones, 500, Safari, Firefox y lector de pantalla sin comprobar. Detalle en 3.43 G. **El destino de retroceso de esta versión es `v15.8-listados-detalles`, y el del despliegue siguiente, `v15.9-formularios`** |
