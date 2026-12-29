@@ -1,7 +1,7 @@
 # Iteración 15-08 · Listados, detalles y estadísticas de negocio
 
 - **Épica:** 15 · Diseño visual
-- **Estado:** En revisión (2026-12-29): código en `e2e80e1`; las tres etapas revisadas por el desarrollador en la réplica; `v15.8-listados-detalles` preparado y sin desplegar ([`despliegue.md`, 3.42](../../../docs/operacion/despliegue.md)); [bitácora de la etapa C](../../99_bitacora/epica-15-diseno-visual/bitacora-15-08-c.md). Antes: detalles, [bitácora de la etapa B](../../99_bitacora/epica-15-diseno-visual/bitacora-15-08-b.md); listados y paginación, [bitácora de la etapa A](../../99_bitacora/epica-15-diseno-visual/bitacora-15-08-a.md). Texto anterior: Pendiente
+- **Estado:** Terminada, con salvedades (2026-12-29). En producción como `v15.8-listados-detalles` (commit `71b4241`); retroceso `v15.7-estadisticas-bd`, no usado ([producción](../../99_bitacora/epica-15-diseno-visual/bitacora-15-08-produccion.md)). Texto anterior: En revisión (2026-12-29): código en `e2e80e1`; las tres etapas revisadas por el desarrollador en la réplica; `v15.8-listados-detalles` preparado y sin desplegar ([`despliegue.md`, 3.42](../../../docs/operacion/despliegue.md)); [bitácora de la etapa C](../../99_bitacora/epica-15-diseno-visual/bitacora-15-08-c.md). Antes: detalles, [bitácora de la etapa B](../../99_bitacora/epica-15-diseno-visual/bitacora-15-08-b.md); listados y paginación, [bitácora de la etapa A](../../99_bitacora/epica-15-diseno-visual/bitacora-15-08-a.md). Texto anterior: Pendiente
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-02
 - **RDA relacionadas:** RDA-032
@@ -96,7 +96,16 @@ Un commit por bloque y un solo despliegue: el propósito es uno, aplicar el sist
 - [x] Ninguna plantilla contiene «Pagination» (búsqueda) y la navegación de páginas se anuncia como «Paginación». _(Búsqueda y pruebas, etapas A y C.)_
 - [x] La plantilla del detalle de pago no tiene ningún tono `amber` (búsqueda). _(Etapas B y C.)_
 
-Los criterios se comprobaron en local; en producción falta el despliegue y sus comprobaciones.
+Los criterios se comprobaron en local. ~~En producción falta el despliegue y sus comprobaciones.~~ **(2026-12-29)** Desplegada y comprobada: ver «Cierre».
+
+## Cierre (2026-12-29)
+
+Desplegada como `v15.8-listados-detalles` y verificada en producción, sin retroceso: el respaldo verificado se hizo antes del checkout, las comprobaciones P4 a P16 de [`despliegue.md`, 3.42](../../../docs/operacion/despliegue.md) quedaron conformes y sin errores [dicho] y el registro del servidor no sumó errores [consola]. En producción: AUD-05-001 (P6), AUD-05-028 (P11) y AUD-05-030 (P4). Las mediciones de anchos, contraste, tamaños de texto y consultas son las de local.
+
+**Salvedades:**
+
+- No se provocaron en producción: un saldo negativo o un total en $0; listados sin registros y cobranza vacía; un cliente sin teléfono; estados de cotización que no existan; los cambios de estado, la conversión, la eliminación, la edición y el registro de pagos.
+- Sin evidencia en Safari, Firefox, lector de pantalla ni impresora real (15-10).
 
 ## Fuera de alcance
 
