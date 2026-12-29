@@ -749,8 +749,10 @@ function initProductManager() {
                 if (codigoUnidadActual === 'UNITARIO') {
                     showGlobalAlert(
                         'Cantidad Inválida',
-                        `El producto <strong>${prodNombre}</strong> se vende por unidades.<br><br>No puedes ingresar cantidades decimales (como ${cantidad}) para este producto, solo números enteros.`
+                        `El producto <strong></strong> se vende por unidades.<br><br>No puedes ingresar cantidades decimales (como ${cantidad}) para este producto, solo números enteros.`
                     );
+                    // El nombre lo escribe quien crea el producto: va como texto, nunca como HTML (15-09).
+                    document.querySelector('#modal-alerta-mensaje strong').textContent = prodNombre;
                     return;
                 }
             }

@@ -92,6 +92,8 @@ class ClienteForm(ErroresAccesiblesMixin, forms.ModelForm):
             # Mantenemos placeholder porque es un atributo útil de guía, no solo estilo
             'email': forms.TextInput(attrs={'placeholder': 'Ej: correo@ejemplo.com o "No registrado"'}),
         }
+        # El nombre del campo no lleva tilde; lo que se lee, sí (15-09).
+        labels = {'telefono': 'Teléfono'}
 
 class CotizacionForm(ErroresAccesiblesMixin, forms.ModelForm):
     class Meta:
@@ -278,6 +280,7 @@ class ProductoForm(ErroresAccesiblesMixin, forms.ModelForm):
         labels = {
             'valor_neto': 'Valor Neto (Sin IVA)',
             'unidad': 'Unidad de Medida',
+            'descripcion': 'Descripción',
         }
 
     def clean_descripcion(self):

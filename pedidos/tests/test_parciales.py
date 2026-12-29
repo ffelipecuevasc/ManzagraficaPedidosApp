@@ -351,29 +351,30 @@ class ConfirmacionTests(TestCase):
     def test_eliminar_cliente(self):
         cliente = crear_cliente()
         self.comprobar(reverse('eliminar_cliente', args=[cliente.pk]), reverse('lista_clientes'),
-                       'Sí, Eliminar', 'delete-forever-outline')
+                       'Eliminar cliente', 'delete-forever-outline')
 
     def test_eliminar_producto(self):
         producto = crear_producto()
         self.comprobar(reverse('eliminar_producto', args=[producto.pk]), reverse('lista_productos'),
-                       'Sí, Eliminar', 'delete-forever-outline')
+                       'Eliminar producto', 'delete-forever-outline')
 
     def test_eliminar_cotizacion(self):
         cotizacion = crear_cotizacion()
         self.comprobar(reverse('eliminar_cotizacion', args=[cotizacion.pk]), reverse('lista_cotizaciones'),
-                       'Confirmar Eliminación', 'delete-outline')
+                       'Eliminar cotización', 'delete-outline')
 
     def test_eliminar_pago(self):
         pago = crear_pago()
         self.comprobar(reverse('eliminar_pago', args=[pago.pk]), reverse('detalle_pedido', args=[pago.pedido_id]),
-                       'Sí, Eliminar', 'delete-forever-outline')
+                       'Eliminar pago', 'delete-forever-outline')
 
     def test_eliminar_pedido_conserva_su_doble_confirmacion(self):
         # No entra al parcial (04-10): lleva `pagos_vistos` y, con pagos, el campo «escribe ELIMINAR».
         pedido = crear_pedido()
         crear_pago(pedido=pedido)
         formulario = self.comprobar(reverse('eliminar_pedido', args=[pedido.pk]),
-                                    reverse('detalle_pedido', args=[pedido.pk]), 'Sí, Eliminar', 'delete-forever-outline')
+                                    reverse('detalle_pedido', args=[pedido.pk]), 'Eliminar pedido',
+                                    'delete-forever-outline')
         self.assertIn('name="pagos_vistos"', formulario)
         self.assertIn('name="confirmacion"', formulario)
 

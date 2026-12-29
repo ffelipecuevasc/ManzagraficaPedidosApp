@@ -588,3 +588,11 @@ En local, sin commit ni despliegue ([ejecución](../99_bitacora/epica-15-diseno-
 En local, sin commit ni despliegue ([ejecución](../99_bitacora/epica-15-diseno-visual/bitacora-15-09-b.md)).
 
 - **AUD-05-008, AUD-06-002 y AUD-06-005 siguen Abiertos.** La etapa B aporta cotización, convertir, reabrir, pago, cliente, producto y «Restaurar BD»; falta la etapa C. `restaurar_bd.html` sigue con `animate-bounce` en su aviso de éxito.
+
+### Notas del 2026-12-29 · 15-09, etapa C (confirmaciones, 404 y 500)
+
+En local, sin commit ni despliegue ([ejecución](../99_bitacora/epica-15-diseno-visual/bitacora-15-09-c.md)).
+
+- **AUD-05-008, parte 1: resuelta en el código, sin desplegar.** `producto_confirm_delete.html` ya no tiene `animate-pulse` ni `text-red-500`; con el panel (15-04) y Trabajo semanal (15-05) quedan las tres plantillas nombradas. Pasa a resuelto con el despliegue de la 15-09. `restaurar_bd.html` ya no usa `animate-bounce`.
+- **AUD-06-002 y AUD-06-005 siguen Abiertos.** Las confirmaciones, la 404 y la 500 se midieron con 12 px o más; la medición completa es de la 15-10.
+- **Defecto de montos, anterior a la 15-09 y sin número de hallazgo:** con cantidades de 3 decimales, el total guardado puede no coincidir con la suma de los ítems, en pedidos, cotizaciones y al convertir. Se relaciona con el redondeo anotado en AUD-02-015 e ITM-05. Detalle y decisión en el [registro](registro-pendientes.md) y la bitácora de la etapa C.

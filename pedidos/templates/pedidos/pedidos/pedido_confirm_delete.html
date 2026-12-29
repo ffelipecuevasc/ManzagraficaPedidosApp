@@ -7,26 +7,26 @@
     <div class="flex items-center justify-center min-h-[60vh]">
         <div class="w-full max-w-md">
 
-            <div class="bg-white dark:bg-card-dark rounded-xl border border-red-200 dark:border-red-900/50 shadow-xl overflow-hidden relative">
+            <div class="tarjeta border-critico-borde overflow-hidden relative">
 
-                <div class="h-2 bg-red-500 w-full absolute top-0 left-0"></div>
+                <div class="h-2 bg-red-600 w-full absolute top-0 left-0"></div>
 
                 <div class="p-8 text-center">
-                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-500 mb-6">
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-completo bg-critico-fondo text-critico mb-6">
                         {% icono 'warning-outline' 'text-4xl' %}
                     </div>
 
-                    <h1 class="text-xl font-bold text-slate-900 dark:text-white mb-2">
+                    <h1 class="text-xl font-bold text-texto mb-2">
                         ¿Eliminar Pedido #{{ pedido.id }}?
                     </h1>
 
-                    <p class="text-slate-500 dark:text-slate-400 mb-6">
+                    <p class="text-apoyo mb-6">
                         Estás a punto de eliminar el pedido del cliente <br>
-                        <span class="font-bold text-slate-900 dark:text-white text-lg">"{{ pedido.cliente }}"</span>
+                        <span class="font-bold text-texto text-lg [overflow-wrap:anywhere]">"{{ pedido.cliente }}"</span>
                     </p>
 
                     {% if error %}
-                        <div role="alert" class="bg-red-100 dark:bg-red-900/40 border border-red-300 dark:border-red-800 rounded-lg p-4 mb-4 text-sm font-semibold text-red-800 dark:text-red-200 text-left">
+                        <div role="alert" class="bg-critico-fondo border border-critico rounded-campo p-4 mb-4 text-sm font-semibold text-critico text-left">
                             {% if error == 'cambio' %}
                                 Mientras tanto cambió la cantidad de pagos de este pedido. Revisa los datos nuevos y confirma otra vez. No se eliminó nada.
                             {% else %}
@@ -36,14 +36,14 @@
                     {% endif %}
 
                     {% if pedido.cantidad_pagos %}
-                        <p id="aviso-pagos" class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4 mb-4 text-sm text-amber-900 dark:text-amber-200 text-left">
+                        <p id="aviso-pagos" class="bg-urgente-fondo border border-urgente-borde rounded-campo p-4 mb-4 text-sm text-urgente text-left">
                             Este pedido tiene <strong>{{ pedido.cantidad_pagos }} pago{{ pedido.cantidad_pagos|pluralize }} registrado{{ pedido.cantidad_pagos|pluralize }} por un total de ${{ pedido.total_pagos|intcomma }}</strong>. Si lo eliminas, esos pagos también se borrarán y no se podrán recuperar.
                         </p>
                     {% else %}
-                        <p class="text-sm text-slate-600 dark:text-slate-300 mb-4 text-left">Este pedido no tiene pagos registrados.</p>
+                        <p class="text-sm text-apoyo mb-4 text-left">Este pedido no tiene pagos registrados.</p>
                     {% endif %}
 
-                    <div class="bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/30 rounded-lg p-4 mb-8 text-sm text-red-700 dark:text-red-300 text-left flex items-start">
+                    <div class="bg-critico-fondo border border-critico-borde rounded-campo p-4 mb-8 text-sm text-critico text-left flex items-start">
                         {% icono 'info-outline' 'text-base mr-2 mt-0.5 flex-shrink-0' %}
                         <div>
                             <strong>Advertencia:</strong> Esta acción es permanente y no se puede deshacer. Todos los datos de este trabajo se perderán.
@@ -55,21 +55,17 @@
                         <input type="hidden" name="pagos_vistos" value="{{ pedido.cantidad_pagos|stringformat:'d' }}">
                         {% if pedido.cantidad_pagos %}
                             <div class="w-full text-left mb-2">
-                                <label for="confirmacion" class="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">Para confirmar, escribe <strong>ELIMINAR</strong>.</label>
+                                <label for="confirmacion" class="block text-sm font-medium text-texto dark:text-texto mb-1">Para confirmar, escribe <strong>ELIMINAR</strong>.</label>
                                 <input type="text" id="confirmacion" name="confirmacion" required autocomplete="off" autocapitalize="characters" spellcheck="false"
                                        aria-describedby="aviso-pagos"
-                                       class="w-full px-3 py-2 rounded-lg border border-slate-400 dark:border-neutral-600 bg-white dark:bg-neutral-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500">
+                                       class="w-full min-h-[44px] px-3 py-2 rounded-campo border border-control bg-tarjeta text-texto focus:outline-none focus:ring-2 focus:ring-critico focus:border-critico max-md:!text-campo">
                             </div>
                         {% endif %}
 
-                        <a href="{% url 'detalle_pedido' pedido.id %}" class="w-full sm:w-auto px-5 py-2.5 rounded-lg border border-slate-300 dark:border-neutral-700 text-slate-700 dark:text-slate-300 font-medium hover:bg-slate-50 dark:hover:bg-neutral-800 transition-colors">
-                            Cancelar
-                        </a>
+                        {% url 'detalle_pedido' pedido.id as url_cancelar %}
+                        {% include 'partials/_boton.html' with url=url_cancelar variante='secundario' texto='Cancelar' only %}
 
-                        <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center">
-                            {% icono 'delete-forever-outline' 'text-lg mr-2' %}
-                            Sí, Eliminar
-                        </button>
+                        {% include 'partials/_boton.html' with tipo='submit' variante='peligro' icono='delete-forever-outline' texto='Eliminar pedido' only %}
                     </form>
                 </div>
             </div>

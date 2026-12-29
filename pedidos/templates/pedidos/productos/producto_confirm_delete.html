@@ -7,51 +7,52 @@
     <div class="flex items-center justify-center min-h-[60vh]">
         <div class="w-full max-w-md">
 
-            <div class="bg-white dark:bg-card-dark rounded-xl border border-red-200 dark:border-red-900/50 shadow-xl overflow-hidden relative">
+            <div class="tarjeta border-critico-borde overflow-hidden relative">
 
-                <div class="h-2 bg-red-500 w-full absolute top-0 left-0"></div>
+                <div class="h-2 bg-red-600 w-full absolute top-0 left-0"></div>
 
                 <div class="p-8 text-center">
-                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-500 mb-6">
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-completo bg-critico-fondo text-critico mb-6">
                         {% icono 'inventory-2-outline' 'text-4xl' %}
                     </div>
 
-                    <h1 class="text-xl font-bold text-slate-900 dark:text-white mb-2">
+                    <h1 class="text-xl font-bold text-texto mb-2">
                         ¿Eliminar Producto del Inventario?
                     </h1>
 
-                    <p class="text-slate-500 dark:text-slate-400 mb-6">
+                    <p class="text-apoyo mb-6">
                         Estás a punto de borrar el ítem: <br>
-                        <span class="font-bold text-slate-900 dark:text-white text-lg">"{{ producto.nombre }}"</span>
+                        <span class="font-bold text-texto text-lg [overflow-wrap:anywhere]">"{{ producto.nombre }}"</span>
                     </p>
 
                     {% if error %}
-                        <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 p-4 rounded-lg mb-6 text-left animate-pulse">
+                        <div role="alert" class="bg-critico-fondo border border-critico rounded-campo p-4 mb-6 text-left">
                             <div class="flex items-start">
-                                {% icono 'gpp-bad-outline' 'text-red-600 text-xl mr-2' %}
+                                {% icono 'gpp-bad-outline' 'text-critico text-xl mr-2' %}
                                 <div>
-                                    <h3 class="text-sm font-bold text-red-800 dark:text-red-400">Acción Denegada</h3>
-                                    <p class="text-xs text-red-600 dark:text-red-300 mt-1 leading-relaxed">
+                                    <h3 class="text-sm font-bold text-critico">Acción Denegada</h3>
+                                    <p class="text-xs text-critico mt-1 leading-relaxed">
                                         {{ error }}
                                     </p>
                                 </div>
                             </div>
                         </div>
 
-                        <a href="{% url 'lista_productos' %}" class="w-full block px-5 py-3 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-black font-bold text-center transition-transform hover:scale-105">
-                            Entendido, Volver
-                        </a>
+                        <div class="flex flex-col">
+                            {% url 'lista_productos' as url_volver %}
+                            {% include 'partials/_boton.html' with url=url_volver variante='secundario' texto='Entendido, Volver' only %}
+                        </div>
 
                     {% else %}
-                        <div class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-100 dark:border-yellow-900/30 rounded-lg p-4 mb-8 text-sm text-yellow-800 dark:text-yellow-400 text-left flex items-start">
+                        <div class="bg-urgente-fondo border border-urgente-borde rounded-campo p-4 mb-8 text-sm text-urgente text-left flex items-start">
                             {% icono 'warning-outline' 'text-base mr-2 mt-0.5 flex-shrink-0' %}
                             <div>
-                                <strong>Nota:</strong> Solo podrás eliminar productos que <b>NUNCA</b> hayan sido usados en un pedido o cotización.
+                                <strong>Nota:</strong> Solo podrás eliminar productos que <b>NUNCA</b> hayan sido usados en un pedido o cotización. Esta acción no se puede deshacer.
                             </div>
                         </div>
 
                         {% url 'lista_productos' as url_cancelar %}
-                        {% include 'partials/_confirmacion_post.html' with url_cancelar=url_cancelar icono='delete-forever-outline' texto='Sí, Eliminar' %}
+                        {% include 'partials/_confirmacion_post.html' with url_cancelar=url_cancelar icono='delete-forever-outline' texto='Eliminar producto' %}
                     {% endif %}
                 </div>
             </div>

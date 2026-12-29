@@ -75,5 +75,5 @@ class VistaEliminarClienteTests(TestCase):
 
         self.assertEqual(respuesta.status_code, 200)
         self.assertContains(respuesta, AVISO_D2)
-        self.assertContains(respuesta, 'Sí, Eliminar')
+        self.assertContains(respuesta, 'Eliminar cliente\n')  # el texto del botón (15-09)
         self.assertNotContains(respuesta, MENSAJE_D1)

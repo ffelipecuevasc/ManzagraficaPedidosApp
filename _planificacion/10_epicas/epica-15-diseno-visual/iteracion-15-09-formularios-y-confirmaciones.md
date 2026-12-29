@@ -1,8 +1,8 @@
 # Iteración 15-09 · Formularios, confirmaciones y páginas de error
 
 - **Épica:** 15 · Diseño visual
-- **Estado:** En curso (etapa B de tres)
-- **Etapas (decisión del desarrollador, 2026-12-29):** tres etapas y un solo despliegue. A: crear y editar pedido ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-09-a.md)). B: los demás formularios; «Restaurar BD» se revisa con superusuario temporal ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-09-b.md)). C: confirmaciones, 404 y 500.
+- **Estado:** En revisión (2026-12-29)
+- **Etapas (decisión del desarrollador, 2026-12-29):** tres etapas y un solo despliegue. A: crear y editar pedido ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-09-a.md)). B: los demás formularios; «Restaurar BD» se revisa con superusuario temporal ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-09-b.md)). C: confirmaciones, 404 y 500 ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-09-c.md)).
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-02
 - **RDA relacionadas:** RDA-013 (mensajes sin detalles técnicos), RDA-032
@@ -58,16 +58,16 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 
 ## Criterios de aceptación
 
-- [ ] Recorrido completo en el servidor de pruebas, en escritorio y a 360 px: crear cliente, crear pedido con dos ítems y abono, editarlo, ingresar un pago, crear y convertir una cotización, y eliminar.
-- [ ] Los totales de `index.js` coinciden con los de antes en un pedido con cantidades decimales.
+- [x] Recorrido completo en el servidor de pruebas, en escritorio y a 360 px: crear cliente, crear pedido con dos ítems y abono, editarlo, ingresar un pago, crear y convertir una cotización, y eliminar.
+- [x] Los totales de `index.js` coinciden con los de antes en un pedido con cantidades decimales. (Iguales que antes; el descuadre anterior con 3 decimales está en la bitácora C y en el registro.)
 - [ ] Cada formulario se completa solo con el teclado.
 - [ ] Ningún texto bajo el contraste mínimo ni bajo 12 px, incluidos los textos de ejemplo de los campos.
 - [ ] Consola sin errores ni infracciones de la política de contenido.
 - [ ] A 360 × 800, en cada formulario de «Qué hay hoy», `scrollWidth` del documento no supera su `clientWidth` (medido) y ningún campo queda cortado.
-- [ ] A 360 × 800, en pedido y cotización, el campo de precio para agregar un ítem muestra completo un precio de siete cifras (`1500000`): su `scrollWidth` no supera su `clientWidth` (medido).
+- [x] A 360 × 800, en pedido y cotización, el campo de precio para agregar un ítem muestra completo un precio de siete cifras (`1500000`): su `scrollWidth` no supera su `clientWidth` (medido).
 - [ ] En el editor de texto de pedido y de cotización, en claro y oscuro, una lista con viñetas muestra viñetas y una numerada muestra números mientras se escribe.
-- [ ] La plantilla de la confirmación de eliminar pedido no tiene ningún tono `amber` (búsqueda).
-- [ ] La página 500 se vio en el navegador, en claro y oscuro, a 360 y 1280 px: se lee completa, con sus estilos, sin desplazamiento horizontal y sin errores de consola. La bitácora dice cómo se provocó.
+- [x] La plantilla de la confirmación de eliminar pedido no tiene ningún tono `amber` (búsqueda).
+- [x] La página 500 se vio en el navegador, en claro y oscuro, a 360 y 1280 px: se lee completa, con sus estilos, sin desplazamiento horizontal y sin errores de consola. La bitácora dice cómo se provocó. (La consola muestra solo el aviso del propio código 500.)
 
 ## Fuera de alcance
 

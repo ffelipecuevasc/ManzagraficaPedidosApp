@@ -1,35 +1,34 @@
 {% extends 'base.html' %}
 {% load iconos %}
+{% comment %}
+    Se dibuja SIN petición ni contexto (15-09; views/errores.py): la base o la sesión pueden ser lo que falló.
+    Nada de esta plantilla, de base.html ni del menú puede depender de una variable.
+{% endcomment %}
 
 {% block title %}Algo salió mal - Manza Gráfica{% endblock %}
 
 {% block content %}
 <div class="min-h-[60vh] flex flex-col items-center justify-center text-center p-4">
-    <div class="bg-red-100 dark:bg-red-900/20 p-6 rounded-full mb-6">
-        {% icono 'dns-outline' 'text-6xl text-red-600 dark:text-red-400' %}
+    <div class="bg-critico-fondo p-6 rounded-completo mb-6">
+        {% icono 'dns-outline' 'text-6xl text-critico' %}
     </div>
 
-    <h1 class="text-4xl font-bold text-slate-900 dark:text-white mb-4 font-display tracking-wide">
+    <h1 class="font-display font-normal text-titulo-pagina-movil md:text-titulo-pagina leading-none tracking-[0.01em] text-texto mb-4">
         Algo salió mal
     </h1>
 
-    <p class="text-slate-600 dark:text-slate-300 max-w-md mb-2">
+    <p class="text-apoyo max-w-md mb-2">
         No pudimos completar lo que pediste. Vuelve a intentarlo en unos minutos.
     </p>
-    <p class="text-slate-600 dark:text-slate-300 max-w-md mb-8">
+    <p class="text-apoyo max-w-md mb-8">
         Si el problema sigue, avísale al administrador y cuéntale en qué pantalla estabas y a qué hora.
     </p>
 
-    <div class="flex gap-4">
-        <button type="button" data-accion="recargar" class="px-6 py-3 border border-slate-300 dark:border-neutral-700 text-slate-700 dark:text-slate-300 font-bold rounded-lg hover:bg-slate-50 dark:hover:bg-neutral-800 transition-all flex items-center">
-            {% icono 'refresh-outline' 'mr-2' %}
-            Recargar
-        </button>
-        
-        <a href="{% url 'dashboard' %}" class="px-6 py-3 bg-primary hover:bg-yellow-400 text-black font-bold rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center">
-            {% icono 'home-outline' 'mr-2' %}
-            Ir al Inicio
-        </a>
+    <div class="flex flex-wrap justify-center gap-4">
+        {% include 'partials/_boton.html' with accion='recargar' variante='secundario' icono='refresh-outline' texto='Recargar' only %}
+
+        {% url 'dashboard' as url_panel %}
+        {% include 'partials/_boton.html' with url=url_panel icono='home-outline' texto='Ir al Inicio' only %}
     </div>
 </div>
 {% endblock %}

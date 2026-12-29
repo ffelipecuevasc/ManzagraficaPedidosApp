@@ -173,7 +173,7 @@ class EncabezadosDeSiempreTests(PantallasRecogidas, TestCase):
                           'data-desbloquear-ms="10000"', 'name="csrfmiddlewaretoken"']),
         'restaurar_bd': ('Restaurar Base de Datos',
                          'Esta acción permite sobrescribir toda la información actual del sistema utilizando un '
-                         'archivo de respaldo (.sql). Proceda con extrema precaución.', []),
+                         'archivo de respaldo (.sql). Procede con extrema precaución.', []),
     }
 
     def test_cada_encabezado_conserva_su_titulo_su_bajada_y_sus_acciones(self):

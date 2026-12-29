@@ -18,6 +18,7 @@ from pathlib import Path
 from unittest import mock
 
 from django.conf import settings
+from django.template.loader import render_to_string
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
 
@@ -281,5 +282,5 @@ class ScriptsFueraDeLaPaginaTests(TestCase):
         for ruta in (f'/pedidos/{pago.pedido_id}/', f'/pagos/detalle/{pago.pk}/'):
             with self.subTest(ruta):
                 self.assertIn('data-accion="imprimir"', self.client.get(ruta).content.decode('utf-8'))
-        plantilla = (BASE_DIR / 'templates' / '500.html').read_text(encoding='utf-8')
-        self.assertIn('data-accion="recargar"', plantilla)
+        # 15-09: el botón sale del parcial: se mira la página dibujada, no la plantilla.
+        self.assertIn('data-accion="recargar"', render_to_string('500.html'))
