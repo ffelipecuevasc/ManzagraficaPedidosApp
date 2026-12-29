@@ -2,11 +2,13 @@
     Botón que solo tiene un ícono (15-02). Se incluye CON `only` y todo entra por `with`.
     `etiqueta` es OBLIGATORIA: es el nombre del botón para el lector de pantalla (una prueba lo revisa).
     Parámetros: etiqueta, icono; opcionales tipo ('button' por defecto), id, controla (id de lo que abre;
-    agrega aria-controls y aria-expanded="false"), clases (tamaño y color) y clases_icono.
+    agrega aria-controls y aria-expanded="false"), titulo (texto al pasar el puntero), clases (tamaño y color)
+    y clases_icono.
     Con `url` (15-05) es un enlace y no un botón: ir a otra pantalla es navegar. `numero` completa la etiqueta
-    («Ver el pedido 357»): unir un texto y un número con el filtro `add` queda vacío sin dar error.
+    con el número o el nombre del registro («Ver el pedido 357», «Editar el cliente Alfa»): unir un texto y un
+    número con el filtro `add` queda vacío sin dar error.
 {% endcomment %}{% load iconos %}
-{% if url %}<a href="{{ url }}"{% else %}<button type="{{ tipo|default:'button' }}"{% endif %}{% if id %} id="{{ id }}"{% endif %} aria-label="{{ etiqueta }}{% if numero %} {{ numero }}{% endif %}"{% if controla %} aria-controls="{{ controla }}" aria-expanded="false"{% endif %}
+{% if url %}<a href="{{ url }}"{% else %}<button type="{{ tipo|default:'button' }}"{% endif %}{% if id %} id="{{ id }}"{% endif %} aria-label="{{ etiqueta }}{% if numero %} {{ numero }}{% endif %}"{% if titulo %} title="{{ titulo }}"{% endif %}{% if controla %} aria-controls="{{ controla }}" aria-expanded="false"{% endif %}
         class="shrink-0 flex items-center justify-center rounded-campo hover:bg-elevada transition-colors {{ clases }}">
     {% icono icono clases_icono %}
 {% if url %}</a>{% else %}</button>{% endif %}

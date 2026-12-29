@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // D. Ordenamiento Tablas
-    if (document.querySelector('th.sortable')) {
+    if (document.querySelector('button.sortable')) {
         initTableSorting();
     }
 
@@ -345,10 +345,11 @@ function initPedidoForm() {
    5. ORDENAMIENTO DE TABLAS
    ========================================= */
 function initTableSorting() {
-    const headers = document.querySelectorAll('th.sortable');
-    headers.forEach(header => {
-        header.addEventListener('click', () => {
-            const sortField = header.getAttribute('data-sort');
+    // El botón dentro del encabezado (15-08): se activa también con el teclado. `aria-sort` va en su celda.
+    const botones = document.querySelectorAll('button.sortable');
+    botones.forEach(boton => {
+        boton.addEventListener('click', () => {
+            const sortField = boton.getAttribute('data-sort');
             const currentUrl = new URL(window.location.href);
             const currentSort = currentUrl.searchParams.get('orden');
             let newSort = sortField;

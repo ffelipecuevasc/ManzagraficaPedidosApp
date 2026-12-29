@@ -897,6 +897,8 @@ ICONOS = BASE_DIR / 'static' / 'icons'
 PLANTILLA_BASE = PLANTILLAS_GLOBALES / 'base.html'
 MINIMO_ICONOS = 100           # se esperan 110 nombres distintos
 MINIMO_CONTROLES_SOLO_ICONO = 23    # en plantillas (15-05: tres «ver» pasaron a un parcial); index.js arma otro
+PATRON_BOTON_ICONO = re.compile(r"""\{%\s*include\s+'partials/_boton_icono\.html'(?P<argumentos>.*?)%\}""", re.DOTALL)
+PATRON_ETIQUETA_LITERAL = re.compile(r"""(?<![\w-])etiqueta=(['"])(?!\1)""")
 # Los dos nombres que llegan en una variable: `icono='…'` de los include y el nivel del disco (base_datos.py).
 VARIABLES_DE_ICONO = {'icono', 'disco.icono'}
 PATRON_ICONO_LITERAL = re.compile(r"""\{%\s*icono\s+(['"])(?P<nombre>[^'"]*)\1""")
@@ -1083,10 +1085,16 @@ class GuardiaDeNombresDeControlesTests(SimpleTestCase):
     def test_en_las_plantillas(self):
         total = 0
         for ruta in _plantillas():
-            controles = _leer_controles(_plantilla_como_html(ruta.read_text(encoding='utf-8'))).solo_icono()
+            fuente = ruta.read_text(encoding='utf-8')
+            controles = _leer_controles(_plantilla_como_html(fuente)).solo_icono()
             total += len(controles)
             sin_nombre = [c['atributos'].get('class', '')[:60] for c in controles
                           if not (c['atributos'].get('aria-label') or '').strip()]
+            # 15-08: los botones de fila salen de la pieza, y su `etiqueta` es el `aria-label`.
+            incluidos = PATRON_BOTON_ICONO.findall(fuente)
+            total += len(incluidos)
+            sin_nombre += [argumentos[:60] for argumentos in incluidos
+                           if not PATRON_ETIQUETA_LITERAL.search(argumentos)]
             with self.subTest(plantilla=_relativa(ruta)):
                 self.assertEqual(sin_nombre, [], f'{_relativa(ruta)}: controles sin aria-label')
         self.assertGreaterEqual(total, MINIMO_CONTROLES_SOLO_ICONO, 'la guardia no estaría revisando nada')

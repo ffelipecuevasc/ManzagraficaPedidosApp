@@ -16,14 +16,10 @@
             {# Generar un respaldo ejecuta un proceso: formulario POST con CSRF (04-01, AUD-02-006). #}
             {# Sin recarga automática (AUD-03-002): la respuesta es una descarga y la página no navega. #}
             {# El botón se desbloquea a los 10 s porque, con descarga, `pageshow` no llega (bitácora 04-01). #}
-            <form method="post" action="{% url 'generar_respaldo_bd' %}"
+            <form method="post" action="{% url 'generar_respaldo_bd' %}" class="flex flex-col"
                   data-bloquear-envio="Generando…" data-desbloquear-ms="10000">
                 {% csrf_token %}
-                <button type="submit"
-                        class="w-full bg-primary hover:bg-yellow-400 text-black font-bold py-2.5 px-6 rounded-lg shadow-sm inline-flex items-center justify-center transition-colors text-sm">
-                    {% icono 'cloud-download-outline' 'mr-2 text-lg' %}
-                    Generar Nuevo Respaldo BD
-                </button>
+                {% include 'partials/_boton.html' with tipo='submit' variante='principal' icono='cloud-download-outline' texto='Generar Nuevo Respaldo BD' only %}
             </form>
         {% fin_encabezado_pagina %}
 
@@ -35,7 +31,7 @@
                     {% icono 'shopping-cart-outline' 'text-primary bg-primary/10 p-1.5 rounded-lg' %}
                 </div>
                 <p class="text-3xl font-black text-slate-800 dark:text-white">{{ metricas.total_pedidos }}</p>
-                <p class="text-xs text-slate-400 mt-1">Registros totales</p>
+                <p class="text-xs text-apoyo mt-1">Registros totales</p>
             </div>
 
             <div class="bg-white dark:bg-card-dark p-6 rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm">
@@ -45,7 +41,7 @@
                     {% icono 'groups-outline' 'text-green-500 bg-green-500/10 p-1.5 rounded-lg' %}
                 </div>
                 <p class="text-3xl font-black text-slate-800 dark:text-white">{{ metricas.total_clientes }}</p>
-                <p class="text-xs text-slate-400 mt-1">Cartera de clientes</p>
+                <p class="text-xs text-apoyo mt-1">Cartera de clientes</p>
             </div>
 
             <div class="bg-white dark:bg-card-dark p-6 rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm">
@@ -55,7 +51,7 @@
                     {% icono 'request-quote-outline' 'text-purple-500 bg-purple-500/10 p-1.5 rounded-lg' %}
                 </div>
                 <p class="text-3xl font-black text-slate-800 dark:text-white">{{ metricas.total_cotizaciones }}</p>
-                <p class="text-xs text-slate-400 mt-1">Histórico completo</p>
+                <p class="text-xs text-apoyo mt-1">Histórico completo</p>
             </div>
 
             <div class="bg-white dark:bg-card-dark p-6 rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm">
@@ -65,86 +61,77 @@
                     {% icono 'inventory-2-outline' 'text-orange-500 bg-orange-500/10 p-1.5 rounded-lg' %}
                 </div>
                 <p class="text-3xl font-black text-slate-800 dark:text-white">{{ metricas.total_productos }}</p>
-                <p class="text-xs text-slate-400 mt-1">Catálogo activo</p>
+                <p class="text-xs text-apoyo mt-1">Catálogo activo</p>
             </div>
         </div>
 
-        <div class="bg-white dark:bg-card-dark rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-200 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-2">
-                <h2 class="font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                    {% icono 'history-outline' 'text-slate-400' %}
+        <section data-listado class="tarjeta relative overflow-hidden">
+            <div class="px-4 md:px-6 py-4 border-b border-linea flex flex-wrap items-center justify-between gap-2">
+                <h2 class="font-semibold text-texto flex items-center gap-2">
+                    {% icono 'history-outline' 'text-apoyo' %}
                     Respaldos del servidor
                 </h2>
-                <span class="text-xs font-mono bg-slate-100 dark:bg-neutral-800 text-slate-500 dark:text-slate-400 px-2 py-1 rounded">
-                Carpeta: /backups/
-            </span>
+                <span class="text-leyenda font-mono bg-elevada text-apoyo px-2 py-1 rounded-campo">
+                    Carpeta: /backups/
+                </span>
             </div>
 
-            <p class="md:hidden px-4 py-2 text-xs text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-neutral-800">Desliza la tabla hacia el lado para ver el origen y la rotación de cada respaldo.</p>
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[52rem] text-left text-sm">
-                    <thead class="bg-slate-50 dark:bg-neutral-900/50 text-slate-500 dark:text-slate-400 font-bold uppercase text-xs">
-                    <tr>
-                        <th scope="col" class="px-4 py-3">Archivo</th>
-                        <th scope="col" class="px-4 py-3">Fecha del respaldo</th>
-                        <th scope="col" class="px-4 py-3 text-right">Tamaño</th>
-                        <th scope="col" class="px-4 py-3">Origen</th>
-                        <th scope="col" class="px-4 py-3 min-w-[13rem]">Rotación</th>
-                        <th scope="col" class="px-4 py-3 text-center">Descarga</th>
+                <table role="table" class="w-full text-left text-cuerpo tabular-nums max-md:block">
+                    <thead role="rowgroup" class="max-md:sr-only">
+                    <tr role="row" class="text-leyenda text-apoyo">
+                        <th scope="col" role="columnheader" class="w-[30%] pl-4 pr-1.5 xl:pl-6 py-2.5 font-semibold">Archivo</th>
+                        <th scope="col" role="columnheader" class="w-[15%] px-1.5 xl:px-3 py-2.5 font-semibold">Fecha del respaldo</th>
+                        <th scope="col" role="columnheader" class="w-[9%] px-1.5 xl:px-3 py-2.5 font-semibold text-right">Tamaño</th>
+                        <th scope="col" role="columnheader" class="w-[11%] px-1.5 xl:px-3 py-2.5 font-semibold">Origen</th>
+                        <th scope="col" role="columnheader" class="w-[21%] px-1.5 xl:px-3 py-2.5 font-semibold">Rotación</th>
+                        <th scope="col" role="columnheader" class="w-[14%] pl-1.5 pr-4 xl:pr-6 py-2.5 font-semibold text-right">Descarga</th>
                     </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100 dark:divide-neutral-800">
+                    <tbody role="rowgroup" class="max-md:block">
                     {% for backup in backups %}
-                        <tr class="hover:bg-slate-50 dark:hover:bg-neutral-800/50 transition-colors">
-                            <td class="px-4 py-4 font-mono text-slate-700 dark:text-slate-300">
-                                <div class="flex items-center gap-2">
-                                    {% icono 'description-outline' 'text-slate-400 text-sm' %}
-                                    {{ backup.nombre }}
-                                    {% if backup.emergencia %}
-                                    <span class="font-sans text-xs font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-900 dark:bg-red-900/30 dark:text-red-300" title="Respaldo automático previo a la última restauración; no entra en la rotación de respaldos">Emergencia</span>
-                                    {% endif %}
-                                </div>
-                                {# En pantallas angostas la columna «Descarga» queda fuera de la vista: el mismo enlace va aquí. #}
-                                {% if backup.descargable %}
-                                    <a href="{% url 'descargar_respaldo_bd' backup.nombre %}" aria-label="Descargar {{ backup.nombre }}"
-                                       class="md:hidden mt-2 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-500 dark:border-slate-400 bg-white dark:bg-neutral-800 text-slate-900 dark:text-slate-100 font-sans text-xs font-bold hover:bg-slate-50 dark:hover:bg-neutral-700 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:focus-visible:outline-primary">
-                                        {% icono 'download-outline' 'text-base' %}Descargar
-                                    </a>
+                        <tr role="row" class="border-t border-linea hover:bg-elevada transition-colors md:h-14 max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:items-center max-md:gap-x-3 max-md:gap-y-1.5 max-md:px-4 max-md:py-3">
+                            <th scope="row" role="rowheader" class="font-mono text-leyenda font-semibold text-texto [overflow-wrap:anywhere] md:pl-4 md:pr-1.5 xl:pl-6 md:py-2 max-md:col-span-2 max-md:row-start-1">
+                                <span class="block md:min-w-[6rem]">{{ backup.nombre }}</span>
+                                {% if backup.emergencia %}
+                                    <span class="inline-block rounded-completo bg-critico-fondo px-2 py-0.5 font-sans text-leyenda font-semibold text-critico" title="Respaldo automático previo a la última restauración; no entra en la rotación de respaldos">Emergencia</span>
                                 {% endif %}
+                            </th>
+                            <td role="cell" class="text-apoyo md:px-1.5 xl:px-3 md:py-2 max-md:col-start-1 max-md:row-start-2">{{ backup.fecha_texto }}</td>
+                            <td role="cell" class="whitespace-nowrap text-texto md:px-1.5 xl:px-3 md:py-2 md:text-right max-md:col-start-2 max-md:row-start-2 max-md:justify-self-end">{{ backup.tamano_texto }}</td>
+                            <td role="cell" class="text-apoyo md:px-1.5 xl:px-3 md:py-2 max-md:col-span-2 max-md:row-start-3">
+                                <span class="md:hidden">Origen: </span>{{ backup.origen }}
                             </td>
-                            <td class="px-4 py-4 whitespace-nowrap text-slate-600 dark:text-slate-400">{{ backup.fecha_texto }}</td>
-                            <td class="px-4 py-4 whitespace-nowrap text-right font-mono text-slate-600 dark:text-slate-400">{{ backup.tamano_texto }}</td>
-                            <td class="px-4 py-4 text-slate-600 dark:text-slate-400">{{ backup.origen }}</td>
-                            <td class="px-4 py-4">
+                            <td role="cell" class="md:px-1.5 xl:px-3 md:py-2 max-md:col-span-2 max-md:row-start-4">
                                 {# Texto e ícono además del color: la insignia no depende solo del tono. #}
                                 {% if backup.tono == 'conserva' %}
-                                    <span class="inline-flex items-start gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-green-50 text-green-900 dark:bg-green-900/30 dark:text-green-300">
+                                    <span class="inline-flex items-start gap-1 px-2.5 py-1 rounded-campo text-leyenda font-semibold bg-normal-fondo text-normal">
                                         {% icono 'check-circle-outline' 'text-base shrink-0' %}{{ backup.rotacion }}
                                     </span>
                                 {% elif backup.tono == 'borrar' %}
-                                    <span class="inline-flex items-start gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-yellow-50 text-yellow-900 dark:bg-yellow-900/30 dark:text-yellow-300">
+                                    <span class="inline-flex items-start gap-1 px-2.5 py-1 rounded-campo text-leyenda font-semibold bg-urgente-fondo text-urgente">
                                         {% icono 'warning-outline' 'text-base shrink-0' %}{{ backup.rotacion }}
                                     </span>
                                 {% else %}
-                                    <span class="inline-flex items-start gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-800 dark:bg-neutral-800 dark:text-slate-200">
+                                    <span class="inline-flex items-start gap-1 px-2.5 py-1 rounded-campo text-leyenda font-semibold bg-elevada text-texto">
                                         {% icono 'do-not-disturb-on-outline' 'text-base shrink-0' %}{{ backup.rotacion }}
                                     </span>
                                 {% endif %}
                             </td>
-                            <td class="px-4 py-4 text-center">
+                            <td role="cell" class="whitespace-nowrap md:pl-1.5 md:pr-2 xl:pr-6 md:py-2 md:text-right max-md:col-span-2 max-md:row-start-5 max-md:justify-self-end">
                                 {% if backup.descargable %}
                                     <a href="{% url 'descargar_respaldo_bd' backup.nombre %}" aria-label="Descargar {{ backup.nombre }}"
-                                       class="hidden md:inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-500 dark:border-slate-400 bg-white dark:bg-neutral-800 text-slate-900 dark:text-slate-100 text-xs font-bold hover:bg-slate-50 dark:hover:bg-neutral-700 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:focus-visible:outline-primary">
+                                       class="inline-flex min-h-[44px] md:min-h-[40px] items-center gap-1 rounded-campo border border-control px-3 text-leyenda font-semibold text-texto hover:bg-elevada transition-colors">
                                         {% icono 'download-outline' 'text-base' %}Descargar
                                     </a>
                                 {% else %}
-                                    <span class="text-xs text-slate-500 dark:text-slate-400">No se descarga</span>
+                                    <span class="text-leyenda text-apoyo">No se descarga</span>
                                 {% endif %}
                             </td>
                         </tr>
                     {% empty %}
-                        <tr>
-                            <td colspan="6" class="px-6 py-12 text-center text-slate-500 dark:text-slate-400 italic">
+                        <tr role="row" class="max-md:block">
+                            <td colspan="6" role="cell" class="px-6 py-12 text-center text-apoyo italic max-md:block">
                                 No hay respaldos generados todavía.
                             </td>
                         </tr>
@@ -152,11 +139,11 @@
                     </tbody>
                 </table>
             </div>
-            <div class="bg-slate-50 dark:bg-neutral-900/30 px-6 py-4 border-t border-slate-200 dark:border-neutral-800 text-xs text-slate-600 dark:text-slate-400 space-y-1">
+            <div class="px-4 md:px-6 py-4 border-t border-linea text-leyenda text-apoyo space-y-1">
                 <p><strong>Rotación:</strong> el «Cajón 1» son los {{ respaldos_recientes }} respaldos más recientes. «Protegido» es el primer respaldo de cada corte (los días 1 y 15) de los últimos {{ dias_de_proteccion }} días. Al generar un respaldo nuevo, el más antiguo del cajón 1 puede dejar de estar protegido y se borra lo que no esté en ningún cajón.</p>
                 <p>La fecha es la del nombre del archivo, no la de modificación. La aplicación no valida el contenido de un volcado: verifícalo con <code class="font-mono">scripts/verificar_respaldo.py</code> antes de confiar en él.</p>
                 <p><strong>Descargar</strong> entrega un archivo que ya existe y no genera otro. Trae datos de clientes: guárdalo como indica <code class="font-mono">docs/operacion/respaldo.md</code> y no lo dejes en Descargas. «Generar Nuevo Respaldo BD» crea uno nuevo y descarga una copia a tu PC.</p>
             </div>
-        </div>
+        </section>
     </div>
 {% endblock %}

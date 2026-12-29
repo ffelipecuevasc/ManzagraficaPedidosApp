@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load iconos componentes %}
+{% load iconos componentes l10n %}
 
 {% block title %}Gestión de Pedidos - Manza Gráfica{% endblock %}
 
@@ -9,217 +9,125 @@
     {% bajada %}
         Administra y realiza el seguimiento de todos los trabajos.
     {% acciones %}
-        <a href="{% url 'crear_pedido' %}" class="bg-primary hover:bg-yellow-400 text-black font-bold py-2.5 px-6 rounded-lg shadow-sm inline-flex items-center justify-center transition-colors uppercase tracking-wide text-sm">
-            {% icono 'add-circle-outline' 'mr-2 text-lg' %}
-            NUEVO PEDIDO
-        </a>
+        {% url 'crear_pedido' as url_nuevo %}
+        {% include 'partials/_boton.html' with url=url_nuevo variante='principal' icono='add-outline' texto='Nuevo Pedido' only %}
     {% fin_encabezado_pagina %}
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-
-        <a href="{% url 'lista_pedidos' %}" class="block group">
-            <div class="p-4 rounded-xl border shadow-sm transition-all
-                {% if not estado_filter %}
-                    bg-blue-50/50 dark:bg-blue-900/10 border-blue-500 ring-1 ring-blue-500
-                {% else %}
-                    bg-white dark:bg-card-dark border-slate-200 dark:border-neutral-800 hover:shadow-md hover:border-blue-500/50
-                {% endif %}">
-                <div class="flex items-center justify-between mb-2">
-                    <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total</h3>
-                    <div class="p-1.5 rounded-lg {% if not estado_filter %}bg-blue-500 text-white{% else %}bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400{% endif %}">
-                        {% icono 'inventory-2-outline' 'text-lg' %}
-                    </div>
-                </div>
-                <div class="text-2xl font-bold text-slate-900 dark:text-white">{{ total_pedidos }}</div>
-            </div>
+    {# Filtros por estado (15-08). El activo lleva aria-current="true": "page" es solo del enlace del menú. #}
+    <nav aria-label="Filtrar por estado" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+        <a href="{% url 'lista_pedidos' %}"{% if not estado_filter %} aria-current="true"{% endif %}
+           class="flex flex-wrap items-center gap-x-2.5 min-h-16 px-4 md:px-5 py-2 rounded-tarjeta text-cuerpo font-semibold text-texto transition-colors {% if not estado_filter %}bg-urgente-fondo border-2 border-marca{% else %}bg-tarjeta border border-linea shadow-suave hover:bg-elevada{% endif %}">
+            <span class="flex-1">Todos</span>
+            <span class="font-display font-normal text-cifra-secundaria leading-none max-sm:w-full">{{ total_pedidos }}</span>
         </a>
-
-        <a href="?estado=PENDIENTE" class="block group">
-            <div class="p-4 rounded-xl border shadow-sm transition-all
-                {% if estado_filter == 'PENDIENTE' %}
-                    bg-red-50/50 dark:bg-red-900/10 border-red-500 ring-1 ring-red-500
-                {% else %}
-                    bg-white dark:bg-card-dark border-slate-200 dark:border-neutral-800 hover:shadow-md hover:border-red-500/50
-                {% endif %}">
-                <div class="flex items-center justify-between mb-2">
-                    <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Pendientes</h3>
-                    <div class="p-1.5 rounded-lg {% if estado_filter == 'PENDIENTE' %}bg-red-500 text-white{% else %}bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400{% endif %}">
-                        {% icono 'pending-actions-outline' 'text-lg' %}
-                    </div>
-                </div>
-                <div class="text-2xl font-bold text-slate-900 dark:text-white">{{ pendientes }}</div>
-            </div>
+        <a href="?estado=PENDIENTE"{% if estado_filter == 'PENDIENTE' %} aria-current="true"{% endif %}
+           class="flex flex-wrap items-center gap-x-2.5 min-h-16 px-4 md:px-5 py-2 rounded-tarjeta text-cuerpo font-semibold text-texto transition-colors {% if estado_filter == 'PENDIENTE' %}bg-urgente-fondo border-2 border-marca{% else %}bg-tarjeta border border-linea shadow-suave hover:bg-elevada{% endif %}">
+            <span aria-hidden="true" class="h-2.5 w-2.5 shrink-0 rounded-completo bg-red-500"></span>
+            <span class="flex-1">Pendientes</span>
+            <span class="font-display font-normal text-cifra-secundaria leading-none max-sm:w-full">{{ pendientes }}</span>
         </a>
-
-        <a href="?estado=EN_PROCESO" class="block group">
-            <div class="p-4 rounded-xl border shadow-sm transition-all
-                {% if estado_filter == 'EN_PROCESO' %}
-                    bg-yellow-50/50 dark:bg-yellow-900/10 border-yellow-500 ring-1 ring-yellow-500
-                {% else %}
-                    bg-white dark:bg-card-dark border-slate-200 dark:border-neutral-800 hover:shadow-md hover:border-yellow-500/50
-                {% endif %}">
-                <div class="flex items-center justify-between mb-2">
-                    <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">En Proceso</h3>
-                    <div class="p-1.5 rounded-lg {% if estado_filter == 'EN_PROCESO' %}bg-yellow-500 text-black{% else %}bg-yellow-50 dark:bg-yellow-900/20 text-yellow-600 dark:text-yellow-400{% endif %}">
-                        {% icono 'cached-outline' 'text-lg' %}
-                    </div>
-                </div>
-                <div class="text-2xl font-bold text-slate-900 dark:text-white">{{ en_proceso }}</div>
-            </div>
+        <a href="?estado=EN_PROCESO"{% if estado_filter == 'EN_PROCESO' %} aria-current="true"{% endif %}
+           class="flex flex-wrap items-center gap-x-2.5 min-h-16 px-4 md:px-5 py-2 rounded-tarjeta text-cuerpo font-semibold text-texto transition-colors {% if estado_filter == 'EN_PROCESO' %}bg-urgente-fondo border-2 border-marca{% else %}bg-tarjeta border border-linea shadow-suave hover:bg-elevada{% endif %}">
+            <span aria-hidden="true" class="h-2.5 w-2.5 shrink-0 rounded-completo bg-marca"></span>
+            <span class="flex-1">En proceso</span>
+            <span class="font-display font-normal text-cifra-secundaria leading-none max-sm:w-full">{{ en_proceso }}</span>
         </a>
-
-        <a href="?estado=TERMINADO" class="block group">
-            <div class="p-4 rounded-xl border shadow-sm transition-all
-                {% if estado_filter == 'TERMINADO' %}
-                    bg-green-50/50 dark:bg-green-900/10 border-green-500 ring-1 ring-green-500
-                {% else %}
-                    bg-white dark:bg-card-dark border-slate-200 dark:border-neutral-800 hover:shadow-md hover:border-green-500/50
-                {% endif %}">
-                <div class="flex items-center justify-between mb-2">
-                    <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Terminados</h3>
-                    <div class="p-1.5 rounded-lg {% if estado_filter == 'TERMINADO' %}bg-green-500 text-white{% else %}bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400{% endif %}">
-                        {% icono 'check-circle-outline' 'text-lg' %}
-                    </div>
-                </div>
-                <div class="text-2xl font-bold text-slate-900 dark:text-white">{{ completados }}</div>
-            </div>
+        <a href="?estado=TERMINADO"{% if estado_filter == 'TERMINADO' %} aria-current="true"{% endif %}
+           class="flex flex-wrap items-center gap-x-2.5 min-h-16 px-4 md:px-5 py-2 rounded-tarjeta text-cuerpo font-semibold text-texto transition-colors {% if estado_filter == 'TERMINADO' %}bg-urgente-fondo border-2 border-marca{% else %}bg-tarjeta border border-linea shadow-suave hover:bg-elevada{% endif %}">
+            <span aria-hidden="true" class="h-2.5 w-2.5 shrink-0 rounded-completo bg-emerald-500"></span>
+            <span class="flex-1">Terminados</span>
+            <span class="font-display font-normal text-cifra-secundaria leading-none max-sm:w-full">{{ completados }}</span>
         </a>
-    </div>
+    </nav>
 
-    <div class="mb-6">
-        <form method="get" action="." class="relative w-full">
-            {% if estado_filter %}
-                <input type="hidden" name="estado" value="{{ estado_filter }}">
-            {% endif %}
-
-            <div class="relative">
-                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    {% icono 'search-outline' 'text-slate-400 text-xl' %}
-                </span>
-                <input type="search" name="busqueda" value="{{ request.GET.busqueda|default:'' }}"
-                       class="block w-full pl-10 pr-12 py-3 border border-slate-300 dark:border-neutral-700 rounded-lg leading-5 bg-white dark:bg-card-dark text-slate-900 dark:text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary shadow-sm transition-all"
-                       placeholder="Buscar por Cliente o Teléfono...">
-
-                {% if request.GET.busqueda %}
-                <a href="?{% if estado_filter %}estado={{ estado_filter }}{% endif %}" class="absolute inset-y-0 right-0 pr-3 flex items-center" aria-label="Limpiar búsqueda">
-                     {% icono 'close-outline' 'text-slate-400 hover:text-red-500 transition-colors' %}
-                </a>
+    <section data-listado class="tarjeta relative overflow-hidden">
+        <div class="px-4 md:px-6 py-4 border-b border-linea">
+            <form method="get" action="." role="search" class="relative max-w-[480px]">
+                {% if estado_filter %}
+                    <input type="hidden" name="estado" value="{{ estado_filter }}">
                 {% endif %}
-            </div>
-        </form>
-    </div>
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-apoyo">
+                    {% icono 'search-outline' 'text-xl' %}
+                </span>
+                <input type="search" name="busqueda" aria-label="Buscar pedidos" value="{{ request.GET.busqueda|default:'' }}"
+                       placeholder="Buscar por cliente o teléfono"
+                       class="block w-full h-11 pl-11 {% if request.GET.busqueda %}pr-12{% else %}pr-3{% endif %} rounded-campo bg-tarjeta dark:bg-elevada text-campo md:text-cuerpo text-texto placeholder:text-apoyo">
+                {% if request.GET.busqueda %}
+                    <a href="?{% if estado_filter %}estado={{ estado_filter }}{% endif %}" aria-label="Limpiar búsqueda"
+                       class="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-campo text-apoyo hover:text-critico">
+                        {% icono 'close-outline' 'text-xl' %}
+                    </a>
+                {% endif %}
+            </form>
+        </div>
 
-    <div class="bg-white dark:bg-card-dark border border-slate-200 dark:border-neutral-800 rounded-xl overflow-hidden shadow-sm">
         <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-200 dark:divide-neutral-800">
-                <thead class="bg-slate-50 dark:bg-neutral-900/50">
-                    <tr>
-                        <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider cursor-pointer hover:text-slate-700 dark:hover:text-slate-200 transition-colors sortable group" data-sort="id"{% if orden == 'id' %} aria-sort="ascending"{% elif orden == '-id' %} aria-sort="descending"{% endif %}>
-                            <div class="flex items-center gap-1">
-                                ID Pedido
-                                {% if orden == 'id' %}{% icono 'arrow-drop-down-outline' 'text-base opacity-0 group-hover:opacity-50 opacity-100 text-primary' %}{% elif orden == '-id' %}{% icono 'arrow-drop-up-outline' 'text-base opacity-0 group-hover:opacity-50 opacity-100 text-primary' %}{% else %}{% icono 'unfold-more-outline' 'text-base opacity-0 group-hover:opacity-50' %}{% endif %}
-                            </div>
-                        </th>
-
-                        <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider cursor-pointer hover:text-slate-700 dark:hover:text-slate-200 transition-colors sortable group" data-sort="cliente__nombre"{% if orden == 'cliente__nombre' %} aria-sort="ascending"{% elif orden == '-cliente__nombre' %} aria-sort="descending"{% endif %}>
-                            <div class="flex items-center gap-1">
-                                Cliente
-                                {% if orden == 'cliente__nombre' %}{% icono 'arrow-drop-down-outline' 'text-base opacity-0 group-hover:opacity-50 opacity-100 text-primary' %}{% elif orden == '-cliente__nombre' %}{% icono 'arrow-drop-up-outline' 'text-base opacity-0 group-hover:opacity-50 opacity-100 text-primary' %}{% else %}{% icono 'unfold-more-outline' 'text-base opacity-0 group-hover:opacity-50' %}{% endif %}
-                            </div>
-                        </th>
-
-                        <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                            Resumen
-                        </th>
-
-                        <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider cursor-pointer hover:text-slate-700 dark:hover:text-slate-200 transition-colors sortable group" data-sort="estado"{% if orden == 'estado' %} aria-sort="ascending"{% elif orden == '-estado' %} aria-sort="descending"{% endif %}>
-                            <div class="flex items-center gap-1">
-                                Estado
-                                {% if orden == 'estado' %}{% icono 'arrow-drop-down-outline' 'text-base opacity-0 group-hover:opacity-50 opacity-100 text-primary' %}{% elif orden == '-estado' %}{% icono 'arrow-drop-up-outline' 'text-base opacity-0 group-hover:opacity-50 opacity-100 text-primary' %}{% else %}{% icono 'unfold-more-outline' 'text-base opacity-0 group-hover:opacity-50' %}{% endif %}
-                            </div>
-                        </th>
-
-                        <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider cursor-pointer hover:text-slate-700 dark:hover:text-slate-200 transition-colors sortable group" data-sort="fecha_entrega"{% if orden == 'fecha_entrega' %} aria-sort="ascending"{% elif orden == '-fecha_entrega' %} aria-sort="descending"{% endif %}>
-                            <div class="flex items-center gap-1">
-                                Entrega
-                                {% if orden == 'fecha_entrega' %}{% icono 'arrow-drop-down-outline' 'text-base opacity-0 group-hover:opacity-50 opacity-100 text-primary' %}{% elif orden == '-fecha_entrega' %}{% icono 'arrow-drop-up-outline' 'text-base opacity-0 group-hover:opacity-50 opacity-100 text-primary' %}{% else %}{% icono 'unfold-more-outline' 'text-base opacity-0 group-hover:opacity-50' %}{% endif %}
-                            </div>
-                        </th>
-
-                        <th scope="col" class="px-6 py-4 text-right text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                            Acciones
-                        </th>
-                    </tr>
+            <table role="table" class="w-full text-left text-cuerpo tabular-nums max-md:block">
+                {# Bajo 768 px quedan a la vista solo los botones que ordenan. #}
+                <thead role="rowgroup" class="max-md:block">
+                <tr role="row" class="text-leyenda text-apoyo max-md:flex max-md:flex-wrap max-md:gap-x-3 max-md:px-4">
+                    <th scope="col" role="columnheader"{% if orden == 'id' %} aria-sort="ascending"{% elif orden == '-id' %} aria-sort="descending"{% endif %} class="font-semibold md:w-[10%] md:pl-4 md:pr-1.5 xl:pl-6 md:py-1">
+                        <button type="button" data-sort="id" class="sortable group inline-flex min-h-[32px] max-md:min-h-[44px] items-center gap-1 whitespace-nowrap rounded-campo font-semibold hover:text-texto">
+                            Pedido
+                            {% if orden == 'id' %}{% icono 'arrow-drop-down-outline' 'text-base text-acento' %}{% elif orden == '-id' %}{% icono 'arrow-drop-up-outline' 'text-base text-acento' %}{% else %}{% icono 'unfold-more-outline' 'text-base opacity-0 group-hover:opacity-50 group-focus-visible:opacity-50 max-md:opacity-50' %}{% endif %}
+                        </button>
+                    </th>
+                    <th scope="col" role="columnheader"{% if orden == 'cliente__nombre' %} aria-sort="ascending"{% elif orden == '-cliente__nombre' %} aria-sort="descending"{% endif %} class="font-semibold md:w-[24%] md:px-1.5 xl:px-3 md:py-1">
+                        <button type="button" data-sort="cliente__nombre" class="sortable group inline-flex min-h-[32px] max-md:min-h-[44px] items-center gap-1 whitespace-nowrap rounded-campo font-semibold hover:text-texto">
+                            Cliente
+                            {% if orden == 'cliente__nombre' %}{% icono 'arrow-drop-down-outline' 'text-base text-acento' %}{% elif orden == '-cliente__nombre' %}{% icono 'arrow-drop-up-outline' 'text-base text-acento' %}{% else %}{% icono 'unfold-more-outline' 'text-base opacity-0 group-hover:opacity-50 group-focus-visible:opacity-50 max-md:opacity-50' %}{% endif %}
+                        </button>
+                    </th>
+                    <th scope="col" role="columnheader" class="font-semibold md:w-[29%] md:px-1.5 xl:px-3 md:py-1 max-md:sr-only">Resumen</th>
+                    <th scope="col" role="columnheader"{% if orden == 'estado' %} aria-sort="ascending"{% elif orden == '-estado' %} aria-sort="descending"{% endif %} class="font-semibold md:w-[13%] md:px-1.5 xl:px-3 md:py-1">
+                        <button type="button" data-sort="estado" class="sortable group inline-flex min-h-[32px] max-md:min-h-[44px] items-center gap-1 whitespace-nowrap rounded-campo font-semibold hover:text-texto">
+                            Estado
+                            {% if orden == 'estado' %}{% icono 'arrow-drop-down-outline' 'text-base text-acento' %}{% elif orden == '-estado' %}{% icono 'arrow-drop-up-outline' 'text-base text-acento' %}{% else %}{% icono 'unfold-more-outline' 'text-base opacity-0 group-hover:opacity-50 group-focus-visible:opacity-50 max-md:opacity-50' %}{% endif %}
+                        </button>
+                    </th>
+                    <th scope="col" role="columnheader"{% if orden == 'fecha_entrega' %} aria-sort="ascending"{% elif orden == '-fecha_entrega' %} aria-sort="descending"{% endif %} class="font-semibold md:w-[12%] md:px-1.5 xl:px-3 md:py-1">
+                        <button type="button" data-sort="fecha_entrega" class="sortable group inline-flex min-h-[32px] max-md:min-h-[44px] items-center gap-1 whitespace-nowrap rounded-campo font-semibold hover:text-texto">
+                            Entrega
+                            {% if orden == 'fecha_entrega' %}{% icono 'arrow-drop-down-outline' 'text-base text-acento' %}{% elif orden == '-fecha_entrega' %}{% icono 'arrow-drop-up-outline' 'text-base text-acento' %}{% else %}{% icono 'unfold-more-outline' 'text-base opacity-0 group-hover:opacity-50 group-focus-visible:opacity-50 max-md:opacity-50' %}{% endif %}
+                        </button>
+                    </th>
+                    <th scope="col" role="columnheader" class="font-semibold text-right md:w-[12%] md:pl-1.5 md:pr-4 xl:pr-6 md:py-1 max-md:sr-only">Acciones</th>
+                </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-200 dark:divide-neutral-800">
-                    {% for pedido in pedidos %}
-                    <tr class="hover:bg-yellow-50/50 dark:hover:bg-neutral-800/50 transition-colors group">
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900 dark:text-white">
-                            #{{ pedido.id }}
+                <tbody role="rowgroup" class="max-md:block">
+                {% for pedido in pedidos %}
+                    <tr role="row" class="border-t border-linea hover:bg-elevada transition-colors md:h-14 max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:items-center max-md:gap-x-3 max-md:gap-y-1.5 max-md:px-4 max-md:py-3">
+                        <td role="cell" class="whitespace-nowrap font-semibold text-texto md:pl-4 md:pr-1.5 xl:pl-6 md:py-2 max-md:col-start-2 max-md:row-start-1 max-md:justify-self-end max-md:font-normal max-md:text-apoyo">#{{ pedido.id }}</td>
+                        <th scope="row" role="rowheader" class="font-semibold text-texto [overflow-wrap:anywhere] md:px-1.5 xl:px-3 md:py-2 max-md:col-start-1 max-md:row-start-1"><span class="block md:min-w-[6rem]">{{ pedido.cliente.nombre }}</span></th>
+                        <td role="cell" class="text-apoyo [overflow-wrap:anywhere] md:px-1.5 xl:px-3 md:py-2 max-md:col-span-2 max-md:row-start-2">
+                            <span class="block md:min-w-[6rem] md:line-clamp-2" title="{{ pedido.resumen_pedido }}">{{ pedido.resumen_pedido }}</span>
                         </td>
-
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <div class="flex items-center">
-                                <div class="h-8 w-8 rounded-full bg-slate-100 dark:bg-neutral-800 border border-slate-200 dark:border-neutral-700 flex items-center justify-center text-slate-600 dark:text-slate-300 font-bold text-xs mr-3 group-hover:bg-primary group-hover:text-black group-hover:border-primary transition-colors">
-                                    {{ pedido.cliente.nombre|slice:":2"|upper }}
-                                </div>
-                                <div class="text-sm font-medium text-slate-900 dark:text-slate-200">
-                                    {{ pedido.cliente.nombre }}
-                                </div>
-                            </div>
+                        <td role="cell" class="whitespace-nowrap md:px-1.5 xl:px-3 md:py-2 max-md:col-start-1 max-md:row-start-3">
+                            {% include 'partials/_estado.html' with estado=pedido.estado only %}
                         </td>
-
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500 dark:text-slate-400 max-w-xs truncate">
-                            {{ pedido.resumen_pedido }}
+                        <td role="cell" class="max-md:whitespace-nowrap xl:whitespace-nowrap text-texto md:px-1.5 xl:px-3 md:py-2 max-md:col-start-1 max-md:col-span-2 max-md:row-start-3 max-md:justify-self-end">
+                            <span class="md:hidden text-apoyo">Entrega </span>{{ pedido.fecha_entrega|date:"d M Y"|lower }}
                         </td>
-
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            {% if pedido.estado == 'PENDIENTE' %}
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400 border border-red-200 dark:border-red-800/50">
-                                    Pendiente
-                                </span>
-                            {% elif pedido.estado == 'EN_PROCESO' %}
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400 border border-yellow-200 dark:border-yellow-800/50">
-                                    En Proceso
-                                </span>
-                            {% elif pedido.estado == 'TERMINADO' %}
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 border border-green-200 dark:border-green-800/50">
-                                    Completado
-                                </span>
-                            {% else %}
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-400">
-                                    {{ pedido.estado }}
-                                </span>
-                            {% endif %}
-                        </td>
-
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500 dark:text-slate-400">
-                            {{ pedido.fecha_entrega|date:"d M Y" }}
-                        </td>
-
-                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                            <div class="flex justify-end gap-1">
-                                <a href="{% url 'detalle_pedido' pedido.id %}" class="p-1.5 text-slate-400 hover:text-primary hover:bg-primary/10 rounded transition-colors" title="Ver detalle" aria-label="Ver detalle">
-                                    {% icono 'visibility-outline' 'text-lg' %}
-                                </a>
-                                <a href="{% url 'editar_pedido' pedido.id %}" class="p-1.5 text-slate-400 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded transition-colors" title="Editar" aria-label="Editar">
-                                    {% icono 'edit-outline' 'text-lg' %}
-                                </a>
-                                <a href="{% url 'eliminar_pedido' pedido.id %}" class="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors" title="Eliminar" aria-label="Eliminar">
-                                    {% icono 'delete-outline' 'text-lg' %}
-                                </a>
+                        <td role="cell" class="whitespace-nowrap md:pl-1.5 md:pr-2 xl:pr-4 md:py-2 max-md:col-span-2 max-md:row-start-4">
+                            <div class="flex justify-end">
+                                {% url 'detalle_pedido' pedido.id as url_ver %}
+                                {% include 'partials/_boton_icono.html' with url=url_ver etiqueta='Ver el pedido' numero=pedido.id|unlocalize titulo='Ver detalle' icono='visibility-outline' clases='h-11 w-11 md:h-10 md:w-10 text-apoyo hover:text-texto' clases_icono='text-xl' only %}
+                                {% url 'editar_pedido' pedido.id as url_editar %}
+                                {% include 'partials/_boton_icono.html' with url=url_editar etiqueta='Editar el pedido' numero=pedido.id|unlocalize titulo='Editar' icono='edit-outline' clases='h-11 w-11 md:h-10 md:w-10 text-apoyo hover:text-texto' clases_icono='text-xl' only %}
+                                {% url 'eliminar_pedido' pedido.id as url_eliminar %}
+                                {% include 'partials/_boton_icono.html' with url=url_eliminar etiqueta='Eliminar el pedido' numero=pedido.id|unlocalize titulo='Eliminar' icono='delete-outline' clases='h-11 w-11 md:h-10 md:w-10 text-apoyo hover:text-critico' clases_icono='text-xl' only %}
                             </div>
                         </td>
                     </tr>
-                    {% empty %}
+                {% empty %}
                     {% include 'partials/_estado_vacio.html' with columnas=6 presentacion='compacta' icono='inbox-outline' texto='No se encontraron pedidos. Intenta con otra búsqueda o crea uno nuevo.' only %}
-                    {% endfor %}
+                {% endfor %}
                 </tbody>
             </table>
         </div>
 
         {% if is_paginated %}
-        {% include 'partials/_paginacion.html' with pagina=page_obj estilo='iconos' busqueda=busqueda estado=estado_filter only %}
+            {% include 'partials/_paginacion.html' with pagina=page_obj estilo='iconos' busqueda=busqueda estado=estado_filter only %}
         {% endif %}
-    </div>
+    </section>
 {% endblock %}

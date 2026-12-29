@@ -1,7 +1,7 @@
 # Iteración 15-08 · Listados, detalles y estadísticas de negocio
 
 - **Épica:** 15 · Diseño visual
-- **Estado:** Pendiente
+- **Estado:** En curso (etapa A de tres) (2026-12-29): listados y paginación en local, sin commit; [bitácora de la etapa A](../../99_bitacora/epica-15-diseno-visual/bitacora-15-08-a.md). Texto anterior: Pendiente
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-02
 - **RDA relacionadas:** RDA-032
@@ -31,6 +31,8 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 ## Tareas
 
 Un commit por bloque y un solo despliegue: el propósito es uno, aplicar el sistema a las pantallas de consulta.
+
+**(2026-12-28, decidido [dicho]) Tres etapas y un solo despliegue:** A, listados y paginación (bloque A y puntos D1 y D2); B, detalles (bloque B y punto D3); C, estadísticas (bloque C). Los enlaces de página **no cambian**: codificar la búsqueda queda anotado, y el orden que se pierde al pasar de página se anota como propuesta (2026-12-29 [dicho]).
 
 **A · Listados**
 

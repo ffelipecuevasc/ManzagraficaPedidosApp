@@ -9,149 +9,83 @@
     {% bajada %}
         Crea, envía y convierte presupuestos en pedidos reales.
     {% acciones %}
-        <a href="{% url 'crear_cotizacion' %}" class="bg-primary hover:bg-yellow-400 text-black font-bold py-2.5 px-6 rounded-lg shadow-sm inline-flex items-center justify-center transition-colors uppercase tracking-wide text-sm">
-            {% icono 'post-add-outline' 'mr-2 text-lg' %}
-            NUEVA COTIZACIÓN
-        </a>
+        {% url 'crear_cotizacion' as url_nueva %}
+        {% include 'partials/_boton.html' with url=url_nueva variante='principal' icono='post-add-outline' texto='Nueva Cotización' only %}
     {% fin_encabezado_pagina %}
 
-    <div class="mb-6">
-        <form method="get" action="." class="relative w-full">
-            {% if estado_filter %}
-                <input type="hidden" name="estado" value="{{ estado_filter }}">
-            {% endif %}
-
-            <div class="relative">
-                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    {% icono 'search-outline' 'text-slate-400 text-xl' %}
-                </span>
-                <input type="search" name="busqueda" value="{{ request.GET.busqueda|default:'' }}"
-                       class="block w-full pl-10 pr-12 py-3 border border-slate-300 dark:border-neutral-700 rounded-lg leading-5 bg-white dark:bg-card-dark text-slate-900 dark:text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary shadow-sm transition-all"
-                       placeholder="Buscar por Cliente o Resumen...">
-
-                {% if request.GET.busqueda %}
-                <a href="?{% if estado_filter %}estado={{ estado_filter }}{% endif %}" class="absolute inset-y-0 right-0 pr-3 flex items-center" aria-label="Limpiar búsqueda">
-                     {% icono 'close-outline' 'text-slate-400 hover:text-red-500 transition-colors' %}
-                </a>
+    <section data-listado class="tarjeta relative overflow-hidden">
+        <div class="px-4 md:px-6 py-4 border-b border-linea">
+            <form method="get" action="." role="search" class="relative max-w-[480px]">
+                {% if estado_filter %}
+                    <input type="hidden" name="estado" value="{{ estado_filter }}">
                 {% endif %}
-            </div>
-        </form>
-    </div>
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-apoyo">
+                    {% icono 'search-outline' 'text-xl' %}
+                </span>
+                <input type="search" name="busqueda" aria-label="Buscar cotizaciones" value="{{ request.GET.busqueda|default:'' }}"
+                       placeholder="Buscar por cliente o resumen"
+                       class="block w-full h-11 pl-11 {% if request.GET.busqueda %}pr-12{% else %}pr-3{% endif %} rounded-campo bg-tarjeta dark:bg-elevada text-campo md:text-cuerpo text-texto placeholder:text-apoyo">
+                {% if request.GET.busqueda %}
+                    <a href="?{% if estado_filter %}estado={{ estado_filter }}{% endif %}" aria-label="Limpiar búsqueda"
+                       class="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-campo text-apoyo hover:text-critico">
+                        {% icono 'close-outline' 'text-xl' %}
+                    </a>
+                {% endif %}
+            </form>
+        </div>
 
-    <div class="bg-white dark:bg-card-dark border border-slate-200 dark:border-neutral-800 rounded-xl overflow-hidden shadow-sm">
         <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-200 dark:divide-neutral-800">
-                <thead class="bg-slate-50 dark:bg-neutral-900/50">
-                    <tr>
-                        <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider cursor-pointer hover:text-slate-700 dark:hover:text-slate-200 transition-colors">
-                            ID
-                        </th>
-
-                        <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                            Cliente
-                        </th>
-
-                        <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                            Resumen
-                        </th>
-
-                        <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                            Estado
-                        </th>
-
-                        <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                            Emisión
-                        </th>
-                        
-                        <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                            Total Neto
-                        </th>
-
-                        <th scope="col" class="px-6 py-4 text-right text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                            Acciones
-                        </th>
-                    </tr>
+            <table role="table" class="w-full text-left text-cuerpo tabular-nums max-md:block">
+                <thead role="rowgroup" class="max-md:sr-only">
+                <tr role="row" class="text-leyenda text-apoyo">
+                    <th scope="col" role="columnheader" class="w-[9%] pl-4 pr-1.5 xl:pl-6 py-2.5 font-semibold">ID</th>
+                    <th scope="col" role="columnheader" class="w-[20%] px-1.5 xl:px-3 py-2.5 font-semibold">Cliente</th>
+                    <th scope="col" role="columnheader" class="w-[24%] px-1.5 xl:px-3 py-2.5 font-semibold">Resumen</th>
+                    <th scope="col" role="columnheader" class="w-[12%] px-1.5 xl:px-3 py-2.5 font-semibold">Estado</th>
+                    <th scope="col" role="columnheader" class="w-[11%] px-1.5 xl:px-3 py-2.5 font-semibold">Emisión</th>
+                    <th scope="col" role="columnheader" class="w-[12%] px-1.5 xl:px-3 py-2.5 font-semibold text-right">Total neto</th>
+                    <th scope="col" role="columnheader" class="w-[12%] pl-1.5 pr-4 xl:pr-6 py-2.5 font-semibold text-right">Acciones</th>
+                </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-200 dark:divide-neutral-800">
-                    {% for cotizacion in cotizaciones %}
-                    <tr class="hover:bg-yellow-50/50 dark:hover:bg-neutral-800/50 transition-colors group">
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900 dark:text-white">
-                            #{{ cotizacion.folio|unlocalize }}
+                <tbody role="rowgroup" class="max-md:block">
+                {% for cotizacion in cotizaciones %}
+                    <tr role="row" class="border-t border-linea hover:bg-elevada transition-colors md:h-14 max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:items-center max-md:gap-x-3 max-md:gap-y-1.5 max-md:px-4 max-md:py-3">
+                        <td role="cell" class="whitespace-nowrap font-semibold text-texto md:pl-4 md:pr-1.5 xl:pl-6 md:py-2 max-md:col-start-2 max-md:row-start-1 max-md:justify-self-end max-md:font-normal max-md:text-apoyo">#{{ cotizacion.folio|unlocalize }}</td>
+                        <th scope="row" role="rowheader" class="font-semibold text-texto [overflow-wrap:anywhere] md:px-1.5 xl:px-3 md:py-2 max-md:col-start-1 max-md:row-start-1"><span class="block md:min-w-[6rem]">{{ cotizacion.cliente.nombre }}</span></th>
+                        <td role="cell" class="text-apoyo [overflow-wrap:anywhere] md:px-1.5 xl:px-3 md:py-2 max-md:col-span-2 max-md:row-start-2">
+                            <span class="block md:min-w-[6rem] md:line-clamp-2" title="{{ cotizacion.resumen }}">{{ cotizacion.resumen }}</span>
                         </td>
-
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <div class="flex items-center">
-                                <div class="h-8 w-8 rounded-full bg-slate-100 dark:bg-neutral-800 border border-slate-200 dark:border-neutral-700 flex items-center justify-center text-slate-600 dark:text-slate-300 font-bold text-xs mr-3 group-hover:bg-primary group-hover:text-black group-hover:border-primary transition-colors">
-                                    {{ cotizacion.cliente.nombre|slice:":2"|upper }}
-                                </div>
-                                <div class="text-sm font-medium text-slate-900 dark:text-slate-200">
-                                    {{ cotizacion.cliente.nombre }}
-                                </div>
-                            </div>
+                        <td role="cell" class="whitespace-nowrap md:px-1.5 xl:px-3 md:py-2 max-md:col-start-1 max-md:row-start-3">
+                            {% include 'partials/_estado.html' with estado=cotizacion.estado only %}
                         </td>
-
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500 dark:text-slate-400 max-w-xs truncate">
-                            {{ cotizacion.resumen }}
+                        <td role="cell" class="max-md:whitespace-nowrap xl:whitespace-nowrap text-texto md:px-1.5 xl:px-3 md:py-2 max-md:col-start-1 max-md:col-span-2 max-md:row-start-3 max-md:justify-self-end">
+                            <span class="md:hidden text-apoyo">Emisión </span>{{ cotizacion.fecha_emision|date:"d M Y"|lower }}
                         </td>
-
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            {% if cotizacion.estado == 'BORRADOR' %}
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
-                                    Borrador
-                                </span>
-                            {% elif cotizacion.estado == 'ENVIADA' %}
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400 border border-blue-200 dark:border-blue-800/50">
-                                    Enviada
-                                </span>
-                            {% elif cotizacion.estado == 'ACEPTADA' %}
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 border border-green-200 dark:border-green-800/50">
-                                    Aceptada
-                                </span>
-                            {% elif cotizacion.estado == 'EXPIRADA' %}
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400 border border-orange-200 dark:border-orange-800/50">
-                                    Expirada
-                                </span>
-                            {% elif cotizacion.estado == 'RECHAZADA' %}
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400 border border-red-200 dark:border-red-800/50">
-                                    Rechazada
-                                </span>
-                            {% endif %}
+                        <td role="cell" class="whitespace-nowrap font-semibold text-texto md:px-1.5 xl:px-3 md:py-2 md:text-right max-md:col-start-1 max-md:row-start-4">
+                            <span class="md:hidden font-normal text-apoyo">Neto </span>${{ cotizacion.valor_total|intcomma }}
                         </td>
-
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500 dark:text-slate-400">
-                            {{ cotizacion.fecha_emision|date:"d M Y" }}
-                        </td>
-
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-900 dark:text-white">
-                            ${{ cotizacion.valor_total|intcomma }}
-                        </td>
-
-                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                            <div class="flex justify-end gap-1">
-                                <a href="{% url 'detalle_cotizacion' cotizacion.id %}" class="p-1.5 text-slate-400 hover:text-primary hover:bg-primary/10 rounded transition-colors" title="Ver detalle" aria-label="Ver detalle">
-                                    {% icono 'visibility-outline' 'text-lg' %}
-                                </a>
-                                
+                        <td role="cell" class="whitespace-nowrap md:pl-1.5 md:pr-2 xl:pr-4 md:py-2 max-md:col-start-1 max-md:col-span-2 max-md:row-start-4 max-md:justify-self-end">
+                            <div class="flex justify-end">
+                                {% url 'detalle_cotizacion' cotizacion.id as url_ver %}
+                                {% include 'partials/_boton_icono.html' with url=url_ver etiqueta='Ver la cotización' numero=cotizacion.folio|unlocalize titulo='Ver detalle' icono='visibility-outline' clases='h-11 w-11 md:h-10 md:w-10 text-apoyo hover:text-texto' clases_icono='text-xl' only %}
                                 {% if cotizacion.estado != 'ACEPTADA' %}
-                                <a href="{% url 'editar_cotizacion' cotizacion.id %}" class="p-1.5 text-slate-400 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded transition-colors" title="Editar" aria-label="Editar">
-                                    {% icono 'edit-outline' 'text-lg' %}
-                                </a>
-                                <a href="{% url 'eliminar_cotizacion' cotizacion.id %}" class="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors" title="Eliminar" aria-label="Eliminar">
-                                    {% icono 'delete-outline' 'text-lg' %}
-                                </a>
+                                    {% url 'editar_cotizacion' cotizacion.id as url_editar %}
+                                    {% include 'partials/_boton_icono.html' with url=url_editar etiqueta='Editar la cotización' numero=cotizacion.folio|unlocalize titulo='Editar' icono='edit-outline' clases='h-11 w-11 md:h-10 md:w-10 text-apoyo hover:text-texto' clases_icono='text-xl' only %}
+                                    {% url 'eliminar_cotizacion' cotizacion.id as url_eliminar %}
+                                    {% include 'partials/_boton_icono.html' with url=url_eliminar etiqueta='Eliminar la cotización' numero=cotizacion.folio|unlocalize titulo='Eliminar' icono='delete-outline' clases='h-11 w-11 md:h-10 md:w-10 text-apoyo hover:text-critico' clases_icono='text-xl' only %}
                                 {% endif %}
                             </div>
                         </td>
                     </tr>
-                    {% empty %}
+                {% empty %}
                     {% include 'partials/_estado_vacio.html' with columnas=7 presentacion='compacta' icono='request-quote-outline' texto='No hay cotizaciones registradas con estos criterios.' only %}
-                    {% endfor %}
+                {% endfor %}
                 </tbody>
             </table>
         </div>
 
         {% if is_paginated %}
-        {% include 'partials/_paginacion.html' with pagina=page_obj estilo='iconos' busqueda=busqueda estado=estado_filter only %}
+            {% include 'partials/_paginacion.html' with pagina=page_obj estilo='iconos' busqueda=busqueda estado=estado_filter only %}
         {% endif %}
-    </div>
+    </section>
 {% endblock %}

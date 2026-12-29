@@ -6,21 +6,22 @@
       · completa (clientes y productos): ícono, título, subtítulo y un enlace para crear el primero.
       · simple (pagos): ícono y una frase pequeña.
       · zona (Trabajo Semanal, 15-05): como la anterior, con los colores del sistema y contraste suficiente.
+    Desde la 15-08 las tres primeras usan los colores del sistema y ocupan todo el ancho en la vista de lista.
 {% endcomment %}{% load iconos %}
 {% if presentacion == 'compacta' %}
-                    <tr>
-                        <td colspan="{{ columnas }}" class="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
-                            {% icono icono 'text-4xl mb-2 text-slate-300 dark:text-neutral-700 flex justify-center' %}
+                    <tr role="row" class="max-md:block">
+                        <td colspan="{{ columnas }}" role="cell" class="px-6 py-12 text-center text-apoyo max-md:block">
+                            {% icono icono 'text-4xl mb-2 flex justify-center' %}
                             {{ texto }}
                         </td>
                     </tr>
 {% elif presentacion == 'completa' %}
-                    <tr>
-                        <td colspan="{{ columnas }}" class="px-6 py-12 text-center">
-                            <div class="flex flex-col items-center justify-center text-slate-400">
+                    <tr role="row" class="max-md:block">
+                        <td colspan="{{ columnas }}" role="cell" class="px-6 py-12 text-center max-md:block">
+                            <div class="flex flex-col items-center justify-center text-apoyo">
                                 {% icono icono 'text-5xl mb-2 opacity-20' %}
                                 <p class="text-lg font-medium">{{ texto }}</p>
-                                <p class="text-sm text-slate-500 mb-4">{{ subtitulo }}</p>
+                                <p class="text-sm mb-4">{{ subtitulo }}</p>
                                 <a href="{{ enlace_url }}" class="text-primary hover:underline font-bold text-sm">{{ enlace_texto }}</a>
                             </div>
                         </td>
@@ -33,10 +34,10 @@
                         </td>
                     </tr>
 {% else %}
-                    <tr>
-                        <td colspan="{{ columnas }}" class="px-6 py-12 text-center">
-                            <div class="flex flex-col items-center justify-center text-slate-400">
-                                {% icono icono 'text-5xl mb-3 text-slate-300 dark:text-neutral-700' %}
+                    <tr role="row" class="max-md:block">
+                        <td colspan="{{ columnas }}" role="cell" class="px-6 py-12 text-center max-md:block">
+                            <div class="flex flex-col items-center justify-center text-apoyo">
+                                {% icono icono 'text-5xl mb-3' %}
                                 <p class="text-sm">{{ texto }}</p>
                             </div>
                         </td>

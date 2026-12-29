@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load iconos componentes %}
+{% load iconos componentes l10n %}
 
 {% block title %}Directorio de Clientes - Manza Gráfica{% endblock %}
 
@@ -9,137 +9,121 @@
     {% bajada %}
         Gestiona la base de datos de tus clientes y sus contactos.
     {% acciones %}
-        <a href="{% url 'crear_cliente' %}" class="bg-primary hover:bg-yellow-400 text-black font-bold py-2.5 px-6 rounded-lg shadow-sm inline-flex items-center justify-center transition-colors uppercase tracking-wide text-sm">
-            {% icono 'person-add-outline' 'mr-2 text-lg' %}
-            Agregar Nuevo Cliente
-        </a>
+        {% url 'crear_cliente' as url_nuevo %}
+        {% include 'partials/_boton.html' with url=url_nuevo variante='principal' icono='person-add-outline' texto='Agregar Nuevo Cliente' only %}
     {% fin_encabezado_pagina %}
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <div class="bg-white dark:bg-card-dark p-6 border border-slate-200 dark:border-neutral-800 rounded-xl shadow-sm">
-            <div class="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">Total Clientes</div>
-            <div class="text-3xl font-bold text-slate-900 dark:text-white">{{ total_clientes }}</div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="tarjeta p-6">
+            <div class="text-apoyo text-leyenda font-semibold mb-2">Total Clientes</div>
+            <div class="font-display font-normal text-cifra-secundaria leading-none text-texto">{{ total_clientes }}</div>
         </div>
 
-        <div class="bg-white dark:bg-card-dark p-6 border border-slate-200 dark:border-neutral-800 rounded-xl shadow-sm">
-            <div class="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">Clientes Activos</div>
-            <div class="text-3xl font-bold text-slate-900 dark:text-white">{{ clientes_activos }}</div>
+        <div class="tarjeta p-6">
+            <div class="text-apoyo text-leyenda font-semibold mb-2">Clientes Activos</div>
+            <div class="font-display font-normal text-cifra-secundaria leading-none text-texto">{{ clientes_activos }}</div>
         </div>
 
-        <div class="bg-white dark:bg-card-dark p-6 border border-slate-200 dark:border-neutral-800 rounded-xl shadow-sm">
-            <div class="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">Cliente Top</div>
+        <div class="tarjeta p-6 min-w-0">
+            <div class="text-apoyo text-leyenda font-semibold mb-2">Cliente Top</div>
             {% if top_cliente %}
-                <div class="text-xl font-bold text-primary truncate" title="{{ top_cliente.nombre }}">
+                <div class="text-xl font-bold text-acento truncate" title="{{ top_cliente.nombre }}">
                     {{ top_cliente.nombre }}
                 </div>
-                <p class="text-xs text-slate-500 mt-1">
+                <p class="text-leyenda text-apoyo mt-1">
                     {{ top_cliente.total_pedidos }} pedidos históricos
                 </p>
             {% else %}
-                <div class="text-xl font-bold text-slate-400">Sin datos</div>
-                <p class="text-xs text-slate-400 mt-1">No hay pedidos registrados</p>
+                <div class="text-xl font-bold text-apoyo">Sin datos</div>
+                <p class="text-leyenda text-apoyo mt-1">No hay pedidos registrados</p>
             {% endif %}
         </div>
     </div>
 
-    <div class="bg-white dark:bg-card-dark border border-slate-200 dark:border-neutral-800 rounded-xl overflow-hidden shadow-sm">
-
-        <div class="p-4 border-b border-slate-200 dark:border-neutral-800 flex flex-col md:flex-row gap-4 items-center justify-between bg-slate-50/50 dark:bg-neutral-900/20">
-            <form method="get" action="." class="relative w-full md:w-96">
-                <button type="submit" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xl bg-transparent border-none cursor-pointer z-10" aria-label="Buscar">{% icono 'search-outline' 'flex text-xl' %}</button>
-
-                <input type="search" name="busqueda" value="{{ busqueda|default:'' }}" placeholder="Buscar por nombre, email o teléfono..."
-                       class="w-full pl-10 pr-4 py-2 bg-white dark:bg-neutral-900 border border-slate-300 dark:border-neutral-700 rounded-lg focus:ring-1 focus:ring-primary focus:border-primary outline-none text-sm text-slate-900 dark:text-slate-200 placeholder-slate-400 transition-colors">
+    <section data-listado class="tarjeta relative overflow-hidden">
+        <div class="px-4 md:px-6 py-4 border-b border-linea flex flex-col md:flex-row gap-3 md:items-center md:justify-between">
+            <form method="get" action="." role="search" class="relative w-full max-w-[480px]">
+                <button type="submit" aria-label="Buscar"
+                        class="absolute inset-y-0 left-0 z-10 flex w-11 items-center justify-center rounded-campo text-apoyo">{% icono 'search-outline' 'text-xl' %}</button>
+                <input type="search" name="busqueda" aria-label="Buscar clientes" value="{{ busqueda|default:'' }}"
+                       placeholder="Buscar por nombre, email o teléfono"
+                       class="block w-full h-11 pl-11 pr-4 rounded-campo bg-tarjeta dark:bg-elevada text-campo md:text-cuerpo text-texto placeholder:text-apoyo">
             </form>
 
-            <div class="flex items-center gap-2 w-full md:w-auto">
-                <button class="flex items-center gap-2 px-4 py-2 text-sm font-medium border border-slate-300 dark:border-neutral-700 rounded-lg hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors text-slate-600 dark:text-slate-300 bg-white dark:bg-card-dark">
-                    {% icono 'filter-list-outline' 'text-lg' %}
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" class="inline-flex min-h-[44px] items-center gap-2 rounded-campo border border-control px-4 text-cuerpo font-semibold text-texto hover:bg-elevada transition-colors">
+                    {% icono 'filter-list-outline' 'text-xl' %}
                     Filtros
                 </button>
-                <button class="flex items-center gap-2 px-4 py-2 text-sm font-medium border border-slate-300 dark:border-neutral-700 rounded-lg hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors text-slate-600 dark:text-slate-300 bg-white dark:bg-card-dark">
-                    {% icono 'download-outline' 'text-lg' %}
+                <button type="button" class="inline-flex min-h-[44px] items-center gap-2 rounded-campo border border-control px-4 text-cuerpo font-semibold text-texto hover:bg-elevada transition-colors">
+                    {% icono 'download-outline' 'text-xl' %}
                     Exportar
                 </button>
             </div>
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-                <thead>
-                    <tr class="bg-slate-50 dark:bg-neutral-900/50 border-b border-slate-200 dark:border-neutral-800">
-                        <th class="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Cliente</th>
-                        <th class="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Contacto</th>
-                        <th class="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-center">Pedidos</th>
-                        <th class="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-right">Acciones</th>
-                    </tr>
+            <table role="table" class="w-full text-left text-cuerpo tabular-nums max-md:block">
+                <thead role="rowgroup" class="max-md:sr-only">
+                <tr role="row" class="text-leyenda text-apoyo">
+                    <th scope="col" role="columnheader" class="w-[38%] pl-4 pr-1.5 xl:pl-6 xl:pr-3 py-2.5 font-semibold">Cliente</th>
+                    <th scope="col" role="columnheader" class="w-[38%] px-1.5 xl:px-3 py-2.5 font-semibold">Contacto</th>
+                    <th scope="col" role="columnheader" class="w-[12%] px-1.5 xl:px-3 py-2.5 font-semibold text-right">Pedidos</th>
+                    <th scope="col" role="columnheader" class="w-[12%] pl-1.5 pr-4 xl:pr-6 py-2.5 font-semibold text-right">Acciones</th>
+                </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-200 dark:divide-neutral-800">
-                    {% for cliente in clientes %}
-                    <tr class="hover:bg-slate-50 dark:hover:bg-neutral-800/50 transition-colors group">
-                        <td class="px-6 py-4">
+                <tbody role="rowgroup" class="max-md:block">
+                {% for cliente in clientes %}
+                    <tr role="row" class="group border-t border-linea hover:bg-elevada transition-colors md:h-14 max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:items-center max-md:gap-x-3 max-md:gap-y-1.5 max-md:px-4 max-md:py-3">
+                        <th scope="row" role="rowheader" class="font-normal md:pl-4 md:pr-1.5 xl:pl-6 xl:pr-3 md:py-2 max-md:col-span-2 max-md:row-start-1">
                             <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-full bg-slate-100 dark:bg-neutral-800 flex items-center justify-center font-bold text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-neutral-700 group-hover:border-primary/50 group-hover:bg-primary/10 group-hover:text-primary transition-colors">
-                                    {{ cliente.nombre|slice:":2"|upper }}
+                                <span aria-hidden="true" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-completo border border-linea bg-elevada font-semibold text-texto">{{ cliente.nombre|slice:":2"|upper }}</span>
+                                <span class="min-w-0 [overflow-wrap:anywhere]">
+                                    <span class="block font-semibold text-texto">{{ cliente.nombre }}</span>
+                                    <span class="block text-leyenda text-apoyo">ID: #{{ cliente.id }}</span>
+                                </span>
+                            </div>
+                        </th>
+                        <td role="cell" class="[overflow-wrap:anywhere] md:px-1.5 xl:px-3 md:py-2 max-md:col-span-2 max-md:row-start-2">
+                            {% if cliente.email %}
+                                <div class="flex items-center gap-1.5 text-texto">
+                                    {% icono 'mail-outline' 'text-base shrink-0 text-apoyo' %}
+                                    <span class="min-w-0">{{ cliente.email }}</span>
                                 </div>
-                                <div>
-                                    <div class="font-semibold text-slate-900 dark:text-white">{{ cliente.nombre }}</div>
-                                    <div class="text-xs text-slate-500">ID: #{{ cliente.id }}</div>
-                                </div>
+                            {% else %}
+                                <div class="text-apoyo italic">Sin email</div>
+                            {% endif %}
+                            <div class="flex items-center gap-1.5 text-leyenda text-apoyo mt-1">
+                                {% icono 'call-outline' 'text-base shrink-0' %}
+                                {{ cliente.telefono }}
                             </div>
                         </td>
-
-                        <td class="px-6 py-4">
-                            <div class="flex flex-col">
-                                {% if cliente.email %}
-                                <div class="flex items-center gap-1 text-sm text-slate-600 dark:text-slate-300">
-                                    {% icono 'mail-outline' 'text-xs text-slate-400' %}
-                                    {{ cliente.email }}
-                                </div>
-                                {% else %}
-                                <div class="text-sm text-slate-400 italic">Sin email</div>
-                                {% endif %}
-
-                                <div class="flex items-center gap-1 text-xs text-slate-500 mt-1">
-                                    {% icono 'call-outline' 'text-xs' %}
-                                    {{ cliente.telefono }}
-                                </div>
-                            </div>
+                        <td role="cell" class="font-semibold text-texto md:px-1.5 xl:px-3 md:py-2 md:text-right max-md:col-start-1 max-md:row-start-3">
+                            <span class="md:hidden font-normal text-apoyo">Pedidos: </span>{{ cliente.total_pedidos }}
                         </td>
-
-                        <td class="px-6 py-4 text-center">
-                            <span class="inline-flex items-center justify-center bg-slate-100 dark:bg-neutral-800 text-slate-600 dark:text-slate-400 px-2 py-1 rounded text-xs font-bold min-w-[32px]">
-                                {{ cliente.total_pedidos }}
-                            </span>
-                        </td>
-
-                        <td class="px-6 py-4 text-right">
-                            <div class="flex items-center justify-end gap-2">
-                                <a href="{% url 'editar_cliente' cliente.id %}" class="p-2 text-slate-400 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors" title="Editar" aria-label="Editar">
-                                    {% icono 'edit-outline' 'text-xl' %}
-                                </a>
-                                <a href="{% url 'eliminar_cliente' cliente.id %}" class="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors" title="Eliminar" aria-label="Eliminar">
-                                    {% icono 'delete-outline' 'text-xl' %}
-                                </a>
+                        <td role="cell" class="whitespace-nowrap md:pl-1.5 md:pr-2 xl:pr-4 md:py-2 max-md:col-start-2 max-md:row-start-3">
+                            <div class="flex justify-end">
+                                {% url 'editar_cliente' cliente.id as url_editar %}
+                                {% include 'partials/_boton_icono.html' with url=url_editar etiqueta='Editar el cliente' numero=cliente.nombre titulo='Editar' icono='edit-outline' clases='h-11 w-11 md:h-10 md:w-10 text-apoyo hover:text-texto' clases_icono='text-xl' only %}
+                                {% url 'eliminar_cliente' cliente.id as url_eliminar %}
+                                {% include 'partials/_boton_icono.html' with url=url_eliminar etiqueta='Eliminar el cliente' numero=cliente.nombre titulo='Eliminar' icono='delete-outline' clases='h-11 w-11 md:h-10 md:w-10 text-apoyo hover:text-critico' clases_icono='text-xl' only %}
                             </div>
                         </td>
                     </tr>
-                    {% empty %}
+                {% empty %}
                     {% url 'crear_cliente' as url_crear_cliente %}
                     {% include 'partials/_estado_vacio.html' with columnas=4 presentacion='completa' icono='group-outline' texto='No hay clientes registrados' subtitulo='Comienza agregando tu primer cliente al sistema.' enlace_url=url_crear_cliente enlace_texto='Crear Cliente Ahora' only %}
-                    {% endfor %}
+                {% endfor %}
                 </tbody>
             </table>
         </div>
 
         {% if is_paginated %}
-        {% include 'partials/_paginacion.html' with pagina=page_obj estilo='texto_con_conteo' busqueda=busqueda etiqueta='clientes' only %}
+            {% include 'partials/_paginacion.html' with pagina=page_obj estilo='texto_con_conteo' busqueda=busqueda etiqueta='clientes' only %}
         {% elif total_clientes %}
-        <div class="p-4 border-t border-slate-200 dark:border-neutral-800 flex flex-col md:flex-row gap-4 items-center justify-between bg-slate-50 dark:bg-card-dark">
-            <div class="text-sm text-slate-600 dark:text-slate-400">
+            <div class="px-4 md:px-6 py-3 border-t border-linea text-cuerpo text-apoyo">
                 Mostrando todos los registros
             </div>
-        </div>
         {% endif %}
-    </div>
+    </section>
 {% endblock %}

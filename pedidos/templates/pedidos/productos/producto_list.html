@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load iconos componentes %}
+{% load iconos componentes l10n %}
 
 {% block title %}Inventario de Productos - Manza Gráfica{% endblock %}
 
@@ -9,119 +9,95 @@
     {% bajada %}
         Gestiona el inventario de productos y servicios disponibles.
     {% acciones %}
-        <a href="{% url 'crear_producto' %}" class="bg-primary hover:bg-yellow-400 text-black font-bold py-2.5 px-6 rounded-lg shadow-sm inline-flex items-center justify-center transition-colors uppercase tracking-wide text-sm">
-            {% icono 'add-box-outline' 'mr-2 text-lg' %}
-            Nuevo Producto
-        </a>
+        {% url 'crear_producto' as url_nuevo %}
+        {% include 'partials/_boton.html' with url=url_nuevo variante='principal' icono='add-box-outline' texto='Nuevo Producto' only %}
     {% fin_encabezado_pagina %}
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <div class="bg-white dark:bg-card-dark p-6 border border-slate-200 dark:border-neutral-800 rounded-xl shadow-sm">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="tarjeta p-6">
             <div class="flex items-center gap-4">
-                <div class="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400">
+                <div class="w-12 h-12 rounded-completo bg-info-fondo text-info flex items-center justify-center">
                     {% icono 'inventory-2-outline' 'text-2xl' %}
                 </div>
                 <div>
-                    <div class="text-slate-400 text-xs font-bold uppercase tracking-wider mb-1">Total Ítems</div>
-                    <div class="text-3xl font-bold text-slate-900 dark:text-white">{{ total_productos }}</div>
+                    <div class="text-apoyo text-leyenda font-semibold mb-1">Total Ítems</div>
+                    <div class="font-display font-normal text-cifra-secundaria leading-none text-texto">{{ total_productos }}</div>
                 </div>
             </div>
         </div>
 
-        <div class="bg-slate-50 dark:bg-card-dark/50 p-6 border border-slate-200 dark:border-neutral-800 rounded-xl shadow-sm border-dashed flex items-center justify-center text-slate-400 text-sm">
+        <div class="p-6 rounded-tarjeta border border-dashed border-linea flex items-center justify-center text-apoyo text-cuerpo">
             {% icono 'analytics-outline' 'mr-2' %}
             Más métricas próximamente...
         </div>
     </div>
 
-    <div class="bg-white dark:bg-card-dark border border-slate-200 dark:border-neutral-800 rounded-xl overflow-hidden shadow-sm">
-
-        <div class="p-4 border-b border-slate-200 dark:border-neutral-800 flex flex-col md:flex-row gap-4 items-center justify-between bg-slate-50/50 dark:bg-neutral-900/20">
-            <form method="get" action="." class="relative w-full md:w-96">
-                <button type="submit" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xl bg-transparent border-none cursor-pointer z-10" aria-label="Buscar">{% icono 'search-outline' 'flex text-xl' %}</button>
-
-                <input type="search" name="busqueda" value="{{ busqueda|default:'' }}" placeholder="Buscar producto..."
-                       class="w-full pl-10 pr-4 py-2 bg-white dark:bg-neutral-900 border border-slate-300 dark:border-neutral-700 rounded-lg focus:ring-1 focus:ring-primary focus:border-primary outline-none text-sm text-slate-900 dark:text-slate-200 placeholder-slate-400 transition-colors">
+    <section data-listado class="tarjeta relative overflow-hidden">
+        <div class="px-4 md:px-6 py-4 border-b border-linea">
+            <form method="get" action="." role="search" class="relative max-w-[480px]">
+                <button type="submit" aria-label="Buscar"
+                        class="absolute inset-y-0 left-0 z-10 flex w-11 items-center justify-center rounded-campo text-apoyo">{% icono 'search-outline' 'text-xl' %}</button>
+                <input type="search" name="busqueda" aria-label="Buscar productos" value="{{ busqueda|default:'' }}"
+                       placeholder="Buscar producto"
+                       class="block w-full h-11 pl-11 pr-4 rounded-campo bg-tarjeta dark:bg-elevada text-campo md:text-cuerpo text-texto placeholder:text-apoyo">
             </form>
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-                <thead>
-                    <tr class="bg-slate-50 dark:bg-neutral-900/50 border-b border-slate-200 dark:border-neutral-800">
-                        <th class="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider w-20">ID</th>
-                        <th class="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Producto</th>
-                        <th class="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Descripción</th>
-                        <th class="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Precio Lista</th>
-                        <th class="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Fecha Creación</th>
-                        <th class="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-right">Acciones</th>
-                    </tr>
+            <table role="table" class="w-full text-left text-cuerpo tabular-nums max-md:block">
+                <thead role="rowgroup" class="max-md:sr-only">
+                <tr role="row" class="text-leyenda text-apoyo">
+                    <th scope="col" role="columnheader" class="w-[8%] pl-4 pr-1.5 xl:pl-6 py-2.5 font-semibold">ID</th>
+                    <th scope="col" role="columnheader" class="w-[26%] px-1.5 xl:px-3 py-2.5 font-semibold">Producto</th>
+                    <th scope="col" role="columnheader" class="w-[28%] px-1.5 xl:px-3 py-2.5 font-semibold">Descripción</th>
+                    <th scope="col" role="columnheader" class="w-[13%] px-1.5 xl:px-3 py-2.5 font-semibold text-right">Precio lista</th>
+                    <th scope="col" role="columnheader" class="w-[12%] px-1.5 xl:px-3 py-2.5 font-semibold">Fecha de creación</th>
+                    <th scope="col" role="columnheader" class="w-[13%] pl-1.5 pr-4 xl:pr-6 py-2.5 font-semibold text-right">Acciones</th>
+                </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-200 dark:divide-neutral-800">
-                    {% for producto in productos %}
-                    <tr class="hover:bg-slate-50 dark:hover:bg-neutral-800/50 transition-colors group">
-
-                        <td class="px-6 py-4 text-sm text-slate-500 dark:text-slate-400 font-mono">
-                            #{{ producto.id }}
-                        </td>
-
-                        <td class="px-6 py-4">
-                            <div class="font-bold text-slate-900 dark:text-white">{{ producto.nombre }}</div>
-                            <div class="text-xs text-slate-400 font-mono mt-0.5 lowercase bg-slate-100 dark:bg-neutral-800 inline-block px-1.5 rounded border border-slate-200 dark:border-neutral-700">
-                                {{ producto.get_unidad_display }}
-                            </div>
-                        </td>
-
-                        <td class="px-6 py-4">
+                <tbody role="rowgroup" class="max-md:block">
+                {% for producto in productos %}
+                    <tr role="row" class="border-t border-linea hover:bg-elevada transition-colors md:h-14 max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:items-center max-md:gap-x-3 max-md:gap-y-1.5 max-md:px-4 max-md:py-3">
+                        <td role="cell" class="whitespace-nowrap font-semibold text-texto md:pl-4 md:pr-1.5 xl:pl-6 md:py-2 max-md:col-start-2 max-md:row-start-1 max-md:justify-self-end max-md:self-start max-md:font-normal max-md:text-apoyo">#{{ producto.id }}</td>
+                        <th scope="row" role="rowheader" class="font-semibold text-texto [overflow-wrap:anywhere] md:px-1.5 xl:px-3 md:py-2 max-md:col-start-1 max-md:row-start-1">
+                            <span class="block md:min-w-[6rem]">{{ producto.nombre }}</span>
+                            <span class="mt-0.5 inline-block rounded-campo border border-linea bg-elevada px-1.5 text-leyenda font-normal lowercase text-apoyo">{{ producto.get_unidad_display }}</span>
+                        </th>
+                        <td role="cell" class="text-apoyo [overflow-wrap:anywhere] md:px-1.5 xl:px-3 md:py-2 max-md:col-span-2 max-md:row-start-2">
                             {% if producto.descripcion %}
-                                <p class="text-sm text-slate-600 dark:text-slate-400 line-clamp-1 max-w-xs" title="{{ producto.descripcion|striptags }}">
-                                    {{ producto.descripcion|striptags }}
-                                </p>
+                                <p class="md:min-w-[6rem] line-clamp-2" title="{{ producto.descripcion|striptags }}">{{ producto.descripcion|striptags }}</p>
                             {% else %}
-                                <span class="text-xs text-slate-400 italic">Sin descripción</span>
+                                <span class="italic">Sin descripción</span>
                             {% endif %}
                         </td>
-
-                        <td class="px-6 py-4">
-                            <div class="font-bold text-slate-900 dark:text-white">
-                                ${{ producto.valor_bruto }}
-                            </div>
-                            <div class="text-xs text-slate-500 dark:text-slate-500" title="Valor Neto: ${{ producto.valor_neto }} + IVA">
-                                <span class="font-medium text-slate-400">Neto:</span> ${{ producto.valor_neto }}
-                            </div>
+                        <td role="cell" class="whitespace-nowrap md:px-1.5 xl:px-3 md:py-2 md:text-right max-md:col-start-1 max-md:row-start-3">
+                            <span class="block font-semibold text-texto">${{ producto.valor_bruto }}</span>
+                            <span class="block text-leyenda text-apoyo" title="Valor Neto: ${{ producto.valor_neto }} + IVA">Neto: ${{ producto.valor_neto }}</span>
                         </td>
-
-                        <td class="px-6 py-4 text-sm text-slate-500 dark:text-slate-400">
-                            {{ producto.fecha_ingreso|date:"d M Y" }}
+                        <td role="cell" class="max-md:whitespace-nowrap xl:whitespace-nowrap text-texto md:px-1.5 xl:px-3 md:py-2 max-md:col-start-1 max-md:col-span-2 max-md:row-start-3 max-md:justify-self-end">
+                            <span class="md:hidden text-apoyo">Creado </span>{{ producto.fecha_ingreso|date:"d M Y"|lower }}
                         </td>
-
-                        <td class="px-6 py-4 text-right">
-                            <div class="flex items-center justify-end gap-2">
-                                <a href="{% url 'detalle_producto' producto.id %}" class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded-lg transition-colors" title="Ver Ficha Técnica" aria-label="Ver Ficha Técnica">
-                                    {% icono 'visibility-outline' 'text-xl' %}
-                                </a>
-
-                                <a href="{% url 'editar_producto' producto.id %}" class="p-2 text-slate-400 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors" title="Modificar Producto" aria-label="Modificar Producto">
-                                    {% icono 'edit-outline' 'text-xl' %}
-                                </a>
-
-                                <a href="{% url 'eliminar_producto' producto.id %}" class="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors" title="Eliminar Producto" aria-label="Eliminar Producto">
-                                    {% icono 'delete-outline' 'text-xl' %}
-                                </a>
+                        <td role="cell" class="whitespace-nowrap md:pl-1.5 md:pr-2 xl:pr-4 md:py-2 max-md:col-span-2 max-md:row-start-4">
+                            <div class="flex justify-end">
+                                {% url 'detalle_producto' producto.id as url_ver %}
+                                {% include 'partials/_boton_icono.html' with url=url_ver etiqueta='Ver la ficha de' numero=producto.nombre titulo='Ver Ficha Técnica' icono='visibility-outline' clases='h-11 w-11 md:h-10 md:w-10 text-apoyo hover:text-texto' clases_icono='text-xl' only %}
+                                {% url 'editar_producto' producto.id as url_editar %}
+                                {% include 'partials/_boton_icono.html' with url=url_editar etiqueta='Editar el producto' numero=producto.nombre titulo='Modificar Producto' icono='edit-outline' clases='h-11 w-11 md:h-10 md:w-10 text-apoyo hover:text-texto' clases_icono='text-xl' only %}
+                                {% url 'eliminar_producto' producto.id as url_eliminar %}
+                                {% include 'partials/_boton_icono.html' with url=url_eliminar etiqueta='Eliminar el producto' numero=producto.nombre titulo='Eliminar Producto' icono='delete-outline' clases='h-11 w-11 md:h-10 md:w-10 text-apoyo hover:text-critico' clases_icono='text-xl' only %}
                             </div>
                         </td>
                     </tr>
-                    {% empty %}
+                {% empty %}
                     {% url 'crear_producto' as url_crear_producto %}
                     {% include 'partials/_estado_vacio.html' with columnas=6 presentacion='completa' icono='inventory-2-outline' texto='No hay productos registrados' subtitulo='Comienza armando tu catálogo.' enlace_url=url_crear_producto enlace_texto='Crear Primer Producto' only %}
-                    {% endfor %}
+                {% endfor %}
                 </tbody>
             </table>
         </div>
 
         {% if is_paginated %}
-        {% include 'partials/_paginacion.html' with pagina=page_obj estilo='texto' busqueda=busqueda only %}
+            {% include 'partials/_paginacion.html' with pagina=page_obj estilo='texto' busqueda=busqueda only %}
         {% endif %}
-
-    </div>
+    </section>
 {% endblock %}

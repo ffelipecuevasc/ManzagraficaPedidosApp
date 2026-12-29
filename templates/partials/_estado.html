@@ -1,9 +1,9 @@
 {% comment %}
-    Estado de un pedido (15-02; DESIGN.md 2.2 y 5): punto de color y nombre. El color nunca va solo. Se incluye
-    CON `only`. Parámetro: estado (el valor de `Pedido.estado`). Un valor desconocido sale en gris con su nombre.
-    Todavía no lo usa ninguna pantalla: lo aplican la 15-05 y la 15-08.
+    Estado de un pedido o de una cotización (15-02; DESIGN.md 2.2 y 5): punto de color y nombre. El color nunca
+    va solo. Se incluye CON `only`. Parámetro: estado (el valor de `Pedido.estado` o de `Cotizacion.estado`; sus
+    valores no se repiten). Un valor desconocido sale en gris con su nombre.
 {% endcomment %}
-<span class="inline-flex items-center gap-2 rounded-completo bg-elevada px-3 py-1 text-leyenda font-semibold text-texto">
-    <span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-completo {% if estado == 'PENDIENTE' %}bg-red-500{% elif estado == 'EN_PROCESO' %}bg-marca{% elif estado == 'TERMINADO' %}bg-emerald-500{% else %}bg-slate-400{% endif %}"></span>
-    {% if estado == 'PENDIENTE' %}Pendiente{% elif estado == 'EN_PROCESO' %}En proceso{% elif estado == 'TERMINADO' %}Terminado{% else %}{{ estado }}{% endif %}
+<span class="inline-flex items-center gap-2 whitespace-nowrap rounded-completo bg-elevada px-3 py-1 text-leyenda font-semibold text-texto">
+    <span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-completo {% if estado == 'PENDIENTE' or estado == 'RECHAZADA' %}bg-red-500{% elif estado == 'EN_PROCESO' %}bg-marca{% elif estado == 'TERMINADO' or estado == 'ACEPTADA' %}bg-emerald-500{% elif estado == 'ENVIADA' %}bg-blue-500{% elif estado == 'EXPIRADA' %}bg-orange-500{% else %}bg-slate-400{% endif %}"></span>
+    {% if estado == 'PENDIENTE' %}Pendiente{% elif estado == 'EN_PROCESO' %}En proceso{% elif estado == 'TERMINADO' %}Terminado{% elif estado == 'BORRADOR' %}Borrador{% elif estado == 'ENVIADA' %}Enviada{% elif estado == 'ACEPTADA' %}Aceptada{% elif estado == 'EXPIRADA' %}Expirada{% elif estado == 'RECHAZADA' %}Rechazada{% else %}{{ estado }}{% endif %}
 </span>
