@@ -2,9 +2,9 @@
 
 - **Épica:** 15 · Diseño visual
 - **Estado:** Terminada, con salvedades (2026-12-29): en producción como `v15.9-formularios` (`59eab9a`); [producción](../../99_bitacora/epica-15-diseno-visual/bitacora-15-09-produccion.md). Texto anterior: En revisión (2026-12-29)
-- **Salvedades:** cuatro criterios sin marcar (abajo); el SHA-256 del respaldo en el servidor se leyó después del checkout; sin comprobar en producción guardar, convertir, reabrir, pagar, eliminar, restaurar, los errores de validación, la página 500, Safari, Firefox ni lector de pantalla; el primer pedido real, por observar.
+- **Salvedades:** un criterio sin marcar, el de contraste y 12 px (pendiente de la 15-10); el SHA-256 del respaldo en el servidor se leyó después del checkout; sin comprobar en producción guardar, convertir, reabrir, pagar, eliminar, restaurar, los errores de validación, la página 500, Safari, Firefox ni lector de pantalla; el primer pedido real, por observar.
 - **Etapas (decisión del desarrollador, 2026-12-29):** tres etapas y un solo despliegue. A: crear y editar pedido ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-09-a.md)). B: los demás formularios; «Restaurar BD» se revisa con superusuario temporal ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-09-b.md)). C: confirmaciones, 404 y 500 ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-09-c.md)).
-- **Despliegue (2026-12-29):** `v15.9-formularios` desplegado y verificado, sin retroceso ([`despliegue.md`, 3.43](../../../docs/operacion/despliegue.md)); retroceso, `v15.8-listados-detalles`. El desarrollador probó en su réplica las confirmaciones, «Editar cliente», «Editar producto» y un pedido solo con teclado [dicho]; los criterios sin marcar no quedan cubiertos con eso.
+- **Despliegue (2026-12-29):** `v15.9-formularios` desplegado y verificado, sin retroceso ([`despliegue.md`, 3.43](../../../docs/operacion/despliegue.md)); retroceso, `v15.8-listados-detalles`. El desarrollador probó en su réplica las confirmaciones, «Editar cliente», «Editar producto» y un pedido solo con teclado [dicho]; los criterios sin marcar no quedan cubiertos con eso. **(2026-12-29, después del cierre)** El desarrollador informó comprobaciones propias más amplias [dicho], que cubren teclado, desborde a 360 px y listas del editor (criterios, abajo).
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-02
 - **RDA relacionadas:** RDA-013 (mensajes sin detalles técnicos), RDA-032
@@ -62,12 +62,12 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 
 - [x] Recorrido completo en el servidor de pruebas, en escritorio y a 360 px: crear cliente, crear pedido con dos ítems y abono, editarlo, ingresar un pago, crear y convertir una cotización, y eliminar.
 - [x] Los totales de `index.js` coinciden con los de antes en un pedido con cantidades decimales. (Iguales que antes; el descuadre anterior con 3 decimales está en la bitácora C y en el registro.)
-- [ ] Cada formulario se completa solo con el teclado.
-- [ ] Ningún texto bajo el contraste mínimo ni bajo 12 px, incluidos los textos de ejemplo de los campos.
+- [x] Cada formulario se completa solo con el teclado. (Evidencia [dicho]: el desarrollador completó sin mouse pedido, cotización, convertir, reabrir, pago, cliente, producto y «Restaurar BD». Entorno y fecha no informados; sin mediciones registradas por el agente.)
+- [ ] Ningún texto bajo el contraste mínimo ni bajo 12 px, incluidos los textos de ejemplo de los campos. (En «Convertir», con abono 0, hay poco contraste. Pendiente de la [15-10](iteracion-15-10-revision-final.md), tarea 12.)
 - [x] Consola sin errores ni infracciones de la política de contenido. (En local, por etapas; en producción, P22 recorrió formularios y confirmaciones en el computador, sin guardar [dicho].)
-- [ ] A 360 × 800, en cada formulario de «Qué hay hoy», `scrollWidth` del documento no supera su `clientWidth` (medido) y ningún campo queda cortado.
+- [x] A 360 × 800, en cada formulario de «Qué hay hoy», `scrollWidth` del documento no supera su `clientWidth` (medido) y ningún campo queda cortado. (Evidencia [dicho]: el desarrollador midió a 360 × 800 que ningún formulario se desborda hacia los lados, incluidos «Editar cliente» y «Editar producto». Entorno y fecha no informados; sin mediciones registradas por el agente.)
 - [x] A 360 × 800, en pedido y cotización, el campo de precio para agregar un ítem muestra completo un precio de siete cifras (`1500000`): su `scrollWidth` no supera su `clientWidth` (medido).
-- [ ] En el editor de texto de pedido y de cotización, en claro y oscuro, una lista con viñetas muestra viñetas y una numerada muestra números mientras se escribe.
+- [x] En el editor de texto de pedido y de cotización, en claro y oscuro, una lista con viñetas muestra viñetas y una numerada muestra números mientras se escribe. (Evidencia [dicho]: el desarrollador lo vio en las ocho combinaciones. Entorno y fecha no informados; sin mediciones registradas por el agente.)
 - [x] La plantilla de la confirmación de eliminar pedido no tiene ningún tono `amber` (búsqueda).
 - [x] La página 500 se vio en el navegador, en claro y oscuro, a 360 y 1280 px: se lee completa, con sus estilos, sin desplazamiento horizontal y sin errores de consola. La bitácora dice cómo se provocó. (La consola muestra solo el aviso del propio código 500.)
 

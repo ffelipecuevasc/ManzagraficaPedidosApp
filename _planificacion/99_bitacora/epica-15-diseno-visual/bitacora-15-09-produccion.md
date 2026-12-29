@@ -7,7 +7,7 @@
 
 ## Resumen
 
-La 15-09 se desplegó el 2026-12-29 como `v15.9-formularios` (commit `59eab9a`) y se verificó en producción, sin retroceso. El respaldo se generó y se verificó en el PC antes del checkout; el SHA-256 del servidor se leyó después (ver «Respaldo»). Se cierra como `Terminada` con salvedades: quedan cuatro criterios sin marcar. La Épica 15 sigue `En curso`; la próxima de la épica es la 15-10, sin iniciar, y antes está anunciada la iteración del descuadre de montos, sin redactar. Solo documentos.
+La 15-09 se desplegó el 2026-12-29 como `v15.9-formularios` (commit `59eab9a`) y se verificó en producción, sin retroceso. El respaldo se generó y se verificó en el PC antes del checkout; el SHA-256 del servidor se leyó después (ver «Respaldo»). Se cierra como `Terminada` con salvedades: queda un criterio sin marcar, el de contraste y 12 px (al cerrar eran cuatro; ver «Ajuste posterior al cierre»). La Épica 15 sigue `En curso`; la próxima de la épica es la 15-10, sin iniciar, y antes está anunciada la iteración del descuadre de montos, sin redactar. Solo documentos.
 
 Marcas: [consola] es una salida que pegó el desarrollador; [dicho], lo que informó; [derivado], un cálculo o una conclusión sobre esos datos. El agente no accedió a producción.
 
@@ -83,16 +83,21 @@ Hubo una primera lectura del registro a las 20:21, anterior a terminar las compr
 
 ## Criterios de aceptación
 
-**Marcados, seis:** recorrido completo, totales con decimales, campo de precio a 360 px, confirmación sin `amber` y página 500 (con la evidencia local de la etapa C y anteriores); y **consola sin errores**, que se marca en este cierre: P22 recorrió en producción los formularios y las confirmaciones, incluidos «Editar cliente» y «Editar producto», que faltaban [dicho]. Es en el computador y sin guardar; los envíos se recorrieron en local.
+**Marcados al cerrar, seis:** recorrido completo, totales con decimales, campo de precio a 360 px, confirmación sin `amber` y página 500 (con la evidencia local de la etapa C y anteriores); y **consola sin errores**, que se marca en este cierre: P22 recorrió en producción los formularios y las confirmaciones, incluidos «Editar cliente» y «Editar producto», que faltaban [dicho]. Es en el computador y sin guardar; los envíos se recorrieron en local.
 
-**Sin marcar, cuatro:**
+### Ajuste posterior al cierre (2026-12-29)
 
-| Criterio | Por qué |
-| :------- | :------ |
-| Cada formulario se completa solo con el teclado | El desarrollador probó un pedido en su réplica [dicho]; los demás formularios no se completaron así. P5 a P22 no lo piden |
-| Contraste mínimo y 12 px, incluidos los textos de ejemplo | Se midió en confirmaciones, 404 y 500, no en todos los formularios; en «Convertir», con abono 0, hay poco contraste (15-10) |
-| A 360 × 800 ningún formulario se desborda ni corta campos (medido) | Faltan medir «Editar cliente» y «Editar producto». En producción se vieron en el celular, sin medir |
-| Listas del editor, con viñetas y numeradas, en claro y oscuro, en pedido y cotización | P5 vio solo las viñetas, en el pedido [dicho]. La numerada se comprobó una vez, en claro; en oscuro no |
+El desarrollador informó comprobaciones propias que no habían quedado registradas [dicho]. **Entorno y fecha de cada una no informados; el agente no registró mediciones ni las repitió.**
+
+| Criterio | Lo informado | Estado |
+| :------- | :----------- | :----- |
+| Cada formulario se completa solo con el teclado | Completó sin mouse pedido, cotización, convertir, reabrir, pago, cliente, producto y «Restaurar BD» | **Marcado** |
+| A 360 × 800 ningún formulario se desborda ni corta campos (medido) | Midió que ningún formulario se desborda hacia los lados, incluidos «Editar cliente» y «Editar producto» | **Marcado** |
+| Listas del editor, con viñetas y numeradas, en claro y oscuro, en pedido y cotización | Vio viñetas y números mientras escribía, en las ocho combinaciones | **Marcado** |
+
+**Sin marcar, uno:** contraste mínimo y 12 px, incluidos los textos de ejemplo. Se midió en confirmaciones, 404 y 500, no en todos los formularios, y en «Convertir», con abono 0, hay poco contraste. Es pendiente de la 15-10 (tarea 12). La 15-09 sigue `Terminada`, con salvedades; las desviaciones anotadas no cambian.
+
+Con este ajuste cambian también la [iteración 15-10](../../10_epicas/epica-15-diseno-visual/iteracion-15-10-revision-final.md) (tarea y criterio nuevos), la iteración 15-09, la definición de la épica y el registro.
 
 ## Hallazgos de la auditoría
 

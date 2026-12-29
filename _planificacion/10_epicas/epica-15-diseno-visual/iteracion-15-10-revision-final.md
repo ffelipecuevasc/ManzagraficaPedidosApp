@@ -36,6 +36,7 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 9. **Navegadores, teléfono y lector de pantalla (pendiente recibido el 2026-12-24).** El desarrollador prueba en Safari, en Firefox y en un teléfono real el acceso, el panel, el Trabajo Semanal y un formulario; el lector de pantalla es el de la tarea 3. El agente no puede hacer estas pruebas: su navegador es Edge.
 10. **Título de la pestaña del acceso (pedido del desarrollador el 2026-12-26).** Dice «Login - Manza Gráfica», en inglés (`templates/registration/login.html`): pasa a español, con la misma forma que las otras pantallas. Propuesta: «Iniciar sesión - Manza Gráfica»; se confirma al ejecutar. La prueba `pedidos/tests/test_parciales.py` exige hoy el título antiguo y se actualiza antes del cambio.
 11. **Nombre de la imagen del acceso cortado en ventanas altas (hallazgo del 2026-12-26, producción).** Con una ventana emulada de 1961 × 1608 faltan partes de la «M» y la «A» a los lados; en local ya se veía algo a 1024 × 768. Causa probable, sin probar: desde 1024 px la zona toma el 60 % del ancho y, en ventanas más altas que 16:10, `object-cover` recorta los lados. Se revisa y se decide cómo resolverlo sin modificar el SVG ([producción de la 15-03](../../99_bitacora/epica-15-diseno-visual/bitacora-15-03-produccion.md)).
+12. **Contraste y 12 px en los formularios (pendiente recibido de la 15-09 el 2026-12-29).** En los formularios de la 15-09 (pedido, cotización, convertir, reabrir, pago, cliente, producto y «Restaurar BD»), ningún texto queda bajo el contraste mínimo ni bajo 12 px, incluidos los textos de ejemplo de los campos, en claro y oscuro. Ya se sabe que en «Convertir», con abono 0, el bloque de método de pago se atenúa y tiene poco contraste ([producción de la 15-09](../../99_bitacora/epica-15-diseno-visual/bitacora-15-09-produccion.md)).
 
 ## Qué no cambia
 
@@ -49,6 +50,7 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 ## Criterios de aceptación
 
 - [ ] Cero textos bajo el contraste mínimo y cero bajo 12 px en las 24 pantallas, en ambos modos, con el mismo método de la línea base.
+- [ ] En cada formulario de la 15-09, en claro y oscuro, incluidos los textos de ejemplo y «Convertir» con abono 0, cero textos bajo el contraste mínimo y cero bajo 12 px, medido.
 - [ ] Cero botones cuyo nombre accesible sea el nombre de un ícono.
 - [ ] Sin desplazamiento horizontal de página a 360 px en ninguna pantalla.
 - [ ] Peso y peticiones de las tres vistas: no más de 10 % sobre la 08-09.
