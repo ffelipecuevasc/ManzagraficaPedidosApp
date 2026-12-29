@@ -73,6 +73,9 @@ def estadisticas_pedidos(request):
         lista_puntos.append({
             'x': str(cx),
             'y': str(cy),
+            # 15-08: el mismo punto en porcentaje, para los textos que van fuera del dibujo estirado.
+            'px': f'{cx * 100 / canvas_width:g}',
+            'py': f'{cy * 100 / canvas_height:g}',
             'label': dato['label'],
             'valor': int(valor),
         })

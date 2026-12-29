@@ -1,7 +1,7 @@
 # Iteración 15-08 · Listados, detalles y estadísticas de negocio
 
 - **Épica:** 15 · Diseño visual
-- **Estado:** En curso (etapa B de tres) (2026-12-29): detalles en local, sin commit; [bitácora de la etapa B](../../99_bitacora/epica-15-diseno-visual/bitacora-15-08-b.md). Antes: listados y paginación, [bitácora de la etapa A](../../99_bitacora/epica-15-diseno-visual/bitacora-15-08-a.md). Texto anterior: Pendiente
+- **Estado:** En revisión (2026-12-29): las tres etapas en local, sin despliegue; la C, sin commit; [bitácora de la etapa C](../../99_bitacora/epica-15-diseno-visual/bitacora-15-08-c.md). Antes: detalles, [bitácora de la etapa B](../../99_bitacora/epica-15-diseno-visual/bitacora-15-08-b.md); listados y paginación, [bitácora de la etapa A](../../99_bitacora/epica-15-diseno-visual/bitacora-15-08-a.md). Texto anterior: Pendiente
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-02
 - **RDA relacionadas:** RDA-032
@@ -55,7 +55,7 @@ Un commit por bloque y un solo despliegue: el propósito es uno, aplicar el sist
 **C · Estadísticas de pedidos y de pagos**
 
 1. Sistema, contraste y texto mínimo de 12 px, sin cambiar métricas ni gráficos de fondo.
-2. Las barras usan atributos SVG. «Cobrar (WhatsApp)» como botón secundario de al menos 24 px de alto y separado del siguiente.
+2. Las barras usan atributos SVG. «Cobrar (WhatsApp)» como ~~botón secundario~~ de al menos 24 px de alto y separado del siguiente. **(2026-12-29 [dicho])** WhatsApp va relleno en `#25D366` con texto e ícono negros, aquí y en el detalle de pedido.
 
 **Recibido el 2026-12-25 (bloque B)**
 
@@ -99,7 +99,7 @@ Un commit por bloque y un solo despliegue: el propósito es uno, aplicar el sist
 ## Fuera de alcance
 
 - Filtros y exportación de clientes, contar cotizaciones y etiquetas de «activos» (AUD-05-021 a AUD-05-024): Épicas 10 y 14.
-- ~~La impresión en blanco del detalle de pago (AUD-05-028) y la alineación del gráfico de pedidos (AUD-05-030): Épica 14.~~ **(2026-12-25)** AUD-05-028 pasó a esta iteración (bloque B, tarea 5). La alineación del gráfico de pedidos (AUD-05-030) sigue en la Épica 14. Si ya está resuelta, se conserva.
+- ~~La impresión en blanco del detalle de pago (AUD-05-028) y la alineación del gráfico de pedidos (AUD-05-030): Épica 14.~~ **(2026-12-25)** AUD-05-028 pasó a esta iteración (bloque B, tarea 5). La alineación del gráfico de pedidos (AUD-05-030) sigue en la Épica 14. Si ya está resuelta, se conserva. **(2026-12-29 [dicho])** La etapa C la resolvió en local al hacer legible el gráfico.
 
 ## Datos requeridos del cliente
 

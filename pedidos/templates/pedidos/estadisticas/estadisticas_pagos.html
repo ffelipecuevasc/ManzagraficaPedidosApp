@@ -13,262 +13,222 @@
         {% acciones %}
             <div>
                 <a href="{% url 'lista_pagos' %}"
-                   class="text-sm font-bold text-primary hover:text-yellow-900 dark:hover:text-yellow-500 transition-colors flex items-center">
-                    Ver Historial Completo {% icono 'arrow-forward-outline' 'text-lg ml-1' %}
+                   class="inline-flex min-h-[44px] items-center gap-1 rounded-campo text-sm font-semibold text-acento hover:underline">
+                    Ver Historial Completo {% icono 'arrow-forward-outline' 'text-lg' %}
                 </a>
             </div>
         {% fin_encabezado_pagina %}
 
-        <div class="w-full bg-emerald-50 dark:bg-emerald-900/10 border border-emerald-200 dark:border-emerald-900/30 rounded-xl p-5 mb-8 flex items-center justify-between shadow-sm relative overflow-hidden h-[120px] group">
-
-            <div class="absolute right-0 -top-4 p-4 opacity-10 group-hover:opacity-20 transition-opacity pointer-events-none">
-                {% icono 'payments-outline' 'text-9xl text-emerald-600' %}
+        <div class="tarjeta mb-6 flex items-center justify-between gap-4 p-5 md:p-6">
+            <div class="min-w-0">
+                <p class="flex items-center gap-2 text-leyenda font-semibold text-apoyo">
+                    {% icono 'payments-outline' 'text-xl shrink-0 text-normal' %}
+                    Total de Ingresos ({{ hoy|date:"F" }})
+                </p>
+                <h2 class="mt-3 font-display text-cifra-secundaria-mayor leading-none tabular-nums text-texto">
+                    ${{ ingresos_mes_actual|intcomma }}
+                </h2>
+                <p class="mt-2 flex items-center gap-1 text-leyenda text-apoyo">
+                    {% icono 'check-circle-outline' 'text-sm shrink-0' %}
+                    Dinero total ingresado por pagos de pedidos este mes.
+                </p>
             </div>
 
-            <div class="flex items-center gap-6 relative z-10">
-                <div class="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shadow-sm border border-emerald-200 dark:border-emerald-800">
-                    {% icono 'payments-outline' 'text-4xl' %}
-                </div>
-
-                <div>
-                    <p class="text-emerald-800 dark:text-emerald-300 text-xs font-bold uppercase tracking-widest mb-1">
-                        Total de Ingresos ({{ hoy|date:"F" }})
-                    </p>
-                    <h2 class="text-4xl font-black text-slate-900 dark:text-white tracking-tight leading-none">
-                        ${{ ingresos_mes_actual|intcomma }}
-                    </h2>
-                    <p class="text-xs text-emerald-700 dark:text-emerald-500 font-medium mt-1 flex items-center gap-1">
-                        {% icono 'check-circle-outline' 'text-xs' %}
-                        Dinero total ingresado por pagos de pedidos este mes.
-                    </p>
-                </div>
-            </div>
-
-            <div class="hidden md:flex flex-col items-end justify-center relative z-10 h-full border-l border-emerald-100 dark:border-emerald-900/30 pl-6 mr-10">
-                <span class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Estado Financiero</span>
-                <span class="text-sm font-bold text-emerald-600 dark:text-emerald-400">Mes en Curso</span>
+            <div class="hidden md:flex shrink-0 flex-col items-end self-stretch justify-center border-l border-linea pl-6">
+                <span class="text-leyenda font-semibold text-apoyo">Estado Financiero</span>
+                <span class="text-sm font-semibold text-texto">Mes en Curso</span>
             </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
 
-            <div class="bg-red-50 dark:bg-red-900/10 p-6 rounded-xl border border-red-200 dark:border-red-900/30 relative overflow-hidden group hover:shadow-md transition-shadow">
-                <div class="absolute right-0 top-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                    {% icono 'warning-outline' 'text-8xl text-red-500' %}
+            <div class="tarjeta p-5 md:p-6">
+                <div class="flex justify-between items-start gap-3">
+                    <span class="text-leyenda font-semibold text-apoyo">Pedidos Terminados No Pagados</span>
+                    {% icono 'inventory-outline' 'text-xl shrink-0 text-critico' %}
                 </div>
-                <div class="flex justify-between items-start mb-4 relative z-10">
-                    <span class="text-red-700 dark:text-red-400 text-xs font-bold uppercase tracking-wider">Pedidos Terminados No Pagados</span>
-                    {% icono 'inventory-outline' 'text-red-500 bg-red-100 dark:bg-red-900/30 p-1.5 rounded-lg' %}
-                </div>
-                <div class="relative z-10">
-                    <div class="text-3xl md:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-                        ${{ deuda_critica_total|intcomma }}
-                    </div>
-                    <div class="flex items-center mt-2 text-sm font-medium text-red-600 dark:text-red-400">
-                        {% icono 'error-outline' 'text-sm mr-1' %}
-                        {{ deuda_critica_cantidad }} pedidos terminados Sin Pagar
-                    </div>
-                    <div class="mt-4 pt-4 border-t border-red-200 dark:border-red-900/30">
-                        <p class="text-[10px] text-red-600/70 dark:text-red-400/70 uppercase font-bold tracking-widest">
-                            Prioridad Máxima en Cobranza
-                        </p>
-                    </div>
-                </div>
+                <p class="mt-3 font-display text-cifra-secundaria leading-none tabular-nums text-texto">
+                    ${{ deuda_critica_total|intcomma }}
+                </p>
+                <p class="mt-2 flex items-center gap-1 text-sm font-semibold text-critico">
+                    {% icono 'error-outline' 'text-base shrink-0' %}
+                    {{ deuda_critica_cantidad }} pedidos terminados Sin Pagar
+                </p>
+                <p class="mt-4 border-t border-linea pt-3 text-leyenda text-apoyo">Prioridad Máxima en Cobranza</p>
             </div>
 
-            <div class="bg-yellow-50 dark:bg-yellow-900/10 p-6 rounded-xl border border-yellow-200 dark:border-yellow-900/30 relative overflow-hidden hover:shadow-md transition-shadow">
-                <div class="absolute right-0 top-0 p-4 opacity-10">
-                    {% icono 'trending-down-outline' 'text-8xl text-yellow-500' %}
+            <div class="tarjeta p-5 md:p-6">
+                <div class="flex justify-between items-start gap-3">
+                    <span class="text-leyenda font-semibold text-apoyo">Riesgo de Deuda</span>
+                    {% icono 'priority-high-outline' 'text-xl shrink-0 text-urgente' %}
                 </div>
-                <div class="flex justify-between items-start mb-4 relative z-10">
-                    <span class="text-yellow-700 dark:text-yellow-500 text-xs font-bold uppercase tracking-wider">Riesgo de Deuda</span>
-                    {% icono 'priority-high-outline' 'text-yellow-600 bg-yellow-100 dark:bg-yellow-900/30 p-1.5 rounded-lg' %}
-                </div>
-                <div class="relative z-10">
-                    <div class="text-3xl md:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-                        {{ riesgo_cantidad }} <span
-                            class="text-lg font-bold text-slate-500 dark:text-slate-400">Pedidos</span>
-                    </div>
-                    <div class="flex items-center mt-2 text-sm font-medium text-yellow-700 dark:text-yellow-500">
-                        {% icono 'money-off-outline' 'text-sm mr-1' %}
-                        En proceso pero Sin Abonos ($0)
-                    </div>
-                    <div class="mt-4 pt-4 border-t border-yellow-200 dark:border-yellow-900/30">
-                        <span class="text-xs text-slate-500 dark:text-slate-400">Valor en Riesgo: <strong
-                                class="text-slate-800 dark:text-slate-200">${{ riesgo_total_monto|intcomma }}</strong></span>
-                    </div>
-                </div>
+                <p class="mt-3 font-display text-cifra-secundaria leading-none tabular-nums text-texto">
+                    {{ riesgo_cantidad }} <span class="font-sans text-sm font-semibold text-apoyo">Pedidos</span>
+                </p>
+                <p class="mt-2 flex items-center gap-1 text-sm font-semibold text-urgente">
+                    {% icono 'money-off-outline' 'text-base shrink-0' %}
+                    En proceso pero Sin Abonos ($0)
+                </p>
+                <p class="mt-4 border-t border-linea pt-3 text-leyenda text-apoyo">
+                    Valor en Riesgo: <strong class="text-texto">${{ riesgo_total_monto|intcomma }}</strong>
+                </p>
             </div>
 
-            <div class="bg-white dark:bg-card-dark p-6 rounded-xl border border-slate-200 dark:border-neutral-800 hover:shadow-md transition-shadow">
-                <div class="flex justify-between items-start mb-4">
-                    <span class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider">Proyección de Ingresos</span>
-                    {% icono 'show-chart-outline' 'text-green-500 bg-green-50 dark:bg-green-900/20 p-1.5 rounded-lg' %}
+            <div class="tarjeta p-5 md:p-6">
+                <div class="flex justify-between items-start gap-3">
+                    <span class="text-leyenda font-semibold text-apoyo">Proyección de Ingresos</span>
+                    {% icono 'show-chart-outline' 'text-xl shrink-0 text-apoyo' %}
                 </div>
-                <div>
-                    <div class="text-3xl md:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-                        ${{ proyeccion_total|intcomma }}
-                    </div>
-                    <div class="flex items-center mt-2 text-sm font-medium text-green-600 dark:text-green-500">
-                        {% icono 'check-circle-outline' 'text-sm mr-1' %}
-                        Deuda Total de Pedidos Activos
-                    </div>
-                    <div class="mt-4 pt-4 border-t border-slate-100 dark:border-neutral-800">
-                        <p class="text-[10px] text-slate-400 uppercase font-bold tracking-widest">
-                            Ingreso Potencial de Dinero
-                        </p>
-                    </div>
-                </div>
+                <p class="mt-3 font-display text-cifra-secundaria leading-none tabular-nums text-texto">
+                    ${{ proyeccion_total|intcomma }}
+                </p>
+                <p class="mt-2 flex items-center gap-1 text-sm font-semibold text-apoyo">
+                    {% icono 'check-circle-outline' 'text-base shrink-0' %}
+                    Deuda Total de Pedidos Activos
+                </p>
+                <p class="mt-4 border-t border-linea pt-3 text-leyenda text-apoyo">Ingreso Potencial de Dinero</p>
             </div>
         </div>
 
-        <div class="bg-white dark:bg-card-dark p-6 rounded-xl border border-slate-200 dark:border-neutral-800 mb-8 shadow-sm">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-6 gap-4">
-                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Estado de Pago en Pedidos Activos</h2>
+        <div class="tarjeta mb-6 p-5 md:p-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-3 mb-6">
+                <h2 class="text-titulo-tarjeta font-semibold text-texto">Estado de Pago en Pedidos Activos</h2>
 
-                <div class="flex items-center space-x-4 text-xs">
-                    <div class="flex items-center">
-                        <span class="w-3 h-3 rounded-full bg-primary mr-2"></span>
-                        <span class="text-slate-600 dark:text-slate-400">Pagado (100%)</span>
-                    </div>
-                    <div class="flex items-center">
-                        <span class="w-3 h-3 rounded-full bg-slate-400 dark:bg-slate-600 mr-2"></span>
-                        <span class="text-slate-600 dark:text-slate-400">Con Abono</span>
-                    </div>
-                    <div class="flex items-center">
-                        <span class="w-3 h-3 rounded-full bg-slate-200 dark:bg-neutral-800 mr-2 border border-slate-300 dark:border-neutral-700"></span>
-                        <span class="text-slate-600 dark:text-slate-400">Sin Abono (0%)</span>
-                    </div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-leyenda text-apoyo">
+                    <span class="flex items-center gap-2">
+                        <span aria-hidden="true" class="h-3 w-3 rounded-completo bg-marca"></span>
+                        Pagado (100%)
+                    </span>
+                    <span class="flex items-center gap-2">
+                        <span aria-hidden="true" class="h-3 w-3 rounded-completo bg-control"></span>
+                        Con Abono
+                    </span>
+                    <span class="flex items-center gap-2">
+                        <span aria-hidden="true" class="h-3 w-3 rounded-completo border border-control bg-linea"></span>
+                        Sin Abono (0%)
+                    </span>
                 </div>
             </div>
 
-            <div class="space-y-6">
+            <div class="space-y-5">
                 <div>
-                    <div class="flex justify-between text-xs mb-2 font-medium">
-                        <span class="text-slate-700 dark:text-slate-300">% Pagados Totalmente</span>
-                        <span class="text-primary font-bold">{{ pct_pagados }}% ({{ count_pagados }} pedidos)</span>
+                    <div class="flex justify-between gap-3 text-leyenda mb-2 font-semibold">
+                        <span class="text-texto">% Pagados Totalmente</span>
+                        <span class="text-acento text-right">{{ pct_pagados }}% ({{ count_pagados }} pedidos)</span>
                     </div>
-                    <div class="w-full bg-slate-100 dark:bg-neutral-900 h-4 rounded-full overflow-hidden border border-slate-200 dark:border-neutral-800">
+                    <div class="w-full h-4 overflow-hidden rounded-completo border border-linea bg-fondo">
                         {# SVG y no `style` (08-08, D3). El rectángulo fijo de 16 conserva el mínimo que daba el relleno `px-2`. #}
-                        <svg class="block w-full h-full fill-primary" aria-hidden="true" focusable="false">
+                        <svg class="block w-full h-full fill-marca" aria-hidden="true" focusable="false">
                             <rect width="16" height="100%" rx="7"></rect>
-                            <rect data-barra="pagados" width="{{ pct_pagados|unlocalize }}%" height="100%" rx="7"></rect>
+                            {% localize off %}<rect data-barra="pagados" width="{{ pct_pagados }}%" height="100%" rx="7"></rect>{% endlocalize %}
                         </svg>
                     </div>
                 </div>
 
                 <div>
-                    <div class="flex justify-between text-xs mb-2 font-medium">
-                        <span class="text-slate-700 dark:text-slate-300">% Con Abono Parcial</span>
-                        <span class="text-slate-500 dark:text-slate-400 font-bold">{{ pct_parcial }}% ({{ count_parcial }} pedidos)</span>
+                    <div class="flex justify-between gap-3 text-leyenda mb-2 font-semibold">
+                        <span class="text-texto">% Con Abono Parcial</span>
+                        <span class="text-apoyo text-right">{{ pct_parcial }}% ({{ count_parcial }} pedidos)</span>
                     </div>
-                    <div class="w-full bg-slate-100 dark:bg-neutral-900 h-4 rounded-full overflow-hidden border border-slate-200 dark:border-neutral-800">
-                        <svg class="block w-full h-full fill-slate-400 dark:fill-slate-600" aria-hidden="true" focusable="false">
-                            <rect data-barra="parcial" width="{{ pct_parcial|unlocalize }}%" height="100%" rx="7"></rect>
+                    <div class="w-full h-4 overflow-hidden rounded-completo border border-linea bg-fondo">
+                        <svg class="block w-full h-full fill-control" aria-hidden="true" focusable="false">
+                            {% localize off %}<rect data-barra="parcial" width="{{ pct_parcial }}%" height="100%" rx="7"></rect>{% endlocalize %}
                         </svg>
                     </div>
                 </div>
 
                 <div>
-                    <div class="flex justify-between text-xs mb-2 font-medium">
-                        <span class="text-slate-700 dark:text-slate-300">% Sin Abono</span>
-                        <span class="text-slate-400 dark:text-slate-500 font-bold">{{ pct_sin_abono }}% ({{ count_sin_abono }} pedidos)</span>
+                    <div class="flex justify-between gap-3 text-leyenda mb-2 font-semibold">
+                        <span class="text-texto">% Sin Abono</span>
+                        <span class="text-apoyo text-right">{{ pct_sin_abono }}% ({{ count_sin_abono }} pedidos)</span>
                     </div>
-                    <div class="w-full bg-slate-100 dark:bg-neutral-900 h-4 rounded-full overflow-hidden border border-slate-200 dark:border-neutral-800">
-                        <svg class="block w-full h-full fill-slate-200 dark:fill-neutral-800" aria-hidden="true" focusable="false">
-                            <rect data-barra="sin_abono" width="{{ pct_sin_abono|unlocalize }}%" height="100%" rx="7"></rect>
+                    <div class="w-full h-4 overflow-hidden rounded-completo border border-linea bg-fondo">
+                        <svg class="block w-full h-full fill-linea" aria-hidden="true" focusable="false">
+                            {% localize off %}<rect data-barra="sin_abono" width="{{ pct_sin_abono }}%" height="100%" rx="7"></rect>{% endlocalize %}
                         </svg>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="bg-white dark:bg-card-dark p-6 rounded-xl border border-slate-200 dark:border-neutral-800 shadow-md">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
-                <div>
-                    <h2 class="text-lg font-bold flex items-center text-slate-900 dark:text-white">
-                        {% icono 'assignment-late-outline' 'text-primary mr-2' %}
-                        Tabla de Cobranza de Pedidos Prioritarios
-                    </h2>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                        Clientes con pedidos <strong>TERMINADOS</strong> que aún tienen deuda pendiente.
-                    </p>
-                </div>
+        <section class="tarjeta overflow-hidden mb-8">
+            <div class="p-5 md:p-6">
+                <h2 class="flex items-center gap-2 text-titulo-tarjeta font-semibold text-texto">
+                    {% icono 'assignment-late-outline' 'shrink-0 text-acento' %}
+                    Tabla de Cobranza de Pedidos Prioritarios
+                </h2>
+                <p class="mt-1 text-leyenda text-apoyo">
+                    Clientes con pedidos <strong>TERMINADOS</strong> que aún tienen deuda pendiente.
+                </p>
             </div>
 
             <div class="overflow-x-auto custom-scrollbar">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                    <tr class="text-xs uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-neutral-800">
-                        <th class="py-3 px-4 font-semibold tracking-wider">Cliente</th>
-                        <th class="py-3 px-4 font-semibold tracking-wider">Teléfono</th>
-                        <th class="py-3 px-4 font-semibold tracking-wider text-center">Estado</th>
-                        <th class="py-3 px-4 font-semibold tracking-wider text-right">Deuda</th>
-                        <th class="py-3 px-4 font-semibold tracking-wider text-center">Entrega Estimada</th>
-                        <th class="py-3 px-4 font-semibold tracking-wider text-right">Acción</th>
+                <table role="table" class="w-full text-left text-cuerpo tabular-nums max-md:block">
+                    <thead role="rowgroup" class="max-md:sr-only">
+                    <tr role="row" class="border-t border-linea text-leyenda text-apoyo">
+                        <th scope="col" role="columnheader" class="pl-4 pr-1.5 xl:pl-6 py-2.5 font-semibold">Cliente</th>
+                        <th scope="col" role="columnheader" class="px-1.5 xl:px-3 py-2.5 font-semibold">Teléfono</th>
+                        <th scope="col" role="columnheader" class="px-1.5 xl:px-3 py-2.5 font-semibold text-center">Estado</th>
+                        <th scope="col" role="columnheader" class="px-1.5 xl:px-3 py-2.5 font-semibold text-right">Deuda</th>
+                        <th scope="col" role="columnheader" class="px-1.5 xl:px-3 py-2.5 font-semibold text-center">Entrega Estimada</th>
+                        <th scope="col" role="columnheader" class="pl-1.5 pr-4 xl:pr-6 py-2.5 font-semibold text-right">Acción</th>
                     </tr>
                     </thead>
-                    <tbody class="text-sm divide-y divide-slate-100 dark:divide-neutral-800">
+                    <tbody role="rowgroup" class="max-md:block">
                     {% for pedido in deudores_list %}
-                        <tr class="hover:bg-slate-50 dark:hover:bg-neutral-800/50 transition-colors">
-                            <td class="py-3 px-4">
-                                <div class="font-bold text-slate-900 dark:text-white">
-                                    <a href="{% url 'detalle_pedido' pedido.id %}"
-                                       class="hover:text-primary transition-colors">
-                                        {{ pedido.cliente.nombre }}
-                                    </a>
-                                </div>
-                                <div class="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[200px]">
+                        <tr role="row" class="border-t border-linea hover:bg-elevada transition-colors md:h-14 max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:items-center max-md:gap-x-3 max-md:gap-y-2 max-md:px-5 max-md:py-4">
+                            <th scope="row" role="rowheader" class="font-semibold text-texto [overflow-wrap:anywhere] md:pl-4 md:pr-1.5 xl:pl-6 md:py-2 max-md:col-start-1 max-md:row-start-1">
+                                <a href="{% url 'detalle_pedido' pedido.id %}"
+                                   class="inline-block min-h-6 rounded-campo hover:text-acento hover:underline md:min-w-[6rem]">
+                                    {{ pedido.cliente.nombre }}
+                                </a>
+                                <span class="line-clamp-2 text-leyenda font-normal text-apoyo" title="{{ pedido.resumen_pedido }}">
                                     #{{ pedido.id }} - {{ pedido.resumen_pedido }}
-                                </div>
-                            </td>
-                            <td class="py-3 px-4 text-slate-600 dark:text-slate-400 font-mono text-xs">
+                                </span>
+                            </th>
+                            <td role="cell" class="whitespace-nowrap text-apoyo md:px-1.5 xl:px-3 md:py-2 max-md:col-start-1 max-md:row-start-3">
                                 {{ pedido.cliente.telefono|default:"No registrado" }}
                             </td>
-                            <td class="py-3 px-4 text-center">
-                                <span class="px-2 py-1 text-[10px] font-bold rounded bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 border border-green-200 dark:border-green-800">
-                                    TERMINADO
-                                </span>
+                            <td role="cell" class="md:px-1.5 xl:px-3 md:py-2 md:text-center max-md:col-start-1 max-md:row-start-2">
+                                {% include 'partials/_estado.html' with estado=pedido.estado only %}
                             </td>
-                            <td class="py-3 px-4 text-right font-bold text-red-600 dark:text-red-400 font-mono">
-                                ${{ pedido.saldo_db|intcomma }}
+                            <td role="cell" class="whitespace-nowrap font-semibold text-critico md:px-1.5 xl:px-3 md:py-2 md:text-right max-md:col-start-2 max-md:row-start-1 max-md:justify-self-end max-md:self-start">
+                                <span class="md:hidden">Deuda </span>${{ pedido.saldo_db|intcomma }}
                             </td>
-                            <td class="py-3 px-4 text-center">
+                            <td role="cell" class="md:px-1.5 xl:px-3 md:py-2 md:text-center max-md:col-start-2 max-md:row-start-2 max-md:row-span-2 max-md:justify-self-end max-md:text-right">
                                 {% if pedido.fecha_entrega < hoy %}
-                                    <div class="inline-flex flex-col items-center">
-                                        <span class="text-xs font-bold text-red-600 dark:text-red-400">
-                                            {{ pedido.fecha_entrega|date:"d M" }}
-                                        </span>
-                                        <span class="text-[10px] text-red-500 uppercase tracking-tight">
-                                            Hace {{ pedido.fecha_entrega|timesince:hoy }}
-                                        </span>
-                                    </div>
-                                {% else %}
-                                    <span class="text-xs text-slate-500">
-                                        {{ pedido.fecha_entrega|date:"d M" }}
+                                    <span class="block text-leyenda font-semibold text-critico">
+                                        <span class="md:hidden">Entrega </span>{{ pedido.fecha_entrega|date:"d M" }}
+                                    </span>
+                                    <span class="block text-leyenda text-critico">
+                                        Hace {{ pedido.fecha_entrega|timesince:hoy }}
+                                    </span>
+                                {% elif pedido.fecha_entrega %}
+                                    <span class="text-leyenda text-apoyo">
+                                        <span class="md:hidden">Entrega </span>{{ pedido.fecha_entrega|date:"d M" }}
                                     </span>
                                 {% endif %}
                             </td>
-                            <td class="py-3 px-4 text-right">
+                            <td role="cell" class="md:pl-1.5 md:pr-4 xl:pr-6 md:py-2 max-md:col-span-2 max-md:row-start-4">
                                 {% if pedido.cliente.telefono_whatsapp %}
                                     <a href="https://wa.me/{{ pedido.cliente.telefono_whatsapp }}?text=Hola {{ pedido.cliente.nombre }}! Te escribimos de Manza Gráfica. Tu pedido #{{ pedido.id }} ({{ pedido.resumen_pedido }}) está TERMINADO y listo para retiro. El saldo pendiente es de ${{ pedido.saldo_db|intcomma }}."
                                        target="_blank"
-                                       class="bg-green-600 hover:bg-green-500 text-white px-3 py-1.5 rounded-lg flex items-center ml-auto text-xs font-bold transition-colors shadow-sm w-fit">
-                                        {% icono 'chat-outline' 'text-sm mr-1' %}
+                                       class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-campo bg-[#25D366] px-4 text-sm font-semibold text-black hover:brightness-95 transition md:ml-auto md:flex md:w-fit xl:whitespace-nowrap">
+                                        {% icono 'chat-outline' 'text-xl shrink-0' %}
                                         Cobrar (WhatsApp)
                                     </a>
                                 {% else %}
-                                    <span class="text-slate-400 text-xs italic">Sin WhatsApp</span>
+                                    <span class="block text-leyenda italic text-apoyo md:text-right">Sin WhatsApp</span>
                                 {% endif %}
                             </td>
                         </tr>
                     {% empty %}
-                        <tr>
-                            <td colspan="6" class="py-8 text-center text-slate-500 dark:text-slate-400">
+                        <tr role="row" class="border-t border-linea max-md:block">
+                            <td colspan="6" role="cell" class="px-5 py-8 text-center text-apoyo max-md:block">
                                 <div class="flex flex-col items-center justify-center">
-                                    {% icono 'sentiment-very-satisfied-outline' 'text-4xl text-green-500 mb-2' %}
-                                    <p class="font-medium">¡Excelente! No hay deuda crítica pendiente.</p>
-                                    <p class="text-xs mt-1">Todos los pedidos terminados han sido pagados.</p>
+                                    {% icono 'sentiment-very-satisfied-outline' 'text-4xl text-normal mb-2' %}
+                                    <p class="font-semibold">¡Excelente! No hay deuda crítica pendiente.</p>
+                                    <p class="text-leyenda mt-1">Todos los pedidos terminados han sido pagados.</p>
                                 </div>
                             </td>
                         </tr>
@@ -276,7 +236,7 @@
                     </tbody>
                 </table>
             </div>
-        </div>
+        </section>
 
     </div>
 {% endblock %}
