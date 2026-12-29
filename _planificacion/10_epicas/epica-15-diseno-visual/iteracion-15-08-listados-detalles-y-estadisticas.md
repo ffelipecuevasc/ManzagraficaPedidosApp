@@ -1,7 +1,7 @@
 # Iteración 15-08 · Listados, detalles y estadísticas de negocio
 
 - **Épica:** 15 · Diseño visual
-- **Estado:** En revisión (2026-12-29): las tres etapas en local, sin despliegue; la C, sin commit; [bitácora de la etapa C](../../99_bitacora/epica-15-diseno-visual/bitacora-15-08-c.md). Antes: detalles, [bitácora de la etapa B](../../99_bitacora/epica-15-diseno-visual/bitacora-15-08-b.md); listados y paginación, [bitácora de la etapa A](../../99_bitacora/epica-15-diseno-visual/bitacora-15-08-a.md). Texto anterior: Pendiente
+- **Estado:** En revisión (2026-12-29): código en `e2e80e1`; las tres etapas revisadas por el desarrollador en la réplica; `v15.8-listados-detalles` preparado y sin desplegar ([`despliegue.md`, 3.42](../../../docs/operacion/despliegue.md)); [bitácora de la etapa C](../../99_bitacora/epica-15-diseno-visual/bitacora-15-08-c.md). Antes: detalles, [bitácora de la etapa B](../../99_bitacora/epica-15-diseno-visual/bitacora-15-08-b.md); listados y paginación, [bitácora de la etapa A](../../99_bitacora/epica-15-diseno-visual/bitacora-15-08-a.md). Texto anterior: Pendiente
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-02
 - **RDA relacionadas:** RDA-032
@@ -84,17 +84,19 @@ Un commit por bloque y un solo despliegue: el propósito es uno, aplicar el sist
 
 ## Criterios de aceptación
 
-- [ ] `listado-pedidos` y `detalle-pedido` coinciden con sus referencias, a juicio del desarrollador.
-- [ ] **(2026-12-25)** El detalle de pago muestra la fecha como «día de mes, año» (por ejemplo, «23 de diciembre, 2026»), sin números repetidos ni zona horaria, con una prueba que lo compruebe.
-- [ ] **(2026-12-25)** La hora del detalle de pago no mezcla el formato de 24 horas con AM/PM, con una prueba que lo compruebe.
-- [ ] AUD-05-001: causa anotada y «Acciones» visible a 1280, 1366 y 1440 px en los seis listados.
-- [ ] A 360 px, las doce pantallas sin desplazamiento horizontal de página.
-- [ ] Ningún texto bajo el contraste mínimo ni bajo 12 px en las doce.
-- [ ] ~~La orden impresa sale igual que antes.~~ **(2026-12-25)** La vista previa de impresión del detalle de pedido y del detalle de pago muestra los datos del registro, sin el menú ni los botones, con la aplicación en claro y en oscuro.
-- [ ] Mismas consultas que antes en las doce (medido).
-- [ ] A 360 × 800, con más de una página, `lista_pedidos` y `lista_cotizaciones` muestran los controles de paginación, y desde ellos se llega a la página siguiente y se vuelve.
-- [ ] Ninguna plantilla contiene «Pagination» (búsqueda) y la navegación de páginas se anuncia como «Paginación».
-- [ ] La plantilla del detalle de pago no tiene ningún tono `amber` (búsqueda).
+- [x] `listado-pedidos` y `detalle-pedido` coinciden con sus referencias, a juicio del desarrollador. _(2026-12-29: revisó las tres etapas en su réplica y quedó conforme [dicho].)_
+- [x] **(2026-12-25)** El detalle de pago muestra la fecha como «día de mes, año» (por ejemplo, «23 de diciembre, 2026»), sin números repetidos ni zona horaria, con una prueba que lo compruebe. _(Prueba de la etapa B; suite `OK`.)_
+- [x] **(2026-12-25)** La hora del detalle de pago no mezcla el formato de 24 horas con AM/PM, con una prueba que lo compruebe. _(Prueba de la etapa B; suite `OK`.)_
+- [x] AUD-05-001: causa anotada y «Acciones» visible a 1280, 1366 y 1440 px en los seis listados. _(Causa en la bitácora A; medido en la etapa C.)_
+- [x] A 360 px, las doce pantallas sin desplazamiento horizontal de página. _(Medido en la etapa C, en claro y en oscuro.)_
+- [x] Ningún texto bajo el contraste mínimo ni bajo 12 px en las doce. _(Medido en los textos, en la etapa C; no cubre íconos ni estados al pasar el puntero.)_
+- [x] ~~La orden impresa sale igual que antes.~~ **(2026-12-25)** La vista previa de impresión del detalle de pedido y del detalle de pago muestra los datos del registro, sin el menú ni los botones, con la aplicación en claro y en oscuro. _(Emulada en la etapa B; el desarrollador la revisó en su réplica [dicho].)_
+- [x] Mismas consultas que antes en las doce (medido). _(Seis listados en la A, cuatro fichas en la B y dos estadísticas en la C.)_
+- [x] A 360 × 800, con más de una página, `lista_pedidos` y `lista_cotizaciones` muestran los controles de paginación, y desde ellos se llega a la página siguiente y se vuelve. _(Etapa A.)_
+- [x] Ninguna plantilla contiene «Pagination» (búsqueda) y la navegación de páginas se anuncia como «Paginación». _(Búsqueda y pruebas, etapas A y C.)_
+- [x] La plantilla del detalle de pago no tiene ningún tono `amber` (búsqueda). _(Etapas B y C.)_
+
+Los criterios se comprobaron en local; en producción falta el despliegue y sus comprobaciones.
 
 ## Fuera de alcance
 

@@ -2,7 +2,14 @@
 
 - **Fecha:** 2026-12-29
 - **Agente:** Claude Code (Claude Sonnet 5.6)
-- **Estado final:** En revisión. Sin commit, etiqueta ni despliegue.
+- **Estado final:** En revisión. Confirmada en `e2e80e1`; sin etiqueta ni despliegue.
+
+## Revisión del desarrollador y preparación del despliegue (2026-12-29)
+
+- El desarrollador revisó en su réplica las tres etapas y quedó conforme, incluida la impresión de pedido y de pago [dicho]. No informó pantallas, anchos, equipos ni navegador.
+- En `2c277f5` anotó en `DESIGN.md` el verde de WhatsApp (5.1) y la excepción en la sección 9: quedan resueltas las contradicciones 1 y 2 y la propuesta de más abajo.
+- `v15.8-listados-detalles` quedó preparado en [`despliegue.md`, 3.42](../../../docs/operacion/despliegue.md), sin desplegar.
+- Entre el checkout y el Reload, el proceso anterior puede dibujar las plantillas nuevas con datos, estilos y JavaScript anteriores (sin error 500, pero mal dibujadas). Se dedujo del código; no se probó.
 
 ## Resumen
 
@@ -134,7 +141,7 @@ La medición no cubre íconos, texto sobre degradados ni estados al pasar el pun
 
 ## Pendientes y riesgos
 
-- Revisar las dos estadísticas y el botón del detalle con los datos reales de la réplica (puerto 8000).
+- ~~Revisar las dos estadísticas y el botón del detalle con los datos reales de la réplica (puerto 8000).~~ Hecho (2026-12-29, [dicho]).
 - Con muchos pedidos en un mes, dos números vecinos del gráfico podrían acercarse a 360 px; se probó con 40 y 24.
 - No se probó con lector de pantalla, en un teléfono real ni en otro navegador.
 - AUD-05-001 y AUD-05-028 se cierran en la auditoría con el despliegue; AUD-05-030, también. AUD-05-029 no se revisó.

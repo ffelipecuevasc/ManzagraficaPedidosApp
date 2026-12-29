@@ -3179,6 +3179,218 @@ Texto anterior de este apartado: **Pendiente.**
 - **P4 a P10 y P12 a P14 [dicho]:** conformes. Celular: Samsung Galaxy A55 con Chrome; el gráfico se desplaza y parte en diciembre. `Ctrl+F5` hecho.
 - **Sin verificar:** los niveles amarillo y rojo del disco; los veredictos «Hay que respaldar», «Queda poco espacio», «Conviene revisar el espacio» y «Falta información»; sin respaldos o con más de 16 días; medición incompleta, sin base fija, sin registros y un solo mes (no se provocaron en producción); Safari, Firefox y lector de pantalla. [Bitácora](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-07-produccion.md).
 
+### 3.42 Despliegue de la 15-08 (`v15.8-listados-detalles`): listados, detalles y estadísticas de negocio
+
+Doce pantallas de uso diario cambian de diseño: seis listados (pedidos, cotizaciones, pagos, clientes, productos y «Respaldar BD»), cuatro fichas (pedido, cotización, pago y producto) y las dos estadísticas. Las acciones, los enlaces y las cuentas son los de antes. Se suma que «Imprimir» de pedido y de pago ya no sale en blanco, que la fecha y la hora del pago se leen bien, que la paginación se ve en el celular y que WhatsApp va en verde. Van juntas las tres etapas. Sin migraciones y sin dependencias nuevas: entre `v15.7-estadisticas-bd` (`daf917c`) y `e2e80e1` no cambian `requirements.txt`, `pedidos/migrations/`, los modelos ni las rutas. **Con `collectstatic`** (cambian `index.css`, `index.js` y `tailwind.css`; se quitan cinco íconos) y con el respaldo de rutina. Detalle en la [iteración 15-08](../../_planificacion/10_epicas/epica-15-diseno-visual/iteracion-15-08-listados-detalles-y-estadisticas.md) y en sus bitácoras ([A](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-08-a.md), [B](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-08-b.md) y [C](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-08-c.md)). **Etiqueta** `v15.8-listados-detalles`; retroceso: `v15.7-estadisticas-bd`.
+
+El desarrollador revisó en su réplica las tres etapas y quedó conforme, incluida la impresión de pedido y de pago [dicho, 2026-12-29].
+
+> **Aviso: sí, hay que avisar a quienes operan el sistema.** Cambian las pantallas que usan a diario.
+>
+> Antes: «Hoy a las HH:MM actualizo el sistema. No lo usen hasta que les avise; serán unos minutos.»
+>
+> Después: «Listo. Recarguen la página. Los listados, las fichas de pedido, cotización, pago y producto y las estadísticas se ven distintos, pero se usan igual. El filtro “Completado” ahora se llama “Terminado”. En el celular los listados se ven uno bajo otro. En la ficha del pedido el saldo pendiente sale en grande, y “Imprimir” del pedido y del pago ya no sale en blanco. Si algo se ve raro o un número no cuadra, avísenme.»
+
+**Estado: preparado, sin desplegar (2026-12-29).**
+
+#### A. Antes (en tu PC)
+
+1. `main` limpio y sincronizado, con los documentos de esta preparación ya en `main`:
+
+   ```powershell
+   git fetch origin
+   git status --short --branch
+   ```
+
+   Esperado: solo la línea `## main...origin/main`.
+2. Estilos, pruebas y revisiones (con el contenedor MySQL encendido):
+
+   ```powershell
+   python scripts/compilar_css.py
+   python manage.py test pedidos
+   python manage.py check
+   python manage.py makemigrations --check --dry-run
+   git status --short
+   ```
+
+   Esperado: huella `3374a2d07f17` (88.281 B); suite de 1.536 pruebas `OK` (2 omitidas), `check` sin problemas, `No changes detected` y `git status --short` vacío (el CSS compilado no cambia). **La suite completa se repite aquí, antes de etiquetar.** Tarda unos 23 minutos. **Si no queda `OK`, no etiquetes.**
+3. `check --deploy` con la configuración de producción (3.33, apartado A): solo `W005` y `W021`.
+
+   ```powershell
+   $env:DEBUG = "False"; $env:SEGURIDAD_PRODUCCION = "True"
+   $env:SECRET_KEY = python -c "import secrets; print(secrets.token_urlsafe(60))"
+   python manage.py check --deploy
+   Remove-Item Env:DEBUG, Env:SEGURIDAD_PRODUCCION, Env:SECRET_KEY
+   ```
+
+4. **El día del despliegue**, la etiqueta anotada (sección 1):
+
+   ```powershell
+   git status --short
+   $hoy = Get-Date -Format "yyyy-MM-dd"
+   git tag -a v15.8-listados-detalles -m "Iteración 15-08 · desplegada el $hoy"
+   git push origin v15.8-listados-detalles
+   git tag -n v15.8-listados-detalles
+   ```
+
+5. `git ls-remote --tags origin v15.8-listados-detalles` devuelve una línea.
+6. `git diff --stat v15.7-estadisticas-bd v15.8-listados-detalles -- requirements.txt pedidos/migrations pedidos/models pedidos/urls.py PedidosApp` sale vacío.
+7. Los archivos de la aplicación que cambian son 28:
+
+   ```powershell
+   git diff --name-status v15.7-estadisticas-bd v15.8-listados-detalles -- pedidos/views pedidos/selectors pedidos/services pedidos/templatetags pedidos/forms.py pedidos/base_datos.py pedidos/templates templates static
+   ```
+
+   | Estado | Archivos |
+   | :----- | :------- |
+   | `M` (2) | `pedidos/views/`: `estadisticas.py`, `pedidos.py` |
+   | `M` (12) | `pedidos/templates/pedidos/`: `base_de_datos/respaldar_bd.html`, `clientes/cliente_list.html`, `cotizaciones/cotizacion_detail.html`, `cotizaciones/cotizacion_list.html`, `estadisticas/estadisticas_pagos.html`, `estadisticas/estadisticas_pedidos.html`, `pagos/pago_detail.html`, `pagos/pago_list.html`, `pedidos/pedido_detail.html`, `pedidos/pedido_list.html`, `productos/producto_detail.html`, `productos/producto_list.html` |
+   | `M` (6) | `templates/`: `base.html`, `partials/_boton.html`, `partials/_boton_icono.html`, `partials/_estado.html`, `partials/_estado_vacio.html`, `partials/_paginacion.html` |
+   | `M` (3) | `static/`: `css/index.css`, `css/tailwind.css`, `js/index.js` |
+   | `D` (5) | `static/icons/`: `cached-outline.svg`, `edit-note-outline.svg`, `pending-actions-outline.svg`, `send-outline.svg`, `trending-down-outline.svg` |
+
+   Fuera de esas rutas solo cambian pruebas y documentos.
+
+#### Entre el checkout y el Reload
+
+El proceso en marcha conserva el código anterior y, en memoria, las plantillas que ya dibujó y los nombres de los estáticos anteriores. Las plantillas y piezas comunes que no haya dibujado desde su último arranque **las lee del disco, ya nuevas**, y las combina con el código, el CSS y el JavaScript anteriores. No se espera un error 500: las plantillas nuevas no usan etiquetas, filtros, rutas ni estáticos que el código anterior no tenga, y las vistas solo agregan datos [derivado de leer el código; no se probó].
+
+| Si se abre en ese momento | Qué podría verse |
+| :------------------------ | :--------------- |
+| Estadísticas de pedidos | Todos los números y puntos del gráfico amontonados arriba a la izquierda y los meses uno sobre otro |
+| Ficha de un pedido | La barra de pago vacía aunque haya abonos, sin el plazo y sin el rojo del atraso |
+| Ficha de pedido o de pago | «Imprimir» sigue en blanco o no hace nada |
+| Listado de pedidos | Los encabezados no ordenan |
+| Cualquiera de las doce con plantilla nueva | Parte del diseño sin estilos. Los botones de WhatsApp quedan sin el verde, con texto negro que en modo oscuro casi no se lee |
+| Cotizaciones | Puede aparecer el estado en mayúsculas y sin su color, o «Eliminar» en amarillo |
+
+Una pantalla que ya estaba en memoria se ve como antes, completa; como mucho le falta un ícono eliminado que no había dibujado, y eso deja una línea `nivel=ERROR` con «No se pudo leer el ícono».
+
+**No abras ni recargues ninguna de las doce pantallas entre el checkout y el Reload**, y pide que nadie use el sistema en esos minutos. Todo se arregla con el Reload.
+
+#### B. Orden del despliegue (día 0, sin crear, editar, eliminar, cambiar estados ni registrar pagos)
+
+La consola de PythonAnywhere marca **UTC**: anota las horas en hora de Chile. **Sin `pip` y sin `migrate`.** Hazlo con poco uso, **todo el mismo día de Chile y sin cruzar la medianoche**: los plazos y las cifras del mes dependen de la fecha.
+
+1. **Línea base**, antes de tocar nada. En cada consola nueva se definen primero las variables:
+
+   ```bash
+   PROYECTO="$HOME/ManzagraficaPedidosApp"
+   VENV="$PROYECTO/venv"
+   L=/var/log/manzagrafica.pythonanywhere.com.server.log
+   cd "$PROYECTO"
+   source "$VENV/bin/activate"
+   git status --short
+   git describe --tags
+   TZ=America/Santiago date "+%F %T"
+   grep -c "nivel=ERROR" $L
+   grep -c "Missing staticfiles" $L
+   grep -c "No se pudo leer el ícono" $L
+   ```
+
+   Esperado: `git status --short` vacío y `v15.7-estadisticas-bd`. Anota los tres conteos.
+2. **ALTO. Respaldo verificado, antes de tocar el código.** Sin este paso completo no hay despliegue. Entra **directo** a `/base_datos/respaldar_bd/` (no por el panel), genera y descarga (`respaldo.md`, sección 2). Después, en el servidor:
+
+   ```bash
+   sha256sum "$(ls -t backups/respaldo_*.sql | head -n 1)"
+   ```
+
+   y en tu PC, en la raíz del repositorio (`respaldo.md`, sección 3):
+
+   ```powershell
+   python scripts\verificar_respaldo.py "<ruta del volcado>"
+   $LASTEXITCODE
+   ```
+
+   El código debe ser `0` y el SHA-256 igual en los dos lados. **Anota el nombre del archivo, el código y el SHA-256. Si falta alguno o no coincide, detente aquí.**
+3. **Cifras y datos con el código anterior.** Guárdalos para ti: **no pegues en la conversación capturas, montos, nombres ni números de pedido.**
+   1. `/pedidos/estadisticas/`: pedidos del mes, crecimiento, eficiencia y los 12 valores del gráfico.
+   2. `/pagos/estadisticas/`: ingresos del mes; terminados sin pagar (monto y cantidad); riesgo (cantidad y valor); proyección; los tres porcentajes con su cantidad, y cuántas filas tiene la cobranza.
+   3. Elige tres pedidos ya existentes: uno con saldo, uno pagado del todo y uno pendiente o en proceso con la entrega vencida. Anota su total, su saldo y su fecha de entrega.
+
+   **Desde aquí hasta comparar, nadie ingresa pedidos ni pagos;** si alguien lo hace, las cifras cambian y es correcto.
+4. **Puerta antes del checkout.** Este comando solo mira si hay un archivo de respaldo de la última hora:
+
+   ```bash
+   find backups -maxdepth 1 -name 'respaldo_*.sql' -mmin -60 | grep -q . && echo "HAY RESPALDO DE LA ULTIMA HORA" || echo "SIN RESPALDO RECIENTE: NO SIGAS"
+   ```
+
+   Sigue **solo** si responde que hay respaldo **y** tienes anotados el código `0` y el SHA-256 del paso 2. El comando no reemplaza la verificación. En la 15-07 el respaldo quedó hecho después del Reload y ya no servía como respaldo previo.
+5. **Seguidos y sin pausa** (anota la hora del checkout). Nunca `git pull` ni `git checkout main` (3.2):
+
+   ```bash
+   git fetch origin --tags
+   git checkout v15.8-listados-detalles
+   git describe --tags
+   python manage.py collectstatic --noinput
+   python manage.py check
+   ```
+
+   Esperado: `v15.8-listados-detalles`; `3 static files copied …, 268 unmodified, N post-processed` [derivado], sin `Traceback`; `check` sin problemas. Si `collectstatic` falla, **no recargues:** retrocede (apartado C).
+6. **Un solo Reload** (3.6). Anota la hora.
+7. **`Ctrl+F5`** en el computador. En el celular, recarga la página.
+8. **Comprobaciones** (P4 a P16, abajo), con la consola del navegador abierta (F12) en el computador.
+9. **`server.log`, solo cuando hayas terminado todas las comprobaciones:**
+
+   ```bash
+   grep "Starting uWSGI" $L | tail -n 2 | cut -c1-19
+   grep "aplicacion_lista" $L | tail -n 1 | grep -o "segundos=[0-9.]*"
+   grep -c "nivel=ERROR" $L
+   grep -c "Missing staticfiles" $L
+   grep -c "No se pudo leer el ícono" $L
+   ```
+
+**Qué comprobar y qué evidencia pegar.** Sin nombres de clientes ni de usuarios, números de pedido, claves ni montos; no hacen falta capturas. **Todo es de solo lectura, con pedidos, cotizaciones y pagos que ya existen.** No pulses «Iniciar pedido», «Terminar pedido», «Reabrir», «Convertir a pedido», «Ingresar pago», «Editar», «Eliminar», «Subir» ni «Restaurar»; «Generar respaldo», solo en el paso 2.
+
+| # | Comprobación | Resultado esperado | Qué pegar |
+| :- | :----------- | :----------------- | :-------- |
+| P1 | Línea base (paso 1) | Sin cambios locales, `v15.7-estadisticas-bd` | Salida, hora de Chile y los tres conteos |
+| P2 | Respaldo (pasos 2 y 4) | Código `0`, el mismo SHA-256 y hecho antes del checkout | Nombre del archivo, código y SHA-256 |
+| P3 | Checkout, `collectstatic`, `check` y Reload | Lo del paso 5 y un solo Reload | Salida, hora del checkout y del Reload |
+| P4 | **Estadísticas de pedidos, antes y después** | Las mismas cifras del paso 3; el gráfico con un punto por mes sobre su mes, la línea llega hasta diciembre | Iguales: sí o no |
+| P5 | **Estadísticas de pagos, antes y después** | Las mismas cifras del paso 3, las tres barras y las mismas filas en la cobranza | Iguales: sí o no |
+| P6 | **Los seis listados**, en el computador («Respaldar BD», solo mirar) | Abren con sus datos; **«Acciones» a la vista** sin desplazar la tabla. En pedidos: el filtro dice «Terminado», un encabezado ordena y el buscador encuentra | Sí o no, y el ancho de la ventana o el equipo |
+| P7 | **Las cuatro fichas** | Pedido, cotización, pago y producto abren con sus datos. En el pago, la fecha como «23 de diciembre, 2026» y la hora como «14:05» | Sí o no |
+| P8 | **Saldo, «Pagado» y plazo** en los tres pedidos | Saldo = total − pagado, igual al de antes. Con saldo, en amarillo y barra a medias; pagado, «$0» en verde, «Pagado» y barra llena; el vencido muestra «N días de atraso» en rojo. En un terminado, solo la fecha | Sí o no, por pedido (sin número) |
+| P9 | **Paginación en el celular**, en pedidos y cotizaciones | Se ve «Página X de Y»; se pasa a la siguiente y se vuelve. Con una sola página no hay controles | Sí o no; si no hay dos páginas, dilo |
+| P10 | **Celular real**, las doce pantallas | Sin desplazamiento horizontal de la página; los listados y la cobranza, como lista; botones que se pueden tocar | Resultado y modelo de navegador |
+| P11 | **Vista previa de impresión** de un pedido y de un pago (cierra con «Cancelar») | Salen los datos del registro en negro sobre blanco, sin menú ni botones, también con la aplicación en oscuro | Sí o no |
+| P12 | **Los dos botones verdes** («Enviar WhatsApp» del pedido y «Cobrar (WhatsApp)» de la cobranza), en el computador | Verde con texto e ícono negros; abre WhatsApp con el número y el mensaje de siempre. **Cierra sin enviar nada** | Sí o no; si la cobranza está vacía, dilo |
+| P13 | **Claro y oscuro**, en el computador y en el celular | Listados, fichas, gráfico, barras y botones se leen | Resultado por modo |
+| P14 | **Usuario común:** un listado, una ficha de pedido y las dos estadísticas (no abras «Respaldar BD» con él) | Se ven igual que con superusuario | Sí o no |
+| P15 | Consola del navegador durante P4 a P14 | Sin errores ni bloqueos de la política de contenido | Cualquier error o bloqueo, o «ninguno» |
+| P16 | **Otras pantallas que usan las piezas cambiadas:** Trabajo semanal (solo mirar) y el pie de página | Se ven como antes; el pie se lee mejor en oscuro | Sí o no |
+| P17 | `server.log` (paso 9) | Un solo `Starting uWSGI` nuevo; los tres conteos iguales que en P1 | La salida de los cinco comandos |
+
+**No se provoca en producción:** un saldo negativo o un total en $0 (míralos solo si ya existen); listados sin registros y cobranza vacía; un cliente sin teléfono; estados de cotización que no existan; los cambios de estado, la conversión, la eliminación, la edición y el registro de pagos. Los cubren las pruebas y la revisión en la réplica.
+
+**No es una falla:** las demás pantallas siguen imprimiendo en blanco (anotado para la 15-10); en el pedido, la cantidad y el subtotal salen con «,00»; al cambiar de página se pierde el orden elegido; los buscadores muestran dos «×»; en el celular el gráfico rotula un mes por medio. Todo esto está anotado en el registro.
+
+Pega las respuestas en la conversación con el agente, que las consolida en `_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-08-produccion.md`.
+
+#### C. Retroceso
+
+Si una pantalla da error o no se puede usar; un saldo, «Pagado» o plazo no cuadra; las cifras de las estadísticas cambian sin explicación; WhatsApp abre otro número u otro mensaje; o «Acciones» queda fuera de la vista. A `v15.7-estadisticas-bd`, con los mismos cuidados del paso 5:
+
+```bash
+git status --short
+git checkout v15.7-estadisticas-bd
+git describe --tags
+python manage.py collectstatic --noinput
+python manage.py check
+```
+
+y **un** Reload, con `Ctrl+F5` en cada equipo. No hay datos que deshacer.
+
+- El `checkout` devuelve los cinco íconos a `static/icons/`.
+- Entre el checkout y el Reload pasa lo mismo al revés: una plantilla anterior que el proceso no tenga en memoria se combina con el CSS y el JavaScript de la `v15.8`, con parte del diseño sin estilos y sin ordenar por columna [derivado]. Se arregla con el Reload.
+- Después del retroceso, la impresión de pedido y de pago vuelve a salir en blanco.
+- Después, `grep -c "nivel=ERROR" $L` no debe seguir subiendo.
+
+#### D. Resultado del día 0
+
+**Pendiente.**
+
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
 El paso a paso exacto, con las salidas que hay que anotar, está en `../../_planificacion/10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-05.md`, parte B. Resume lo propio de este despliegue (punto 8 de la lista):
@@ -3242,3 +3454,4 @@ El paso a paso exacto, con las salidas que hay que anotar, está en `../../_plan
 | 2026-12-28 00:08 (línea base 00:04:47; `Starting uWSGI` a las 00:08:30) | `v15.5-trabajo-semanal` | `8f8f047` | 15-05, etapas A y B (Trabajo semanal con zonas, barra de presión, ocho días y lista para celular; partida y retroceso `v15.4-panel`); sin migraciones ni `pip`, **con `collectstatic`** (1 copiado, 268 sin cambios, 112 post-procesados) | `a6a3dfabd5b6` | Correcto, sin retroceso. `aplicacion_lista` 0,47 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` y 0 íconos sin leer [consola]; cifras iguales antes y después [captura]; P4 a P15 conformes, celular (Galaxy A55) [dicho]; `Ctrl+F5` no informado; zonas vacías, «Sin carga», sin pedidos activos, singular, «Sin fecha» en 0, Safari, Firefox y lector de pantalla sin verificar. Detalle en 3.39 D. Texto anterior: preparado, sin desplegar. **Desde aquí, el destino de retroceso de esta versión es `v15.4-panel`, y el del despliegue siguiente, `v15.5-trabajo-semanal`** |
 | 2026-12-28 11:07 (línea base 11:05:16; `Starting uWSGI` a las 11:07:55) | `v15.6-por-agendar` | `5966bd3` | 15-06 (Zona Por Agendar en Trabajo semanal y «Por agendar» en la barra; partida y retroceso `v15.5-trabajo-semanal`); sin migraciones ni `pip`, **con `collectstatic`** (3 copiados, 268 sin cambios, 114 post-procesados) | `01d1a76f3abc` | Correcto, sin retroceso. `aplicacion_lista` 0,74 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` y 0 íconos sin leer [consola]; cifras iguales antes y después [captura]; P4 a P15 conformes, celular (Galaxy A55) y `Ctrl+F5` hecho [dicho]; no se guardó ninguna fecha; zona ausente, «hoy», «hace 1 día», zonas vacías, «Sin carga», sin pedidos activos, Safari, Firefox y lector de pantalla sin verificar. Detalle en 3.40 D. Texto anterior: fecha, commit y respaldo «Pendiente», «3 copiados [derivado]» y «Preparado, sin desplegar». **Desde aquí, el destino de retroceso de esta versión es `v15.5-trabajo-semanal`, y el del despliegue siguiente, `v15.6-por-agendar`** |
 | 2026-12-28 14:31 (línea base 14:26; Reload a las 14:31:52) | `v15.7-estadisticas-bd` | `daf917c` | 15-07, etapas A y B (Estadísticas de la base de datos con veredicto, tres preguntas, gráfico y desplegables; partida y retroceso `v15.6-por-agendar`); sin migraciones ni `pip`, **con `collectstatic`** (6 copiados, 270 sin cambios, 117 post-procesados) | `01d1a76f3abc` (el de las 11:05:29, de la 15-06; el de esta versión, `5f40466da644`, es posterior al Reload) | Correcto, sin retroceso, con el respaldo hecho después del Reload. `aplicacion_lista` 0,70 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` y 0 íconos sin leer [consola]; cifras iguales antes y después [captura]; P4 a P10 y P12 a P14 conformes, celular (Galaxy A55) y `Ctrl+F5` hecho [dicho]; P11 `302` [consola]; niveles de atención y críticos, casos sin datos, Safari, Firefox y lector de pantalla sin verificar. Detalle en 3.41 D. Texto anterior: fecha, commit y respaldo «Pendiente», «6 copiados [derivado]» y «Preparado, sin desplegar». **Desde aquí, el destino de retroceso de esta versión es `v15.6-por-agendar`, y el del despliegue siguiente, `v15.7-estadisticas-bd`** |
+| Pendiente | `v15.8-listados-detalles` | Pendiente | 15-08, etapas A, B y C (listados, fichas y estadísticas de negocio con el sistema de diseño; partida y retroceso `v15.7-estadisticas-bd`); sin migraciones ni `pip`, **con `collectstatic`** | Pendiente (antes del checkout) | Preparado, sin desplegar |
