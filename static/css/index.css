@@ -116,12 +116,12 @@ form label,
 .dark form select,
 .dark .custom-input,
 .dark .form-control {
-    background-color: #262626 !important; /* neutral-800 */
+    background-color: rgb(var(--elevada)) !important; /* 15-09 */
     border-color: rgb(var(--control)) !important;
     color: #ffffff !important;
 }
 
-/* Campo de fecha: el ícono del calendario sale oscuro sobre #262626 y casi no se ve; con
+/* Campo de fecha: el ícono del calendario sale oscuro sobre el campo y casi no se ve; con
    color-scheme: dark el navegador lo pinta claro (14-05, AUD-05-025). Solo el campo de fecha. */
 .dark input[type="date"] {
     color-scheme: dark;
@@ -178,7 +178,7 @@ input[type="file"] {
     cursor: pointer;
 }
 .dark input[type="file"] {
-    background-color: #262626;
+    background-color: rgb(var(--elevada));
     border-color: rgb(var(--control));
     color: #cbd5e1;
 }
@@ -241,7 +241,7 @@ input[type="file"] {
 
 /* Modo Oscuro Select2 */
 .dark .select2-container--default .select2-selection--single {
-    background-color: #262626 !important;
+    background-color: rgb(var(--elevada)) !important;
     border-color: rgb(var(--control)) !important;
 }
 .dark .select2-dropdown {
@@ -257,7 +257,7 @@ input[type="file"] {
     color: rgb(var(--tarjeta)) !important;
 }
 .dark .select2-search__field {
-    background-color: rgb(var(--tarjeta)) !important;
+    background-color: rgb(var(--elevada)) !important;
     color: rgb(var(--texto)) !important;
     border-color: rgb(var(--control)) !important;
 }
@@ -282,10 +282,10 @@ input[type="file"] {
     border-bottom-color: rgb(var(--linea)) !important;
 }
 .dark .note-editing-area {
-    background-color: #262626 !important;
+    background-color: rgb(var(--elevada)) !important;
 }
 .dark .note-editable {
-    background-color: #262626 !important;
+    background-color: rgb(var(--elevada)) !important;
     color: #ffffff !important;
 }
 .dark .note-btn {

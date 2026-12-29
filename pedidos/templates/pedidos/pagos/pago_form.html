@@ -24,36 +24,29 @@
 {% block content %}
     {% encabezado_pagina %}
         {% if form.instance.pk %}
-            Editar Pago <span class="text-emerald-600">#{{ form.instance.id }}</span>
+            Editar Pago <span class="text-normal">#{{ form.instance.id }}</span>
         {% else %}
             Registrar Nuevo Ingreso
         {% endif %}
     {% bajada %}
         Gestiona los flujos de dinero asociados a los pedidos.
-    {% acciones %}
-        <a href="
-                {% if pedido_obj %}{% url 'detalle_pedido' pedido_obj.id %}{% else %}{% url 'lista_pagos' %}{% endif %}"
-           class="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-white transition-colors flex items-center text-sm font-medium">
-            {% icono 'arrow-back-outline' 'mr-1 text-lg' %}
-            Cancelar y Volver
-        </a>
     {% fin_encabezado_pagina %}
 
     <div class="flex justify-center">
         <div class="w-full max-w-3xl">
 
             {% if pedido_obj %}
-                <div class="bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-800 rounded-xl p-6 mb-6 flex flex-col sm:flex-row justify-between items-center gap-4">
-                    <div>
-                        <span class="text-xs font-bold text-blue-500 uppercase tracking-wider">Abonando al Pedido</span>
-                        <h2 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <div class="bg-info-fondo border border-info-borde rounded-xl p-6 mb-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+                    <div class="min-w-0 [overflow-wrap:anywhere]">
+                        <span class="text-leyenda font-bold text-info uppercase tracking-wider">Abonando al Pedido</span>
+                        <h2 class="text-xl font-bold text-texto flex items-center gap-2">
                             #{{ pedido_obj.id }} - {{ pedido_obj.cliente.nombre }}
                         </h2>
-                        <p class="text-sm text-slate-600 dark:text-slate-400">{{ pedido_obj.resumen_pedido }}</p>
+                        <p class="text-cuerpo text-apoyo">{{ pedido_obj.resumen_pedido }}</p>
                     </div>
-                    <div class="text-right bg-white dark:bg-card-dark px-4 py-2 rounded-lg border border-blue-100 dark:border-blue-800 shadow-sm">
-                        <span class="text-[10px] font-bold text-slate-400 uppercase">Saldo Pendiente</span>
-                        <div class="text-2xl font-black text-rose-600 dark:text-rose-400">
+                    <div class="text-right bg-tarjeta px-4 py-2 rounded-lg border border-info-borde shadow-suave">
+                        <span class="text-leyenda font-bold text-apoyo uppercase">Saldo Pendiente</span>
+                        <div class="text-2xl font-black text-critico tabular-nums">
                             ${{ pedido_obj.saldo_db|intcomma }}
                         </div>
                     </div>
@@ -61,71 +54,50 @@
             {% endif %}
 
             <form method="post" data-bloquear-envio
-                  class="bg-white dark:bg-card-dark shadow-sm rounded-xl border border-slate-200 dark:border-neutral-800 overflow-hidden">
+                  class="bg-tarjeta shadow-suave rounded-xl border border-linea overflow-hidden">
                 {% csrf_token %}
                 {% if token_envio %}<input type="hidden" name="token_envio" value="{{ token_envio }}">{% endif %}
 
-                <div class="px-8 py-6 border-b border-slate-100 dark:border-neutral-800 bg-slate-50/50 dark:bg-neutral-800/30">
-                    <h3 class="text-lg font-bold text-slate-800 dark:text-white flex items-center">
-                        {% icono 'attach-money-outline' 'text-emerald-500 mr-2' %}
+                <div class="px-4 md:px-8 py-6 border-b border-linea bg-fondo">
+                    <h3 class="text-titulo-tarjeta font-semibold text-texto flex items-center">
+                        {% icono 'attach-money-outline' 'text-normal mr-2' %}
                         Detalles de la Transacción
                     </h3>
                 </div>
 
-                <div class="p-8 space-y-6">
+                <div class="p-4 md:p-8 space-y-6">
 
                     {% if form.non_field_errors %}
-                        <div class="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 p-4 rounded-lg text-sm mb-4">
+                        <div class="bg-critico-fondo text-critico p-4 rounded-lg text-cuerpo mb-4">
                             {{ form.non_field_errors }}
                         </div>
                     {% endif %}
 
-                    <div>
-                        <label class="custom-label" for="{{ form.pedido.id_for_label }}">Pedido Asociado</label>
-
-                        {% if pedido_obj and not form.instance.pk %}
-                            <input type="text" class="form-control bg-slate-100 dark:bg-neutral-800 cursor-not-allowed"
+                    {% if pedido_obj and not form.instance.pk %}
+                        <div class="flex flex-col gap-1">
+                            <label class="mb-0 text-cuerpo font-semibold text-texto dark:text-texto" for="id_pedido">Pedido Asociado</label>
+                            <input type="text" id="id_pedido" class="form-control bg-slate-100 dark:bg-neutral-800 cursor-not-allowed max-md:!text-campo"
                                    value="Pedido #{{ pedido_obj.pk|unlocalize }} - {{ pedido_obj.cliente.nombre }}" disabled>
                             <input type="hidden" name="pedido" value="{{ pedido_obj.pk|unlocalize }}">
                             {% if form.pedido.errors %}
-                                <p id="error-pedido" role="alert" class="text-red-600 dark:text-red-400 text-xs mt-1 font-bold">{{ form.pedido.errors.0 }}</p>
+                                <p id="error-pedido" role="alert" class="mb-0 flex items-start gap-1 text-leyenda font-medium text-critico">{% icono 'warning-outline' 'text-base' %}<span>{{ form.pedido.errors.0 }}</span></p>
                             {% endif %}
-                        {% else %}
-                            {% render_field form.pedido class="form-select select2" %}
-                            {% if form.pedido.errors %}
-                                <p id="error-pedido" role="alert" class="text-red-600 dark:text-red-400 text-xs mt-1 font-bold">{{ form.pedido.errors.0 }}</p>
-                            {% endif %}
-                        {% endif %}
-                    </div>
+                        </div>
+                    {% else %}
+                        {% include 'partials/_campo_formulario.html' with campo=form.pedido etiqueta='Pedido Asociado' only %}
+                    {% endif %}
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div>
-                            <label class="custom-label" for="{{ form.monto.id_for_label }}">Monto ($)</label>
-                            <div class="relative">
-                                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                                    <span class="text-slate-400 dark:text-slate-500 font-bold text-lg">$</span>
-                                </div>
-                                {% render_field form.monto class="form-control !pl-12 text-lg font-bold text-emerald-700 dark:text-emerald-400" placeholder="0" %}
-                            </div>
-                            {% if form.monto.errors %}
-                                <p id="error-monto" role="alert" class="text-red-600 dark:text-red-400 text-xs mt-1 font-bold">{{ form.monto.errors.0 }}</p>
-                            {% endif %}
-                        </div>
+                        {% include 'partials/_campo_formulario.html' with campo=form.monto|add_class:"!pl-8 text-lg font-bold max-md:!text-campo"|attr:"placeholder:0" etiqueta='Monto ($)' prefijo='$' only %}
 
-                        <div>
-                            <label class="custom-label" for="{{ form.metodo.id_for_label }}">Método de Pago</label>
-                            {% render_field form.metodo class="form-select h-[46px] w-full rounded-lg border-slate-300" %} {% if form.metodo.errors %}
-                            <p id="error-metodo" role="alert" class="text-red-600 dark:text-red-400 text-xs mt-1 font-bold">{{ form.metodo.errors.0 }}</p>
-                        {% endif %}
-                        </div>
+                        {% include 'partials/_campo_formulario.html' with campo=form.metodo|add_class:"h-[46px] w-full rounded-lg max-md:!text-campo" etiqueta='Método de Pago' only %}
                     </div>
 
-                    <div>
-                        <label class="custom-label" for="{{ form.nota.id_for_label }}">Nota Interna (Opcional)</label>
-                        {% render_field form.nota class="form-control" rows="3" placeholder="Ej: Abono dejado en recepción..." %}
-                        <div class="flex justify-between items-center mt-1">
-                            <p class="text-xs text-slate-400">Detalles adicionales para referencia futura.</p>
-                            <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">
+                    <div class="flex flex-col gap-1">
+                        {% include 'partials/_campo_formulario.html' with campo=form.nota|add_class:"max-md:!text-campo"|attr:"rows:3"|attr:"placeholder:Ej: Abono dejado en recepción..." etiqueta='Nota Interna (Opcional)' only %}
+                        <div class="flex flex-wrap justify-between items-center gap-x-4">
+                            <p class="mb-0 text-leyenda text-apoyo">Detalles adicionales para referencia futura.</p>
+                            <p class="mb-0 text-leyenda text-apoyo uppercase font-bold tracking-wider">
                                 {% icono 'event-outline' 'text-xs align-middle mr-1' %}
                                 Fecha: Automática (Hoy)
                             </p>
@@ -134,16 +106,17 @@
 
                 </div>
 
-                <div class="px-8 py-6 bg-slate-50 dark:bg-neutral-800/50 border-t border-slate-100 dark:border-neutral-800 flex flex-col sm:flex-row items-center justify-end gap-3">
-                    <a href="
-                            {% if pedido_obj %}{% url 'detalle_pedido' pedido_obj.id %}{% else %}{% url 'lista_pagos' %}{% endif %}"
-                       class="w-full sm:w-auto px-6 py-2.5 rounded-lg border border-slate-300 dark:border-neutral-700 text-slate-700 dark:text-slate-300 font-medium hover:bg-white dark:hover:bg-neutral-800 transition-colors text-center">
-                        Cancelar
-                    </a>
+                <div data-botones-finales class="px-4 md:px-8 py-6 bg-fondo border-t border-linea flex max-md:flex-col-reverse md:justify-end gap-3">
+                    {% if pedido_obj %}
+                        {% url 'detalle_pedido' pedido_obj.id|unlocalize as url_cancelar %}
+                    {% else %}
+                        {% url 'lista_pagos' as url_cancelar %}
+                    {% endif %}
+                    {% include 'partials/_boton.html' with url=url_cancelar variante='secundario' texto='Cancelar' only %}
 
                     <button type="submit"
-                            class="w-full sm:w-auto px-8 py-2.5 rounded-lg bg-primary hover:bg-yellow-400 text-black font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center uppercase tracking-wide text-sm">
-                        {% icono 'save-outline' 'mr-2 text-lg' %}
+                            class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-campo bg-marca px-8 text-cuerpo font-bold text-black hover:bg-yellow-400 transition-colors">
+                        {% icono 'save-outline' 'text-xl' %}
                         {% if form.instance.pk %}Actualizar Pago{% else %}Ingresar Pago{% endif %}
                     </button>
                 </div>

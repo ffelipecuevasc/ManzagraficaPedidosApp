@@ -298,8 +298,9 @@ class BarrasDeTarjetaTests(SimpleTestCase):
                 total += 1
                 with self.subTest(plantilla=ruta.name, clases=clases[:60]):
                     self.assertIn('relative', clases.split())
-        # Eran 7 hasta la 15-09: el pedido dejó sus 4 franjas y quedan las 3 de la cotización.
-        self.assertGreaterEqual(total, 3, 'la guardia no estaría revisando nada')
+        # La 15-09 retiró las 7 franjas que había. Sin ninguna, se comprueba que el patrón seguiría viéndolas.
+        muestra = '<div class="relative">\n    <div class="absolute left-0 top-0 bottom-0 w-1 bg-marca"></div>'
+        self.assertEqual(patron.findall(muestra), ['relative'], f'la guardia no estaría revisando nada ({total})')
 
 
 class EtiquetaDeEncabezadoTests(SimpleTestCase):

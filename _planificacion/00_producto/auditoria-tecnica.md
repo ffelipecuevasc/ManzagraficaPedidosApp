@@ -582,3 +582,9 @@ En local, sin commit ni despliegue ([ejecución](../99_bitacora/epica-15-diseno-
 - **AUD-06-003: resuelto.** Los estados de pedido (Pendiente, En proceso, Terminado) se ven con el mismo nombre y color en todas las pantallas: el parcial `_estado.html` en listado, detalle, Trabajo semanal y Estadísticas de pagos; la leyenda del panel y los filtros del listado (en plural) usan los mismos colores. Los de cotización usan el parcial en listado y detalle. «Completado» ya no aparece.
 - **Fuera del hallazgo, sin corregir:** el **pago** no es un estado de trabajo y se muestra distinto: «Pagado» en el detalle del pedido y «Pagado Totalmente» en el detalle del pago; el saldo pendiente sale en el tono urgente en esos dos y en rojo en Editar pedido.
 - **AUD-05-008, AUD-06-002 y AUD-06-005 siguen Abiertos.** La etapa A aporta el formulario de pedido; faltan las etapas B y C.
+
+### Notas del 2026-12-29 · 15-09, etapa B (demás formularios)
+
+En local, sin commit ni despliegue ([ejecución](../99_bitacora/epica-15-diseno-visual/bitacora-15-09-b.md)).
+
+- **AUD-05-008, AUD-06-002 y AUD-06-005 siguen Abiertos.** La etapa B aporta cotización, convertir, reabrir, pago, cliente, producto y «Restaurar BD»; falta la etapa C. `restaurar_bd.html` sigue con `animate-bounce` en su aviso de éxito.

@@ -9,21 +9,15 @@
         {% if form.instance.pk %}Editar Cliente{% else %}Registrar Nuevo Cliente{% endif %}
     {% bajada %}
         Completa la información para gestionar este cliente.
-    {% acciones %}
-        <a href="{% url 'lista_clientes' %}"
-           class="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-white transition-colors flex items-center text-sm font-medium">
-            {% icono 'arrow-back-outline' 'mr-1 text-lg' %}
-            Volver al listado
-        </a>
     {% fin_encabezado_pagina %}
 
     <div class="flex justify-center">
         <div class="w-full max-w-2xl">
-            <div class="bg-white dark:bg-card-dark rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm overflow-hidden">
+            <div class="tarjeta overflow-hidden">
 
-                <div class="p-6 md:p-8">
-                    <div class="mb-6 pb-4 border-b border-slate-100 dark:border-neutral-800">
-                        <h2 class="text-lg font-bold text-slate-800 dark:text-white flex items-center">
+                <div class="p-4 md:p-8">
+                    <div class="mb-6 pb-4 border-b border-linea">
+                        <h2 class="text-titulo-tarjeta font-semibold text-texto flex items-center">
                             {% icono 'person-outline' 'mr-2 text-primary' %}
                             Datos del Cliente
                         </h2>
@@ -34,38 +28,18 @@
 
                         <div class="space-y-5">
                             {% for field in form %}
-                                <div>
-                                    <label for="{{ field.id_for_label }}" class="custom-label">
-                                        {{ field.label }}
-                                    </label>
-
-                                    {% if field.errors %}
-                                        {% render_field field class="form-control border-red-500 focus:ring-red-500" placeholder=field.label %}
-                                    {% else %}
-                                        {% render_field field class="form-control" placeholder=field.label %}
-                                    {% endif %}
-
-                                    {% if field.help_text %}
-                                        <span class="helptext">{{ field.help_text }}</span>
-                                    {% endif %}
-
-                                    {% if field.errors %}
-                                        <div id="error-{{ field.name }}" role="alert" class="mt-1 text-sm text-red-600 dark:text-red-400 font-medium">
-                                            {{ field.errors.0 }}
-                                        </div>
-                                    {% endif %}
-                                </div>
+                                {% with marcador="placeholder:"|add:field.label %}
+                                    {% include 'partials/_campo_formulario.html' with campo=field|add_class:"form-control max-md:!text-campo"|attr:marcador only %}
+                                {% endwith %}
                             {% endfor %}
                         </div>
 
-                        <div class="mt-8 pt-6 border-t border-slate-100 dark:border-neutral-800 flex items-center justify-end gap-3">
-                            <a href="{% url 'lista_clientes' %}"
-                               class="px-5 py-2.5 rounded-lg border border-slate-300 dark:border-neutral-700 text-slate-700 dark:text-slate-300 font-medium hover:bg-slate-50 dark:hover:bg-neutral-800 transition-colors text-sm">
-                                Cancelar
-                            </a>
+                        <div data-botones-finales class="mt-8 pt-6 border-t border-linea flex max-md:flex-col-reverse md:justify-end gap-3">
+                            {% url 'lista_clientes' as url_cancelar %}
+                            {% include 'partials/_boton.html' with url=url_cancelar variante='secundario' texto='Cancelar' only %}
                             <button type="submit"
-                                    class="px-5 py-2.5 rounded-lg bg-primary hover:bg-yellow-400 text-black font-bold shadow-sm transition-colors text-sm uppercase tracking-wide flex items-center">
-                                {% icono 'save-outline' 'mr-2 text-lg' %}
+                                    class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-campo bg-marca px-8 text-cuerpo font-bold text-black hover:bg-yellow-400 transition-colors">
+                                {% icono 'save-outline' 'text-xl' %}
                                 {% if form.instance.pk %}Guardar Cambios{% else %}Registrar Cliente{% endif %}
                             </button>
                         </div>

@@ -19,21 +19,15 @@
         {% if form.instance.pk %}Editar Producto{% else %}Crear Nuevo Producto{% endif %}
     {% bajada %}
         Define los detalles del ítem para tu catálogo.
-    {% acciones %}
-        <a href="{% url 'lista_productos' %}"
-           class="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-white transition-colors flex items-center text-sm font-medium">
-            {% icono 'arrow-back-outline' 'mr-1 text-lg' %}
-            Volver al inventario
-        </a>
     {% fin_encabezado_pagina %}
 
     <div class="flex justify-center">
         <div class="w-full max-w-3xl">
-            <div class="bg-white dark:bg-card-dark rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm overflow-hidden">
+            <div class="tarjeta overflow-hidden">
 
-                <div class="p-6 md:p-8">
-                    <div class="mb-6 pb-4 border-b border-slate-100 dark:border-neutral-800">
-                        <h2 class="text-lg font-bold text-slate-800 dark:text-white flex items-center">
+                <div class="p-4 md:p-8">
+                    <div class="mb-6 pb-4 border-b border-linea">
+                        <h2 class="text-titulo-tarjeta font-semibold text-texto flex items-center">
                             {% icono 'inventory-2-outline' 'mr-2 text-primary' %}
                             Datos del Producto
                         </h2>
@@ -44,84 +38,54 @@
 
                         <div class="space-y-6">
 
-                            <div>
-                                <label for="{{ form.nombre.id_for_label }}" class="custom-label">
-                                    {{ form.nombre.label }}
-                                </label>
-                                {% render_field form.nombre class="form-control" placeholder="Ej: Tarjetas de Visita 1000unid" %}
-                                {% if form.nombre.errors %}
-                                    <div id="error-nombre" role="alert" class="mt-1 text-sm text-red-600 dark:text-red-400 font-medium">{{ form.nombre.errors.0 }}</div>
-                                {% endif %}
-                            </div>
+                            {% include 'partials/_campo_formulario.html' with campo=form.nombre|add_class:"form-control max-md:!text-campo"|attr:"placeholder:Ej: Tarjetas de Visita 1000unid" only %}
 
-                            <div>
-                                <label for="{{ form.unidad.id_for_label }}" class="custom-label">
-                                    {{ form.unidad.label }}
-                                </label>
-                                {% render_field form.unidad class="form-control" %}
-                                {% if form.unidad.errors %}
-                                    <div id="error-unidad" role="alert" class="mt-1 text-sm text-red-600 dark:text-red-400 font-medium">{{ form.unidad.errors.0 }}</div>
-                                {% endif %}
-                            </div>
+                            {% include 'partials/_campo_formulario.html' with campo=form.unidad|add_class:"form-control max-md:!text-campo" only %}
 
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 bg-slate-50 dark:bg-neutral-900/30 rounded-lg border border-slate-200 dark:border-neutral-800">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 bg-fondo rounded-lg border border-linea">
 
-                                <div>
-                                    <label for="{{ form.valor_neto.id_for_label }}" class="custom-label">
-                                        {{ form.valor_neto.label }} (Sin IVA)
-                                    </label>
-                                    <div class="relative mt-1">
-                                        <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
-                                            <span class="text-slate-500 font-bold sm:text-sm">$</span>
-                                        </div>
-                                        {% render_field form.valor_neto id="input-neto" class="form-control !pl-12 font-bold text-blue-600 dark:text-blue-400" placeholder="0" %}
+                                {# A mano: producto_bruto.js lee este campo por su id, `input-neto`. #}
+                                <div class="flex flex-col gap-1">
+                                    <label for="input-neto" class="mb-0 text-cuerpo font-semibold text-texto dark:text-texto">{{ form.valor_neto.label }} <span class="font-normal text-apoyo">(obligatorio)</span></label>
+                                    <div class="relative">
+                                        <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-cuerpo font-semibold text-apoyo">$</span>
+                                        {% render_field form.valor_neto id="input-neto" class="form-control !pl-8 font-bold max-md:!text-campo" placeholder="0" %}
                                     </div>
                                     {% if form.valor_neto.errors %}
-                                        <div id="error-valor_neto" role="alert" class="mt-1 text-sm text-red-600 dark:text-red-400 font-medium">{{ form.valor_neto.errors.0 }}</div>
+                                        <p id="error-valor_neto" role="alert" class="mb-0 flex items-start gap-1 text-leyenda font-medium text-critico">{% icono 'warning-outline' 'text-base' %}<span>{{ form.valor_neto.errors.0 }}</span></p>
                                     {% endif %}
                                 </div>
 
-                                <div>
-                                    <label class="custom-label text-slate-400">Precio Final (Con IVA)</label>
-                                    <div class="relative mt-1">
-                                        <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
-                                            <span class="text-slate-400 font-bold sm:text-sm">$</span>
-                                        </div>
+                                <div class="flex flex-col gap-1">
+                                    <label for="input-bruto-visual" class="mb-0 text-cuerpo font-semibold text-apoyo dark:text-apoyo">Precio Final (Con IVA)</label>
+                                    <div class="relative">
+                                        <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-cuerpo font-semibold text-apoyo">$</span>
                                         <input type="text" id="input-bruto-visual"
-                                               class="form-control !pl-12 bg-slate-200 dark:bg-neutral-700 text-slate-600 dark:text-slate-300 font-bold cursor-not-allowed"
+                                               class="form-control !pl-8 bg-slate-200 dark:bg-neutral-700 text-slate-600 dark:text-slate-300 font-bold cursor-not-allowed max-md:!text-campo"
                                                readonly
                                                value="0">
                                     </div>
-                                    <p class="text-[10px] text-slate-400 mt-1 text-right">Cálculo automático (Neto + 19%)</p>
+                                    <p class="mb-0 text-leyenda text-apoyo">Cálculo automático (Neto + 19%)</p>
                                 </div>
                             </div>
 
-                            <div>
-                                <label for="{{ form.descripcion.id_for_label }}" class="custom-label">
-                                    {{ form.descripcion.label }}
-                                </label>
-                                {% render_field form.descripcion class="form-control summernote-editor" %}
+                            <div class="flex flex-col gap-2">
+                                {% include 'partials/_campo_formulario.html' with campo=form.descripcion|add_class:"form-control summernote-editor" sin_ayuda=True only %}
 
-                                <div class="mt-2 flex items-start gap-2 text-xs text-yellow-600 dark:text-yellow-500 bg-yellow-50 dark:bg-yellow-900/10 p-2 rounded border border-yellow-100 dark:border-yellow-900/30">
+                                <div class="flex items-start gap-2 text-leyenda text-urgente bg-urgente-fondo p-2 rounded-campo border border-urgente-borde">
                                     {% icono 'info-outline' 'text-sm mt-0.5' %}
-                                    <p>Recuerda: Este campo es solo para texto y listas. <strong>No pegues imágenes aquí</strong>.</p>
+                                    <p class="mb-0">Recuerda: Este campo es solo para texto y listas. <strong>No pegues imágenes aquí</strong>.</p>
                                 </div>
-
-                                {% if form.descripcion.errors %}
-                                    <div id="error-descripcion" role="alert" class="mt-1 text-sm text-red-600 dark:text-red-400 font-medium">{{ form.descripcion.errors.0 }}</div>
-                                {% endif %}
                             </div>
 
                         </div>
 
-                        <div class="mt-8 pt-6 border-t border-slate-100 dark:border-neutral-800 flex items-center justify-end gap-3">
-                            <a href="{% url 'lista_productos' %}"
-                               class="px-5 py-2.5 rounded-lg border border-slate-300 dark:border-neutral-700 text-slate-700 dark:text-slate-300 font-medium hover:bg-slate-50 dark:hover:bg-neutral-800 transition-colors text-sm">
-                                Cancelar
-                            </a>
+                        <div data-botones-finales class="mt-8 pt-6 border-t border-linea flex max-md:flex-col-reverse md:justify-end gap-3">
+                            {% url 'lista_productos' as url_cancelar %}
+                            {% include 'partials/_boton.html' with url=url_cancelar variante='secundario' texto='Cancelar' only %}
                             <button type="submit"
-                                    class="px-5 py-2.5 rounded-lg bg-primary hover:bg-yellow-400 text-black font-bold shadow-sm transition-colors text-sm uppercase tracking-wide flex items-center">
-                                {% icono 'save-outline' 'mr-2 text-lg' %}
+                                    class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-campo bg-marca px-8 text-cuerpo font-bold text-black hover:bg-yellow-400 transition-colors">
+                                {% icono 'save-outline' 'text-xl' %}
                                 {% if form.instance.pk %}Guardar Cambios{% else %}Crear Producto{% endif %}
                             </button>
                         </div>

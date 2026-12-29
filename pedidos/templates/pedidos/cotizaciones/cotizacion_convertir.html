@@ -42,45 +42,41 @@
                     
                     <div class="space-y-6 mb-8">
                         <div>
-                            <label for="fecha_entrega" class="custom-label mb-2 text-center w-full block">¿Para cuándo es el trabajo?</label>
+                            <label for="fecha_entrega" class="mb-2 text-center w-full block text-cuerpo font-semibold text-texto dark:text-texto">¿Para cuándo es el trabajo? <span class="font-normal text-apoyo">(obligatorio)</span></label>
                             <div class="relative">
-                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none z-10">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-apoyo pointer-events-none z-10">
                                     {% icono 'event-outline' 'text-xl' %}
                                 </span>
                                 <input type="date" name="fecha_entrega" id="fecha_entrega" required
                                        value="{% if form.is_bound %}{{ form.fecha_entrega.value|default:'' }}{% else %}{{ fecha_sugerida|date:'Y-m-d' }}{% endif %}"
                                        {% if form.fecha_entrega.errors %}aria-invalid="true" aria-describedby="error-fecha_entrega"{% endif %}
-                                       class="form-control w-full !pl-12 text-center font-bold text-slate-900 dark:text-white shadow-sm cursor-pointer">
+                                       class="form-control w-full !pl-12 text-center font-bold text-slate-900 dark:text-white shadow-sm cursor-pointer max-md:!text-campo">
                             </div>
                             {% if form.fecha_entrega.errors %}
-                            <p id="error-fecha_entrega" role="alert" class="text-red-600 dark:text-red-400 text-xs font-bold mt-2 text-center">
-                                {{ form.fecha_entrega.errors.0 }}
-                            </p>
+                            <p id="error-fecha_entrega" role="alert" class="mb-0 mt-2 flex items-start justify-center gap-1 text-leyenda font-medium text-critico">{% icono 'warning-outline' 'text-base' %}<span>{{ form.fecha_entrega.errors.0 }}</span></p>
                             {% endif %}
-                            <p class="text-xs text-slate-400 mt-2 text-center">
+                            <p class="text-leyenda text-apoyo mt-2 text-center">
                                 Fecha sugerida automática (Hoy + 7 días)
                             </p>
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-                            <div class="bg-yellow-50 dark:bg-yellow-900/10 p-4 rounded-lg border border-yellow-100 dark:border-yellow-900/30 transition-all" id="container-abono">
-                                <label for="valor_abonado" class="custom-label mb-2 text-center w-full block text-yellow-800 dark:text-yellow-500">
+                            <div class="bg-urgente-fondo p-4 rounded-lg border border-urgente-borde transition-all" id="container-abono">
+                                <label for="valor_abonado" class="mb-2 text-center w-full block text-cuerpo font-semibold text-urgente dark:text-urgente">
                                     ¿Hubo un Pago Inicial?
                                 </label>
                                 <div class="relative max-w-[200px] mx-auto">
-                                    <span class="absolute left-4 top-2.5 text-slate-400 select-none text-lg">$</span>
+                                    <span class="absolute left-4 top-2.5 text-apoyo select-none text-lg">$</span>
                                     <input type="number" name="valor_abonado" id="valor_abonado" required
                                            value="{% if form.is_bound %}{{ form.valor_abonado.value|default:'' }}{% else %}0{% endif %}" min="0" max="{{ cotizacion.valor_total }}"
                                            {% if form.valor_abonado.errors %}aria-invalid="true" aria-describedby="error-valor_abonado"{% endif %}
-                                           class="form-control w-full pl-10 font-black text-xl text-center shadow-sm border-yellow-300 focus:border-yellow-500 focus:ring-yellow-500">
+                                           class="form-control w-full pl-10 font-black text-xl text-center shadow-sm">
                                 </div>
                                 {% if form.valor_abonado.errors %}
-                                <p id="error-valor_abonado" role="alert" class="text-red-600 dark:text-red-400 text-xs font-bold mt-2 text-center">
-                                    {{ form.valor_abonado.errors.0 }}
-                                </p>
+                                <p id="error-valor_abonado" role="alert" class="mb-0 mt-2 flex items-start justify-center gap-1 text-leyenda font-medium text-critico">{% icono 'warning-outline' 'text-base' %}<span>{{ form.valor_abonado.errors.0 }}</span></p>
                                 {% endif %}
-                                <p class="text-[10px] text-center text-slate-500 dark:text-slate-400 mt-2">
+                                <p class="text-leyenda text-center text-apoyo mt-2">
                                     Si no pagó nada aún, déjalo en 0.
                                 </p>
                             </div>
@@ -98,20 +94,20 @@
                                         <option value="CREDITO" {% if form.data.metodo_pago == 'CREDITO' %}selected{% endif %}>Tarjeta Crédito</option>
                                     </select>
                                 </div>
-                                <p class="text-[10px] text-center text-slate-400 mt-2">
+                                <p class="text-leyenda text-center text-apoyo mt-2">
                                     Se habilita al ingresar un monto.
                                 </p>
                             </div>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-4">
-                        <a href="{% url 'detalle_cotizacion' cotizacion.id %}" 
-                           class="flex items-center justify-center px-4 py-3 rounded-lg border border-slate-300 dark:border-neutral-700 text-slate-700 dark:text-slate-300 font-bold hover:bg-slate-50 dark:hover:bg-neutral-800 transition-colors text-sm">
+                    <div data-botones-finales class="flex flex-col-reverse md:grid md:grid-cols-2 gap-4">
+                        <a href="{% url 'detalle_cotizacion' cotizacion.id %}"
+                           class="flex min-h-[44px] items-center justify-center px-4 py-3 rounded-lg border border-slate-300 dark:border-neutral-700 text-slate-700 dark:text-slate-300 font-bold hover:bg-slate-50 dark:hover:bg-neutral-800 transition-colors text-sm">
                             Cancelar
                         </a>
-                        <button type="submit" 
-                                class="flex items-center justify-center px-4 py-3 rounded-lg bg-primary hover:bg-yellow-400 text-black font-black shadow-lg hover:shadow-xl transition-all uppercase tracking-wide text-sm transform hover:-translate-y-0.5">
+                        <button type="submit"
+                                class="flex min-h-[44px] items-center justify-center px-4 py-3 rounded-lg bg-primary hover:bg-yellow-400 text-black font-bold transition-colors text-sm">
                             {% icono 'check-circle-outline' 'mr-2' %}
                             Confirmar
                         </button>

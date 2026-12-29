@@ -2,7 +2,8 @@
     Campo de un formulario de Django (15-02 y 15-09): etiqueta, control, ayuda y error. Se incluye CON `only`.
     Parámetros: campo (un campo ligado, `form['nombre']`; admite los filtros de widget_tweaks); opcionales
     etiqueta (reemplaza a la del formulario), ayuda (reemplaza a la del formulario), prefijo (texto dentro del
-    campo, como «$») y sin_obligatorio (un campo calculado no se anuncia como obligatorio).
+    campo, como «$»), sin_obligatorio (un campo calculado no se anuncia como obligatorio) y sin_ayuda (la
+    pantalla no muestra la ayuda que trae el modelo).
     El id del error es el que el control nombra en su `aria-describedby` (filtro `id_del_error`).
 {% endcomment %}{% load iconos componentes %}
 <div class="flex flex-col gap-1">
@@ -15,6 +16,6 @@
     {% else %}
         {{ campo }}
     {% endif %}
-    {% if ayuda or campo.help_text %}<p id="{{ campo.auto_id }}_helptext" class="mb-0 text-leyenda text-apoyo">{{ ayuda|default:campo.help_text }}</p>{% endif %}
+    {% if not sin_ayuda and ayuda or not sin_ayuda and campo.help_text %}<p id="{{ campo.auto_id }}_helptext" class="mb-0 text-leyenda text-apoyo">{{ ayuda|default:campo.help_text }}</p>{% endif %}
     {% if campo.errors %}<p id="{{ campo|id_del_error }}" role="alert" class="mb-0 flex items-start gap-1 text-leyenda font-medium text-critico">{% icono 'warning-outline' 'text-base' %}<span>{{ campo.errors|join:" " }}</span></p>{% endif %}
 </div>

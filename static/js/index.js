@@ -135,8 +135,6 @@ function initPlugins() {
     }
 
     if (hayQueActivar('.summernote-editor', 'summernote')) {
-        let isDark = document.documentElement.classList.contains('dark');
-
         // Sin el cuadro de ayuda (08-08, D5): la barra no lo ofrece y armarlo escribe 28 atributos
         // `style` como texto, que la política de contenido bloquea.
         const modulos = $.extend({}, $.summernote.options.modules);
@@ -154,12 +152,6 @@ function initPlugins() {
                 ['para', ['ul', 'ol']]
             ],
             callbacks: {
-                onInit: function () {
-                    if (isDark) {
-                        $('.note-editable').css({'background-color': '#262626', 'color': 'white'});
-                        $('.note-editor').css({'border-color': '#404040'});
-                    }
-                },
                 onImageUpload: function (files) {
                     showGlobalAlert(
                         'No se permiten imágenes aquí',
@@ -236,8 +228,10 @@ function initPedidoForm() {
             if (tituloTabla) {
                 tituloTabla.innerHTML = `
                     ${iconoHtml('list-alt-outline', 'text-primary text-base mr-2')}
-                    Productos en ${tipoDoc} para: <span class="text-primary font-bold ml-1">${nombreCliente}</span>
+                    Productos en ${tipoDoc} para: <span class="text-primary font-bold ml-1"></span>
                 `;
+                // El nombre lo escribe quien registra al cliente: va como texto, nunca como HTML (15-09).
+                tituloTabla.querySelector('span:last-child').textContent = nombreCliente;
             }
 
             abrirPaso(sectionProductos, 50);
@@ -250,11 +244,10 @@ function initPedidoForm() {
         document.querySelectorAll('[data-paso-accion]').forEach(el => el.classList.toggle('hidden', !clienteId));
     }
 
-    // Un paso con `data-paso-cuerpo` (pedido, 15-09) siempre muestra su título: se abre y se cierra su cuerpo, y
-    // la frase `data-paso-pendiente` ocupa su lugar. Sin esa marca (cotizaciones), se oculta la sección entera.
+    // Un paso siempre muestra su título (15-09): se abre y se cierra su cuerpo (`data-paso-cuerpo`), y la frase
+    // `data-paso-pendiente` ocupa su lugar.
     function partesDelPaso(seccion) {
-        const cuerpo = seccion.querySelectorAll('[data-paso-cuerpo]');
-        return cuerpo.length ? Array.from(cuerpo) : [seccion];
+        return Array.from(seccion.querySelectorAll('[data-paso-cuerpo]'));
     }
 
     function avisarPasoPendiente(seccion, pendiente) {
@@ -787,10 +780,9 @@ function initProductManager() {
     }
 
     // D. RENDERIZAR TABLA
-    // Con `data-en-bloques` (pedido, 15-09) cada fila es un bloque bajo 768 px, con el nombre de cada dato
-    // escrito por CSS: el texto de la celda no cambia. Sin la marca (cotizaciones) las filas son las de antes.
-    const enBloques = Boolean(tableBody && tableBody.closest('table').hasAttribute('data-en-bloques'));
-    const clasesDeFila = enBloques ? {
+    // Bajo 768 px cada fila es un bloque (15-09), con el nombre de cada dato escrito por CSS: el texto de la
+    // celda no cambia.
+    const clasesDeFila = {
         fila: 'hover:bg-elevada transition-colors max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:items-center max-md:gap-x-3 max-md:gap-y-2 max-md:p-3',
         producto: 'px-4 py-3 font-medium text-texto [overflow-wrap:anywhere] max-md:col-start-1 max-md:row-start-1 max-md:p-0',
         unidad: "px-4 py-3 text-center text-leyenda text-apoyo max-md:col-span-2 max-md:flex max-md:justify-between max-md:gap-3 max-md:p-0 max-md:before:content-['Unidad']",
@@ -803,19 +795,6 @@ function initProductManager() {
         quitar: 'px-4 py-3 text-center max-md:col-start-2 max-md:row-start-1 max-md:p-0',
         boton: 'inline-flex h-10 w-10 max-md:h-11 max-md:w-11 items-center justify-center rounded-campo text-apoyo hover:text-critico hover:bg-critico-fondo transition-colors',
         aviso: 'md:whitespace-nowrap max-md:w-full',
-    } : {
-        fila: 'hover:bg-slate-50 dark:hover:bg-neutral-800/50 transition-colors border-b border-slate-100 dark:border-neutral-800 last:border-0',
-        producto: 'px-4 py-3 font-medium text-slate-700 dark:text-slate-200',
-        unidad: 'px-4 py-3 text-center text-xs text-slate-500 font-mono bg-slate-50 dark:bg-neutral-800 rounded mx-2',
-        cantidad: 'px-4 py-3 text-center text-slate-600 dark:text-slate-400 font-bold',
-        precio: 'px-4 py-3 text-right w-32',
-        cajaPrecio: 'relative rounded-md shadow-sm',
-        peso: 'text-slate-400 sm:text-xs font-bold',
-        campoPrecio: 'block w-full rounded border-0 py-1.5 pl-6 pr-2 text-right text-gray-900 ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-primary sm:text-sm sm:leading-6 dark:bg-neutral-800 dark:text-white dark:ring-neutral-700 read-only:bg-slate-100 read-only:text-slate-700 read-only:border-dashed dark:read-only:!text-slate-300',
-        total: 'px-4 py-3 text-right font-bold text-slate-900 dark:text-white',
-        quitar: 'px-4 py-3 text-center',
-        boton: 'p-1 text-slate-400 hover:text-red-500 transition-colors rounded-full hover:bg-red-50 dark:hover:bg-red-900/20',
-        aviso: 'whitespace-nowrap',
     };
 
     window.renderTable = function () {
@@ -831,16 +810,15 @@ function initProductManager() {
                 const tr = document.createElement('tr');
                 tr.dataset.indice = index;
                 tr.className = clasesDeFila.fila;
-                if (enBloques) tr.setAttribute('role', 'row');
+                tr.setAttribute('role', 'row');
 
                 // El nombre y la unidad se escriben después, como texto: vienen del catálogo, no son HTML.
-                const rol = enBloques ? ' role="cell"' : '';
                 tr.innerHTML = `
-                    <td${rol} class="${clasesDeFila.producto}"></td>
-                    <td${rol} class="${clasesDeFila.unidad}"></td>
-                    <td${rol} class="${clasesDeFila.cantidad}">${item.cantidad}</td>
+                    <td role="cell" class="${clasesDeFila.producto}"></td>
+                    <td role="cell" class="${clasesDeFila.unidad}"></td>
+                    <td role="cell" class="${clasesDeFila.cantidad}">${item.cantidad}</td>
 
-                    <td${rol} class="${clasesDeFila.precio}">
+                    <td role="cell" class="${clasesDeFila.precio}">
                         <div class="${clasesDeFila.cajaPrecio}">
                             <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2">
                                 <span class="${clasesDeFila.peso}">$</span>
@@ -849,8 +827,8 @@ function initProductManager() {
                         </div>
                     </td>
 
-                    <td${rol} class="${clasesDeFila.total}">$${item.subtotal.toLocaleString('es-CL')}</td>
-                    <td${rol} class="${clasesDeFila.quitar}">
+                    <td role="cell" class="${clasesDeFila.total}">$${item.subtotal.toLocaleString('es-CL')}</td>
+                    <td role="cell" class="${clasesDeFila.quitar}">
                         <button type="button" class="${clasesDeFila.boton}" aria-label="Quitar ítem">
                             ${iconoHtml('delete-outline', 'text-lg')}
                         </button>

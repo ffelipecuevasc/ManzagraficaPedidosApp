@@ -30,7 +30,14 @@ class AreaDeEditor(forms.Textarea):
     El editor inserta como HTML lo que recibe. Lo guardado antes de la 04-07, o escrito sin pasar
     por un formulario, podría traer código. Se limpia al pintar, también cuando el formulario vuelve
     con errores; lo guardado no se toca.
+
+    Tampoco lleva `required` en el HTML (15-09): el editor esconde el área, y el navegador frenaba el
+    envío en silencio porque no podía mostrar su aviso. La obligación la comprueba el servidor, que
+    devuelve el mensaje junto al campo.
     """
+
+    def use_required_attribute(self, initial):
+        return False
 
     def format_value(self, value):
         return sanitizar_html(super().format_value(value))

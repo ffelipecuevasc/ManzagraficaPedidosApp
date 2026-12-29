@@ -27,12 +27,6 @@
         {% endif %}
     {% bajada %}
         Prepara una propuesta comercial profesional.
-    {% acciones %}
-        <a href="{% url 'lista_cotizaciones' %}"
-           class="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-white transition-colors flex items-center text-sm font-medium">
-            {% icono 'arrow-back-outline' 'mr-1 text-lg' %}
-            Cancelar
-        </a>
     {% fin_encabezado_pagina %}
 
     <div class="flex justify-center">
@@ -43,14 +37,14 @@
                 {% if token_envio %}<input type="hidden" name="token_envio" value="{{ token_envio }}">{% endif %}
 
                 {% if form.errors %}
-                    <div class="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg flex items-start gap-3">
-                        {% icono 'error-outline' 'text-red-600 dark:text-red-400 text-xl mt-0.5' %}
+                    <div class="mb-6 p-4 bg-critico-fondo border border-critico-borde rounded-campo flex items-start gap-3">
+                        {% icono 'error-outline' 'text-critico text-xl mt-0.5' %}
                         <div>
-                            <h3 class="text-red-800 dark:text-red-400 font-bold text-sm">Hay errores en el
+                            <h3 class="text-critico font-bold text-cuerpo">Hay errores en el
                                 formulario</h3>
-                            <p class="text-red-600 dark:text-red-300 text-xs mt-1">Revisa los campos marcados.</p>
+                            <p class="mb-0 mt-1 text-critico text-leyenda">Revisa los campos marcados.</p>
                             {% if form.non_field_errors %}
-                                <ul class="list-disc list-inside mt-2 text-xs text-red-600 dark:text-red-300 font-medium">
+                                <ul class="list-disc list-inside mt-2 text-leyenda text-critico font-medium">
                                     {% for error in form.non_field_errors %}
                                         <li>{{ error }}</li>
                                     {% endfor %}
@@ -60,105 +54,95 @@
                     </div>
                 {% endif %}
 
-                <div class="bg-white dark:bg-card-dark rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm overflow-hidden mb-6 relative">
-                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-primary"></div>
-                    <div class="p-6 md:p-8">
-                        <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-4 flex items-center">
-                            <span class="bg-primary text-black w-6 h-6 rounded-full flex items-center justify-center text-xs mr-3 font-bold">1</span>
-                            ¿A quién cotizamos?
-                        </h2>
+                {# Pasos (15-09): como en el pedido. Los que faltan muestran su número, su título y una frase. #}
+                <div class="space-y-6">
+                <div class="tarjeta relative p-4 md:p-6">
+                    <div class="flex items-center gap-3">
+                        <span data-numero-paso class="flex h-7 w-7 shrink-0 items-center justify-center rounded-completo bg-marca text-cuerpo font-bold text-black">1</span>
+                        <h2 class="text-titulo-tarjeta font-semibold text-texto">¿A quién cotizamos?</h2>
+                    </div>
 
-                        <div id="section-buscar-cliente">
-                            <div class="mb-4">
-                                <label class="custom-label">Buscar Cliente:</label>
-                                {% render_field form.cliente class="form-select select2" data-placeholder="Busque un cliente..." %}
+                    <div id="section-buscar-cliente" class="mt-4">
+                        {% include 'partials/_campo_formulario.html' with campo=form.cliente|add_class:"form-select select2"|attr:"data-placeholder:Busque un cliente..." etiqueta='Buscar Cliente:' only %}
 
-                                {% if form.cliente.errors %}
-                                    <p id="error-cliente" role="alert" class="text-red-600 dark:text-red-400 text-xs mt-1 font-bold flex items-center">
-                                        {% icono 'warning-outline' 'text-sm mr-1' %} {{ form.cliente.errors.0 }}
-                                    </p>
-                                {% endif %}
+                        <div class="flex flex-wrap items-center gap-x-3 mt-4 pt-3 border-t border-linea">
+                            <span class="text-cuerpo text-apoyo">¿No lo encuentras?</span>
+                            <button type="button" id="btn-toggle-crear"
+                                    class="inline-flex min-h-[44px] items-center gap-1 rounded-campo text-cuerpo font-semibold text-primary hover:text-yellow-900 dark:hover:text-yellow-400 transition-colors">
+                                {% icono 'person-add-outline' 'text-lg' %}
+                                Crear Nuevo Cliente
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="section-crear-cliente"
+                         class="hidden mt-4 bg-fondo p-4 md:p-6 rounded-campo border border-linea">
+                        <h3 class="font-bold text-texto mb-4 text-cuerpo">Nuevo cliente</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label for="new_client_nombre" class="mb-1 text-cuerpo font-semibold text-texto dark:text-texto">Nombre <span class="font-normal text-apoyo">(obligatorio)</span></label>
+                                <input type="text" id="new_client_nombre" class="custom-input max-md:!text-campo"
+                                       placeholder="Ej: Empresa SPA">
                             </div>
-                            <div class="flex items-center gap-3 mt-4 pt-4 border-t border-slate-100 dark:border-neutral-800">
-                                <span class="text-sm text-slate-500 dark:text-slate-400">¿No lo encuentras?</span>
-                                <button type="button" id="btn-toggle-crear"
-                                        class="text-primary hover:text-yellow-900 dark:hover:text-yellow-400 font-bold text-sm uppercase tracking-wide flex items-center transition-colors">
-                                    {% icono 'person-add-outline' 'mr-1 text-lg' %}
-                                    Crear Nuevo Cliente
-                                </button>
+                            <div>
+                                <label for="new_client_rut" class="mb-1 text-cuerpo font-semibold text-texto dark:text-texto">RUT <span class="font-normal text-apoyo">(obligatorio)</span></label>
+                                <input type="text" id="new_client_rut" class="custom-input max-md:!text-campo" maxlength="12"
+                                       autocomplete="off" placeholder="Ej: 12.345.678-5">
+                            </div>
+                            <div>
+                                <label for="new_client_telefono" class="mb-1 text-cuerpo font-semibold text-texto dark:text-texto">Teléfono <span class="font-normal text-apoyo">(obligatorio)</span></label>
+                                <input type="text" id="new_client_telefono" class="custom-input max-md:!text-campo"
+                                       placeholder="+56 9...">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label for="new_client_email" class="mb-1 text-cuerpo font-semibold text-texto dark:text-texto">Email <span class="font-normal text-apoyo">(Opcional)</span></label>
+                                <input type="text" id="new_client_email" class="custom-input max-md:!text-campo"
+                                       placeholder="contacto@empresa.com">
                             </div>
                         </div>
-
-                        <div id="section-crear-cliente"
-                             class="hidden bg-slate-50 dark:bg-neutral-900/50 p-6 rounded-lg border border-slate-200 dark:border-neutral-800">
-                            <h3 class="font-bold text-slate-800 dark:text-white mb-4 text-sm uppercase tracking-wide">
-                                Nuevo Cliente</h3>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                                <div>
-                                    <label class="custom-label">Nombre *</label>
-                                    <input type="text" id="new_client_nombre" class="custom-input"
-                                           placeholder="Ej: Empresa SPA">
-                                </div>
-                                <div>
-                                    <label class="custom-label" for="new_client_rut">RUT *</label>
-                                    <input type="text" id="new_client_rut" class="custom-input" maxlength="12"
-                                           autocomplete="off" placeholder="Ej: 12.345.678-5">
-                                </div>
-                                <div>
-                                    <label class="custom-label">Teléfono *</label>
-                                    <input type="text" id="new_client_telefono" class="custom-input"
-                                           placeholder="+56 9...">
-                                </div>
-                                <div class="md:col-span-2">
-                                    <label class="custom-label">Email (Opcional)</label>
-                                    <input type="text" id="new_client_email" class="custom-input"
-                                           placeholder="contacto@empresa.com">
-                                </div>
-                            </div>
-                            <div class="flex items-center justify-end gap-3">
-                                <button type="button" id="btn-cancelar-crear"
-                                        class="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
-                                    Cancelar
-                                </button>
-                                <button type="button" id="btn-guardar-cliente-api"
-                                        data-url="{% url 'api_crear_cliente_rapido' %}"
-                                        class="px-4 py-2 bg-slate-900 dark:bg-white text-white dark:text-black rounded-lg font-bold text-sm shadow hover:shadow-lg transition-all flex items-center">
-                                    {% icono 'save-outline' 'text-sm mr-2' %} Guardar y Usar
-                                </button>
-                            </div>
-                            <div id="cliente-api-error"
-                                 class="hidden mt-3 text-xs text-red-600 dark:text-red-400 font-bold text-right"></div>
+                        <div class="flex max-md:flex-col-reverse md:items-center md:justify-end gap-3">
+                            <button type="button" id="btn-cancelar-crear"
+                                    class="min-h-[44px] px-4 rounded-campo text-cuerpo font-medium text-apoyo hover:text-texto transition-colors">
+                                Cancelar
+                            </button>
+                            <button type="button" id="btn-guardar-cliente-api"
+                                    data-url="{% url 'api_crear_cliente_rapido' %}"
+                                    class="min-h-[44px] px-4 bg-slate-900 dark:bg-white text-white dark:text-black rounded-campo font-bold text-cuerpo transition-colors flex items-center justify-center">
+                                {% icono 'save-outline' 'text-lg mr-2' %} Guardar y Usar
+                            </button>
                         </div>
+                        <div id="cliente-api-error" role="alert"
+                             class="hidden mt-3 text-leyenda text-critico font-bold md:text-right"></div>
                     </div>
                 </div>
 
-                <div id="section-productos"
-                     class="hidden opacity-0 transition-all duration-700 bg-white dark:bg-card-dark rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm overflow-hidden mb-6 relative">
-                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-primary"></div>
-
-                    <div class="p-6 md:p-8">
-                        <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
-                            <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center">
-                                <span class="bg-primary text-black w-6 h-6 rounded-full flex items-center justify-center text-xs mr-3 font-bold">2</span>
-                                Productos a Cotizar
-                            </h2>
-                            {% if user.is_superuser %}
-                                <label for="casilla-editar-precio" class="flex items-center gap-2 mb-0 cursor-pointer">
-                                    <input type="checkbox" id="casilla-editar-precio" autocomplete="off"
-                                           class="h-4 w-4 rounded border-slate-300 text-yellow-700 focus:ring-yellow-700 cursor-pointer">
-                                    Editar el precio
-                                </label>
-                            {% endif %}
+                <div id="section-productos" class="tarjeta relative p-4 md:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <span data-numero-paso class="flex h-7 w-7 shrink-0 items-center justify-center rounded-completo bg-marca text-cuerpo font-bold text-black">2</span>
+                            <h2 class="text-titulo-tarjeta font-semibold text-texto">Productos a Cotizar</h2>
                         </div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+                        {% if user.is_superuser %}
+                            <label for="casilla-editar-precio" data-paso-cuerpo
+                                   class="hidden opacity-0 transition-all duration-700 flex min-h-[44px] items-center gap-2 mb-0 cursor-pointer">
+                                <input type="checkbox" id="casilla-editar-precio" autocomplete="off"
+                                       class="h-5 w-5 rounded border-slate-300 text-yellow-700 focus:ring-yellow-700 cursor-pointer">
+                                Editar el precio
+                            </label>
+                        {% endif %}
+                    </div>
+                    <p data-paso-pendiente class="{% if form.cliente.value %}hidden {% endif %}mb-0 mt-2 text-cuerpo text-apoyo">Completa el paso anterior</p>
+
+                    <div data-paso-cuerpo class="hidden opacity-0 transition-all duration-700 mt-3">
+                        <p class="text-leyenda text-apoyo mb-4">
                             El precio viene cerrado con el valor del catálogo.
                             {% if not user.is_superuser %}Solo un administrador puede cambiarlo.{% endif %}
                         </p>
 
-                        <div class="bg-slate-50 dark:bg-neutral-900/30 p-4 rounded-lg border border-slate-200 dark:border-neutral-800 mb-6">
+                        <div class="bg-fondo p-3 md:p-4 rounded-campo border border-linea mb-6">
 
                             <div class="mb-4">
-                                <label class="custom-label">Producto</label>
+                                <label for="select-producto" class="mb-1 text-cuerpo font-semibold text-texto dark:text-texto">Producto</label>
                                 <select id="select-producto" class="form-select select2"
                                         data-placeholder="Buscar productos...">
                                     <option></option>
@@ -171,122 +155,122 @@
                                     {% endfor %}
                                 </select>
 
-                                <div class="flex items-center justify-end gap-3 mt-4">
-                                    <span class="text-sm text-slate-500 dark:text-slate-400">¿No lo encuentras?</span>
+                                <div class="flex flex-wrap items-center justify-end gap-x-3 mt-3">
+                                    <span class="text-cuerpo text-apoyo">¿No lo encuentras?</span>
                                     <button type="button" id="btn-toggle-crear-producto"
-                                            class="text-primary hover:text-yellow-900 dark:hover:text-yellow-400 font-bold text-sm uppercase tracking-wide flex items-center transition-colors">
-                                        {% icono 'add-circle-outline' 'mr-1 text-lg' %}
+                                            class="inline-flex min-h-[44px] items-center gap-1 rounded-campo text-cuerpo font-semibold text-primary hover:text-yellow-900 dark:hover:text-yellow-400 transition-colors">
+                                        {% icono 'add-circle-outline' 'text-lg' %}
                                         Crear Nuevo Producto
                                     </button>
                                 </div>
                             </div>
 
                             <div id="bloque-detalle-item"
-                                 class="hidden opacity-0 transition-all duration-500 grid grid-cols-12 gap-4 items-end">
-                                <div class="col-span-3 md:col-span-2">
-                                    <label class="custom-label">Cant.</label>
-                                    <input type="number" id="input-cantidad" class="form-control text-center h-[46px]"
+                                 class="hidden opacity-0 transition-all duration-500 grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                                <div class="md:col-span-2">
+                                    <label for="input-cantidad" class="mb-1 text-cuerpo font-semibold text-texto dark:text-texto">Cant.</label>
+                                    <input type="number" id="input-cantidad" class="form-control text-center h-[46px] max-md:!text-campo"
                                            value="1" min="0.1" step="0.01">
                                 </div>
 
-                                <div class="col-span-5 md:col-span-6">
-                                    <label class="custom-label" for="input-precio">Precio Final (Unitario)</label>
+                                <div class="md:col-span-6">
+                                    <label for="input-precio" class="mb-1 text-cuerpo font-semibold text-texto dark:text-texto">Precio Final (Unitario)</label>
                                     <div class="relative">
                                         <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
-                                            <span class="text-slate-500 font-bold">$</span>
+                                            <span class="text-apoyo font-bold">$</span>
                                         </div>
                                         <input type="number" id="input-precio" readonly aria-describedby="mensajes-precio"
-                                               class="form-control !pl-12 h-[46px] read-only:bg-slate-100 read-only:text-slate-700 read-only:border-dashed dark:read-only:!text-slate-300">
+                                               class="form-control !pl-12 h-[46px] max-md:!text-campo read-only:bg-slate-100 read-only:text-slate-700 read-only:border-dashed dark:read-only:!text-slate-300">
                                     </div>
                                 </div>
 
-                                <div class="col-span-4 md:col-span-4">
+                                <div class="md:col-span-4">
                                     <button type="button" id="btn-agregar-item"
-                                            class="w-full h-[46px] bg-slate-900 dark:bg-white text-white dark:text-black rounded-lg flex items-center justify-center gap-2 hover:shadow-lg transition-all px-4"
+                                            class="w-full h-[46px] bg-slate-900 dark:bg-white text-white dark:text-black rounded-campo flex items-center justify-center gap-2 transition-colors px-4"
                                             title="Agregar a la lista">
                                         {% icono 'add-shopping-cart-outline' 'text-lg' %}
-                                        <span class="font-bold text-xs uppercase tracking-wide hidden md:inline">Agregar a Cotización</span>
-                                        <span class="font-bold text-xs uppercase tracking-wide md:hidden">Agregar</span>
+                                        <span class="font-bold text-cuerpo hidden md:inline">Agregar a Cotización</span>
+                                        <span class="font-bold text-cuerpo md:hidden">Agregar</span>
                                     </button>
                                 </div>
                                 {# Lo llena index.js con «sin precio». Aquí no hay aviso de descuento (RDA-035). #}
-                                <div id="mensajes-precio" class="col-span-12 md:col-start-3 md:col-span-10 empty:hidden"></div>
+                                <div id="mensajes-precio" class="md:col-start-3 md:col-span-10 empty:hidden"></div>
                             </div>
 
                             <div id="form-crear-producto-rapido"
-                                 class="hidden mt-4 pt-4 border-t border-slate-200 dark:border-neutral-700">
-                                <h4 class="text-xs font-bold text-slate-500 uppercase mb-3">Crear Nuevo Producto
-                                    (Express)</h4>
+                                 class="hidden mt-4 pt-4 border-t border-linea">
+                                <h4 class="text-leyenda font-bold text-apoyo mb-3">Crear nuevo producto (express)</h4>
                                 <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
                                     <div class="md:col-span-6">
-                                        <label class="text-[10px] uppercase font-bold text-slate-400 mb-1 block">Nombre</label>
-                                        <input type="text" id="new_prod_nombre" class="form-control text-sm"
+                                        <label for="new_prod_nombre" class="mb-1 text-cuerpo font-semibold text-texto dark:text-texto">Nombre <span class="font-normal text-apoyo">(obligatorio)</span></label>
+                                        <input type="text" id="new_prod_nombre" class="form-control max-md:!text-campo"
                                                placeholder="Ej: Pendón Tela PVC">
                                     </div>
                                     <div class="md:col-span-3">
-                                        <label class="text-[10px] uppercase font-bold text-slate-400 mb-1 block">Unidad</label>
+                                        <label for="new_prod_unidad" class="mb-1 text-cuerpo font-semibold text-texto dark:text-texto">Unidad</label>
                                         <select id="new_prod_unidad"
-                                                class="form-select text-sm w-full h-[38px] rounded-lg border-slate-300">
+                                                class="form-select w-full min-h-[44px] rounded-campo max-md:!text-campo">
                                             <option value="UNITARIO">Unitario</option>
                                             <option value="METRO_CUADRADO">Metro Cuadrado (m²)</option>
                                             <option value="METRO_LINEAL">Metro Lineal (ml)</option>
                                         </select>
                                     </div>
                                     <div class="md:col-span-3">
-                                        <label class="text-[10px] uppercase font-bold text-slate-400 mb-1 block">Precio
+                                        <label for="new_prod_precio" class="mb-1 text-cuerpo font-semibold text-texto dark:text-texto">Precio
                                             Neto</label>
-                                        <input type="number" id="new_prod_precio" class="form-control text-sm"
-                                               placeholder="$ 0">
-                                        <p class="text-[10px] text-slate-400 mt-1 text-right">+ IVA Automático</p>
+                                        <input type="number" id="new_prod_precio" class="form-control max-md:!text-campo"
+                                               aria-describedby="ayuda-precio-rapido" placeholder="$ 0">
+                                        <p id="ayuda-precio-rapido" class="mb-0 mt-1 text-leyenda text-apoyo">+ IVA Automático</p>
                                     </div>
                                 </div>
-                                <div class="flex justify-end gap-2 mt-3">
+                                <div class="flex max-md:flex-col-reverse md:justify-end gap-2 mt-3">
                                     <button type="button" id="btn-cancelar-prod"
-                                            class="text-xs font-bold text-slate-500 hover:text-slate-700 px-3 py-2 transition-colors">
+                                            class="min-h-[44px] rounded-campo text-cuerpo font-medium text-apoyo hover:text-texto px-4 transition-colors">
                                         Cancelar
                                     </button>
                                     <button type="button" id="btn-guardar-prod-api"
                                             data-url="{% url 'api_crear_producto_rapido' %}"
-                                            class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-4 py-2 rounded flex items-center transition-colors shadow-sm">
-                                        {% icono 'save-outline' 'text-sm mr-1' %} Guardar
+                                            class="min-h-[44px] bg-green-700 hover:bg-green-800 text-white text-cuerpo font-bold px-4 rounded-campo flex items-center justify-center transition-colors">
+                                        {% icono 'save-outline' 'text-lg mr-1' %} Guardar
                                     </button>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="overflow-x-auto border border-slate-200 dark:border-neutral-800 rounded-lg bg-white dark:bg-card-dark">
-                            <div class="p-4 bg-slate-50 dark:bg-neutral-900/30 border-b border-slate-200 dark:border-neutral-800">
+                        <div class="overflow-x-auto border border-linea rounded-campo bg-tarjeta">
+                            <div class="p-4 bg-fondo border-b border-linea">
                                 <h3 id="titulo-tabla-items"
-                                    class="font-bold text-slate-700 dark:text-slate-300 text-sm flex items-center gap-2">
+                                    class="font-bold text-texto text-cuerpo flex flex-wrap items-center gap-x-2 [overflow-wrap:anywhere]">
                                     {% icono 'list-alt-outline' 'text-primary text-base' %}
                                     <span>Productos en la Cotización</span>
                                 </h3>
                             </div>
 
-                            <table class="w-full text-left text-sm" id="tabla-items">
-                                <thead class="bg-white dark:bg-card-dark text-slate-500 dark:text-slate-400 font-bold uppercase text-[10px] tracking-wider border-b border-slate-100 dark:border-neutral-800">
-                                <tr>
-                                    <th class="px-4 py-3">Producto</th>
-                                    <th class="px-4 py-3 text-center w-24">Unidad</th>
-                                    <th class="px-4 py-3 text-center w-20">Cant.</th>
-                                    <th class="px-4 py-3 text-right w-32">$ Unit.</th>
-                                    <th class="px-4 py-3 text-right w-32">Total</th>
-                                    <th class="px-4 py-3 text-center w-16"></th>
+                            {# data-en-bloques: bajo 768 px cada fila que arma index.js es un bloque (15-09). #}
+                            <table role="table" data-en-bloques class="w-full text-left text-cuerpo tabular-nums max-md:block" id="tabla-items">
+                                <thead role="rowgroup" class="text-apoyo font-bold text-leyenda tracking-wider border-b border-linea max-md:sr-only">
+                                <tr role="row">
+                                    <th scope="col" role="columnheader" class="px-4 py-3">Producto</th>
+                                    <th scope="col" role="columnheader" class="px-4 py-3 text-center w-24">Unidad</th>
+                                    <th scope="col" role="columnheader" class="px-4 py-3 text-right w-20">Cant.</th>
+                                    <th scope="col" role="columnheader" class="px-4 py-3 text-right w-32">$ Unit.</th>
+                                    <th scope="col" role="columnheader" class="px-4 py-3 text-right w-32">Total</th>
+                                    <th scope="col" role="columnheader" class="px-4 py-3 w-16"><span class="sr-only">Quitar</span></th>
                                 </tr>
                                 </thead>
-                                <tbody class="divide-y divide-slate-100 dark:divide-neutral-800 text-slate-700 dark:text-slate-300">
-                                <tr id="row-empty" class="text-slate-400 italic text-center text-xs">
-                                    <td colspan="6" class="py-8">
+                                <tbody role="rowgroup" class="divide-y divide-linea text-texto max-md:block">
+                                <tr role="row" id="row-empty" class="text-apoyo italic text-center text-leyenda max-md:block">
+                                    <td role="cell" colspan="6" class="py-8 px-4 max-md:block">
                                         Aún no has agregado productos.<br>Selecciona uno arriba y dale al botón
                                         "Agregar".
                                     </td>
                                 </tr>
                                 </tbody>
-                                <tfoot class="bg-slate-50 dark:bg-neutral-900/50 font-bold text-slate-900 dark:text-white border-t border-slate-200 dark:border-neutral-800">
-                                <tr>
-                                    <td colspan="4" class="px-4 py-3 text-right">TOTAL NETO:</td>
-                                    <td class="px-4 py-3 text-right" id="cell-total-pedido">$0</td>
-                                    <td></td>
+                                <tfoot role="rowgroup" class="bg-fondo font-bold text-texto border-t border-linea max-md:block">
+                                <tr role="row" class="max-md:flex max-md:items-center max-md:justify-between">
+                                    <td role="cell" colspan="4" class="px-4 py-3 text-right max-md:block">TOTAL NETO:</td>
+                                    <td role="cell" class="px-4 py-3 text-right whitespace-nowrap max-md:block" id="cell-total-pedido">$0</td>
+                                    <td role="cell" class="max-md:hidden"></td>
                                 </tr>
                                 </tfoot>
                             </table>
@@ -297,84 +281,80 @@
                     </div>
                 </div>
 
-                <div id="section-detalles-pedido"
-                     class="hidden opacity-0 transition-all duration-700 bg-white dark:bg-card-dark rounded-xl border border-slate-200 dark:border-neutral-800 shadow-sm overflow-hidden relative">
-                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-slate-300 dark:bg-neutral-700"></div>
-                    <div class="p-6 md:p-8">
-                        <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-6 flex items-center">
-                            <span class="bg-slate-200 dark:bg-neutral-700 text-slate-600 dark:text-slate-300 w-6 h-6 rounded-full flex items-center justify-center text-xs mr-3 font-bold">3</span>
-                            Detalles de la Propuesta
-                        </h2>
+                <div id="section-detalles-pedido" class="tarjeta relative p-4 md:p-6">
+                    <div class="flex items-center gap-3">
+                        <span data-numero-paso class="flex h-7 w-7 shrink-0 items-center justify-center rounded-completo bg-marca text-cuerpo font-bold text-black">3</span>
+                        <h2 class="text-titulo-tarjeta font-semibold text-texto">Detalles de la Propuesta</h2>
+                    </div>
+                    <p data-paso-pendiente class="{% if form.cliente.value %}hidden {% endif %}mb-0 mt-2 text-cuerpo text-apoyo">Completa el paso anterior</p>
 
-                        <div class="space-y-6">
-                            <div>
-                                <label class="custom-label"
-                                       for="{{ form.resumen.id_for_label }}">{{ form.resumen.label }}</label>
-                                {% render_field form.resumen class="form-control bg-white dark:bg-neutral-900" placeholder="Ej: 1000 Volantes Corporativos" %}
-                                {% if form.resumen.errors %}
-                                    <p id="error-resumen" role="alert" class="text-red-600 dark:text-red-400 text-xs mt-1 font-bold">{{ form.resumen.errors.0 }}</p>
-                                {% endif %}
-                            </div>
+                    <div data-paso-cuerpo class="hidden opacity-0 transition-all duration-700 mt-4 space-y-6">
 
-                            <div>
-                                <label class="custom-label"
-                                       for="{{ form.detalles.id_for_label }}">{{ form.detalles.label }}</label>
-                                {% render_field form.detalles class="form-control summernote-editor" rows="4" %}
-                                {% if form.detalles.errors %}
-                                    <p id="error-detalles" role="alert" class="text-red-600 dark:text-red-400 text-xs mt-1 font-bold">{{ form.detalles.errors.0 }}</p>
-                                {% endif %}
-                            </div>
+                        {% include 'partials/_campo_formulario.html' with campo=form.resumen|attr:"placeholder:Ej: 1000 Volantes Corporativos"|add_class:"form-control max-md:!text-campo" sin_ayuda=True only %}
 
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 bg-slate-50 dark:bg-neutral-900/30 p-5 rounded-lg border border-slate-100 dark:border-neutral-800">
+                        {% include 'partials/_campo_formulario.html' with campo=form.detalles|add_class:"form-control summernote-editor"|attr:"rows:4" sin_ayuda=True only %}
 
-                                <div>
-                                    <label class="custom-label text-primary" for="{{ form.valor_total.id_for_label }}">Valor
-                                        Total (Neto)</label>
-                                    <div class="relative">
-                                        <span class="absolute left-3 top-2.5 text-slate-400 select-none text-lg">$</span>
-                                        {% render_field form.valor_total id="id_valor_venta" class="form-control pl-8 font-bold text-lg bg-slate-100 dark:bg-neutral-800 cursor-not-allowed" placeholder="0" readonly="readonly" tabindex="-1" %}
-                                    </div>
-                                    <p class="text-[10px] text-slate-400 mt-1 text-right">Calculado automáticamente</p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 bg-fondo p-3 md:p-5 rounded-campo border border-linea">
+
+                            {# A mano: index.js llena este campo por su id, `id_valor_venta`. #}
+                            <div class="flex flex-col gap-1">
+                                <label class="mb-0 text-cuerpo font-semibold text-primary dark:text-texto" for="id_valor_venta">Valor Total (Neto)</label>
+                                <div class="relative">
+                                    <span aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-cuerpo font-semibold text-apoyo">$</span>
                                     {% if form.valor_total.errors %}
-                                        <p id="error-valor_total" role="alert" class="text-red-600 dark:text-red-400 text-xs mt-1 font-bold">{{ form.valor_total.errors.0 }}</p>
+                                        {% render_field form.valor_total id="id_valor_venta" class="form-control pl-8 font-bold text-lg bg-slate-100 dark:bg-neutral-800 cursor-not-allowed" placeholder="0" readonly="readonly" tabindex="-1" aria-describedby="error-valor_total" %}
+                                    {% else %}
+                                        {% render_field form.valor_total id="id_valor_venta" class="form-control pl-8 font-bold text-lg bg-slate-100 dark:bg-neutral-800 cursor-not-allowed" placeholder="0" readonly="readonly" tabindex="-1" %}
                                     {% endif %}
                                 </div>
+                                <p class="mb-0 text-leyenda text-apoyo">Calculado automáticamente</p>
+                                {% if form.valor_total.errors %}
+                                    <p id="error-valor_total" role="alert" class="mb-0 flex items-start gap-1 text-leyenda font-medium text-critico">{% icono 'warning-outline' 'text-base' %}<span>{{ form.valor_total.errors.0 }}</span></p>
+                                {% endif %}
+                            </div>
 
-                                <div>
-                                    <label class="custom-label"
-                                           for="{{ form.validez.id_for_label }}">{{ form.validez.label }}</label>
-                                    <div class="relative">
-                                        {% render_field form.validez class="form-control font-bold text-lg" placeholder="15" %}
-                                        <span class="absolute right-8 top-3 text-slate-400 text-xs select-none font-bold pointer-events-none">
-                                            DÍAS
-                                        </span>
-                                    </div>
+                            <div class="flex flex-col gap-1">
+                                <label class="mb-0 text-cuerpo font-semibold text-texto dark:text-texto" for="{{ form.validez.id_for_label }}">{{ form.validez.label }} <span class="font-normal text-apoyo">(obligatorio)</span></label>
+                                <div class="relative">
+                                    {% render_field form.validez class="form-control font-bold text-lg" placeholder="15" %}
+                                    <span class="absolute right-8 top-3 text-apoyo text-leyenda select-none font-bold pointer-events-none">
+                                        DÍAS
+                                    </span>
                                 </div>
+                                {% if form.validez.errors %}
+                                    <p id="error-validez" role="alert" class="mb-0 flex items-start gap-1 text-leyenda font-medium text-critico">{% icono 'warning-outline' 'text-base' %}<span>{{ form.validez.errors.0 }}</span></p>
+                                {% endif %}
+                            </div>
 
-                                <div>
-                                    <label class="custom-label" for="id_fecha_emision">Fecha Emisión</label>
-                                    <div class="relative">
-                                        <input type="text"
-                                               name="fecha_emision"
-                                               id="id_fecha_emision"
-                                               class="form-control bg-slate-100 dark:bg-neutral-800 text-slate-500 cursor-not-allowed font-bold text-lg text-center"
-                                               readonly
-                                               tabindex="-1"
-                                               value="{% if form.instance.pk %}{{ form.instance.fecha_emision|date:'Y-m-d' }}{% else %}{{ fecha_hoy }}{% endif %}">
-                                    </div>
-                                    <p class="text-[10px] text-slate-400 mt-1 text-right">Automático (Hoy)</p>
-                                </div>
+                            <div class="flex flex-col gap-1">
+                                <label class="mb-0 text-cuerpo font-semibold text-texto dark:text-texto" for="id_fecha_emision">Fecha Emisión</label>
+                                <input type="text"
+                                       name="fecha_emision"
+                                       id="id_fecha_emision"
+                                       class="form-control bg-slate-100 dark:bg-neutral-800 text-slate-500 cursor-not-allowed font-bold text-lg text-center"
+                                       readonly
+                                       tabindex="-1"
+                                       {% if form.fecha_emision.errors %}aria-invalid="true" aria-describedby="error-fecha_emision"{% endif %}
+                                       value="{% if form.instance.pk %}{{ form.instance.fecha_emision|date:'Y-m-d' }}{% else %}{{ fecha_hoy }}{% endif %}">
+                                <p class="mb-0 text-leyenda text-apoyo">Automático (Hoy)</p>
+                                {% if form.fecha_emision.errors %}
+                                    <p id="error-fecha_emision" role="alert" class="mb-0 flex items-start gap-1 text-leyenda font-medium text-critico">{% icono 'warning-outline' 'text-base' %}<span>{{ form.fecha_emision.errors.0 }}</span></p>
+                                {% endif %}
                             </div>
                         </div>
-
-                        <div class="mt-8 pt-6 border-t border-slate-100 dark:border-neutral-800 flex items-center justify-end gap-3">
-                            <button type="submit"
-                                    class="px-8 py-3 rounded-lg bg-primary hover:bg-yellow-400 text-black font-bold shadow-md hover:shadow-lg transition-all text-sm uppercase tracking-wide flex items-center">
-                                {% icono 'check-circle-outline' 'mr-2 text-xl' %}
-                                {% if form.instance.pk %}Actualizar Cotización{% else %}Crear Cotización{% endif %}
-                            </button>
-                        </div>
                     </div>
+                </div>
+                </div>
+
+                <div data-botones-finales class="mt-6 flex max-md:flex-col-reverse md:justify-end gap-3">
+                    {% url 'lista_cotizaciones' as url_cancelar %}
+                    {% include 'partials/_boton.html' with url=url_cancelar variante='secundario' texto='Cancelar' only %}
+                    <button type="submit"
+                            data-paso-accion
+                            class="{% if not form.cliente.value %}hidden {% endif %}inline-flex min-h-[44px] items-center justify-center gap-2 rounded-campo bg-marca px-8 text-cuerpo font-bold text-black hover:bg-yellow-400 transition-colors">
+                        {% icono 'check-circle-outline' 'text-xl' %}
+                        {% if form.instance.pk %}Actualizar Cotización{% else %}Crear Cotización{% endif %}
+                    </button>
                 </div>
             </form>
         </div>
