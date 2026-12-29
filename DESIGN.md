@@ -168,6 +168,7 @@ Reglas:
 | Principal | `primary` `#FBBF24` | Negro | `yellow-400` |
 | Secundario | Blanco / `neutral-800` en oscuro, con borde | slate-700 / slate-300 en oscuro | `slate-50` / `neutral-700` |
 | Peligro | `red-600` | Blanco | `red-700` |
+| WhatsApp | `#25D366`, solo en enlaces que abren WhatsApp (excepción a la sección 9) | Negro (texto e ícono) | El mismo verde al 95 % de brillo |
 
 Todos: texto en negrita, ícono opcional a la izquierda. Foco: contorno de 2 px con el token `foco`, separado 2 px del elemento, en todo lo que se puede activar con el teclado. Un botón que envía un formulario se deshabilita después del primer clic para evitar envíos dobles.
 
@@ -206,7 +207,7 @@ Material Symbols Rounded (Google, licencia Apache 2.0), como SVG propios en `sta
 ## 9. Implementación de los tokens
 
 - Los tokens son variables CSS en `frontend/entrada.css` (`:root` y `.dark`) y `tailwind.config.js` los expone con su nombre, junto con las familias tipográficas (Tailwind CSS v3, compilado localmente con pnpm). El resultado es `static/css/tailwind.css`, que se enlaza **después** de `index.css` y de las hojas de las librerías y no se edita a mano. Ninguna plantilla define su propia configuración, carga el compilador ni pone un `<style>` en el `<head>` después de él.
-- Una plantilla usa el nombre del token, no un hexadecimal ni un tono de Tailwind. Las que aún no se rediseñan conservan sus clases hasta su iteración.
+- Una plantilla usa el nombre del token, no un hexadecimal ni un tono de Tailwind. Las que aún no se rediseñan conservan sus clases hasta su iteración. La única excepción escrita es el verde de WhatsApp (5.1), que es un color de marca externa.
 - Ninguna plantilla usa el atributo `style` ni etiquetas `<style>`: la política de seguridad de contenido los bloquea. Las medidas que dependen de un dato van en atributos SVG.
 - El modo oscuro usa la estrategia `class`: la clase `dark` en `<html>` activa las variantes `dark:`. La preferencia se guarda en `localStorage` con la clave `color-theme`; sin preferencia guardada, se respeta `prefers-color-scheme`.
 - `index.css` contiene solo lo que Tailwind no cubre: estilos globales de formularios generados por Django, ajustes de Select2 y Summernote, y la barra de desplazamiento.
