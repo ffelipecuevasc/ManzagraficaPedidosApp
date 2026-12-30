@@ -12,6 +12,8 @@
 
 > **v1.5 · 2026-12-28 · TAB-03 en producción (15-06).** La zona «Por Agendar» se desplegó como `v15.6-por-agendar`; lo que la nota v1.4 daba como sin desplegar queda cerrado. Ninguna regla cambia.
 
+> **v1.6 · 2026-12-30 · cierre visual de la Épica 15 (15-10).** Cambios de presentación, en local y sin desplegar; **ninguna regla cambia.** En pantalla, el estado de pago `PAGADO` se lee «Pagado» y lo que falta por cobrar, «Saldo pendiente»; la lista de método de pago con abono 0 sigue deshabilitada, ahora legible (no adelanta PAG-07). Se vio que el alta rápida de producto acepta un precio negativo: es parte de PRC-01, pendiente en la Épica 14.
+
 ## Para qué sirve este documento
 
 Aquí están las reglas de negocio de la aplicación y el porqué de cada una, en un solo lugar, para que **ningún agente de IA ni ninguna persona las cambie por no conocerlas**. También sirve de base para conversar con el dueño.
