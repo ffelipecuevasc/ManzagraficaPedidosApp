@@ -3678,6 +3678,294 @@ grep -c "No se pudo leer el ícono" "$L"
 
 Detalle en la [bitácora de producción](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-09-produccion.md).
 
+### 3.44 Despliegue de la 15-10 (`v15.10-cierre-visual`): cierre visual de la Épica 15
+
+Corrige el contraste de «Convertir» y «Crear pedido» con abono 0, cambia el orden de los botones en el celular, ajusta etiquetas y títulos, y retira clases y código sin uso. **Sin migraciones y sin dependencias nuevas:** entre `v15.9-formularios` (`59eab9a`) y `197acb3` no cambian `requirements.txt`, `package.json`, `pnpm-lock.yaml`, `pedidos/migrations/`, los modelos, las vistas, los formularios, las rutas ni `PedidosApp/` [verificado con `git diff`]. **No cambia código Python de la aplicación:** solo plantillas, estáticos, pruebas y documentos. **Con `collectstatic`** (`index.css`, `index.js` y `tailwind.css`) y con el respaldo de rutina. Entran los commits `415770a`, `8d8e513` y `b63246b` (documentos), `655b762` (etapa B), `9c75ebc` (etapa C), `197acb3` (`DESIGN.md`) y el de esta preparación. Detalle en la [iteración 15-10](../../_planificacion/10_epicas/epica-15-diseno-visual/iteracion-15-10-revision-final.md) y sus bitácoras ([B](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-10-b.md) y [C](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-10-c.md)). **Etiqueta** `v15.10-cierre-visual`; retroceso: `v15.9-formularios`.
+
+El desarrollador probó todo en su réplica, incluido el celular [dicho, 2026-12-30]; el detalle y lo que quedó sin probar está en la sección 9 de la bitácora C.
+
+> **Aviso: sí, hay que avisar a quienes operan el sistema.** En el celular cambia de lugar el botón que guarda.
+>
+> Antes: «Voy a actualizar el sistema ahora. No lo usen hasta que les avise; serán unos minutos. Si tienen algo a medio escribir, guárdenlo antes.»
+>
+> Después: «Listo. Recarguen la página. Ojo en el celular: en los formularios, “Cancelar” ahora queda arriba y el botón que guarda o confirma, **abajo**, donde antes estaba “Cancelar”. Miren antes de tocar. En el panel del celular, “Trabajo Semanal” queda debajo de “Estadísticas de Pagos”. Si algo se ve raro o un número no cuadra, avísenme.»
+
+**Estado: preparado, sin desplegar (2026-12-30).**
+
+#### Qué cambia desde `v15.9-formularios`
+
+Fuera de `_planificacion/` y `docs/` son 37 archivos [`git diff --name-status`]. El servidor usa 25: 22 plantillas y 3 estáticos.
+
+| Archivo | Qué cambia |
+| :------ | :--------- |
+| `templates/base.html` | Fondo y línea del pie con los tokens vigentes; título del aviso emergente en la letra de los títulos y «Entendido» en amarillo |
+| `templates/registration/login.html` | La pestaña dice «Iniciar sesión»; en ventanas altas la imagen se ve entera, sobre franjas amarillas |
+| `pedidos/templates/pedidos/base_de_datos/respaldar_bd.html` | Los cuatro contadores usan las tarjetas de las estadísticas |
+| `pedidos/templates/pedidos/base_de_datos/restaurar_bd.html` | En el celular, «Cancelar» arriba; sin animación |
+| `pedidos/templates/pedidos/clientes/cliente_confirm_delete.html` | Título |
+| `pedidos/templates/pedidos/clientes/cliente_form.html` | Orden de botones en el celular |
+| `pedidos/templates/pedidos/cotizaciones/cotizacion_confirm_delete.html` | Título «¿Eliminar cotización?» |
+| `pedidos/templates/pedidos/cotizaciones/cotizacion_convertir.html` | El método de pago se lee con abono 0; orden de botones; título «Convertir en pedido» |
+| `pedidos/templates/pedidos/cotizaciones/cotizacion_form.html` | Orden de botones; casilla «Editar el precio» de 24 px; «Guardar» del alta rápida sin verde |
+| `pedidos/templates/pedidos/estadisticas/estadisticas_pagos.html` | «% Pagados»; sin animación |
+| `pedidos/templates/pedidos/estadisticas/estadisticas_pedidos.html` | Sin animaciones |
+| `pedidos/templates/pedidos/pagos/pago_confirm_delete.html` | Título |
+| `pedidos/templates/pedidos/pagos/pago_detail.html` | «Pagado» y «Saldo pendiente» |
+| `pedidos/templates/pedidos/pagos/pago_form.html` | Orden de botones en el celular |
+| `pedidos/templates/pedidos/panel/dashboard.html` | En el celular, «Trabajo Semanal» abajo |
+| `pedidos/templates/pedidos/pedidos/pedido_confirm_delete.html` | Título «¿Eliminar pedido #…?» |
+| `pedidos/templates/pedidos/pedidos/pedido_detail.html` | Se quita una ventana de confirmación que no se usaba |
+| `pedidos/templates/pedidos/pedidos/pedido_duplicar.html` | Título y orden de botones |
+| `pedidos/templates/pedidos/pedidos/pedido_form.html` | El método de pago se lee con abono 0; «Saldo pendiente» con su color; orden de botones; casilla de 24 px; «Guardar» del alta rápida sin verde |
+| `pedidos/templates/pedidos/productos/producto_confirm_delete.html` | Título y «Acción denegada» |
+| `pedidos/templates/pedidos/productos/producto_detail.html` | La pestaña termina en «- Manza Gráfica»; «Zona de riesgo» |
+| `pedidos/templates/pedidos/productos/producto_form.html` | Orden de botones en el celular |
+| `static/js/index.js` | En el celular la papelera de cada ítem va bajo su total; «Quitar ítem 1, 2…»; el método de pago no se atenúa; el alta rápida de producto avisa con la ventana de la aplicación; se quita el código de la ventana sin uso |
+| `static/css/index.css` | Cruz del selector de 24 px; se quitan reglas sin uso, incluidas algunas de impresión |
+| `static/css/tailwind.css` | Compilado de nuevo (79.985 bytes) |
+| `tailwind.config.js`, `frontend/entrada.css` | Se quitan los cuatro tokens antiguos y se corrige un comentario; no se usan en el servidor |
+| `DESIGN.md` | Documento |
+| `pedidos/tests/` (9 archivos) | `test_cierre_visual.py`, nuevo, y ocho ajustados; no se ejecutan en el servidor |
+
+#### A. Fase A: en tu PC
+
+1. `main` limpio y sincronizado, con los documentos de esta preparación ya en `main`, y el contenedor MySQL encendido:
+
+   **[PC · PowerShell 7]**
+
+   ```powershell
+   docker compose up -d
+   git fetch origin
+   git status --short --branch
+   ```
+
+   Esperado: solo la línea `## main...origin/main`.
+2. Estilos, pruebas y revisiones:
+
+   ```powershell
+   python scripts/compilar_css.py
+   python manage.py test pedidos
+   python manage.py check
+   python manage.py makemigrations --check --dry-run
+   git status --short
+   ```
+
+   Esperado: `79985 bytes, huella f789b2ae2b44`; 1.622 pruebas `OK` (2 omitidas), `check` sin problemas, `No changes detected` y `git status --short` vacío. La suite tarda unos 35 minutos. **Si la huella es otra, `tailwind.css` cambió o la suite no queda `OK`, no etiquetes.**
+3. `check --deploy` con la configuración de producción: solo `W005` y `W021`.
+
+   ```powershell
+   $env:DEBUG = "False"; $env:SEGURIDAD_PRODUCCION = "True"
+   $env:SECRET_KEY = python -c "import secrets; print(secrets.token_urlsafe(60))"
+   python manage.py check --deploy
+   Remove-Item Env:DEBUG, Env:SEGURIDAD_PRODUCCION, Env:SECRET_KEY
+   ```
+
+4. Qué entra en el despliegue:
+
+   ```powershell
+   git diff --stat v15.9-formularios HEAD -- requirements.txt package.json pnpm-lock.yaml pedidos/migrations pedidos/models pedidos/views pedidos/urls.py pedidos/forms.py PedidosApp
+   git diff --stat 655b762 HEAD -- pedidos templates static tailwind.config.js frontend
+   git diff --name-status v15.9-formularios HEAD -- pedidos/templates templates static
+   ```
+
+   Esperado: los dos primeros, vacíos; el tercero, los 25 archivos de la tabla, todos `M`.
+5. **El día del despliegue**, la etiqueta anotada (sección 1). Lo único que se edita es la fecha:
+
+   ```powershell
+   $fecha = "AAAA-MM-DD"
+   git status --short
+   if ($fecha -match '^\d{4}-\d{2}-\d{2}$') { git tag -a v15.10-cierre-visual -m "Iteración 15-10 · desplegada el $fecha" } else { "FALTA LA FECHA: no se creó la etiqueta" }
+   git push origin v15.10-cierre-visual
+   git tag -n v15.10-cierre-visual
+   ```
+
+6. Verificación de la etiqueta contra `HEAD`:
+
+   ```powershell
+   git ls-remote --tags origin v15.10-cierre-visual
+   git rev-parse "v15.10-cierre-visual^{commit}"
+   git rev-parse HEAD
+   ```
+
+   Esperado: una línea en `ls-remote` y el mismo hash en los dos `rev-parse`.
+
+#### Entre el checkout y el Reload
+
+**No se espera un error 500** [derivado de leer los cambios; no se probó]: no cambia el código Python, no hay plantillas, parciales ni filtros nuevos, y los tres estáticos ya existían. Lo que sí puede pasar es una mezcla: el proceso en marcha conserva en memoria las plantillas que ya dibujó y los nombres de los estáticos anteriores. Una pantalla que lea del disco en ese rato muestra el HTML nuevo con los estilos y el script anteriores; por ejemplo, el método de pago todavía atenuado con abono 0 o la imagen del acceso recortada como antes. Todo se arregla con el Reload.
+
+| Qué puede fallar | Qué hacer |
+| :--------------- | :-------- |
+| `git checkout` se niega por cambios locales | No sigas. No uses `-f` ni `git pull`: revisa `git status --short` |
+| `collectstatic` falla (por ejemplo, sin espacio en disco) | **No recargues.** Retrocede (apartado C) |
+| `check` falla | **No recargues.** Retrocede |
+| Se corta la consola a medias | Vuelve a entrar, define las variables y revisa `git describe --tags` antes de repetir el paso 4 |
+
+Pide que nadie use el sistema en esos minutos y pega el paso 4 entero, seguido del Reload.
+
+#### B. Fase B: en PythonAnywhere (sin guardar, convertir, reabrir, eliminar ni restaurar nada)
+
+La consola marca **UTC**: anota las horas en hora de Chile. **Sin `pip` y sin `migrate`.** Hazlo con poco uso, el mismo día de Chile y sin cruzar la medianoche. Si la web app está cerca de vencer (2027-01-15 [dicho]), renuévala antes.
+
+1. **Línea base**, antes de tocar nada. Reemplaza `<usuario>` por el tuyo en las dos líneas en que aparece:
+
+   **[PA · Bash]**
+
+   ```bash
+   PROYECTO="/home/<usuario>/ManzagraficaPedidosApp"
+   L="/var/log/<usuario>.pythonanywhere.com.server.log"
+   VENV="$PROYECTO/venv"
+   cd "$PROYECTO"
+   source "$VENV/bin/activate"
+   test -f "$L" && echo "REGISTRO OK"
+   git status --short
+   git describe --tags
+   TZ=America/Santiago date "+%F %T"
+   grep -c "nivel=ERROR" "$L"
+   grep -c "Missing staticfiles" "$L"
+   grep -c "No se pudo leer el ícono" "$L"
+   ```
+
+   Esperado: `REGISTRO OK`, `git status --short` vacío y `v15.9-formularios`. Anota los tres conteos.
+2. **Cifras «antes», con el código anterior.** Entra por `/accounts/login/?next=/pedidos/lista/`, sin pasar por el panel. Guárdalas para ti: **no pegues en ninguna conversación capturas, montos, nombres ni números de pedido.**
+   1. `/base_datos/respaldar_bd/` (superusuario): los cuatro contadores.
+   2. `/pedidos/estadisticas/`: pedidos del mes. `/pagos/estadisticas/`: ingresos del mes.
+   3. Un pedido con pagos y saldo: total, saldo y cantidad de ítems en la ficha; abre «Editar», anota su total y **sal sin guardar**.
+   4. Un pago: lo que dice su detalle sobre el saldo.
+   5. Deja elegidos: una cotización sin aceptar, un pedido terminado (para «Reabrir»), un cliente con pedidos y un producto ya usado.
+3. **ALTO. Respaldo descargado y verificado, antes de tocar el código.** Sin este paso completo no hay despliegue. En `/base_datos/respaldar_bd/`, genera y descarga (`respaldo.md`, sección 2). Después, **en tu PC**, en la raíz del repositorio (`respaldo.md`, sección 3):
+
+   **[PC · PowerShell 7]**
+
+   ```powershell
+   $ruta = "<ruta del volcado descargado>"
+   python scripts\verificar_respaldo.py $ruta
+   "CODIGO=$LASTEXITCODE"
+   (Get-FileHash -Algorithm SHA256 $ruta).Hash.ToLower()
+   ```
+
+   El código debe ser `0`. **Puerta, en el servidor:** pega el código y el SHA-256 de tu PC en las dos primeras líneas y ejecuta el bloque entero. Compara los dos SHA-256 y solo mira respaldos de la última hora:
+
+   **[PA · Bash]**
+
+   ```bash
+   CODIGO_PC="PEGA_EL_CODIGO"
+   SHA_PC="PEGA_EL_SHA256_DEL_PC"
+   ULTIMO=$(find backups -maxdepth 1 -name 'respaldo_*.sql' -mmin -60 -printf '%T@ %p\n' | sort -n | tail -n 1 | cut -d' ' -f2-)
+   SHA_PA=$([ -n "$ULTIMO" ] && sha256sum "$ULTIMO" | cut -d' ' -f1)
+   echo "archivo:  $ULTIMO"
+   echo "servidor: $SHA_PA"
+   echo "PC:       $SHA_PC"
+   if [ "$CODIGO_PC" = "0" ] && [ -n "$SHA_PA" ] && [ "${SHA_PC,,}" = "$SHA_PA" ]; then echo "PUERTA ABIERTA: sigue con el paso 4"; else echo "PUERTA CERRADA: NO SIGAS"; fi
+   ```
+
+   Sigue **solo** con «PUERTA ABIERTA». Anota el nombre del archivo y el SHA-256.
+4. **Seguidos y sin pausa** (anota la hora). Nunca `git pull` ni `git checkout main` (3.2). El bloque se detiene en el primer comando que falle:
+
+   **[PA · Bash]**
+
+   ```bash
+   git fetch origin --tags && git checkout v15.10-cierre-visual && git describe --tags && python manage.py collectstatic --noinput && python manage.py check
+   ```
+
+   Esperado: `v15.10-cierre-visual`; `3 static files copied …, 268 unmodified, N post-processed` [derivado], sin `Traceback`, y `check` sin problemas. Si algo falla, **no recargues** (apartado C).
+5. **Un solo Reload** (3.6). Anota la hora.
+6. **`Ctrl+F5`** en el computador; en el celular, recarga la página. Mira de inmediato que las cifras del mes sean las del paso 2 (P4).
+7. **Aviso** «Listo» a quienes operan el sistema.
+8. **Comprobaciones** (apartado D), con la consola del navegador abierta (F12) en el computador.
+9. **`server.log`** (apartado E), solo cuando hayas terminado las comprobaciones.
+
+#### C. Retroceso
+
+Si una pantalla da error o no se puede usar; un formulario no deja guardar; un total o un saldo difiere del de antes sin explicación (el descuadre conocido no es motivo); falta un botón; o la pantalla sigue sin estilos después de `Ctrl+F5`. A `v15.9-formularios`:
+
+1. Pide que nadie use el sistema.
+2. En una consola con las variables del paso 1 de B:
+
+   **[PA · Bash]**
+
+   ```bash
+   git status --short
+   git checkout v15.9-formularios && git describe --tags && python manage.py collectstatic --noinput && python manage.py check
+   ```
+
+   Esperado: `git status --short` vacío, `v15.9-formularios`, 3 archivos copiados y `check` sin problemas.
+3. **Un** Reload y `Ctrl+F5` en cada equipo; en los celulares, recargar.
+4. Comprueba que abren «Nuevo pedido» y la ficha de un pedido, **sin guardar**.
+5. `grep -c "nivel=ERROR" "$L"` no debe seguir subiendo.
+6. Avisa que el sistema volvió a como estaba y que en el celular el botón que guarda está otra vez arriba.
+
+No hay datos que deshacer: esta versión no cambia lo que se guarda.
+
+#### D. Comprobaciones
+
+**Reglas, antes de empezar:**
+
+- **No guardes ni borres nada.** No pulses «Guardar», «Crear», «Registrar», «Confirmar» (en «Convertir»), «Sí, Reabrir», «Eliminar …» (dentro de una confirmación) ni «Iniciar Restauración».
+- **No uses las altas rápidas** (cliente o producto nuevo dentro de un formulario): su «Guardar» escribe al instante.
+- **No pulses Enter ni la barra espaciadora** sobre un formulario: pueden enviarlo.
+- ⚠ **En «Editar pedido» y «Editar cotización» no pulses Guardar:** el descuadre de montos podría cambiar un total real sin aviso.
+- **No abras el panel:** la primera visita del día corre la mantención, que escribe y borra eventos antiguos.
+- ⚠ **En el celular el botón que antes cancelaba ahora guarda o confirma.** Para salir, «Cancelar» está arriba.
+- Sin nombres, números de pedido, montos ni claves en lo que pegues; no hacen falta capturas.
+
+**Evidencia del servidor:**
+
+| # | Comprobación | Resultado esperado | Qué pegar |
+| :- | :----------- | :----------------- | :-------- |
+| P1 | Línea base (B, paso 1) | Sin cambios locales, `v15.9-formularios` | Salida, hora de Chile y los tres conteos |
+| P2 | Respaldo y puerta (B, paso 3) | Código `0` y «PUERTA ABIERTA», antes del checkout | Las cuatro líneas de la puerta |
+| P3 | Checkout, `collectstatic`, `check` y Reload | Lo del paso 4 y un solo Reload | Salida, hora del checkout y del Reload |
+| P4 | Cifras del paso 2, antes y después | Las mismas | Iguales: sí o no |
+
+**Pantallas** (marca computador y celular por separado):
+
+| # | Pantalla | Qué hacer y qué debe verse | PC | Celular |
+| :- | :------- | :------------------------- | :- | :------ |
+| P5 | **Acceso** | Cierra la sesión y abre `/accounts/login/?next=/pedidos/lista/`. La pestaña dice «Iniciar sesión - Manza Gráfica». En el computador, con la ventana de al menos 1.024 px de ancho y bastante alta (por ejemplo, 1.100 × 900), el nombre «Manza Gráfica» se ve completo, con franjas amarillas arriba y abajo. Entra de nuevo | ☐ | ☐ |
+| P6 | **Convertir**, con abono 0 (la cotización elegida) | «Método de Pago», su lista y «Se habilita al ingresar un monto.» se leen; la lista no se puede abrir. Al escribir un abono se habilita; vuelve a 0. **No pulses «Confirmar»**; sal con «Cancelar» | ☐ | ☐ |
+| P7 | **Nuevo pedido** | Elige un cliente existente y agrega un ítem. Con abono 0, el método de pago se lee. Quita el ítem con la papelera (en el celular, bajo el total). **Sal sin guardar** | ☐ | ☐ |
+| P8 | **Editar pedido** (el del paso 2) | Dice «Saldo pendiente» con color; el total es el que anotaste. **No guardes** | ☐ | ☐ |
+| P9 | **Respaldar BD** (superusuario) | Cuatro tarjetas como las de las estadísticas, con los mismos números del paso 2. **No vuelvas a respaldar** | ☐ | ☐ |
+| P10 | **Orden de botones** | En el celular, en Nuevo pedido, Editar cliente, Ingresar pago, Reabrir, Convertir y Restaurar BD: «Cancelar» arriba y el principal abajo. **Solo mira**; sal con «Cancelar» | — | ☐ |
+| P11 | **Foco** | En el computador, en «Editar cliente», avanza con Tab: se ve el contorno y «Cancelar» llega antes que «Guardar Cambios». En el celular, toca un campo: se marca el borde y la pantalla no se acerca. **No guardes** | ☐ | ☐ |
+| P12 | **Listados** de pedidos, clientes, cotizaciones, productos y pagos | Abren, pasan de página y no se desplazan hacia los lados. En el menú, las secciones abren y la flecha gira | ☐ | ☐ |
+| P13 | **Detalles** de pedido, cotización, pago y producto | El de pago dice «Pagado» o «Saldo pendiente»; la pestaña del producto termina en «- Manza Gráfica»; no aparece ninguna ventana sola | ☐ | ☐ |
+| P14 | **Impresión** | «Imprimir Orden» en un pedido e «Imprimir» en un pago: la vista previa muestra la ficha en negro sobre blanco, no una hoja vacía. Cancela | ☐ | — |
+| P15 | **Confirmaciones de eliminar** (pedido, cotización, pago, cliente con pedidos, producto usado) | Título en la letra de los títulos. ⚠ **Solo «Cancelar»:** las de cotización y pago no tienen segunda barrera | ☐ | ☐ |
+| P16 | **Estadísticas** de pedidos y de pagos | Abren sin animación de entrada; dice «% Pagados» | ☐ | ☐ |
+| P17 | **Claro y oscuro** | P5, P6, P9, un listado y un detalle se leen en los dos modos | ☐ | ☐ |
+| P18 | **Consola del navegador** durante P5 a P17 | Sin errores ni bloqueos de la política de contenido | ☐ | — |
+
+**El panel** (su único cambio es el orden de dos botones en el celular) se mira en el primer uso normal del día siguiente al despliegue o cuando alguien lo abra: «Estadísticas de Pagos» arriba y «Trabajo Semanal» abajo.
+
+**No se provoca en producción:** un error 500, un rechazo de «Eliminar», un error de validación ni ningún guardado.
+
+**No es una falla:** algunos montos salen con espacio («$21 420»); quedan grises y azules sueltos en «Reabrir», «Convertir» y «Restaurar BD»; los mensajes de error de Django tratan de «usted»; el total guardado puede no coincidir con la suma de los ítems (descuadre conocido). Todo está anotado en el registro.
+
+#### E. `server.log`, solo después de las comprobaciones
+
+**[PA · Bash]**
+
+```bash
+grep "Starting uWSGI" "$L" | tail -n 2 | cut -c1-19
+grep "aplicacion_lista" "$L" | tail -n 1 | grep -o "segundos=[0-9.]*"
+grep -c "nivel=ERROR" "$L"
+grep -c "Missing staticfiles" "$L"
+grep -c "No se pudo leer el ícono" "$L"
+```
+
+**P19:** un solo `Starting uWSGI` nuevo y los tres conteos iguales a los de P1. Pega la salida de los cinco comandos. Si `nivel=ERROR` subió, mira la hora de las líneas nuevas: `grep "nivel=ERROR" "$L" | tail -n 3 | cut -c1-200` (no las pegues sin revisar que no traigan datos).
+
+#### F. Qué queda sin comprobar
+
+**En producción no se comprueba:** guardar cualquier formulario, convertir, reabrir, registrar un pago, eliminar y restaurar; las altas rápidas y su aviso nuevo; los errores de validación; la página 500; el orden del panel hasta que alguien lo abra; la impresora real; Safari, y Trabajo Semanal con el Narrador.
+
+Para el primer pedido real, mira lo mismo que en 3.43 F.
+
+#### G. Resultado del día 0
+
+**Pendiente.** Al cerrar, anota aquí el resultado y agrega la fila en la sección 5.
+
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
 El paso a paso exacto, con las salidas que hay que anotar, está en `../../_planificacion/10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-05.md`, parte B. Resume lo propio de este despliegue (punto 8 de la lista):

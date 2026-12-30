@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-12-30
 - **Agente:** Claude Code (Claude Sonnet 5.6)
-- **Estado final:** la iteración pasa a `En revisión`. No está terminada: faltan el despliegue, las pruebas del desarrollador y su aprobación de la épica.
+- **Estado final:** la iteración pasa a `En revisión`. No está terminada: faltan el despliegue y la aprobación de la épica por el desarrollador. Sus pruebas están en la sección 9; el despliegue quedó preparado en `despliegue.md` 3.44.
 - **Commit base:** `655b762` (etapa B), con `main` limpio al empezar.
 
 ## Resumen
@@ -187,7 +187,7 @@ python scripts/diagnostico/resumir_medicion_navegador.py .playwright-mcp/15-10c-
 
 ### Propuestas para `DESIGN.md` (las aplica el desarrollador)
 
-Si no se hacen, el documento sigue nombrando tokens que ya no existen y avisos `amber` que ya no quedan.
+Si no se hacen, el documento sigue nombrando tokens que ya no existen y avisos `amber` que ya no quedan. **(2026-12-30) El desarrollador las aplicó (`197acb3`).**
 
 **P1 · Introducción**
 
@@ -255,16 +255,44 @@ Si no se hacen, el documento sigue nombrando tokens que ya no existen y avisos `
 
 **Sigue abierto en `DESIGN.md`:** 7, punto 2, «Formatos aceptados, tamaño máximo y optimización: PENDIENTE_DESARROLLADOR». No es visual y la Épica 15 no lo decidió; no se propone un texto.
 
+
 ## 9 · Pruebas del desarrollador
+
+**Responsable de las pruebas:** Felipe Cuevas (desarrollador).
+
+Se realizaron pruebas manuales de compatibilidad, visualización y funcionamiento en Firefox, Chrome de escritorio, Chrome en un teléfono real y Narrador de Windows. Todas las pruebas realizadas finalizaron sin errores ni comportamientos inesperados.
+
+Safari no pudo probarse por falta de acceso a equipos Apple (Mac, iPad o iPhone).
 
 | Prueba | Quién | Equipo | Versión | Pantallas | Resultado |
 | :----- | :---- | :----- | :------ | :-------- | :-------- |
-| Safari |  |  |  |  |  |
-| Firefox |  |  |  |  |  |
-| Teléfono real |  |  |  |  |  |
-| Narrador de Windows |  |  |  |  |  |
+| Safari | Felipe Cuevas | No disponible | No disponible | No probado | No probado: sin acceso a equipos Apple (Mac, iPad o iPhone). |
+| Firefox | Felipe Cuevas | PC con Windows 10 Pro | Firefox 162 | Acceso, Panel, Trabajo Semanal y Nuevo pedido | Conforme. Sin errores ni problemas de visualización o funcionamiento. |
+| Teléfono real | Felipe Cuevas | Samsung Galaxy A55 | Chrome (versión no registrada) | Acceso, Panel, Trabajo Semanal y Nuevo pedido | Conforme. Sin errores ni problemas de visualización o funcionamiento. |
+| Narrador de Windows | Felipe Cuevas | PC con Windows 10 Pro | Narrador de Windows 10 | Acceso, Panel y Nuevo pedido | Conforme. Sin errores ni problemas de funcionamiento. |
 
-Lo que no puedas probar, anótalo como «No probado» con el motivo (por ejemplo, sin equipo Apple).
+### Pruebas complementarias
+
+Se realizó una prueba adicional en Chrome de escritorio, en el mismo equipo con Windows 10 Pro.
+
+| Prueba | Quién | Equipo | Versión | Pantallas | Resultado |
+| :----- | :---- | :----- | :------ | :-------- | :-------- |
+| Chrome (escritorio) | Felipe Cuevas | PC con Windows 10 Pro | Chrome 159.0.8154.113 | Acceso, Panel, Trabajo Semanal y Nuevo pedido | Conforme. Sin errores ni problemas de visualización o funcionamiento. |
+
+### Observaciones
+
+- En Firefox y Chrome de escritorio, la aplicación funcionó correctamente, sin errores ni desbordamientos visuales.
+- En el Samsung Galaxy A55, la aplicación funcionó correctamente desde Chrome, sin problemas de visualización ni interacción.
+- Con Narrador de Windows, la navegación y el funcionamiento de la aplicación no presentaron errores.
+- Safari queda pendiente de verificación por falta de disponibilidad de un dispositivo Apple.
+- Las pruebas se realizaron manualmente por el desarrollador, Felipe Cuevas.
+
+### Complemento [dicho, 2026-12-30]
+
+- Todas las pruebas se hicieron contra la réplica, incluidas las del celular.
+- **Trabajo Semanal con el Narrador no figura como probado.** No se registró el motivo.
+- **No se registró la versión de Chrome del celular.**
+- **Safari no se probó** por falta de un equipo Apple.
 
 ### Guía
 
@@ -289,8 +317,8 @@ Producción todavía no tiene los cambios de la etapa B: prueba después de desp
 | AUD-06-001 a 005 cerrados | Cumple | `auditoria-tecnica.md`; lo de la etapa B, sin desplegar |
 | Título del acceso en español | Cumple, en local | Sección 6 |
 | «M» y «A» completas | Cumple, en local | Sección 6 |
-| Recorrido y aprobación del desarrollador | **Sin marcar** | Lo informado el 2026-12-30 no es en la réplica con celular ni aprueba la épica |
-| Safari, Firefox, teléfono y lector | **Sin marcar** | Tabla de la sección 9, vacía |
+| Recorrido y aprobación del desarrollador | **Sin marcar** | El desarrollador aprobará después de ver producción [dicho, 2026-12-30] |
+| Safari, Firefox, teléfono y lector | **Cumple en parte** [dicho]; sin marcar | Sección 9. Safari sin probar (sin equipo Apple). Faltan la versión de Chrome del celular y Trabajo Semanal con el Narrador, o su motivo |
 
 ## No medido
 
@@ -299,7 +327,7 @@ Producción todavía no tiene los cambios de la etapa B: prueba después de desp
 - Estados al pasar el puntero, texto sobre imágenes o dentro de SVG.
 - Contraste de la 404 y la 500, de los errores de validación, de las ventanas abiertas y de las listas desplegadas.
 - Error de conexión del alta rápida y destello del precio.
-- Safari, Firefox, teléfono real, Narrador e impresora real.
+- Safari e impresora real. Firefox, el teléfono real y el Narrador los probó el desarrollador (sección 9), no el agente.
 - Producción, peso comprimido, LCP y CLS.
 - Suite y `check`: no se ejecutaron, porque solo cambiaron documentos.
 
