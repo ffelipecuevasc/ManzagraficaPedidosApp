@@ -1,7 +1,7 @@
 # Iteración 15-10 · Revisión final, limpieza y medición
 
 - **Épica:** 15 · Diseño visual
-- **Estado:** Pendiente
+- **Estado:** En curso (2026-12-29), en tres etapas
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-03 a 15-09
 - **RDA relacionadas:** RDA-010, RDA-032
@@ -37,6 +37,18 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 10. **Título de la pestaña del acceso (pedido del desarrollador el 2026-12-26).** Dice «Login - Manza Gráfica», en inglés (`templates/registration/login.html`): pasa a español, con la misma forma que las otras pantallas. Propuesta: «Iniciar sesión - Manza Gráfica»; se confirma al ejecutar. La prueba `pedidos/tests/test_parciales.py` exige hoy el título antiguo y se actualiza antes del cambio.
 11. **Nombre de la imagen del acceso cortado en ventanas altas (hallazgo del 2026-12-26, producción).** Con una ventana emulada de 1961 × 1608 faltan partes de la «M» y la «A» a los lados; en local ya se veía algo a 1024 × 768. Causa probable, sin probar: desde 1024 px la zona toma el 60 % del ancho y, en ventanas más altas que 16:10, `object-cover` recorta los lados. Se revisa y se decide cómo resolverlo sin modificar el SVG ([producción de la 15-03](../../99_bitacora/epica-15-diseno-visual/bitacora-15-03-produccion.md)).
 12. **Contraste y 12 px en los formularios (pendiente recibido de la 15-09 el 2026-12-29).** En los formularios de la 15-09 (pedido, cotización, convertir, reabrir, pago, cliente, producto y «Restaurar BD»), ningún texto queda bajo el contraste mínimo ni bajo 12 px, incluidos los textos de ejemplo de los campos, en claro y oscuro. Ya se sabe que en «Convertir», con abono 0, el bloque de método de pago se atenúa y tiene poco contraste ([producción de la 15-09](../../99_bitacora/epica-15-diseno-visual/bitacora-15-09-produccion.md)).
+
+## Etapas
+
+**(2026-12-29)** El desarrollador decidió [dicho] hacer la 15-10 antes de la iteración del descuadre de montos, que sigue pendiente.
+
+| Etapa | Qué incluye | Estado |
+| :---- | :---------- | :----- |
+| A · Medir e inventariar | Paso 0, mediciones, coherencia, inventario de lo sin uso, diagnóstico del acceso y propuestas. No cambia la aplicación ni borra nada | Entregada para revisión ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-10-a.md)) |
+| B · Corregir y limpiar | Las propuestas que apruebe el desarrollador y la prueba de coherencia | Sin iniciar |
+| C · Cerrar | Medición final, documentos, despliegue y pruebas del desarrollador (tareas 3 y 9) | Sin iniciar |
+
+El reparto de B y C es una propuesta del agente y lo confirma el desarrollador. Los criterios de aceptación se marcan con la medición posterior a la etapa B.
 
 ## Qué no cambia
 
