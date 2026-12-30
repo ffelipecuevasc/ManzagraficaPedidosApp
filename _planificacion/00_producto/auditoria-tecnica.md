@@ -611,3 +611,9 @@ Desplegada como `v15.9-formularios` ([producción](../99_bitacora/epica-15-disen
 - **AUD-06-001 a AUD-06-005: resueltos.** 001 y 003 ya lo estaban; 002, 004 (nombres por fila) y 005 se cierran con la medición en local de las 24 pantallas ([bitácora](../99_bitacora/epica-15-diseno-visual/bitacora-15-10-c.md)). Sin horizontal a 360 px y 0 controles de solo ícono sin nombre.
 - **Límites:** medido en local, con datos inventados; las correcciones de la etapa B no están desplegadas. No cubre los estados al pasar el puntero, el texto sobre imágenes o dentro de SVG, la 404, la 500, las ventanas abiertas ni un lector de pantalla real.
 - **Hallazgo sin número AUD:** el alta rápida de producto acepta un precio negativo (anotado en el registro; se relaciona con PRC-01, pendiente en la Épica 14).
+
+### Notas del 2026-12-30 · 15-10, despliegue
+
+- **Las correcciones de la etapa B están en producción** desde el 2026-12-30 (`v15.10-cierre-visual`, `f8dd1c7`), sin retroceso ([bitácora](../99_bitacora/epica-15-diseno-visual/bitacora-15-10-produccion.md)). Donde las filas de arriba dicen «sin desplegar», ya no rige.
+- **AUD-06-001 a AUD-06-005 siguen resueltos.** Las cifras son las de local; en producción no se repitió la medición.
+- **Lector de pantalla:** el desarrollador probó con el Narrador el acceso, el panel, Trabajo Semanal y «Nuevo pedido», sin problemas [dicho]. Safari sigue sin probar.

@@ -294,6 +294,8 @@ Se realizó una prueba adicional en Chrome de escritorio, en el mismo equipo con
 - **No se registró la versión de Chrome del celular.**
 - **Safari no se probó** por falta de un equipo Apple.
 
+**Nota del cierre (2026-12-30):** la versión del celular y el Narrador en Trabajo Semanal se informaron después; están en la [bitácora de producción](bitacora-15-10-produccion.md).
+
 ### Guía
 
 Producción todavía no tiene los cambios de la etapa B: prueba después de desplegar, o antes en la réplica (puerto 8000).

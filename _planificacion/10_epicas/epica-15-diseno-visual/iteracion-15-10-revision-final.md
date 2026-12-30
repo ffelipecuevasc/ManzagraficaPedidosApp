@@ -1,7 +1,7 @@
 # Iteración 15-10 · Revisión final, limpieza y medición
 
 - **Épica:** 15 · Diseño visual
-- **Estado:** En revisión (2026-12-30): etapas A, B y C entregadas y pruebas del desarrollador registradas; despliegue preparado, sin desplegar ([`despliegue.md` 3.44](../../../docs/operacion/despliegue.md)); falta su aprobación de la épica
+- **Estado:** Terminada, con salvedades (2026-12-30). En producción como `v15.10-cierre-visual` (commit `f8dd1c7`), sin retroceso ([producción](../../99_bitacora/epica-15-diseno-visual/bitacora-15-10-produccion.md)). Salvedades: Safari sin probar; recorrido con Tab solo en tres pantallas; peso de Trabajo Semanal +12,8 % con la siembra normal; orden de los botones del panel en el celular sin verificar en producción
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-03 a 15-09
 - **RDA relacionadas:** RDA-010, RDA-032
@@ -46,7 +46,7 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 | :---- | :---------- | :----- |
 | A · Medir e inventariar | Paso 0, mediciones, coherencia, inventario de lo sin uso, diagnóstico del acceso y propuestas. No cambia la aplicación ni borra nada | Entregada para revisión ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-10-a.md)) |
 | B · Corregir y limpiar | Las propuestas que apruebe el desarrollador y la prueba de coherencia | **(2026-12-30)** M1 a M16, G1 y G2 hechas y entregadas para revisión ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-10-b.md)) |
-| C · Cerrar | Medición final, documentos, despliegue y pruebas del desarrollador (tareas 3 y 9) | **(2026-12-30)** Medición y documentos entregados para revisión ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-10-c.md)). Pruebas del desarrollador registradas; despliegue preparado, sin desplegar |
+| C · Cerrar | Medición final, documentos, despliegue y pruebas del desarrollador (tareas 3 y 9) | **(2026-12-30)** Medición y documentos entregados para revisión ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-10-c.md)). Pruebas del desarrollador registradas y despliegue verificado ([producción](../../99_bitacora/epica-15-diseno-visual/bitacora-15-10-produccion.md)) |
 
 El reparto de B y C es una propuesta del agente y lo confirma el desarrollador. Los criterios de aceptación se marcan con la medición posterior a la etapa B.
 
@@ -66,11 +66,11 @@ El reparto de B y C es una propuesta del agente y lo confirma el desarrollador. 
 - [x] Cero botones cuyo nombre accesible sea el nombre de un ícono. **(2026-12-30, en local)**
 - [x] Sin desplazamiento horizontal de página a 360 px en ninguna pantalla. **(2026-12-30, en local)**
 - [x] Peso y peticiones de las tres vistas: no más de 10 % sobre la 08-09. **(2026-12-30, con el mismo volumen de datos: la mayor, Trabajo Semanal, +8,2 %; con la siembra normal, +12,8 %)**
-- [x] AUD-06-001 a AUD-06-005 cerrados con su evidencia. **(2026-12-30; lo de la etapa B, sin desplegar)**
+- [x] AUD-06-001 a AUD-06-005 cerrados con su evidencia. **(2026-12-30; lo de la etapa B, desplegado ese día)**
 - [x] La pestaña del acceso tiene su título en español, sin «Login». **(2026-12-30, en local)**
 - [x] En el acceso, a 1961 × 1608 y a 1024 × 768, la «M» y la «A» del nombre se ven completas, o el desarrollador acepta el recorte por escrito. **(2026-12-30, en local: se ven completas)**
-- [ ] El desarrollador recorrió la aplicación en la réplica, en escritorio y en su celular, y da por aprobada la épica.
-- [ ] La bitácora registra, para Safari, Firefox, un teléfono real y el lector de pantalla, quién probó, en qué equipo y versión, qué pantallas (al menos las de la tarea 9) y el resultado de cada una. Lo que no se haya podido probar queda escrito como no probado, con el motivo. **(2026-12-30, [dicho]) Cumple en parte.** Registradas las pruebas en Firefox, Chrome de escritorio, teléfono real y Narrador; Safari, no probado por falta de equipo Apple. Para marcarlo faltan la versión de Chrome del celular y probar Trabajo Semanal con el Narrador o anotar el motivo ([bitácora C](../../99_bitacora/epica-15-diseno-visual/bitacora-15-10-c.md), sección 9).
+- [x] El desarrollador recorrió la aplicación en la réplica, en escritorio y en su celular, y da por aprobada la épica. **(2026-12-30, [dicho]: pruebas en la réplica, incluido el celular; comprobaciones de producción P5 a P18; aprueba la Épica 15)**
+- [x] La bitácora registra, para Safari, Firefox, un teléfono real y el lector de pantalla, quién probó, en qué equipo y versión, qué pantallas (al menos las de la tarea 9) y el resultado de cada una. Lo que no se haya podido probar queda escrito como no probado, con el motivo. **(2026-12-30, [dicho])** Pruebas en Firefox, Chrome de escritorio (159.0.8154.113), teléfono real (Chrome 159.0.8154.112) y Narrador; Safari, no probado por falta de equipo Apple. El Narrador en Trabajo Semanal se probó sin problemas, sin informar el entorno ([bitácora C](../../99_bitacora/epica-15-diseno-visual/bitacora-15-10-c.md), sección 9, y [producción](../../99_bitacora/epica-15-diseno-visual/bitacora-15-10-produccion.md)).
 
 ## Fuera de alcance
 
