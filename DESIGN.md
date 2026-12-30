@@ -1,6 +1,6 @@
 # DESIGN.md · Sistema de diseño de Manza Gráfica App
 
-Fuente única de verdad del diseño de la interfaz. Documenta el diseño que la aplicación ya usa: sus valores salen de la configuración de Tailwind, de la hoja `static/css/index.css` y de las plantillas. Lo que el diseño todavía no define queda marcado como `PENDIENTE_DESARROLLADOR` y no se completa con valores supuestos. Desde la Épica 15 incluye además el diseño aprobado el 2026-12-15, que las pantallas adoptan iteración por iteración (15-01 a 15-10).
+Fuente única de verdad del diseño de la interfaz. Documenta el diseño que la aplicación ya usa: sus valores salen de la configuración de Tailwind, de la hoja `static/css/index.css` y de las plantillas. Lo que el diseño todavía no define queda marcado como `PENDIENTE_DESARROLLADOR` y no se completa con valores supuestos. Desde la Épica 15 incluye además el diseño aprobado el 2026-12-15, que las pantallas adoptaron iteración por iteración (15-01 a 15-10).
 
 ---
 
@@ -20,13 +20,11 @@ Principios:
 
 ### 2.1 Superficies
 
-| Token | Hex | Uso |
-| :---- | :-- | :-- |
-| `background-light` | `#F9FAFB` | Fondo de página en modo claro |
-| `background-dark` | `#0A0A0A` | Fondo de página y barra lateral en modo oscuro |
-| `card-dark` | `#171717` | Tarjetas, paneles y estado hover del menú en modo oscuro |
-| `border-dark` | `#262626` | Bordes de separación en modo oscuro |
-| Blanco | `#FFFFFF` | Tarjetas, barra lateral e inputs en modo claro |
+| Token | Claro | Oscuro | Uso |
+| :---- | :---- | :----- | :-- |
+| `fondo` | `#F9FAFB` | `#0A0A0A` | Fondo de página y, en oscuro, barra lateral |
+| `tarjeta` | `#FFFFFF` | `#171717` | Tarjetas y paneles; en claro, también barra lateral y campos; en oscuro, el menú al pasar el puntero |
+| `linea` | `#E2E8F0` | `#262626` | Bordes de separación |
 
 ### 2.2 Acento y texto
 
@@ -35,10 +33,10 @@ Principios:
 | `primary` | `#FBBF24` | Amarillo de marca: botón principal, resaltado del logotipo, íconos activos |
 | Texto principal claro | `#0F172A` (slate-900) | Texto sobre superficies claras |
 | Texto principal oscuro | `#F1F5F9` (slate-100) | Texto sobre superficies oscuras |
-| Texto secundario claro | `#475569` (slate-600) | Etiquetas y textos de apoyo en modo claro. Las pantallas sin rediseñar todavía usan `#64748B` |
+| Texto secundario claro | `#475569` (slate-600) | Etiquetas y textos de apoyo en modo claro. Quedan textos sueltos en `#64748B` en «Convertir», «Reabrir», «Restaurar BD» y los formularios de pedido y cotización |
 | Texto secundario oscuro | `#94A3B8` (slate-400) | Etiquetas y textos de apoyo en modo oscuro |
 | Peligro | `#DC2626` (red-600) | Botones de acciones destructivas |
-| Advertencia | Token `urgente`: `#854D0E` en claro; `#FBBF24` en oscuro | Avisos que informan y no bloquean, siempre con ícono y texto. El aviso de descuento cambió en la 15-01 y el panel en la 15-04; el detalle de pago (15-08) y la confirmación de eliminar pedido (15-09) siguen en `amber` hasta su iteración |
+| Advertencia | Token `urgente`: `#854D0E` en claro; `#FBBF24` en oscuro | Avisos que informan y no bloquean, siempre con ícono y texto. |
 
 Los colores de estado (verde, azul, rojo, amarillo y violeta de Tailwind en sus variantes 50, 100, 400, 600 y 900) se usan en etiquetas de estado de pedidos y pagos; el violeta se reserva para la zona «Por Agendar» del tablero semanal (pedidos sin fecha de entrega), para que se distinga de los demás estados. Los estados del pedido se muestran con un punto de color y texto neutro, igual en ambos modos: Pendiente `#EF4444`, En proceso `#FBBF24`, Terminado `#10B981`. El color de una zona del tablero no cambia el color del estado.
 
@@ -49,20 +47,18 @@ Contrastes medidos según WCAG 2.2:
 | Combinación | Ratio | Resultado |
 | :---------- | :---- | :-------- |
 | Negro `#000000` sobre `primary` | 12,58:1 | AAA. Texto de botones principales |
-| `primary` sobre `background-dark` | 11,86:1 | AAA |
-| `primary` sobre `card-dark` | 10,74:1 | AAA |
+| `primary` sobre `fondo` oscuro | 11,86:1 | AAA |
+| `primary` sobre `tarjeta` oscura | 10,74:1 | AAA |
 | `primary` sobre blanco | 1,67:1 | **Falla.** No sirve ni para texto grande |
-| `primary` sobre `background-light` | 1,60:1 | **Falla.** No sirve ni para texto grande |
-| slate-900 sobre `background-light` | 17,08:1 | AAA |
-| slate-100 sobre `background-dark` | 18,07:1 | AAA |
+| `primary` sobre `fondo` claro | 1,60:1 | **Falla.** No sirve ni para texto grande |
+| slate-900 sobre `fondo` claro | 17,08:1 | AAA |
+| slate-100 sobre `fondo` oscuro | 18,07:1 | AAA |
 | slate-500 sobre blanco | 4,76:1 | AA |
-| slate-400 sobre `card-dark` | 6,99:1 | AA |
-| slate-400 sobre `background-dark` | 7,72:1 | AAA |
+| slate-400 sobre `tarjeta` oscura | 6,99:1 | AA |
+| slate-400 sobre `fondo` oscuro | 7,72:1 | AAA |
 | Blanco sobre red-600 | 4,83:1 | AA |
 | `#854D0E` sobre blanco | 6,85:1 | AA. Texto `primary` en modo claro |
-| `#854D0E` sobre `background-light` | 6,56:1 | AA |
-| `#92400E` sobre blanco | 7,09:1 | AAA. Aviso `amber` en modo claro, mientras quede alguno |
-| `#FCD34D` sobre `card-dark` | 12,43:1 | AAA. Aviso `amber` en modo oscuro, mientras quede alguno |
+| `#854D0E` sobre `fondo` claro | 6,56:1 | AA |
 | `apoyo` claro sobre `#F9FAFB` | 7,25:1 | AAA |
 | `apoyo` claro sobre `elevada` `#F1F5F9` | 6,92:1 | AA |
 | `critico` sobre su fondo, oscuro / claro | 6,28:1 / 5,91:1 | AA |
@@ -76,7 +72,7 @@ Regla práctica: la clase `text-primary` pinta `#854D0E` en modo claro y `#FBBF2
 
 ### 2.4 Tokens del sistema
 
-Cada token es una variable CSS con un valor por modo. Donde difieran de las tablas 2.1 y 2.2, mandan los tokens. Los nombres de 2.1 y 2.2 se conservan hasta la 15-10.
+Cada token es una variable CSS con un valor por modo. Donde difieran de las tablas 2.1 y 2.2, mandan los tokens.
 
 | Token | Oscuro | Claro | Uso |
 | :---- | :----- | :---- | :-- |
@@ -142,7 +138,7 @@ Reglas:
 - **Retícula:** separación de 16 px entre tarjetas y de 24 px entre bloques, siempre en múltiplos de 4.
 - **Radios:** 8 px en campos y botones, 12 px en tarjetas y tablas, completo solo en estados y avatar.
 - **Sombras:** ninguna en oscuro. En claro, `0 1px 2px rgba(15, 23, 42, 0.06)` en tarjetas.
-- **Altura de los controles:** 44 px como mínimo en botones principales, campos y enlaces del menú. Los botones de solo ícono miden 40 px y en el celular 44 px.
+- **Altura de los controles:** 44 px como mínimo en botones principales, campos y enlaces del menú. Los botones de solo ícono miden 40 px y en el celular 44 px. Ningún control propio mide menos de 24 × 24 px, salvo los enlaces dentro de una línea de texto, como el del pie.
 
 ## 5. Componentes
 
@@ -154,8 +150,8 @@ Reglas:
 | Editor de texto enriquecido | Summernote solo en los campos de detalle técnico. |
 | Precio con candado | Solo lectura, con borde segmentado; un superusuario lo abre con la casilla «Editar el precio». El estado se explica con texto, no solo con color. |
 | Confirmación | Toda acción irreversible (eliminar, reabrir, restaurar la base) se confirma en una página o un modal que explica la consecuencia antes de ejecutarla. Se envía como formulario POST. |
-| Paginación | Un pie de listado con «Página X de Y» y enlaces a la página anterior y siguiente, que conservan la búsqueda y el estado del listado (con la búsqueda codificada para la dirección). Hoy conviven cuatro presentaciones (íconos, texto, texto con conteo y texto corto); su unificación es de la Épica 15. |
-| Mensajes | Los errores de una acción se muestran en una caja roja con `role="alert"` arriba del contenido; los mensajes de éxito no se muestran (la excepción es el resultado de restaurar la base). |
+| Paginación | Un pie de listado con «Página X de Y» y enlaces a la página anterior y siguiente, que conservan la búsqueda y el estado del listado (con la búsqueda codificada para la dirección). Todos los listados usan `partials/_paginacion.html`. |
+| Mensajes | Los errores de una acción se muestran en una caja roja con `role="alert"` arriba del contenido; los mensajes de éxito no se muestran (la excepción es el resultado de restaurar la base). Cuando la acción ocurre sin recargar la página (alta rápida de cliente o producto), se avisa con la ventana de la aplicación y su botón «Entendido»; no se usa `alert()`. |
 | Estado vacío | Cuando una lista no tiene filas, una fila con un ícono y una frase que dice qué hacer («Comienza agregando…»); en los listados con búsqueda, el texto apunta a cambiar la búsqueda. |
 | Página de error | Mensaje comprensible, sin detalles técnicos, con un enlace al panel de control. |
 | Estado | Punto de 8 px y nombre del estado sobre `elevada`, radio completo. |
@@ -173,6 +169,8 @@ Reglas:
 Todos: texto en negrita, ícono opcional a la izquierda. Foco: contorno de 2 px con el token `foco`, separado 2 px del elemento, en todo lo que se puede activar con el teclado. Un botón que envía un formulario se deshabilita después del primer clic para evitar envíos dobles.
 
 Un botón de peligro que abre una confirmación lleva borde `control` y texto `critico`. El fondo rojo queda para el botón que ejecuta la acción.
+
+Bajo 768 px los botones de una fila se apilan en el mismo orden del teclado: el principal queda abajo. No se invierte la fila.
 
 ## 6. Iconografía
 
@@ -194,7 +192,7 @@ Material Symbols Rounded (Google, licencia Apache 2.0), como SVG propios en `sta
 
 ## 7. Imágenes
 
-1. Las imágenes de contenido son las de referencia que el equipo sube a un pedido (se guardan en `media/referencias/` y consumen el mismo disco que la base de datos) y la imagen de marca del acceso (`static/img/acceso-marca.svg`, un archivo fijo del proyecto que no se edita).
+1. Las imágenes de contenido son las de referencia que el equipo sube a un pedido (se guardan en `media/referencias/` y consumen el mismo disco que la base de datos) y la imagen de marca del acceso (`static/img/acceso-marca.svg`, un archivo fijo del proyecto que no se edita). Desde 1024 px, en ventanas más altas que 7:5, la imagen de marca se muestra completa sobre franjas amarillas; no se recorta.
 2. Formatos aceptados, tamaño máximo y optimización: PENDIENTE_DESARROLLADOR.
 3. Todas con texto alternativo descriptivo en español y dimensiones explícitas.
 
@@ -207,7 +205,7 @@ Material Symbols Rounded (Google, licencia Apache 2.0), como SVG propios en `sta
 ## 9. Implementación de los tokens
 
 - Los tokens son variables CSS en `frontend/entrada.css` (`:root` y `.dark`) y `tailwind.config.js` los expone con su nombre, junto con las familias tipográficas (Tailwind CSS v3, compilado localmente con pnpm). El resultado es `static/css/tailwind.css`, que se enlaza **después** de `index.css` y de las hojas de las librerías y no se edita a mano. Ninguna plantilla define su propia configuración, carga el compilador ni pone un `<style>` en el `<head>` después de él.
-- Una plantilla usa el nombre del token, no un hexadecimal ni un tono de Tailwind. Las que aún no se rediseñan conservan sus clases hasta su iteración. La única excepción escrita es el verde de WhatsApp (5.1), que es un color de marca externa.
+- Una plantilla usa el nombre del token, no un hexadecimal ni un tono de Tailwind. Quedan tonos sueltos de Tailwind (grises `slate` y `neutral`, azules y amarillos) en algunos formularios; están anotados como propuesta en el registro. La única excepción escrita es el verde de WhatsApp (5.1), que es un color de marca externa.
 - Ninguna plantilla usa el atributo `style` ni etiquetas `<style>`: la política de seguridad de contenido los bloquea. Las medidas que dependen de un dato van en atributos SVG.
 - El modo oscuro usa la estrategia `class`: la clase `dark` en `<html>` activa las variantes `dark:`. La preferencia se guarda en `localStorage` con la clave `color-theme`; sin preferencia guardada, se respeta `prefers-color-scheme`.
 - `index.css` contiene solo lo que Tailwind no cubre: estilos globales de formularios generados por Django, ajustes de Select2 y Summernote, y la barra de desplazamiento.
