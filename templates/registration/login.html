@@ -4,17 +4,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Manza Gráfica</title>
+    <title>Iniciar sesión - Manza Gráfica</title>
 
     {% include 'partials/_head.html' %}
 </head>
 <body class="min-h-screen flex flex-col lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] bg-tarjeta dark:bg-fondo text-texto transition-colors duration-300">
 
 {# 15-03: imagen 60 % y formulario 40 % desde 1.024 px; bajo eso, banda arriba (.acceso-banda, frontend/entrada.css). #}
+{# 15-10: en ventanas más altas que 7:5 la columna es más angosta que la imagen y `cover` cortaba el nombre; ahí se ve entera, sobre el amarillo. #}
 <div class="acceso-banda {% if form.errors %}acceso-banda-con-aviso{% endif %} relative shrink-0 overflow-hidden bg-marca">
     <img src="{% static 'img/acceso-marca.svg' %}" width="864" height="900"
          alt="Composición gráfica en amarillo con el nombre Manza Gráfica: tipografía impresa en trama, capas translúcidas y trazos vectoriales"
-         class="absolute inset-0 h-full w-full object-cover object-[50%_58%] lg:object-center">
+         class="absolute inset-0 h-full w-full object-cover object-[50%_58%] lg:object-center [@media(min-width:1024px)_and_(max-aspect-ratio:7/5)]:object-contain">
 </div>
 
 <main class="flex min-w-0 flex-1 flex-col items-center gap-8 px-6 pt-7 pb-4 lg:px-12 lg:pt-10 lg:pb-7 [@media(max-height:500px)]:pt-3">

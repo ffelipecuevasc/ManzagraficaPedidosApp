@@ -155,17 +155,20 @@ class CabezaTests(SimpleTestCase):
                 self.assertLess(html.index('/static/css/index.css'), html.index('/static/css/tailwind.css'))
         configuracion = (Path(settings.BASE_DIR) / 'tailwind.config.js').read_text(encoding='utf-8')
         for declaracion in (
-            "darkMode: 'class'", "primary: '#FBBF24'", "'background-light': '#F9FAFB'",
-            "'background-dark': '#0A0A0A'", "'card-dark': '#171717'", "'border-dark': '#262626'",
+            "darkMode: 'class'", "primary: '#FBBF24'",
             "display: ['Bebas Neue', 'sans-serif']", "sans: ['Inter', 'sans-serif']",
             "require('@tailwindcss/forms')", "require('@tailwindcss/typography')",
         ):
             with self.subTest(declaracion=declaracion):
                 self.assertIn(declaracion, configuracion)
+        # 15-10 (G2): los nombres antiguos se retiraron; los reemplazan `fondo`, `tarjeta` y `linea`.
+        for retirado in ('background-light', 'background-dark', 'card-dark', 'border-dark'):
+            with self.subTest(retirado=retirado):
+                self.assertNotIn(retirado, configuracion)
 
     def test_el_acceso_conserva_lo_suyo(self):
         html = dibujar('registration/login.html', 'login')
-        self.assertIn('<title>Login - Manza Gráfica</title>', html)
+        self.assertIn('<title>Iniciar sesión - Manza Gráfica</title>', html)
         # 08-06, parte B: su <style> (redefinía la tipografía de íconos) se fue con ella; lo suyo son el
         # script del doble envío y los dos íconos que ese script alterna.
         self.assertNotIn('<style', html)

@@ -8,7 +8,7 @@
     <div class="flex items-center justify-center min-h-[60vh]">
         <div class="w-full max-w-md">
 
-            <div class="bg-white dark:bg-card-dark rounded-xl border border-blue-200 dark:border-blue-900/50 shadow-xl overflow-hidden relative">
+            <div class="bg-tarjeta rounded-xl border border-blue-200 dark:border-blue-900/50 shadow-xl overflow-hidden relative">
 
                 <div class="h-2 bg-blue-600 w-full absolute top-0 left-0"></div>
 
@@ -17,8 +17,8 @@
                         {% icono 'refresh-outline' 'text-4xl' %}
                     </div>
 
-                    <h1 class="text-xl font-bold text-slate-900 dark:text-white mb-2">
-                        ¿Reabrir el Pedido #{{ pedido.id }}?
+                    <h1 class="font-display font-normal text-titulo-zona-movil md:text-titulo-zona leading-none text-texto mb-3">
+                        ¿Reabrir el pedido #{{ pedido.id }}?
                     </h1>
 
                     <p class="text-slate-500 dark:text-slate-400 mb-6">
@@ -51,7 +51,7 @@
                             <p id="ayuda-fecha" class="mb-0 mt-1 text-xs text-slate-600 dark:text-slate-300">Obligatoria. Desde mañana en adelante.</p>
                         </div>
 
-                        <div data-botones-finales class="w-full flex flex-col-reverse md:flex-row md:justify-center gap-3">
+                        <div data-botones-finales class="w-full flex flex-col md:flex-row md:justify-center gap-3">
                             <a href="{% url 'detalle_pedido' pedido.id %}" class="flex min-h-[44px] items-center justify-center px-5 py-2.5 rounded-lg border border-slate-300 dark:border-neutral-700 text-slate-700 dark:text-slate-300 font-medium hover:bg-slate-50 dark:hover:bg-neutral-800 transition-colors">
                                 Cancelar
                             </a>

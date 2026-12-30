@@ -118,7 +118,7 @@ class ConfirmacionesTests(Datos):
 
     # pantalla -> (botón, lo que dice que se elimina, consecuencia)
     ESPERADO = {
-        'pedido': ('Eliminar pedido', '¿Eliminar Pedido #', 'no se puede deshacer'),
+        'pedido': ('Eliminar pedido', '¿Eliminar pedido #', 'no se puede deshacer'),
         'cotizacion': ('Eliminar cotización', 'borrar la cotización #', 'irreversible'),
         'pago': ('Eliminar pago', '¿Eliminar el pago de $', 'no se puede deshacer'),
         'cliente': ('Eliminar cliente', 'eliminar al cliente', 'no se puede deshacer'),
@@ -155,7 +155,7 @@ class ConfirmacionesTests(Datos):
         ruta = reverse('eliminar_producto', args=[self.producto.pk])
         html = principal(self.client.post(ruta).content.decode())
         self.assertTrue(Producto.objects.filter(pk=self.producto.pk).exists())
-        self.assertIn('Acción Denegada', texto(html))
+        self.assertIn('Acción denegada', texto(html))
         self.assertIn('no está permitido borrarlo', texto(html))
         self.assertIn('role="alert"', html)
         self.assertNotIn('animate-', html)

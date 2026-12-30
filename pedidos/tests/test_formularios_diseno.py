@@ -184,12 +184,14 @@ class PantallaComunTests(Datos):
         self.assertIn('border-control', clases_de(enlace.group(0).split('>', 1)[0] + '>'))
         self.assertLess(enlace.start(), botones.index('id="btn-alerta-restaurar"'))
 
-    def test_en_el_celular_el_principal_queda_arriba(self):
+    def test_en_el_celular_el_principal_queda_abajo(self):
+        # 15-10 (M4): sin invertir la fila, la vista y el teclado siguen el orden del código.
         for pantalla in list(self.CANCELAR) + ['convertir_a_pedido', 'duplicar_pedido', 'restaurar_bd']:
             with self.subTest(pantalla=pantalla):
                 botones = etiqueta_de(principal(self.html(pantalla)), 'div', 'data-botones-finales')
                 clases = clases_de(botones)
-                self.assertTrue({'max-md:flex-col-reverse', 'flex-col-reverse'} & set(clases), clases)
+                self.assertTrue({'max-md:flex-col', 'flex-col'} & set(clases), clases)
+                self.assertFalse({'max-md:flex-col-reverse', 'flex-col-reverse'} & set(clases), clases)
 
     def test_los_botones_no_fuerzan_mayusculas_ni_llevan_sombra(self):
         for pantalla in NOMBRES:

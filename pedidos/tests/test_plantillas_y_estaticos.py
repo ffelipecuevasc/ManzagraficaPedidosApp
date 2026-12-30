@@ -522,18 +522,19 @@ VERSIONES_DE_TAILWIND = {
     '@tailwindcss/typography': '0.5.16',
 }
 # Uno por cada fuente de clases que se puede perder: color del tema, modo oscuro, los dos complementos y
-# las clases que solo están escritas en Python (pedidos/base_datos.py).
+# las clases que solo están escritas en Python (pedidos/base_datos.py) o en static/js/index.js (15-10: el
+# testigo de index.js era `bg-green-50`, que se retiró; lo reemplaza un nombre de celda de la tabla de ítems).
 SELECTORES_TESTIGO = (
     r'\.bg-primary(?![\w\\-])', r'\.dark\\:', r'\.prose(?![\w\\-])', r'\.form-select(?![\w\\-])',
-    r'\.fill-normal(?![\w\\-])', r'\.bg-green-50(?![\w\\-])',
+    r'\.fill-normal(?![\w\\-])', r"content-\\\[\\'Precio_unitario",
 )
 PATRON_HUELLA = re.compile(r'/\*! huella-fuentes: (?P<huella>[0-9a-f]{64}) \*/\s*$')
 # Los tres colores del tema que la prueba del <head> exigía en la página antes de la 08-05. La herramienta
 # los escribe como «R G B» (o en hexadecimal, si el minificador los acorta).
 COLORES_TESTIGO = {
     'primary #FBBF24': r'(?i)(?<!\d)251 191 36(?!\d)|#fbbf24',
-    'background-dark #0A0A0A': r'(?i)(?<!\d)10 10 10(?!\d)|#0a0a0a',
-    'card-dark #171717': r'(?i)(?<!\d)23 23 23(?!\d)|#171717',
+    'fondo #0A0A0A': r'(?i)(?<!\d)10 10 10(?!\d)|#0a0a0a',
+    'tarjeta #171717': r'(?i)(?<!\d)23 23 23(?!\d)|#171717',
 }
 
 _UTILIDADES_DE_COLOR = r'(?:bg|text|border(?:-[trblxyse])?|ring|fill|stroke|from|via|to|outline|divide|decoration|shadow)'
@@ -543,8 +544,7 @@ _FAMILIAS = (r'(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|gre
 _TOKENS = (r'(?:fondo|tarjeta|elevada|linea|control|texto|apoyo|acento|foco|marca|'
            r'(?:critico|urgente|normal|agendar|info)(?:-(?:fondo|borde))?)')
 PATRON_CLASE_DE_COLOR = re.compile(
-    rf'(?<![\w-]){_UTILIDADES_DE_COLOR}-(?:{_FAMILIAS}-\d{{2,3}}|{_TOKENS}|white|black|primary|background-light|'
-    r'background-dark|card-dark|border-dark)(?![\w-])')
+    rf'(?<![\w-]){_UTILIDADES_DE_COLOR}-(?:{_FAMILIAS}-\d{{2,3}}|{_TOKENS}|white|black|primary)(?![\w-])')
 # Armada por partes: el color o el tono llegan desde una etiqueta de plantilla o desde JavaScript.
 PATRONES_DE_CLASE_POR_PARTES = (
     re.compile(rf"""(?<![\w-]){_UTILIDADES_DE_COLOR}-(?:{_FAMILIAS}-)?(?:\{{\{{|\{{%|\$\{{|['"]\s*\+)"""),

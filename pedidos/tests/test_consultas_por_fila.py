@@ -113,7 +113,7 @@ class DetallePagoConsultasTests(TestCase):
         pago = crear_pago(pedido, monto=3_000)
         crear_pago(pedido, monto=1_000)
         respuesta = self.client.get(f'/pagos/detalle/{pago.pk}/')
-        self.assertContains(respuesta, 'Saldo Pendiente: ' + pesos(6_000))
+        self.assertContains(respuesta, 'Saldo pendiente: ' + pesos(6_000))
 
     def test_consultas_fijas(self):
         pedido = crear_pedido(valor_venta=10_000)

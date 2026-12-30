@@ -95,9 +95,9 @@
                 <td role="cell" class="md:px-6 md:py-3 max-md:block max-md:pt-1">
                     <span data-estado-de-pago class="inline-flex items-center rounded-completo px-3 py-1 text-leyenda font-semibold {% if pago.pedido.saldo_db <= 0 %}bg-normal-fondo text-normal{% else %}bg-urgente-fondo text-urgente{% endif %}">
                         {% if pago.pedido.saldo_db <= 0 %}
-                            Pagado Totalmente
+                            Pagado
                         {% else %}
-                            Saldo Pendiente: ${{ pago.pedido.saldo_db|intcomma }}
+                            Saldo pendiente: ${{ pago.pedido.saldo_db|intcomma }}
                         {% endif %}
                     </span>
                 </td>

@@ -59,11 +59,6 @@ document.addEventListener('DOMContentLoaded', function () {
         initTableSorting();
     }
 
-    // F. Modales de Detalle
-    if (document.getElementById('modal-confirmacion')) {
-        initDetailModals();
-    }
-
     // H. Lógica de Pago Inicial (Conversión o Nuevo Pedido)
     if (document.getElementById('valor_abonado') || document.getElementById('id_valor_abonado')) {
         initConversionLogic();
@@ -448,62 +443,16 @@ function initMoneyValidation() {
 }
 
 /* =========================================
-   8. LOGICA DE MODALES DE CONFIRMACIÓN
-   ========================================= */
-function initDetailModals() {
-    const modal = document.getElementById('modal-confirmacion');
-    if (!modal) return;
-
-    const btnConfirmar = document.getElementById('modal-btn-confirmar');
-    const btnCancelar = document.getElementById('modal-btn-cancelar');
-
-    // El disparador está dentro de un formulario POST (04-01, AUD-02-006): «Confirmar» envía ese
-    // formulario en vez de navegar con GET. Sin JavaScript, el formulario se envía directo.
-    let formularioPendiente = null;
-
-    const triggers = document.querySelectorAll('[data-confirm="true"]');
-    triggers.forEach(btn => {
-        btn.addEventListener('click', function (e) {
-            e.preventDefault();
-            formularioPendiente = this.closest('form');
-            modal.classList.remove('hidden');
-        });
-    });
-
-    function closeModal() {
-        modal.classList.add('hidden');
-        formularioPendiente = null;
-    }
-
-    if (btnConfirmar) {
-        btnConfirmar.addEventListener('click', function () {
-            const formulario = formularioPendiente;
-            closeModal();
-            if (!formulario) return;
-            // requestSubmit dispara el evento `submit`, así que `data-bloquear-envio` bloquea el botón.
-            if (typeof formulario.requestSubmit === 'function') {
-                formulario.requestSubmit();
-            } else {
-                formulario.submit();
-            }
-        });
-    }
-
-    if (btnCancelar) {
-        btnCancelar.addEventListener('click', closeModal);
-    }
-}
-
-/* =========================================
    9. UTILIDAD: ALERTA GLOBAL
    ========================================= */
-function showGlobalAlert(titulo, mensaje) {
+// `volverA` (opcional): dónde queda el foco al cerrar, si el control activo estaba deshabilitado (15-10).
+function showGlobalAlert(titulo, mensaje, volverA) {
     const modal = document.getElementById('modal-alerta-global');
     if (!modal) return;
 
     document.getElementById('modal-alerta-titulo').innerText = titulo;
     document.getElementById('modal-alerta-mensaje').innerHTML = mensaje;
-    const anterior = document.activeElement;
+    const anterior = volverA || document.activeElement;
     modal.classList.remove('hidden');
 
     // El foco pasa al botón y vuelve a donde estaba: el aviso se usa solo con el teclado (15-09).
@@ -696,8 +645,8 @@ function initProductManager() {
         const catalogo = precioDeCatalogo(productoElegido);
         inputPrecio.value = catalogo > 0 ? catalogo : '';
         if (catalogo > 0) {
-            inputPrecio.classList.add('bg-green-50', 'transition-colors');
-            setTimeout(() => inputPrecio.classList.remove('bg-green-50'), 500);
+            inputPrecio.classList.add('bg-normal-fondo', 'transition-colors');
+            setTimeout(() => inputPrecio.classList.remove('bg-normal-fondo'), 500);
         }
         actualizarCampoDePrecio();
 
@@ -738,7 +687,7 @@ function initProductManager() {
             const precio = parseInt(inputPrecio.value) || 0;
 
             if (cantidad <= 0) {
-                showGlobalAlert('Cantidad Inválida', 'La cantidad debe ser mayor a 0.');
+                showGlobalAlert('Cantidad inválida', 'La cantidad debe ser mayor a 0.');
                 return;
             }
 
@@ -748,7 +697,7 @@ function initProductManager() {
                 // Y el producto es UNITARIO
                 if (codigoUnidadActual === 'UNITARIO') {
                     showGlobalAlert(
-                        'Cantidad Inválida',
+                        'Cantidad inválida',
                         `El producto <strong></strong> se vende por unidades.<br><br>No puedes ingresar cantidades decimales (como ${cantidad}) para este producto, solo números enteros.`
                     );
                     // El nombre lo escribe quien crea el producto: va como texto, nunca como HTML (15-09).
@@ -786,7 +735,7 @@ function initProductManager() {
     // celda no cambia.
     const clasesDeFila = {
         fila: 'hover:bg-elevada transition-colors max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:items-center max-md:gap-x-3 max-md:gap-y-2 max-md:p-3',
-        producto: 'px-4 py-3 font-medium text-texto [overflow-wrap:anywhere] max-md:col-start-1 max-md:row-start-1 max-md:p-0',
+        producto: 'px-4 py-3 font-medium text-texto [overflow-wrap:anywhere] max-md:col-span-2 max-md:p-0',
         unidad: "px-4 py-3 text-center text-leyenda text-apoyo max-md:col-span-2 max-md:flex max-md:justify-between max-md:gap-3 max-md:p-0 max-md:before:content-['Unidad']",
         cantidad: "px-4 py-3 text-right font-bold text-texto max-md:col-span-2 max-md:flex max-md:justify-between max-md:gap-3 max-md:p-0 max-md:before:font-normal max-md:before:text-apoyo max-md:before:content-['Cantidad']",
         precio: "px-4 py-3 text-right w-32 max-md:col-span-2 max-md:flex max-md:w-auto max-md:flex-wrap max-md:items-center max-md:justify-between max-md:gap-x-3 max-md:p-0 max-md:before:text-apoyo max-md:before:content-['Precio_unitario']",
@@ -794,7 +743,8 @@ function initProductManager() {
         peso: 'text-apoyo text-leyenda font-bold',
         campoPrecio: 'block w-full !pl-6 !pr-2 text-right tabular-nums max-md:min-h-[44px] max-md:!text-campo md:!text-cuerpo read-only:bg-slate-100 read-only:text-slate-700 read-only:border-dashed dark:read-only:!text-slate-300',
         total: "px-4 py-3 text-right font-bold text-texto whitespace-nowrap max-md:col-span-2 max-md:flex max-md:justify-between max-md:gap-3 max-md:p-0 max-md:before:font-normal max-md:before:text-apoyo max-md:before:content-['Total']",
-        quitar: 'px-4 py-3 text-center max-md:col-start-2 max-md:row-start-1 max-md:p-0',
+        // Última celda, también en el celular: se ve donde la recorre el teclado, bajo el total (15-10).
+        quitar: 'px-4 py-3 text-center max-md:col-span-2 max-md:justify-self-end max-md:p-0',
         boton: 'inline-flex h-10 w-10 max-md:h-11 max-md:w-11 items-center justify-center rounded-campo text-apoyo hover:text-critico hover:bg-critico-fondo transition-colors',
         aviso: 'md:whitespace-nowrap max-md:w-full',
     };
@@ -831,7 +781,7 @@ function initProductManager() {
 
                     <td role="cell" class="${clasesDeFila.total}">$${item.subtotal.toLocaleString('es-CL')}</td>
                     <td role="cell" class="${clasesDeFila.quitar}">
-                        <button type="button" class="${clasesDeFila.boton}" aria-label="Quitar ítem">
+                        <button type="button" class="${clasesDeFila.boton}" aria-label="Quitar ítem ${index + 1}">
                             ${iconoHtml('delete-outline', 'text-lg')}
                         </button>
                     </td>
@@ -936,7 +886,7 @@ function initProductManager() {
             const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
 
             if (!nombre) {
-                alert("El nombre del producto es obligatorio");
+                showGlobalAlert('Falta el nombre', 'El nombre del producto es obligatorio.', this);
                 return;
             }
 
@@ -991,12 +941,18 @@ function initProductManager() {
                         document.getElementById('new_prod_precio').value = '';
                         document.getElementById('new_prod_unidad').value = 'UNITARIO';
                     } else {
-                        alert("Error: " + JSON.stringify(data.errors));
+                        // Mensajes del formulario de Django, como en el alta rápida de cliente. Van como texto:
+                        // pueden repetir lo que se escribió.
+                        const mensajes = Object.values(data.errors || {}).flat();
+                        showGlobalAlert('No se pudo crear el producto', '', this);
+                        document.getElementById('modal-alerta-mensaje').textContent =
+                            mensajes.length ? mensajes.join(' ') : 'Revisa los datos e intenta otra vez.';
                     }
                 })
                 .catch(err => {
                     console.error(err);
-                    alert("Error de conexión");
+                    showGlobalAlert('Error de conexión',
+                        'No se pudo guardar el producto. Revisa tu conexión e intenta otra vez.', this);
                 })
                 .finally(() => {
                     this.innerHTML = originalText;
@@ -1108,7 +1064,6 @@ function initConversionLogic() {
     // Intentamos buscar por el ID de Django (id_valor_abonado) o el manual (valor_abonado)
     const inputAbono = document.getElementById('id_valor_abonado') || document.getElementById('valor_abonado');
     const selectMetodo = document.getElementById('metodo_pago');
-    const containerMetodo = document.getElementById('container-metodo');
 
     if (!inputAbono || !selectMetodo) return;
 
@@ -1120,15 +1075,11 @@ function initConversionLogic() {
             selectMetodo.disabled = false;
             selectMetodo.classList.remove('cursor-not-allowed', 'bg-slate-100');
             selectMetodo.classList.add('bg-white', 'dark:bg-neutral-800'); // Añadido soporte dark mode
-
-            if (containerMetodo) containerMetodo.classList.remove('opacity-50');
         } else {
-            // DESHABILITAR
+            // DESHABILITAR (el bloque no se atenúa: su texto tiene que leerse, 15-10)
             selectMetodo.disabled = true;
             selectMetodo.classList.add('cursor-not-allowed', 'bg-slate-100');
             selectMetodo.classList.remove('bg-white', 'dark:bg-neutral-800');
-
-            if (containerMetodo) containerMetodo.classList.add('opacity-50');
         }
     }
 

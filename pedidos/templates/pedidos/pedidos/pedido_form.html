@@ -107,7 +107,7 @@
                                        placeholder="ejemplo@correo.com">
                             </div>
                         </div>
-                        <div class="flex max-md:flex-col-reverse md:items-center md:justify-end gap-3">
+                        <div class="flex max-md:flex-col md:items-center md:justify-end gap-3">
                             <button type="button" id="btn-cancelar-crear"
                                     class="min-h-[44px] px-4 rounded-campo text-cuerpo font-medium text-apoyo hover:text-texto transition-colors">
                                 Cancelar
@@ -136,7 +136,7 @@
                             <label for="casilla-editar-precio" data-paso-cuerpo
                                    class="hidden opacity-0 transition-all duration-700 flex min-h-[44px] items-center gap-2 mb-0 cursor-pointer">
                                 <input type="checkbox" id="casilla-editar-precio" autocomplete="off"
-                                       class="h-5 w-5 rounded border-slate-300 text-yellow-700 focus:ring-yellow-700 cursor-pointer">
+                                       class="h-6 w-6 rounded border-slate-300 text-yellow-700 focus:ring-yellow-700 cursor-pointer">
                                 Editar el precio
                             </label>
                         {% endif %}
@@ -233,14 +233,14 @@
                                         <p id="ayuda-precio-rapido" class="mb-0 mt-1 text-leyenda text-apoyo">+ IVA Automático</p>
                                     </div>
                                 </div>
-                                <div class="flex max-md:flex-col-reverse md:justify-end gap-2 mt-3">
+                                <div class="flex max-md:flex-col md:justify-end gap-2 mt-3">
                                     <button type="button" id="btn-cancelar-prod"
                                             class="min-h-[44px] rounded-campo text-cuerpo font-medium text-apoyo hover:text-texto px-4 transition-colors">
                                         Cancelar
                                     </button>
                                     <button type="button" id="btn-guardar-prod-api"
                                             data-url="{% url 'api_crear_producto_rapido' %}"
-                                            class="min-h-[44px] bg-green-700 hover:bg-green-800 text-white text-cuerpo font-bold px-4 rounded-campo flex items-center justify-center transition-colors shadow-sm">
+                                            class="min-h-[44px] bg-texto hover:opacity-90 text-fondo text-cuerpo font-bold px-4 rounded-campo flex items-center justify-center transition-colors shadow-sm">
                                         {% icono 'save-outline' 'text-lg mr-1' %} Guardar
                                     </button>
                                 </div>
@@ -390,9 +390,10 @@
                                         <p class="text-leyenda text-normal uppercase font-bold mb-1">Pagado</p>
                                         <p class="mb-0 text-titulo-tarjeta font-black font-mono text-normal">${{ pedido_finanzas.pagado_db|intcomma }}</p>
                                     </div>
-                                    <div class="bg-critico-fondo p-4 rounded-campo border border-critico-borde">
-                                        <p class="text-leyenda text-critico uppercase font-bold mb-1">Pendiente</p>
-                                        <p class="mb-0 text-titulo-tarjeta font-black font-mono text-critico">${{ pedido_finanzas.saldo_db|intcomma }}</p>
+                                    {# 15-10: mismo nombre y mismos colores del saldo que en el detalle del pedido. #}
+                                    <div class="p-4 rounded-campo border {% if pedido_finanzas.saldo_db > 0 %}bg-urgente-fondo border-urgente-borde{% elif pedido_finanzas.saldo_db < 0 %}bg-critico-fondo border-critico-borde{% else %}bg-normal-fondo border-normal-borde{% endif %}">
+                                        <p class="text-leyenda uppercase font-bold mb-1 {% if pedido_finanzas.saldo_db > 0 %}text-urgente{% elif pedido_finanzas.saldo_db < 0 %}text-critico{% else %}text-normal{% endif %}">Saldo pendiente</p>
+                                        <p class="mb-0 text-titulo-tarjeta font-black font-mono {% if pedido_finanzas.saldo_db > 0 %}text-urgente{% elif pedido_finanzas.saldo_db < 0 %}text-critico{% else %}text-normal{% endif %}">${{ pedido_finanzas.saldo_db|intcomma }}</p>
                                     </div>
                                 </div>
                                 {% if pagos %}
@@ -431,11 +432,11 @@
                                     {% endif %}
                                 </div>
 
-                                <div id="container-metodo" class="{% if not abono_devuelto %}opacity-50 {% endif %}transition-opacity flex flex-col gap-1">
+                                <div id="container-metodo" class="flex flex-col gap-1">
                                     <label class="mb-0 text-cuerpo font-semibold text-texto dark:text-texto" for="metodo_pago">Método de Pago</label>
                                     {# Con abono devuelto por el servidor el método vuelve habilitado: un select deshabilitado no se envía. #}
                                     <select name="metodo_pago" id="metodo_pago"{% if not abono_devuelto %} disabled{% endif %}
-                                            class="form-select w-full h-[46px] rounded-campo max-md:!text-campo {% if abono_devuelto %}bg-white dark:bg-neutral-800{% else %}bg-slate-100 cursor-not-allowed{% endif %}">
+                                            class="form-select w-full h-[46px] rounded-campo max-md:!text-campo disabled:opacity-100 disabled:text-apoyo dark:disabled:!text-apoyo {% if abono_devuelto %}bg-white dark:bg-neutral-800{% else %}bg-slate-100 cursor-not-allowed{% endif %}">
                                         <option value="EFECTIVO" {% if metodo_pago == 'EFECTIVO' %}selected{% endif %}>Efectivo</option>
                                         <option value="TRANSFERENCIA" {% if metodo_pago == 'TRANSFERENCIA' %}selected{% endif %}>Transferencia</option>
                                         <option value="DEBITO" {% if metodo_pago == 'DEBITO' %}selected{% endif %}>Tarjeta Débito</option>
@@ -448,8 +449,8 @@
                 </div>
                 </div>
 
-                {# 15-09: principal a la derecha; en el celular, a todo el ancho y el principal arriba. #}
-                <div data-botones-finales class="mt-6 flex max-md:flex-col-reverse md:justify-end gap-3">
+                {# 15-09: principal a la derecha; en el celular, a todo el ancho. 15-10: y abajo, como lo recorre el teclado. #}
+                <div data-botones-finales class="mt-6 flex max-md:flex-col md:justify-end gap-3">
                     {% url 'dashboard' as url_cancelar %}
                     {% include 'partials/_boton.html' with url=url_cancelar variante='secundario' texto='Cancelar' only %}
                     <button type="submit"

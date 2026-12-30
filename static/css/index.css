@@ -160,8 +160,7 @@ textarea:focus {
    ========================================= */
 /* Padding extra para inputs con prefijo de moneda ($) */
 #id_valor_venta,
-#id_valor_abonado,
-#id_valor_total {
+#id_valor_abonado {
     padding-left: 2rem !important;
 }
 
@@ -214,6 +213,14 @@ input[type="file"] {
     border-radius: 0.5rem !important;
     background-color: #ffffff !important;
     border: 1px solid rgb(var(--control)) !important;
+}
+/* La cruz que borra lo elegido: área de toque de 24 px (15-10). */
+.select2-container--default .select2-selection--single .select2-selection__clear {
+    min-width: 24px;
+    height: 24px;
+    line-height: 24px;
+    margin-top: 2px;
+    text-align: center;
 }
 /* Flecha */
 .select2-container--default .select2-selection--single .select2-selection__arrow {
@@ -318,34 +325,14 @@ input[type="file"] {
     body * {
         visibility: hidden;
     }
-    .card, .card * {
-        visibility: visible;
-    }
-    .card {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        border: none !important;
-        box-shadow: none !important;
-    }
-    .no-print, .print\:hidden {
+    .print\:hidden {
         display: none !important;
     }
-    .print\:border-black {
-        border-color: #000 !important;
-    }
-    .print\:text-black {
-        color: #000 !important;
-    }
-    .print\:bg-white {
-        background-color: #fff !important;
-    }
 
-    /* data-imprimible: inicio (15-08, AUD-05-028). El bloque de arriba oculta todo lo que no sea `.card`, que
-       ninguna plantilla usa, así que las pantallas salen en blanco. Aquí se deja ver lo marcado con
-       data-imprimible (detalles de pedido y de pago). Todo selector depende de la marca: las demás pantallas
-       no cambian. Sale en negro sobre blanco, también si la pantalla está en modo oscuro. */
+    /* data-imprimible: inicio (15-08, AUD-05-028). La regla de arriba oculta todo, así que las pantallas salen
+       en blanco. Aquí se deja ver lo marcado con data-imprimible (detalles de pedido y de pago). Todo selector
+       depende de la marca: las demás pantallas no cambian. Sale en negro sobre blanco, también si la pantalla
+       está en modo oscuro. */
     html:has([data-imprimible]), body:has([data-imprimible]), body:has([data-imprimible]) main {
         display: block;
         height: auto;
@@ -398,12 +385,7 @@ input[type="file"] {
     display: none !important;
 }
 
-/* Regla para rotar el icono cuando el menú está abierto */
-.rotate-180 {
-    transform: rotate(180deg);
-}
-
-/* Opcional: Transición suave para el icono */
+/* Transición suave del ícono; el giro (`rotate-180`) lo pone Tailwind. */
 .chevron-icon {
     transition: transform 0.2s ease-in-out;
 }
@@ -411,19 +393,6 @@ input[type="file"] {
 /* =========================================
    8. ESTILOS GRÁFICO ESTADÍSTICAS (SVG)
    ========================================= */
-.chart-grid {
-    /* Modo Claro: Líneas grises suaves (slate-200) */
-    background-image: linear-gradient(to right, #e5e7eb 1px, transparent 1px),
-                      linear-gradient(to bottom, #e5e7eb 1px, transparent 1px);
-    background-size: 40px 40px;
-}
-
-/* Modo Oscuro: Líneas grises oscuras (neutral-800 - igual al prototipo) */
-.dark .chart-grid {
-    background-image: linear-gradient(to right, #262626 1px, transparent 1px),
-                      linear-gradient(to bottom, #262626 1px, transparent 1px);
-}
-
 /* Animación de trazado de línea SVG */
 .line-curve {
     stroke-dasharray: 1000;

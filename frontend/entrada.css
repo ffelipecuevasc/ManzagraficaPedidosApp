@@ -6,7 +6,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Tarjeta (15-02; DESIGN.md 4 y 5). No se llama `.card`: esa clase la usa el bloque de impresión de index.css. */
+/* Tarjeta (15-02; DESIGN.md 4 y 5). */
 @layer components {
     .tarjeta {
         @apply bg-tarjeta border border-linea rounded-tarjeta shadow-suave;

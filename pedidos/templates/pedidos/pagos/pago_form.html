@@ -106,7 +106,7 @@
 
                 </div>
 
-                <div data-botones-finales class="px-4 md:px-8 py-6 bg-fondo border-t border-linea flex max-md:flex-col-reverse md:justify-end gap-3">
+                <div data-botones-finales class="px-4 md:px-8 py-6 bg-fondo border-t border-linea flex max-md:flex-col md:justify-end gap-3">
                     {% if pedido_obj %}
                         {% url 'detalle_pedido' pedido_obj.id|unlocalize as url_cancelar %}
                     {% else %}

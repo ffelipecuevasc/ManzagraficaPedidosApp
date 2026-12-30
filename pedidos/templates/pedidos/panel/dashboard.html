@@ -9,8 +9,8 @@
     {% bajada %}
         Visión estratégica y métricas de rendimiento.
     {% acciones %}
-        {# En el celular «Trabajo Semanal» va arriba; el orden del teclado es el del escritorio. #}
-        <div class="flex flex-col-reverse md:flex-row gap-3">
+        {# En el celular «Trabajo Semanal», el principal, va abajo: se ve en el mismo orden en que lo recorre el teclado (15-10). #}
+        <div class="flex flex-col md:flex-row gap-3">
             {% url 'estadisticas_pagos' as url_pagos %}
             {% include 'partials/_boton.html' with variante='secundario' texto='Estadísticas de Pagos' icono='analytics-outline' url=url_pagos only %}
             {% url 'trabajo_semanal' as url_semanal %}

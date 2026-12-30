@@ -150,10 +150,11 @@ class PantallaDeCrearPedidoTests(TestCase):
         botones = self.formulario.split('data-botones-finales', 1)[1]
         cancelar = botones.index(f'href="{reverse("dashboard")}"')
         self.assertIn('Cancelar', texto(botones))
-        # En el DOM va primero: en el celular se invierte y el principal queda arriba.
+        # En el DOM va primero y en el celular también: la vista y el teclado siguen el mismo orden (15-10).
         self.assertLess(cancelar, botones.index('id="btn-confirmar-pedido"'))
-        self.assertIn('max-md:flex-col-reverse', self.formulario.split('data-botones-finales', 1)[0][-300:]
-                      + botones[:300])
+        contenedor = self.formulario.split('data-botones-finales', 1)[0][-300:] + botones[:300]
+        self.assertIn('max-md:flex-col ', contenedor)
+        self.assertNotIn('flex-col-reverse', contenedor)
 
     def test_los_botones_no_fuerzan_mayusculas(self):
         for boton in re.findall(r'<button\b[^>]*>', self.formulario, re.S):

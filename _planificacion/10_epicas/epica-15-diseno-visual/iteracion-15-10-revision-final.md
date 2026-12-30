@@ -1,7 +1,7 @@
 # Iteración 15-10 · Revisión final, limpieza y medición
 
 - **Épica:** 15 · Diseño visual
-- **Estado:** En curso (2026-12-29), en tres etapas
+- **Estado:** En curso (2026-12-30), en tres etapas: A y B entregadas; C sin iniciar
 - **Subfase del plan:** ninguna (anexo 5.4 del plan; RDA-032)
 - **Depende de:** 15-03 a 15-09
 - **RDA relacionadas:** RDA-010, RDA-032
@@ -45,7 +45,7 @@ Leído en `main` = `e20300c` (2026-12-15). Verificar de nuevo en el paso 0.
 | Etapa | Qué incluye | Estado |
 | :---- | :---------- | :----- |
 | A · Medir e inventariar | Paso 0, mediciones, coherencia, inventario de lo sin uso, diagnóstico del acceso y propuestas. No cambia la aplicación ni borra nada | Entregada para revisión ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-10-a.md)) |
-| B · Corregir y limpiar | Las propuestas que apruebe el desarrollador y la prueba de coherencia | Sin iniciar |
+| B · Corregir y limpiar | Las propuestas que apruebe el desarrollador y la prueba de coherencia | **(2026-12-30)** M1 a M16, G1 y G2 hechas y entregadas para revisión ([bitácora](../../99_bitacora/epica-15-diseno-visual/bitacora-15-10-b.md)) |
 | C · Cerrar | Medición final, documentos, despliegue y pruebas del desarrollador (tareas 3 y 9) | Sin iniciar |
 
 El reparto de B y C es una propuesta del agente y lo confirma el desarrollador. Los criterios de aceptación se marcan con la medición posterior a la etapa B.

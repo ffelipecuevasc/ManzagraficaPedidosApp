@@ -80,7 +80,7 @@
 
                         </div>
 
-                        <div data-botones-finales class="mt-8 pt-6 border-t border-linea flex max-md:flex-col-reverse md:justify-end gap-3">
+                        <div data-botones-finales class="mt-8 pt-6 border-t border-linea flex max-md:flex-col md:justify-end gap-3">
                             {% url 'lista_productos' as url_cancelar %}
                             {% include 'partials/_boton.html' with url=url_cancelar variante='secundario' texto='Cancelar' only %}
                             <button type="submit"

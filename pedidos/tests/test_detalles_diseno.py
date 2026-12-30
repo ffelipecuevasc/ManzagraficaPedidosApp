@@ -192,8 +192,8 @@ class SinAmberTests(DetallesBase):
         self.assertNotIn('amber', (PLANTILLAS / 'pagos' / 'pago_detail.html').read_text(encoding='utf-8'))
 
     def test_el_estado_del_pedido_usa_tokens(self):
-        for monto, frase, token in ((4_000, 'Saldo Pendiente: $6\xa0000', 'text-urgente'),
-                                    (10_000, 'Pagado Totalmente', 'text-normal')):
+        for monto, frase, token in ((4_000, 'Saldo pendiente: $6\xa0000', 'text-urgente'),
+                                    (10_000, 'Pagado', 'text-normal')):
             with self.subTest(frase=frase):
                 pago = crear_pago(pedido=crear_pedido(valor_venta=10_000), monto=monto)
                 apertura, cuerpo = marcado(self.pantalla('detalle_pago', pago), 'data-estado-de-pago')

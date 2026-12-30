@@ -146,7 +146,8 @@ class FormulariosConservanLoEscritoTests(TestCase):
         self.assertIsNotNone(campo_abono, 'no está el campo del abono')
         self.assertIsNotNone(select_metodo, 'no está el método de pago')
         self.assertRegex(campo_abono.group(0), rf'value="{abono}"')
-        self.assertNotRegex(select_metodo.group(0), r'\bdisabled\b')
+        # El atributo, no las variantes `disabled:…` de sus clases (15-10).
+        self.assertNotRegex(select_metodo.group(0), r'(?<![\w-])disabled(?![\w:-])')
         self.assertContains(respuesta, f'<option value="{metodo}" selected>', html=False)
         self.assertNotRegex(contenido, r'id="container-metodo"[^>]*opacity-50')
 

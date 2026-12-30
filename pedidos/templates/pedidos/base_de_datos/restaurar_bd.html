@@ -57,7 +57,7 @@
                             <p id="aviso-restaurar" class="mb-0 text-leyenda text-apoyo mt-1">Sin esta palabra, en mayúsculas, el servidor no toca la base. Solo se aceptan respaldos de esta aplicación de hasta 20 MB.</p>
                         </div>
 
-                        <div data-botones-finales class="pt-4 flex max-md:flex-col-reverse md:justify-end gap-3">
+                        <div data-botones-finales class="pt-4 flex max-md:flex-col md:justify-end gap-3">
                             {% url 'dashboard' as url_cancelar %}
                             {% include 'partials/_boton.html' with url=url_cancelar variante='secundario' texto='Cancelar' only %}
                             <button type="button" id="btn-alerta-restaurar"
@@ -105,7 +105,7 @@
     {% if messages %}
         {% for message in messages %}
             {% if message.tags == 'success' %}
-            <div class="max-w-4xl mx-auto mt-8 animate-fade-in-up">
+            <div class="max-w-4xl mx-auto mt-8">
                 <div class="bg-white dark:bg-neutral-950 border border-primary/50 rounded-xl overflow-hidden relative">
 
                     <div class="h-2 w-full bg-primary"></div>

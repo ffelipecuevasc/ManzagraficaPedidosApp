@@ -15,10 +15,6 @@ module.exports = {
     extend: {
       colors: {
         primary: '#FBBF24', // Amarillo Manzagrafica
-        'background-light': '#F9FAFB',
-        'background-dark': '#0A0A0A',
-        'card-dark': '#171717',
-        'border-dark': '#262626',
         // Tokens del sistema de diseño (15-01, DESIGN.md 2.4). El valor de cada modo está en la variable
         // CSS de frontend/entrada.css: `bg-tarjeta text-apoyo` sirve en claro y en oscuro sin `dark:`.
         fondo: 'rgb(var(--fondo) / <alpha-value>)',

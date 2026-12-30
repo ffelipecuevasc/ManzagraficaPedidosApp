@@ -4,7 +4,7 @@
 {% block title %}Estadísticas de Pedidos - Manza Gráfica{% endblock %}
 
 {% block content %}
-    <div class="max-w-6xl mx-auto animate-fade-in-up">
+    <div class="max-w-6xl mx-auto">
 
         {% encabezado_pagina %}
             Estadísticas de Pedidos
@@ -76,7 +76,7 @@
                                 </linearGradient>
                             </defs>
 
-                            <path class="line-area animate-fade-in" d="{{ area_svg }}" fill="url(#gradientPedidos)" stroke="none"></path>
+                            <path class="line-area" d="{{ area_svg }}" fill="url(#gradientPedidos)" stroke="none"></path>
 
                             <path class="line-curve"
                                   pathLength="1000"
