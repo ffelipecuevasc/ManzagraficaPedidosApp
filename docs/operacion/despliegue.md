@@ -4013,6 +4013,41 @@ Arreglo urgente de AUD-05-040 ([iteración](../../_planificacion/10_epicas/epica
 
 Detalle en la [bitácora de producción](../../_planificacion/99_bitacora/epica-14-mantenimiento/bitacora-14-09-produccion.md).
 
+### 3.46 Despliegue de la 14-08 (`v14.7-cantidad-dos-decimales`): cantidades de hasta dos decimales
+
+**Estado: preparada, sin desplegar.**
+
+Arreglo de AUD-05-039 ([iteración](../../_planificacion/10_epicas/epica-14-mantenimiento/iteracion-14-08-descuadre-cantidad-y-total.md)). Sin migraciones ni dependencias. **Con `collectstatic`** (cambian `index.js` y la huella de `tailwind.css`). Retroceso: `v14.6-edicion-sin-items`.
+
+⚠ **El arreglo no corrige registros.** Un registro que ya está descuadrado **sigue cambiando de total si se abre «Editar» y se guarda**. No uses ninguno para probar.
+
+**A. Antes de etiquetar** (**[PC · PowerShell 7]**, con el entorno virtual activo):
+
+1. `python scripts\compilar_css.py`
+2. `python manage.py test pedidos` en `OK`, `python manage.py check` y `python manage.py makemigrations --check --dry-run` sin cambios.
+3. `check --deploy` como indica la sección 2, con `SEGURIDAD_PRODUCCION=True` y una clave generada: solo `W005` y `W021`.
+4. Commit, `git push` y etiqueta: `git tag -a v14.7-cantidad-dos-decimales -m "14-08: cantidades de hasta dos decimales"`; `git push origin v14.7-cantidad-dos-decimales`.
+
+**B. En PythonAnywhere:**
+
+1. Anota la línea base de `server.log`: cuántas líneas con `ERROR` y con `Missing staticfiles` (sección E de 3.44).
+2. Respaldo de rutina desde la web, descargado y verificado con `python scripts\verificar_respaldo.py <ruta del .sql>` (código `0`). **Sin ese `0`, no hagas el checkout.**
+3. Pasos 3.1 y 3.2 con `v14.7-cantidad-dos-decimales`. Los pasos 3.3 y 3.4 no aplican.
+4. `python manage.py collectstatic --noinput`, `python manage.py check` y **un** Reload (3.6). Primero `collectstatic`, después Reload.
+
+**C. Día 0, sin guardar nada.** Abre las pantallas de nuevo (no uses una pestaña de antes).
+
+1. «Nuevo pedido»: elige un cliente y un producto por m², escribe `1.005` y pulsa «Agregar». Sale «Demasiados decimales» y el producto **no** se agrega. ⚠ **Si se agrega sin aviso, no guardes:** la pantalla nueva no está; revisa `collectstatic` y el Reload.
+2. Cierra el aviso, cambia la cantidad a `1.5` y pulsa «Agregar»: se agrega. **Sal con «Cancelar».**
+3. En un celular, repite con **coma**: `1,5` debe agregar una vez y media, y `1,005` debe avisar. Si el celular no deja escribir la coma o suma otra cantidad, **no guardes**, anota el teléfono y el navegador y avísalo antes de seguir. **Sal sin guardar.**
+4. Abre «Editar» en un pedido reciente con productos: la lista y el total se ven como siempre. **Sal sin guardar.** Si el total difiere del guardado en $1 por línea de medio peso, es esperado; anota si la diferencia es mayor.
+5. Revisa `server.log`: sin `ERROR` nuevos sobre la línea base y sin `Missing staticfiles`.
+6. Avisa a quienes operan: «La cantidad ahora acepta hasta dos decimales. Si escribes tres, el producto no se agrega y la pantalla te avisa. Al editar un pedido o una cotización antiguos, revisa el total antes de guardar: si no es el que corresponde, sal con “Cancelar” y avisa.»
+
+Desde el Reload, una pestaña abierta antes que envíe tres decimales es rechazada por el servidor, con su propio aviso y sin guardar.
+
+**D. Vuelta atrás:** `git checkout v14.6-edicion-sin-items`, `collectstatic --noinput` y Reload. No hay esquema ni datos que revertir: lo rechazado nunca se guardó. El defecto queda vivo de nuevo: avisa que escriban la cantidad con dos decimales como máximo.
+
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
 El paso a paso exacto, con las salidas que hay que anotar, está en `../../_planificacion/10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-05.md`, parte B. Resume lo propio de este despliegue (punto 8 de la lista):

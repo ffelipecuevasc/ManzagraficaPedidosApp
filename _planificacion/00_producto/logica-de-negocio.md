@@ -14,6 +14,8 @@
 
 > **v1.6 · 2026-12-30 · cierre visual de la Épica 15 (15-10).** Cambios de presentación, en local y sin desplegar; **ninguna regla cambia.** En pantalla, el estado de pago `PAGADO` se lee «Pagado» y lo que falta por cobrar, «Saldo pendiente»; la lista de método de pago con abono 0 sigue deshabilitada, ahora legible (no adelanta PAG-07). Se vio que el alta rápida de producto acepta un precio negativo: es parte de PRC-01, pendiente en la Épica 14.
 
+> **v1.7 · 2026-12-31 · 14-08 (AUD-05-039).** Regla nueva **ITM-07** (cantidad con hasta dos decimales), implementada en código y **sin desplegar**. Ninguna otra regla cambia; la pantalla de edición pasa a redondear cada línea como al agregar (ITM-06). Nada se borra.
+
 ## Para qué sirve este documento
 
 Aquí están las reglas de negocio de la aplicación y el porqué de cada una, en un solo lugar, para que **ningún agente de IA ni ninguna persona las cambie por no conocerlas**. También sirve de base para conversar con el dueño.
@@ -166,8 +168,14 @@ Cada regla tiene un código (por ejemplo, `PED-03`), un **nivel**, un **estado e
 
 **ITM-05 · Un producto «Unitario» no admite cantidades con decimales.** Observado en el código · Implementada **solo en el navegador**.
 - **Qué:** la pantalla rechaza decimales si la unidad es `UNITARIO`; m² y metro lineal aceptan decimales (`index.js:548-556`). La cantidad debe ser mayor que 0. El servidor no repite estas validaciones.
-- **Nuevo (verificado en el modelo):** `cantidad` es `Decimal(10,2)` (`models/pedidos.py::ItemPedido.cantidad`). Una cantidad con **tres decimales se redondea en silencio a dos** al guardar (AUD-02-015, Épica 07-02). No hay regla del dueño sobre esto.
+- **Nuevo (verificado en el modelo):** `cantidad` es `Decimal(10,2)` (`models/pedidos.py::ItemPedido.cantidad`). Una cantidad con **tres decimales se redondea en silencio a dos** al guardar (AUD-02-015, Épica 07-02). No hay regla del dueño sobre esto. **(2026-12-31)** Desde la 14-08 ya no se redondea: se rechaza (ITM-07).
 - **No cambiar sin consultar:** si se agrega la validación en el servidor, debe dar exactamente la misma regla.
+
+**ITM-07 · La cantidad de un ítem tiene como máximo dos decimales.** Confirmado · desarrollador (2026-12-31, respuesta a la P6 de la 14-08) · **Implementada (14-08), sin desplegar.**
+- **Qué:** con más de dos decimales, la pantalla avisa y **no agrega** el ítem (`index.js`), y el servidor **no guarda nada** en las cuatro puertas: crear y editar pedido y cotización (`services/items.py::_lineas`). No se redondea. Manda el valor: `1.50` y `1.000` se aceptan; `1.005` no.
+- **Por qué:** la columna guarda dos decimales; con tres, el total se calculaba con una cantidad y quedaba guardada otra (AUD-05-039).
+- **No cambiar sin consultar:** guardar tres decimales exige cambiar el tipo de columna (Clase 3, prohibida). La regla de «Unitario» sigue aparte, en ITM-05.
+- **Pruebas:** `test_cantidades_items` y `test_cantidades_decimales`.
 
 **ITM-06 · El subtotal se redondea por línea y el total es la suma de las líneas.** Confirmado · cliente (2026-12-07) · Implementada en la pantalla.
 - **Qué:** el modelo calcula `cantidad × precio_unitario` en `Decimal`, sin redondear (`models/pedidos.py::ItemPedido.subtotal`). La pantalla redondea **cada línea** al peso (`index.js:568`, `:633`) y el total es la suma de las líneas redondeadas.
@@ -522,7 +530,7 @@ No son decisiones tomadas: son detalles que se resuelven al redactar la iteraci�
 
 | Si vas a tocar… | Lee antes | Y nunca, sin consultar… |
 | :-------------- | :-------- | :---------------------- |
-| `items_json`, precios de ítems, `index.js` | ITM-01 a ITM-06, PED-03, GEN-07 | aplicar la validación de precio al superusuario o forzar «valor = suma» en el servidor para él; cambiar el redondeo por línea |
+| `items_json`, precios de ítems, `index.js` | ITM-01 a ITM-07, PED-03, GEN-07 | aplicar la validación de precio al superusuario o forzar «valor = suma» en el servidor para él; cambiar el redondeo por línea |
 | `valor_venta`, `valor_total`, IVA | GEN-02, PED-03, COT-02, COT-05, PRC-02, RDA-029 | cambiar neto/bruto o la tasa del IVA |
 | Pagos, abono inicial, `estado_pago` | PAG-01 a PAG-08, GEN-04, GEN-07 | escribir pagos sin `actualizar_estado_pago_pedido`; hacer que un pago cambie el estado operativo |
 | Eliminar pedido o pago | PED-05, EVT-01, USR-02 | pasar `Pago.pedido` a `PROTECT` o quitar la confirmación `ELIMINAR` |

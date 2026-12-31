@@ -636,3 +636,9 @@ Desplegada como `v15.9-formularios` ([producción](../99_bitacora/epica-15-disen
 
 - **AUD-05-039 sigue Abierto.** Ya está medido (donde la nota del 2026-12-30 dice que no): en la réplica, 1 de 1.209 pedidos y 0 de 36 cotizaciones son compatibles con decimales perdidos [consola]. El caso se revisó con el dueño y no se corrige ningún dato [dicho]. El conteo no ve los registros que ya se editaron y guardaron después del descuadre.
 - Las regresiones R24 a R26 fallan y R27 se reprodujo en el navegador; el código no cambió ([bitacora-14-08-b](../99_bitacora/epica-14-mantenimiento/bitacora-14-08-b.md)).
+
+### Notas del 2026-12-31 · 14-08, arreglo en local
+
+- **AUD-05-039 sigue Abierto hasta que esté en producción.** En local están corregidas las dos causas: la cantidad con más de dos decimales se rechaza en la pantalla y en el servidor (ITM-07), y al editar la pantalla redondea cada línea como al agregar (R27: 0,25 × $17.850 propone $4.463). R24 a R26 pasan; R27 se comprobó en el navegador ([bitacora-14-08-e](../99_bitacora/epica-14-mantenimiento/bitacora-14-08-e.md)).
+- **No corrige datos:** un registro ya descuadrado sigue cambiando de total si se guarda su edición.
+- **Despliegue preparado:** `v14.7-cantidad-dos-decimales`, `despliegue.md` 3.46.

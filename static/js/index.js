@@ -600,6 +600,9 @@ function initProductManager() {
     if (inputJson && inputJson.value) {
         try {
             items = JSON.parse(inputJson.value);
+            // 14-08 (AUD-05-039): la misma cuenta que al agregar. El subtotal que llega del servidor redondea
+            // el medio peso al par (0,25 × 17.850 daba 4.462 y no 4.463) y cambiaba el total sin tocar nada.
+            items.forEach(item => { item.subtotal = Math.round(item.cantidad * item.precio_unitario); });
             // Una lista vacía no se pinta: sumarla escribía 0 encima del total guardado (14-09, AUD-05-040).
             if (items.length) setTimeout(() => renderTable(), 100);
         } catch (e) {
