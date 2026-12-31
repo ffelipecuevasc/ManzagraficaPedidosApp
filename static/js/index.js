@@ -718,6 +718,14 @@ function initProductManager() {
             }
             // -------------------------------------------------------
 
+            // 14-08 (AUD-05-039, D1): la base guarda dos decimales. Con más, el total se calculaba con una
+            // cantidad y se guardaba otra. Sale antes de limpiar el bloque: lo escrito queda para corregirlo.
+            if (Number(cantidad.toFixed(2)) !== cantidad) {
+                showGlobalAlert('Demasiados decimales',
+                    'La cantidad puede tener como máximo dos decimales (por ejemplo, 1,25). No se agregó el producto: corrige la cantidad y agrégalo de nuevo.');
+                return;
+            }
+
             // Un precio vacío no es un precio: un ítem gratis se anota escribiendo 0 (08-10, D7).
             if (inputPrecio.value.trim() === '') {
                 showGlobalAlert('Falta el precio', casilla
