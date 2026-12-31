@@ -617,3 +617,7 @@ Desplegada como `v15.9-formularios` ([producción](../99_bitacora/epica-15-disen
 - **Las correcciones de la etapa B están en producción** desde el 2026-12-30 (`v15.10-cierre-visual`, `f8dd1c7`), sin retroceso ([bitácora](../99_bitacora/epica-15-diseno-visual/bitacora-15-10-produccion.md)). Donde las filas de arriba dicen «sin desplegar», ya no rige.
 - **AUD-06-001 a AUD-06-005 siguen resueltos.** Las cifras son las de local; en producción no se repitió la medición.
 - **Lector de pantalla:** el desarrollador probó con el Narrador el acceso, el panel, Trabajo Semanal y «Nuevo pedido», sin problemas [dicho]. Safari sigue sin probar.
+
+### Notas del 2026-12-30 · Redacción de la 14-08 (descuadre de montos)
+
+- **AUD-05-039 · nuevo, Crítica, Integridad de datos, Abierto, con destino la [14-08](../10_epicas/epica-14-mantenimiento/iteracion-14-08-descuadre-cantidad-y-total.md).** El defecto anotado el 2026-12-29 sin número (15-09, etapa C) se reproduce y se clasifica como pérdida silenciosa de datos comerciales (RDA-022). Dos causas: (1) el navegador calcula con todos los decimales de la cantidad y la base guarda dos, así que abrir y guardar una edición cambia el total sin aviso; (2) al editar, el servidor redondea el medio peso al par y el navegador hacia arriba ($1). Medido en local con datos inventados; no está medido cuántos registros de producción están afectados. Se relaciona con AUD-02-014, AUD-02-015 e ITM-05. Detalle en [bitacora-14-08-redaccion](../99_bitacora/epica-14-mantenimiento/bitacora-14-08-redaccion.md).
