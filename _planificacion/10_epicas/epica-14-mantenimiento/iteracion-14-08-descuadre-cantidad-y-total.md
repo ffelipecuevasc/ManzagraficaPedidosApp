@@ -1,7 +1,7 @@
 # Iteración 14-08 · Descuadre entre la cantidad de los ítems y el total
 
 - **Épica:** 14 · Mantenimiento
-- **Estado:** **Pendiente (redactada el 2026-12-30; decisiones D1 a D3 resueltas, preguntas P1 a P6 abiertas).** Sin ejecutar ([bitacora-14-08-redaccion](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08-redaccion.md)).
+- **Estado:** ~~**Pendiente (redactada el 2026-12-30; decisiones D1 a D3 resueltas, preguntas P1 a P6 abiertas).** Sin ejecutar~~ **En curso (2026-12-30):** etapa A escrita (script y pruebas); falta la corrida del desarrollador en la réplica. P1, P3 y P4 resueltas; P2 espera el conteo; P5 y P6 abiertas. El código de la aplicación no cambió ([bitacora-14-08-redaccion](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08-redaccion.md), [bitacora-14-08](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08.md)).
 - **Subfase del plan:** ninguna (RDA-022).
 - **Depende de:** nada. Por ser Crítica, va antes de cualquier otra iteración pendiente (definición de la Épica 14, «Cómo funciona»).
 - **RDA relacionadas:** RDA-007, RDA-019, RDA-021, RDA-022, RDA-029.
@@ -77,6 +77,17 @@ No está medido cuántas veces ha ocurrido en producción: eso lo responde el co
 - **D2:** el servidor la rechaza con un mensaje y no guarda nada, en las cuatro puertas (crear y editar pedido; crear y editar cotización).
 - **D3:** los registros ya descuadrados se cuentan con una consulta de solo lectura que ejecuta el desarrollador. No se corrige ningún dato.
 
+### Preguntas resueltas al ejecutar la etapa A (desarrollador, 2026-12-30, dichas)
+
+- **P1 = A:** la causa 2 (medio peso) entra en la 14-08. La pantalla recalcula los subtotales al cargar con `Math.round`. R27 se verifica en el navegador. Se implementa en una etapa posterior.
+- **P2:** qué hacer con los registros ya descuadrados se decide **después del conteo**. Sigue abierta.
+- **P3:** se mantiene la propuesta: `-1.005` se rechaza y el texto `"1e-999999999"` sigue guardando 0.00.
+- **P4:** el script puede mostrar en pantalla, **solo con `--ids`**, los números de la categoría 5. Nunca en documentos.
+- **Categoría 3, ampliada** (vista al implementar el script): el total se arma eligiendo, línea por línea, uno de los dos redondeos.
+- **Categoría 5, margen ajustado** (vista al implementar el script): una línea suma su valor exacto solo si es «Unitario» **y** su cantidad guardada es entera; si no, lleva margen.
+
+P5 y P6 siguen abiertas.
+
 ## Diseño
 
 ### Criterio: manda el valor, no el texto
@@ -97,6 +108,12 @@ En `btnAgregar`, después de la revisión de «Unitario». Se compara el número
 - **Texto:** «La cantidad puede tener como máximo dos decimales (por ejemplo, 1,25). No se agregó el producto: corrige la cantidad y agrégalo de nuevo.»
 
 Como sale antes de `ocultarBloqueDetalle`, el producto elegido, el precio y la cantidad escrita siguen en pantalla (verificado en el código). Enter en la cantidad usa el mismo botón.
+
+### Medio peso en la pantalla (P1 = A)
+
+Al cargar un pedido o una cotización para editar, `index.js` recalcula cada subtotal precargado con `Math.round(cantidad × precio)`, la misma cuenta que usa al agregar y al cambiar un precio. Se implementa en la etapa E y se verifica en el navegador.
+
+**Consecuencia que hay que tener presente:** los registros que ya se editaron y guardaron con el redondeo del servidor (categoría 2 del conteo, con total distinto del que calcula el navegador) pasarán a proponer $1 más o menos por línea de medio peso la próxima vez que se editen. El conteo no los separa.
 
 ### Qué ve la persona cuando rechaza el servidor (D2)
 
@@ -163,10 +180,16 @@ Para cada registro calcula, por línea y sumando: **S_nav** (cantidad guardada �
 | :- | :-------- | :-------- | :------ |
 | 1 | Sin ítems | No tiene líneas | No se puede juzgar |
 | 2 | Cuadra | total = S_srv | Sin descuadre visible |
-| 3 | Medio peso | total = S_nav ≠ S_srv | Redondeo por línea legítimo (ITM-06); al editar se movería (causa 2) |
+| 3 | Medio peso | ~~total = S_nav ≠ S_srv~~ Total entre la suma del menor y la del mayor de los dos redondeos de cada línea | Redondeo por línea legítimo (ITM-06), solo o mezclado (causa 2) |
 | 4 | Con IVA | total a no más de $2 de S_nav × 1,19 | Diferencia por IVA |
-| 5 | Compatible con decimales perdidos | Algún ítem que no es «Unitario», y el total dentro del margen: la suma de `Math.round((c − 0,005) × p)` y la de `Math.round((c + 0,005) × p)` | **Este error puede explicarlo** |
+| 5 | Compatible con decimales perdidos | ~~Algún ítem que no es «Unitario», y~~ El total dentro del margen: la suma de `Math.round((c − 0,005) × p)` y la de `Math.round((c + 0,005) × p)`. Una línea «Unitario» con cantidad entera suma su valor exacto | **Este error puede explicarlo** |
 | 6 | Sin explicar | Lo demás | Otra causa |
+
+**Por qué cambiaron la 3 y la 5 (2026-12-30, al implementar el script, decisión del desarrollador):**
+
+- Al editar, las líneas precargadas traen el redondeo del servidor y las agregadas o con precio cambiado, el del navegador. Dos líneas de 0,25 × $17.850, la segunda agregada al editar, suman $8.925: ni S_nav ($8.926) ni S_srv ($8.924). Con la condición anterior caía en la 5 sin haber perdido ningún decimal.
+- El margen en una línea «Unitario» entera no tiene sentido, porque la pantalla no la deja agregar con decimales. 10 unidades de $10.000 más 1 m² de $7.140, con el total rebajado $80 a mano ($107.060), caía en la 5; ahora cae en la 6.
+- La condición «algún ítem no es Unitario» sobra: si ninguna línea lleva margen, el margen es un solo valor que ya atrapa la categoría 2.
 
 Salida: conteos por categoría; para la 5, cuántos tienen pagos, cuántos quedarían con saldo negativo al abrir y guardar, y las diferencias agrupadas por rango (hasta $2, hasta $100, más de $100). Como dato informativo, cuántos vienen de una conversión o de «Reabrir» (evento o nota del abono). En pantalla, sin nombres; la bitácora y este documento registran solo conteos.
 
@@ -179,7 +202,10 @@ Salida: conteos por categoría; para la 5, cuántos tienen pagos, cuántos queda
 
 - La categoría 5 es «compatible», no «causada»: la cantidad original no se guardó. Un total cambiado por otra vía que caiga dentro del margen se ve igual.
 - Un registro descuadrado que **ya se editó y guardó** aparece como «Cuadra»: el total viejo se perdió. La categoría 5 no mide todo el daño.
-- El margen usa la unidad actual del producto; si se cambió después de la venta, la línea puede quedar mal clasificada.
+- El margen usa la unidad actual del producto. **Si se cambió después de la venta**, la línea puede quedar mal clasificada: de «Unitario» a m² o ml, una cantidad entera recibe un margen que no le corresponde (la 5 se amplía); de m² o ml a «Unitario», una cantidad que quedó entera al redondear suma exacto y el registro puede caer en la 6.
+- **Una pérdida de decimales cuyo total caiga dentro del intervalo de la categoría 3** (a lo más $1 por línea de medio peso) se cuenta como medio peso.
+- La «diferencia» que agrupa la salida es la del total guardado contra el que **hoy** propone «Editar» (redondeo del servidor). El saldo negativo se calcula con ese mismo total.
+- Los conteos de origen («conversión», «Reabrir») son un mínimo: el evento existe desde el 2026-10-25 y se purga a los 365 días.
 
 Conviene correrlo **pronto y antes de desplegar**: cada edición guardada de un registro afectado borra su evidencia.
 
@@ -193,7 +219,7 @@ Conviene correrlo **pronto y antes de desplegar**: cada edición guardada de un 
 | B | Regresiones que fallan (sin tocar el código de la aplicación). Se anota cuáles fallan y cómo | Agente |
 | C | Servidor: excepción, comprobación en `_lineas`, mensaje en las cuatro vistas, docstrings y tabla | Agente |
 | D | Pantalla: aviso en `index.js`. `python scripts/compilar_css.py` (obligatorio al cambiar `static/js/`) | Agente; la compilación, el desarrollador |
-| E | Si P1 entra, causa 2. Recorrido en el puerto 8001 a 360 y 1280 px, claro y oscuro. ITM-05 (y la regla nueva de dos decimales) en `logica-de-negocio.md`, auditoría y bitácora | Agente |
+| E | ~~Si P1 entra,~~ Causa 2 (P1 = A). Recorrido en el puerto 8001 a 360 y 1280 px, claro y oscuro. ITM-05 (y la regla nueva de dos decimales) en `logica-de-negocio.md`, auditoría y bitácora | Agente |
 | F | Commit, etiqueta, despliegue y día 0 | Desarrollador |
 
 ## Regresiones (fallan antes del arreglo)
@@ -203,7 +229,7 @@ Conviene correrlo **pronto y antes de desplegar**: cada edición guardada de un 
 | R24 | Las 13 filas y los 3 casos de diez cifras se rechazan en las cuatro puertas y no guardan nada | 302 y se guardan |
 | R25 | El rechazo muestra el texto propio con el nombre del producto, conserva `items_json` y, al editar, deja intactos ítems y total | Se guarda sin aviso |
 | R26 | El manejador de «Agregar» de `index.js` tiene la revisión y su texto. Es una comprobación del texto del archivo: el comportamiento se verifica en el navegador, antes y después | No existe |
-| R27 | **Solo si P1 entra:** editar un pedido y una cotización de 0,25 × $17.850 propone $4.463 | Propone $4.462 (con P1 A se verifica en el navegador) |
+| R27 | ~~**Solo si P1 entra:**~~ Editar un pedido y una cotización de 0,25 × $17.850 propone $4.463. **Se verifica en el navegador (P1 = A)** | Propone $4.462 |
 
 Pruebas de resguardo (pasan antes y después, sin número): `1.50`, `1.000` y `"2.50"` se aceptan; editar sin cambios ítems guardados con 0,29, 1,13 y 99999999,99 no se rechaza; las del script (se niega con otra base, clasifica cada categoría con datos de fábrica, no escribe y no imprime nombres).
 
@@ -213,7 +239,7 @@ Pruebas de resguardo (pasan antes y después, sin número): `1.50`, `1.000` y `"
 - [ ] En las cuatro puertas, una cantidad `1.005` enviada al servidor no crea ni cambia ninguna fila.
 - [ ] En «Nuevo pedido», «Editar pedido», «Nueva cotización» y «Editar cotización», «Agregar» con `1.005` muestra el aviso, no agrega, no cambia el total y conserva producto, precio y cantidad.
 - [ ] `1.50` y `1.000` se agregan y se guardan.
-- [ ] La tabla conserva sus 61 filas; solo las 13 listadas cambian de resultado (14 si P3 así lo decide).
+- [ ] La tabla conserva sus 61 filas; solo las 13 listadas cambian de resultado ~~(14 si P3 así lo decide)~~.
 - [ ] `test_servicios_items.py` pasa sin cambios.
 - [ ] `python manage.py test pedidos` en `OK`, `check` sin errores y `makemigrations --check --dry-run` sin cambios.
 - [ ] El script corre en la réplica y la bitácora registra la fecha del respaldo y los conteos por categoría, sin números de registro ni datos de clientes.
@@ -244,9 +270,9 @@ Sin migraciones ni dependencias. **Con `collectstatic`** (cambia `index.js`; pue
 
 | # | Pregunta | Opciones |
 | :- | :------- | :------- |
-| P1 | ¿La causa 2 (medio peso) entra en esta iteración? | **A:** sí, `index.js` recalcula los subtotales al cargar con `Math.round` (una línea; se verifica en el navegador). **B:** sí, las dos vistas de edición imitan `Math.round` (se prueba con Django). **C:** otra iteración |
-| P2 | Los ya descuadrados seguirán cambiando de total al editarlos. ¿Qué se hace? | Nada; avisar en «Editar» cuando el total propuesto difiere del guardado (alcance nuevo); avisar al dueño qué no editar |
-| P3 | `"1e-999999999"` (texto) hoy se guarda como 0.00 aunque su valor tiene más de dos decimales. Un negativo como `-1.005` se rechazaría | Mantener el 0.00 (propuesta del diseño) o rechazarlo; confirmar que `-1.005` se rechaza |
-| P4 | ¿El script puede mostrar en pantalla los números de la categoría 5 (`--ids`, como `contar_duplicados`), sin anotarlos en documentos? | Sí o solo conteos |
+| P1 | **Resuelta: A (2026-12-30).** ¿La causa 2 (medio peso) entra en esta iteración? | **A:** sí, `index.js` recalcula los subtotales al cargar con `Math.round` (una línea; se verifica en el navegador). **B:** sí, las dos vistas de edición imitan `Math.round` (se prueba con Django). **C:** otra iteración |
+| P2 | **Abierta: se decide después del conteo.** Los ya descuadrados seguirán cambiando de total al editarlos. ¿Qué se hace? | Nada; avisar en «Editar» cuando el total propuesto difiere del guardado (alcance nuevo); avisar al dueño qué no editar |
+| P3 | **Resuelta: se mantiene la propuesta (2026-12-30).** `"1e-999999999"` (texto) hoy se guarda como 0.00 aunque su valor tiene más de dos decimales. Un negativo como `-1.005` se rechazaría | Mantener el 0.00 (propuesta del diseño) o rechazarlo; confirmar que `-1.005` se rechaza |
+| P4 | **Resuelta: sí, solo en pantalla (2026-12-30).** ¿El script puede mostrar en pantalla los números de la categoría 5 (`--ids`, como `contar_duplicados`), sin anotarlos en documentos? | Sí o solo conteos |
 | P5 | ¿Se le pide ya al dueño, mientras no se despliegue, escribir cantidades con dos decimales como máximo? | Sí o no |
 | P6 | (`PENDIENTE_CLIENTE`) ¿Hay trabajos en que necesite una cantidad con tres decimales? ¿Cómo la obtiene hoy? | Solo informa: guardar tres decimales está fuera de alcance |
