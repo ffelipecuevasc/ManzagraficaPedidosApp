@@ -16,8 +16,9 @@ from .. import envio_unico
 from ..forms import ClienteForm, ConversionCotizacionForm, CotizacionForm
 from ..models import Cotizacion, Producto
 from ..services import cotizaciones as servicios_cotizaciones
-from ..services.items import ERRORES_DE_ITEM, SinItems
-from .comun import TEXTO_ITEM_FALLIDO, TEXTO_SIN_ITEMS, _avisar_formulario_vencido
+from ..services.items import ERRORES_DE_ITEM, DemasiadosDecimales, SinItems
+from .comun import (TEXTO_ITEM_FALLIDO, TEXTO_SIN_ITEMS, _avisar_demasiados_decimales,
+                    _avisar_formulario_vencido)
 
 # Nombre fijo (D2 de la 07-01): la línea de producción sigue diciendo registrador=pedidos.views.
 logger = logging.getLogger('pedidos.views')
@@ -90,6 +91,11 @@ def crear_cotizacion(request):
                 # Redirigimos al detalle para revisar antes de "enviar"
                 envio_unico.consumir(request, token, cotizacion.pk)
                 return redirect('detalle_cotizacion', pk=cotizacion.pk)
+            except DemasiadosDecimales as error:
+                # 14-08 (D2): el atomic ya revirtió todo. Va antes que ERRORES_DE_ITEM porque es un ValueError.
+                _avisar_demasiados_decimales(request, error)
+                # El guardado llegó a asignar un pk al objeto en memoria: se vuelve a armar el formulario.
+                form = CotizacionForm(request.POST)
             except ERRORES_DE_ITEM:
                 # Un ítem no se pudo guardar: el atomic ya revirtió todo (03-04, decisiones 3-B y 4-A).
                 logger.exception('Un ítem de la cotización no se pudo guardar', extra={'request': request})
@@ -136,6 +142,9 @@ def editar_cotizacion(request, pk):
                 datos = request.POST.copy()
                 datos['valor_total'] = cotizacion.valor_total
                 form = CotizacionForm(datos, instance=cotizacion)
+            except DemasiadosDecimales as error:
+                # 14-08 (D2): el atomic ya revirtió todo. Va antes que ERRORES_DE_ITEM porque es un ValueError.
+                _avisar_demasiados_decimales(request, error)
             except ERRORES_DE_ITEM:
                 # Un ítem no se pudo guardar: el atomic ya revirtió todo y la base conserva los ítems y el
                 # valor anteriores. Se devuelve el formulario con lo que escribió el usuario (03-04, 3-B y 4-A).

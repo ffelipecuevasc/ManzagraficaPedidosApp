@@ -5,9 +5,13 @@ llama **dentro** del `transaction.atomic()` de quien escribe (hoy, la vista; des
 servicio): si un ítem falla, la excepción sale de aquí, el bloque se revierte y la captura de
 `ERRORES_DE_ITEM` está fuera de él (03-02, 03-04, RDA-019).
 
-La cantidad se convierte con `a_decimal` (bloque F, AUD-02-015): `Decimal`, nunca `float`. El resultado
-que se guarda es **el mismo de antes** para todo valor de hasta 10 cifras significativas, y su red de
-seguridad es `pedidos/tests/test_cantidades_items.py` (37 entradas por las cuatro puertas, sin editar).
+La cantidad se convierte con `a_decimal` (bloque F, AUD-02-015): `Decimal`, nunca `float`. Después,
+`_lineas` rechaza la que necesite más de dos decimales, que son los que guarda la columna (14-08, D2,
+AUD-05-039): antes se redondeaba al guardar y el total quedaba calculado con otra cantidad.
+
+La red de seguridad es `pedidos/tests/test_cantidades_items.py`, que recorre las cuatro puertas. No se
+tocó durante la 07-02 y **se cambió a propósito** en la 14-08 (D2): 13 filas y los 3 casos de más de diez
+cifras pasaron de guardado a rechazo.
 """
 import json
 import re
@@ -41,6 +45,32 @@ class SinItems(Exception):
 
     No está en `ERRORES_DE_ITEM`: no falló ningún ítem, falta poner al menos uno.
     """
+
+
+class DemasiadosDecimales(ValueError):
+    """La cantidad de una línea necesita más de dos decimales (14-08, D2): no se guarda nada.
+
+    Es un `ValueError`, así que también cae en `ERRORES_DE_ITEM`: las vistas la capturan **antes**, para
+    dar su propio aviso. `producto` es el nombre que se muestra a quien escribe; no va en el mensaje de la
+    excepción para que no llegue a los registros.
+    """
+
+    def __init__(self, producto):
+        super().__init__('La cantidad tiene más de dos decimales.')
+        self.producto = producto
+
+
+def tiene_mas_de_dos_decimales(cantidad):
+    """Si el **valor** de `cantidad` (un `Decimal`) no cabe en dos decimales: 1.000 cabe y 1.005 no.
+
+    Mira los dígitos, sin `float` ni `quantize` (que con un valor enorme lanza una excepción que no está en
+    `ERRORES_DE_ITEM`). Los no finitos no se juzgan aquí: siguen como antes (ITM-05).
+    """
+    if not cantidad.is_finite():
+        return False
+    _, digitos, exponente = cantidad.as_tuple()
+    # Con exponente -2 o mayor no hay tercer decimal. Si lo hay, todo lo que sigue al segundo debe ser cero.
+    return exponente < -2 and any(digitos[exponente + 2:])
 
 
 def a_decimal(valor):
@@ -93,7 +123,10 @@ def _lineas(items_json):
     for item in data_items:
         # item es: {'producto_id': '5', 'cantidad': 2, 'precio_unitario': 15000, ...}
         producto_obj = Producto.objects.get(pk=item['producto_id'])
-        yield producto_obj, a_decimal(item['cantidad']), int(item['precio_unitario'])
+        cantidad = a_decimal(item['cantidad'])
+        if tiene_mas_de_dos_decimales(cantidad):
+            raise DemasiadosDecimales(producto_obj.nombre)
+        yield producto_obj, cantidad, int(item['precio_unitario'])
 
 
 def crear_items_de_pedido(pedido, items_json):

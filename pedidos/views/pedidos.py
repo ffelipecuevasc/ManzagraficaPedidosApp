@@ -17,8 +17,9 @@ from ..models import Cliente, Pedido, Producto
 from ..selectors.pedidos import con_saldos, conteos_por_estado, pedido_con_pagos, pedidos_de_la_lista
 from ..selectors.trabajo_semanal import plazo_en_palabras
 from ..services import pedidos as servicios_pedidos
-from ..services.items import ERRORES_DE_ITEM, SinItems
-from .comun import TEXTO_ITEM_FALLIDO, TEXTO_SIN_ITEMS, _avisar_formulario_vencido
+from ..services.items import ERRORES_DE_ITEM, DemasiadosDecimales, SinItems
+from .comun import (TEXTO_ITEM_FALLIDO, TEXTO_SIN_ITEMS, _avisar_demasiados_decimales,
+                    _avisar_formulario_vencido)
 
 # Nombre fijo (D2 de la 07-01): la línea de producción sigue diciendo registrador=pedidos.views.
 logger = logging.getLogger('pedidos.views')
@@ -82,6 +83,11 @@ def crear_pedido(request):
 
                 envio_unico.consumir(request, token, pedido.pk)
                 return redirect('detalle_pedido', pk=pedido.pk)
+            except DemasiadosDecimales as error:
+                # 14-08 (D2): el atomic ya revirtió todo. Va antes que ERRORES_DE_ITEM porque es un ValueError.
+                _avisar_demasiados_decimales(request, error)
+                # El guardado llegó a asignar un pk al objeto en memoria: se vuelve a armar el formulario.
+                form = PedidoForm(request.POST)
             except ERRORES_DE_ITEM:
                 # Un ítem no se pudo guardar: el atomic ya revirtió todo. Se registra con la traza y se
                 # devuelve el formulario con lo que escribió el usuario (03-04, decisiones 3-B y 4-A).
@@ -149,6 +155,12 @@ def editar_pedido(request, pk):
                 datos = request.POST.copy()
                 datos['valor_venta'] = pedido.valor_venta
                 form = PedidoEdicionForm(datos, instance=pedido)
+            except DemasiadosDecimales as error:
+                # 14-08 (D2): el atomic ya revirtió todo. Va antes que ERRORES_DE_ITEM porque es un ValueError.
+                _avisar_demasiados_decimales(request, error)
+                # El formulario ya había escrito en el objeto lo enviado: se relee para que «Pagos del
+                # Pedido» muestre lo guardado. Los campos siguen con lo que escribió el usuario.
+                pedido.refresh_from_db()
             except ERRORES_DE_ITEM:
                 # Un ítem no se pudo guardar: el atomic ya revirtió todo y la base conserva los ítems y el
                 # valor anteriores. Se devuelve el formulario con lo que escribió el usuario (03-04, 3-B y 4-A).

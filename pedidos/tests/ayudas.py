@@ -184,7 +184,7 @@ TEXTO_DEMASIADOS_DECIMALES = (  # 14-08, D2: se completa con `.format(producto=.
     'No se guardó: hay una cantidad con más de dos decimales. Revisa «{producto}»: quítalo de la lista, '
     'agrégalo de nuevo con dos decimales como máximo (por ejemplo, 1,25) y vuelve a guardar. Lo demás que '
     'escribiste sigue en pantalla.')
-TEXTO_FORMULARIO_VENCIDO ='Este formulario venció y no se guardó. Revisa los datos y vuelve a guardar.'
+TEXTO_FORMULARIO_VENCIDO = 'Este formulario venció y no se guardó. Revisa los datos y vuelve a guardar.'
 TEXTO_IMAGEN = 'Vuelve a elegir la imagen de referencia: el navegador no la conserva.'
 TEXTO_PAGINA_500 = 'Si el problema sigue, avísale al administrador y cuéntale en qué pantalla estabas y a qué hora.'
 

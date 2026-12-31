@@ -20,12 +20,23 @@ TEXTO_FORMULARIO_VENCIDO = 'Este formulario venció y no se guardó. Revisa los 
 # 14-09 (AUD-05-040): editar exige al menos un ítem. La primera frase es el título del aviso.
 TEXTO_SIN_ITEMS = ('No se guardó: falta al menos un producto. Agrega al menos uno a la lista y vuelve a guardar. '
                    'El total se calculará con los productos de la lista; lo que estaba guardado no cambió.')
+# 14-08 (AUD-05-039, D2). Se completa con `.format(producto=...)`; la primera frase es el título del aviso.
+TEXTO_DEMASIADOS_DECIMALES = (
+    'No se guardó: hay una cantidad con más de dos decimales. Revisa «{producto}»: quítalo de la lista, '
+    'agrégalo de nuevo con dos decimales como máximo (por ejemplo, 1,25) y vuelve a guardar. Lo demás que '
+    'escribiste sigue en pantalla.')
 
 
 def _avisar_formulario_vencido(request):
     """Un envío sin token válido no crea nada: se deja una línea INFO (sin el contenido) y se avisa al usuario."""
     logger.info('Envío sin token válido; no se guardó nada', extra={'request': request})
     messages.error(request, TEXTO_FORMULARIO_VENCIDO)
+
+
+def _avisar_demasiados_decimales(request, error):
+    """Es un dato mal escrito, no una falla: línea INFO sin nombres ni contenido, y aviso con el producto."""
+    logger.info('Cantidad con más de dos decimales; no se guardó nada', extra={'request': request})
+    messages.error(request, TEXTO_DEMASIADOS_DECIMALES.format(producto=error.producto), extra_tags='con_titulo')
 
 
 # `actualizar_estado_pago_pedido` pasó a `pedidos/services/pagos.py` (07-02, paso 4).

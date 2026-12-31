@@ -1,7 +1,7 @@
 # Iteración 14-08 · Descuadre entre la cantidad de los ítems y el total
 
 - **Épica:** 14 · Mantenimiento
-- **Estado:** **En curso (2026-12-31): etapas A y B completas; falta la C.** El conteo corrió en la réplica (abajo, «Resultado del conteo»). R24 a R26 fallan a propósito y R27 se reprodujo en el navegador: **la suite queda en rojo hasta las etapas C y D** ([bitacora-14-08-b](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08-b.md)). Textos anteriores: ~~**(2026-12-31) Desbloqueada; etapa B pendiente.**~~ ~~**Pendiente (redactada el 2026-12-30; decisiones D1 a D3 resueltas, preguntas P1 a P6 abiertas).** Sin ejecutar~~ **En curso (2026-12-30):** etapa A escrita (script y pruebas); falta la corrida del desarrollador en la réplica. P1, P3 y P4 resueltas; P2 espera el conteo; P5 y P6 abiertas. El código de la aplicación no cambió ([bitacora-14-08-redaccion](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08-redaccion.md), [bitacora-14-08](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08.md)).
+- **Estado:** **En curso (2026-12-31): etapas A, B y C completas; falta la D.** El servidor ya rechaza más de dos decimales en las cuatro puertas; **`main` sigue en rojo (R26) y no es desplegable** ([bitacora-14-08-c](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08-c.md)). Texto anterior: **En curso (2026-12-31): etapas A y B completas; falta la C.** El conteo corrió en la réplica (abajo, «Resultado del conteo»). R24 a R26 fallan a propósito y R27 se reprodujo en el navegador: **la suite queda en rojo hasta las etapas C y D** ([bitacora-14-08-b](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08-b.md)). Textos anteriores: ~~**(2026-12-31) Desbloqueada; etapa B pendiente.**~~ ~~**Pendiente (redactada el 2026-12-30; decisiones D1 a D3 resueltas, preguntas P1 a P6 abiertas).** Sin ejecutar~~ **En curso (2026-12-30):** etapa A escrita (script y pruebas); falta la corrida del desarrollador en la réplica. P1, P3 y P4 resueltas; P2 espera el conteo; P5 y P6 abiertas. El código de la aplicación no cambió ([bitacora-14-08-redaccion](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08-redaccion.md), [bitacora-14-08](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08.md)).
 - **Subfase del plan:** ninguna (RDA-022).
 - **Depende de:** nada. Por ser Crítica, va antes de cualquier otra iteración pendiente (definición de la Épica 14, «Cómo funciona»). **(2026-12-31, decisión del desarrollador)** La [14-09](iteracion-14-09-edicion-sin-items.md), también Crítica, se despliega antes que esta. **Cumplido el 2026-12-31:** la 14-09 está en producción y esta queda desbloqueada; ~~la **etapa B** está pendiente~~ la etapa B quedó escrita el mismo día.
 - **RDA relacionadas:** RDA-007, RDA-019, RDA-021, RDA-022, RDA-029.
@@ -259,11 +259,11 @@ Pruebas de resguardo (pasan antes y después, sin número): `1.50`, `1.000` y `"
 ## Criterios de aceptación
 
 - [ ] R24 a R26 (y R27 si aplica) fallaban antes del arreglo y pasan después; quedan anotadas las dos corridas.
-- [ ] En las cuatro puertas, una cantidad `1.005` enviada al servidor no crea ni cambia ninguna fila.
+- [x] En las cuatro puertas, una cantidad `1.005` enviada al servidor no crea ni cambia ninguna fila (2026-12-31, etapa C).
 - [ ] En «Nuevo pedido», «Editar pedido», «Nueva cotización» y «Editar cotización», «Agregar» con `1.005` muestra el aviso, no agrega, no cambia el total y conserva producto, precio y cantidad.
 - [ ] `1.50` y `1.000` se agregan y se guardan.
-- [ ] La tabla conserva sus 61 filas; solo las 13 listadas cambian de resultado ~~(14 si P3 así lo decide)~~.
-- [ ] `test_servicios_items.py` pasa sin cambios.
+- [x] La tabla conserva sus 61 filas; solo las 13 listadas cambian de resultado ~~(14 si P3 así lo decide)~~ (2026-12-31).
+- [x] `test_servicios_items.py` pasa sin cambios (2026-12-31).
 - [ ] `python manage.py test pedidos` en `OK`, `check` sin errores y `makemigrations --check --dry-run` sin cambios.
 - [x] El script corre en la réplica y la bitácora registra la fecha del respaldo y los conteos por categoría, sin números de registro ni datos de clientes (2026-12-31).
 - [ ] Ningún dato existente se modificó.
