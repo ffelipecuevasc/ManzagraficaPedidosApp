@@ -631,3 +631,8 @@ Desplegada como `v15.9-formularios` ([producción](../99_bitacora/epica-15-disen
 - **AUD-05-040: cerrado (resuelto, 2026-12-31).** En producción con `v14.6-edicion-sin-items` (`2a37cbd`), sin vuelta atrás ([producción](../99_bitacora/epica-14-mantenimiento/bitacora-14-09-produccion.md)). En un pedido sin productos, «Editar» mostró su monto y la pantalla no dejó guardar [dicho]. Donde la nota anterior dice «En corrección» y «sin desplegar», ya no rige.
 - **No verificado:** el rechazo del servidor no se probó en producción (la pantalla impide enviar la lista vacía); lo cubren R28 a R30. Tampoco se guardó una edición con el código nuevo.
 - **No incluye:** recuperar los totales que ya hubieran quedado en $0 (P2 de la 14-09, abierta).
+
+### Notas del 2026-12-31 · 14-08, conteo y regresiones
+
+- **AUD-05-039 sigue Abierto.** Ya está medido (donde la nota del 2026-12-30 dice que no): en la réplica, 1 de 1.209 pedidos y 0 de 36 cotizaciones son compatibles con decimales perdidos [consola]. El caso se revisó con el dueño y no se corrige ningún dato [dicho]. El conteo no ve los registros que ya se editaron y guardaron después del descuadre.
+- Las regresiones R24 a R26 fallan y R27 se reprodujo en el navegador; el código no cambió ([bitacora-14-08-b](../99_bitacora/epica-14-mantenimiento/bitacora-14-08-b.md)).

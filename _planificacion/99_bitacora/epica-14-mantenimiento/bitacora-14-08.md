@@ -2,7 +2,7 @@
 
 - **Fecha:** 2026-12-30
 - **Agente:** Claude Code (Claude Sonnet 5.6)
-- **Estado final:** En curso: etapa A escrita; falta la corrida del desarrollador en la réplica.
+- **Estado final:** ~~En curso: etapa A escrita; falta la corrida del desarrollador en la réplica.~~ **Etapa A completa (2026-12-31):** el conteo corrió en la réplica.
 
 ## Resumen
 
@@ -29,13 +29,40 @@ Script de solo lectura `scripts/diagnostico/descuadre_cantidades.py`, que cuenta
 - Sin revisión de pantallas: no cambió ninguna.
 - **No verificado:** la corrida contra la réplica (es del desarrollador).
 
+## Corrida del conteo en la réplica (2026-12-31)
+
+**Volcado [consola]:** `respaldo_31-12-2026_00-40-54.sql`, restaurado en la réplica con paridad 0 (tamaño, huella y tiempo en [`replica-local.md`](../../../docs/operacion/replica-local.md), sección 9).
+
+**Resultado [consola]:**
+
+| Categoría | Pedidos | Cotizaciones |
+| :-------- | ------: | -----------: |
+| 1 · Sin ítems | 127 | 0 |
+| 2 · Cuadra | 1.081 | 36 |
+| 3 · Medio peso | 0 | 0 |
+| 4 · Con IVA | 0 | 0 |
+| 5 · Compatible con decimales perdidos | 1 | 0 |
+| 6 · Sin explicar | 0 | 0 |
+| **Total** | **1.209** | **36** |
+
+El único registro de la categoría 5 tiene pagos, una diferencia de más de $100 y no quedaría con saldo negativo.
+
+**Decisiones tras el conteo [dicho]:**
+
+- **P2, resuelta:** el registro se revisó con el dueño, que confirmó el precio correcto. No se edita ni se corrige dato alguno.
+- **P6, respondida:** la cantidad lleva como máximo dos decimales. D1 y D2 se mantienen.
+- El total en $0 al editar un registro sin ítems se resolvió aparte, en la 14-09.
+- P5 queda sin decisión aparte.
+
+**Riesgo que queda:** el arreglo no cambia ese registro. Si alguien abre «Editar» y guarda, su total cambiará; lo único que lo evita es no guardar esa edición.
+
 ## Migraciones
 
 - Ninguna.
 
 ## Criterios de aceptación
 
-- [ ] El script corre en la réplica y la bitácora registra la fecha del respaldo y los conteos por categoría. Pendiente del desarrollador.
+- [x] El script corre en la réplica y la bitácora registra la fecha del respaldo y los conteos por categoría (2026-12-31, abajo y arriba).
 - Los demás son de las etapas B a E.
 
 ## Decisiones tomadas

@@ -1,9 +1,9 @@
 # Iteración 14-08 · Descuadre entre la cantidad de los ítems y el total
 
 - **Épica:** 14 · Mantenimiento
-- **Estado:** **(2026-12-31) Desbloqueada; etapa B pendiente.** La réplica se refrescó ese día. La única cifra informada del conteo es la de registros sin ítems (127 pedidos y 0 cotizaciones), que corresponde a la categoría 1 del script [inferido]; faltan las demás categorías, de las que depende P2. Texto anterior: ~~**Pendiente (redactada el 2026-12-30; decisiones D1 a D3 resueltas, preguntas P1 a P6 abiertas).** Sin ejecutar~~ **En curso (2026-12-30):** etapa A escrita (script y pruebas); falta la corrida del desarrollador en la réplica. P1, P3 y P4 resueltas; P2 espera el conteo; P5 y P6 abiertas. El código de la aplicación no cambió ([bitacora-14-08-redaccion](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08-redaccion.md), [bitacora-14-08](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08.md)).
+- **Estado:** **En curso (2026-12-31): etapas A y B completas; falta la C.** El conteo corrió en la réplica (abajo, «Resultado del conteo»). R24 a R26 fallan a propósito y R27 se reprodujo en el navegador: **la suite queda en rojo hasta las etapas C y D** ([bitacora-14-08-b](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08-b.md)). Textos anteriores: ~~**(2026-12-31) Desbloqueada; etapa B pendiente.**~~ ~~**Pendiente (redactada el 2026-12-30; decisiones D1 a D3 resueltas, preguntas P1 a P6 abiertas).** Sin ejecutar~~ **En curso (2026-12-30):** etapa A escrita (script y pruebas); falta la corrida del desarrollador en la réplica. P1, P3 y P4 resueltas; P2 espera el conteo; P5 y P6 abiertas. El código de la aplicación no cambió ([bitacora-14-08-redaccion](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08-redaccion.md), [bitacora-14-08](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08.md)).
 - **Subfase del plan:** ninguna (RDA-022).
-- **Depende de:** nada. Por ser Crítica, va antes de cualquier otra iteración pendiente (definición de la Épica 14, «Cómo funciona»). **(2026-12-31, decisión del desarrollador)** La [14-09](iteracion-14-09-edicion-sin-items.md), también Crítica, se despliega antes que esta. **Cumplido el 2026-12-31:** la 14-09 está en producción y esta queda desbloqueada; la **etapa B** está pendiente.
+- **Depende de:** nada. Por ser Crítica, va antes de cualquier otra iteración pendiente (definición de la Épica 14, «Cómo funciona»). **(2026-12-31, decisión del desarrollador)** La [14-09](iteracion-14-09-edicion-sin-items.md), también Crítica, se despliega antes que esta. **Cumplido el 2026-12-31:** la 14-09 está en producción y esta queda desbloqueada; ~~la **etapa B** está pendiente~~ la etapa B quedó escrita el mismo día.
 - **RDA relacionadas:** RDA-007, RDA-019, RDA-021, RDA-022, RDA-029.
 - **Hallazgos que atiende:** AUD-05-039 (Crítica). Se relaciona con AUD-02-015 y con la regla ITM-05.
 - **Cambio de esquema:** **ninguno, sin migraciones.** La regla va en el servicio de ítems y en la pantalla; no se agregan validadores al modelo (generarían una migración) ni cambia `DecimalField(10, 2)`.
@@ -86,7 +86,14 @@ No está medido cuántas veces ha ocurrido en producción: eso lo responde el co
 - **Categoría 3, ampliada** (vista al implementar el script): el total se arma eligiendo, línea por línea, uno de los dos redondeos.
 - **Categoría 5, margen ajustado** (vista al implementar el script): una línea suma su valor exacto solo si es «Unitario» **y** su cantidad guardada es entera; si no, lleva margen.
 
-P5 y P6 siguen abiertas.
+~~P5 y P6 siguen abiertas.~~
+
+### Preguntas resueltas tras el conteo (desarrollador, 2026-12-31, dichas)
+
+- **P2, resuelta:** el único registro de la categoría 5 se revisó con el dueño, que confirmó el precio correcto. **No se edita ni se corrige dato alguno.** El arreglo no lo protege: guardar una edición de ese registro le cambiaría el total.
+- **P6, respondida:** la cantidad lleva como máximo dos decimales. D1 y D2 se mantienen.
+- El total en $0 al editar un registro sin ítems se resolvió aparte, en la [14-09](iteracion-14-09-edicion-sin-items.md).
+- **P5** queda sin decisión aparte.
 
 ## Diseño
 
@@ -211,6 +218,22 @@ Conviene correrlo **pronto y antes de desplegar**: cada edición guardada de un 
 
 **Limitación del arreglo:** evita descuadres nuevos, pero **los que ya existen seguirán cambiando de total al editarlos**, sin aviso (P2).
 
+### Resultado del conteo (2026-12-31, consola)
+
+Volcado `respaldo_31-12-2026_00-40-54.sql`, restaurado en la réplica con paridad 0.
+
+| Categoría | Pedidos | Cotizaciones |
+| :-------- | ------: | -----------: |
+| 1 · Sin ítems | 127 | 0 |
+| 2 · Cuadra | 1.081 | 36 |
+| 3 · Medio peso | 0 | 0 |
+| 4 · Con IVA | 0 | 0 |
+| 5 · Compatible con decimales perdidos | 1 | 0 |
+| 6 · Sin explicar | 0 | 0 |
+| **Total** | **1.209** | **36** |
+
+El registro de la categoría 5 tiene pagos, una diferencia de más de $100 y ningún saldo negativo. Se revisó con el dueño (P2).
+
 ## Etapas
 
 | Etapa | Qué | Quién |
@@ -242,7 +265,7 @@ Pruebas de resguardo (pasan antes y después, sin número): `1.50`, `1.000` y `"
 - [ ] La tabla conserva sus 61 filas; solo las 13 listadas cambian de resultado ~~(14 si P3 así lo decide)~~.
 - [ ] `test_servicios_items.py` pasa sin cambios.
 - [ ] `python manage.py test pedidos` en `OK`, `check` sin errores y `makemigrations --check --dry-run` sin cambios.
-- [ ] El script corre en la réplica y la bitácora registra la fecha del respaldo y los conteos por categoría, sin números de registro ni datos de clientes.
+- [x] El script corre en la réplica y la bitácora registra la fecha del respaldo y los conteos por categoría, sin números de registro ni datos de clientes (2026-12-31).
 - [ ] Ningún dato existente se modificó.
 
 ## Despliegue y vuelta atrás
@@ -271,8 +294,8 @@ Sin migraciones ni dependencias. **Con `collectstatic`** (cambia `index.js`; pue
 | # | Pregunta | Opciones |
 | :- | :------- | :------- |
 | P1 | **Resuelta: A (2026-12-30).** ¿La causa 2 (medio peso) entra en esta iteración? | **A:** sí, `index.js` recalcula los subtotales al cargar con `Math.round` (una línea; se verifica en el navegador). **B:** sí, las dos vistas de edición imitan `Math.round` (se prueba con Django). **C:** otra iteración |
-| P2 | **Abierta: se decide después del conteo.** Los ya descuadrados seguirán cambiando de total al editarlos. ¿Qué se hace? | Nada; avisar en «Editar» cuando el total propuesto difiere del guardado (alcance nuevo); avisar al dueño qué no editar |
+| P2 | **Resuelta (2026-12-31): se revisó el único caso con el dueño; no se corrige ningún dato.** ~~Abierta: se decide después del conteo.~~ Los ya descuadrados seguirán cambiando de total al editarlos. ¿Qué se hace? | Nada; avisar en «Editar» cuando el total propuesto difiere del guardado (alcance nuevo); avisar al dueño qué no editar |
 | P3 | **Resuelta: se mantiene la propuesta (2026-12-30).** `"1e-999999999"` (texto) hoy se guarda como 0.00 aunque su valor tiene más de dos decimales. Un negativo como `-1.005` se rechazaría | Mantener el 0.00 (propuesta del diseño) o rechazarlo; confirmar que `-1.005` se rechaza |
 | P4 | **Resuelta: sí, solo en pantalla (2026-12-30).** ¿El script puede mostrar en pantalla los números de la categoría 5 (`--ids`, como `contar_duplicados`), sin anotarlos en documentos? | Sí o solo conteos |
-| P5 | ¿Se le pide ya al dueño, mientras no se despliegue, escribir cantidades con dos decimales como máximo? | Sí o no |
-| P6 | (`PENDIENTE_CLIENTE`) ¿Hay trabajos en que necesite una cantidad con tres decimales? ¿Cómo la obtiene hoy? | Solo informa: guardar tres decimales está fuera de alcance |
+| P5 | **Sin decisión aparte (2026-12-31).** ¿Se le pide ya al dueño, mientras no se despliegue, escribir cantidades con dos decimales como máximo? | Sí o no |
+| P6 | **Respondida (2026-12-31): máximo dos decimales.** ~~(`PENDIENTE_CLIENTE`)~~ ¿Hay trabajos en que necesite una cantidad con tres decimales? ¿Cómo la obtiene hoy? | Solo informa: guardar tres decimales está fuera de alcance |
