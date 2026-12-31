@@ -3975,6 +3975,8 @@ Detalle en la [bitácora de producción](../../_planificacion/99_bitacora/epica-
 
 ### 3.45 Despliegue de la 14-09 (`v14.6-edicion-sin-items`): editar un registro sin ítems
 
+**Estado: desplegada el 2026-12-31, sin vuelta atrás** (resultado en E).
+
 Arreglo urgente de AUD-05-040 ([iteración](../../_planificacion/10_epicas/epica-14-mantenimiento/iteracion-14-09-edicion-sin-items.md)). Sin migraciones ni dependencias. **Con `collectstatic`** (cambian `index.js` y la huella de `tailwind.css`). Retroceso: `v15.10-cierre-visual`.
 
 **A. Antes de etiquetar** (**[PC · PowerShell 7]**, con el entorno virtual activo):
@@ -3998,6 +4000,18 @@ Arreglo urgente de AUD-05-040 ([iteración](../../_planificacion/10_epicas/epica
 5. Avisa a quienes operan: «Para guardar la edición de un pedido tiene que haber al menos un producto en la lista. En los pedidos antiguos sin productos, el total pasa a ser la suma de lo que agregues.»
 
 **D. Vuelta atrás:** `git checkout v15.10-cierre-visual`, `collectstatic --noinput` y Reload. No hay esquema ni datos que revertir. El defecto queda vivo de nuevo: avisa que no abran y guarden «Editar» en pedidos sin productos.
+
+#### E. Resultado del día 0
+
+**Desplegado el 2026-12-31, sin vuelta atrás** (hora de Chile). Antes de etiquetar: 1.648 pruebas `OK` (2 omitidas), huella `5ca867b9da68`, sin migraciones y `check --deploy` solo con `W005` y `W021`; etiqueta sobre `2a37cbd` [consola].
+
+- Línea base 15:43:21, en `v15.10-cierre-visual`. Respaldo `respaldo_31-12-2026_15-45-08.sql`, 20 de 20 tablas, `VÁLIDO`, SHA-256 `1183390b8171…`, igual en el PC y en el servidor; puerta abierta antes del checkout.
+- Checkout hacia las 15:50; `collectstatic` 2 / 269 / 112; `check` sin problemas. La hora del Reload no se informó.
+- `server.log` a las 16:07:42: `ERROR` 1, `Missing staticfiles` 0 e íconos 0, iguales a la línea base.
+- C1 a C3 como se esperaba, sin guardar nada; además, una cotización sin aceptar se vio normal [dicho]. Aviso enviado a quienes operan.
+- **No probado en producción:** el rechazo del servidor, porque la pantalla impide enviar la lista vacía.
+
+Detalle en la [bitácora de producción](../../_planificacion/99_bitacora/epica-14-mantenimiento/bitacora-14-09-produccion.md).
 
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
@@ -4065,3 +4079,4 @@ El paso a paso exacto, con las salidas que hay que anotar, está en `../../_plan
 | 2026-12-29 13:09 (línea base 13:04:35; checkout hacia las 13:08; inicio a las 13:09:06) | `v15.8-listados-detalles` | `71b4241` | 15-08, etapas A, B y C (listados, fichas y estadísticas de negocio con el sistema de diseño; partida y retroceso `v15.7-estadisticas-bd`); sin migraciones ni `pip`, **con `collectstatic`** (3 copiados, 268 sin cambios, 112 post-procesados) | `35ae7408d3cf` | Correcto, sin retroceso. `aplicacion_lista` 1,19 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` y 0 íconos sin leer [consola]; P4 a P16 conformes y sin errores, celular (Galaxy A55) y `Ctrl+F5` hecho [dicho]; casos no provocados, Safari, Firefox, lector de pantalla e impresora real sin verificar. Detalle en 3.42 D. Texto anterior: fecha, commit y respaldo «Pendiente» y «Preparado, sin desplegar». **Desde aquí, el destino de retroceso de esta versión es `v15.7-estadisticas-bd`, y el del despliegue siguiente, `v15.8-listados-detalles`** |
 | 2026-12-29 20:19 (línea base 20:18:19; checkout a las 23:19 UTC; inicio a las 20:19:58) | `v15.9-formularios` | `59eab9a` | 15-09, etapas A, B y C (formularios, confirmaciones, aviso emergente, 404 y 500 con el sistema de diseño; partida y retroceso `v15.8-listados-detalles`); sin migraciones ni `pip`, **con `collectstatic`** (3 copiados, 268 sin cambios, 112 post-procesados) | `e392d0e5c74c` | Correcto, sin retroceso. `aplicacion_lista` 0,50 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` y 0 íconos sin leer [consola]; P4 y P5 a P22 sin errores, celular (Galaxy A55) y `Ctrl+F5` hecho [dicho]. El SHA-256 del servidor se leyó después del checkout. Guardar, convertir, reabrir, pagar, eliminar, restaurar, validaciones, 500, Safari, Firefox y lector de pantalla sin comprobar. Detalle en 3.43 G. **El destino de retroceso de esta versión es `v15.8-listados-detalles`, y el del despliegue siguiente, `v15.9-formularios`** |
 | 2026-12-30 20:07 (línea base 19:58:16; checkout 20:05 a 20:06; inicio a las 20:07:24) | `v15.10-cierre-visual` | `f8dd1c7` | 15-10, etapas A, B y C (contraste, orden de botones en el celular, etiquetas y títulos, limpieza; cierra la Épica 15; partida y retroceso `v15.9-formularios`); sin migraciones ni `pip`, **con `collectstatic`** (3 copiados, 268 sin cambios, 112 post-procesados) | `1a1effa99735` | Correcto, sin retroceso. `aplicacion_lista` 0,91 s; `nivel=ERROR` 1 y 1; 0 `Missing staticfiles` y 0 íconos sin leer [consola]; SHA-256 comparado antes del checkout; P4 a P18 como se esperaba [dicho]. Guardar, convertir, reabrir, pagar, eliminar, restaurar, validaciones, 500, orden del panel en celular, impresora real y Safari sin comprobar. Detalle en 3.44 G. **El destino de retroceso de esta versión es `v15.9-formularios`, y el del despliegue siguiente, `v15.10-cierre-visual`** |
+| 2026-12-31 (línea base 15:43:21; checkout hacia las 15:50; hora del Reload no informada) | `v14.6-edicion-sin-items` | `2a37cbd` | 14-09 (arreglo urgente de AUD-05-040: editar exige al menos un ítem y la carga no pisa el total; partida y retroceso `v15.10-cierre-visual`); sin migraciones ni `pip`, **con `collectstatic`** (2 copiados, 269 sin cambios, 112 post-procesados) | `1183390b8171` | Correcto, sin retroceso. `ERROR` 1 y 1; 0 `Missing staticfiles` y 0 íconos sin leer [consola]; pedido sin y con productos y cotización sin aceptar como se esperaba, sin guardar [dicho]. El rechazo del servidor no se probó en producción. Detalle en 3.45 E. **El destino de retroceso de esta versión es `v15.10-cierre-visual`, y el del despliegue siguiente, `v14.6-edicion-sin-items`** |

@@ -1,13 +1,13 @@
 # Iteración 14-09 · Editar un pedido sin ítems deja el total en $0
 
 - **Épica:** 14 · Mantenimiento
-- **Estado:** En revisión (2026-12-31): corregido y probado en local; faltan el commit y el despliegue ([bitacora-14-09](../../99_bitacora/epica-14-mantenimiento/bitacora-14-09.md)).
+- **Estado:** ~~En revisión (2026-12-31): corregido y probado en local; faltan el commit y el despliegue.~~ **Terminada (2026-12-31):** desplegada y con día 0 hecho, sin vuelta atrás ([bitacora-14-09](../../99_bitacora/epica-14-mantenimiento/bitacora-14-09.md), [producción](../../99_bitacora/epica-14-mantenimiento/bitacora-14-09-produccion.md)). El rechazo del servidor no se probó en producción. P1 a P3 siguen abiertas.
 - **Subfase del plan:** ninguna (RDA-022).
 - **Depende de:** nada. Es Crítica y urgente: tiene despliegue propio y va **antes** que la 14-08 (decisión del desarrollador, 2026-12-31).
 - **RDA relacionadas:** RDA-007, RDA-019, RDA-021, RDA-022.
 - **Hallazgo que atiende:** AUD-05-040 (Crítica).
 - **Cambio de esquema:** ninguno, sin migraciones ni dependencias.
-- **Despliegue:** propio. Etiqueta propuesta `v14.6-edicion-sin-items`; retroceso `v15.10-cierre-visual`.
+- **Despliegue:** propio. Etiqueta ~~propuesta~~ `v14.6-edicion-sin-items` sobre `2a37cbd`, desplegada el 2026-12-31; retroceso `v15.10-cierre-visual`.
 
 ## Objetivo
 

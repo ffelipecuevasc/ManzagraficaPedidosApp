@@ -625,3 +625,9 @@ Desplegada como `v15.9-formularios` ([producción](../99_bitacora/epica-15-disen
 ### Notas del 2026-12-31 · 14-09, editar un registro sin ítems
 
 - **AUD-05-040 · nuevo, Crítica, Integridad de datos, En corrección en la [14-09](../10_epicas/epica-14-mantenimiento/iteracion-14-09-edicion-sin-items.md).** Abrir «Editar» en un pedido o una cotización sin ítems escribe 0 en el total (la carga suma una lista vacía) y guardar lo deja en $0 sin aviso; el pedido pasa además a PAGADO sin pagos. El mismo camino aplica al quitar todos los ítems de un registro. Reproducido en local con datos inventados. En la réplica hay 127 pedidos sin ítems y 0 cotizaciones (conteo del 2026-12-31, dicho por el desarrollador); no está medido cuántos ya quedaron en $0. Corregido en el código, **sin desplegar**. Detalle en [bitacora-14-09](../99_bitacora/epica-14-mantenimiento/bitacora-14-09.md).
+
+### Notas del 2026-12-31 · 14-09 en producción
+
+- **AUD-05-040: cerrado (resuelto, 2026-12-31).** En producción con `v14.6-edicion-sin-items` (`2a37cbd`), sin vuelta atrás ([producción](../99_bitacora/epica-14-mantenimiento/bitacora-14-09-produccion.md)). En un pedido sin productos, «Editar» mostró su monto y la pantalla no dejó guardar [dicho]. Donde la nota anterior dice «En corrección» y «sin desplegar», ya no rige.
+- **No verificado:** el rechazo del servidor no se probó en producción (la pantalla impide enviar la lista vacía); lo cubren R28 a R30. Tampoco se guardó una edición con el código nuevo.
+- **No incluye:** recuperar los totales que ya hubieran quedado en $0 (P2 de la 14-09, abierta).

@@ -3,7 +3,7 @@
 - **Fecha:** 2026-12-31
 - **Iteración:** [14-09](../../10_epicas/epica-14-mantenimiento/iteracion-14-09-edicion-sin-items.md)
 - **Hallazgo:** AUD-05-040 (Crítica)
-- **Estado:** En revisión: corregido y probado en local; faltan el commit y el despliegue.
+- **Estado:** ~~En revisión: corregido y probado en local; faltan el commit y el despliegue.~~ **Terminada (2026-12-31):** desplegada como `v14.6-edicion-sin-items` ([producción](bitacora-14-09-produccion.md)).
 
 ## Qué se hizo
 
@@ -80,7 +80,7 @@ Las 8 preparan un pedido **sin ítems**, lo editan sin `items_json` y esperan qu
 
 ## Pendiente y riesgos
 
-- Desplegar (3.45). Es urgente: hasta entonces, guardar «Editar» en un pedido sin ítems lo deja en $0.
+- ~~Desplegar (3.45). Es urgente: hasta entonces, guardar «Editar» en un pedido sin ítems lo deja en $0.~~ Desplegada el 2026-12-31 ([producción](bitacora-14-09-produccion.md)).
 - Los 127 pedidos sin ítems de la réplica ya no se podrán editar sin agregar al menos uno, y el total pasará a ser la suma (P3).
 - No se sabe cuántos ya quedaron en $0 (P2).
 - La regla nueva no está anotada en `logica-de-negocio.md`: se puede sumar al redactar la regla de ítems de la 14-08.
