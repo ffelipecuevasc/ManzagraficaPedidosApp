@@ -41,9 +41,11 @@ class EstadoPagoSigueALosPagosTests(TestCase):
 
     def test_estado_pago_sigue_a_los_pagos_en_todo_el_ciclo(self):
         # (a) Crear un pedido con abono parcial.
+        # Con un ítem: desde la 14-09 no se puede guardar la edición de un pedido sin ítems.
         self.enviar('/pedidos/nuevo/', {
             'cliente': self.cliente.pk, 'resumen_pedido': 'Ciclo', 'valor_venta': 10_000,
-            'abono_inicial': 4_000})
+            'abono_inicial': 4_000,
+            'items_json': ayudas.items_json((factorias.crear_producto(), '1', 10_000))})
         self.pedido = Pedido.objects.get()
         self.pedidos.append(self.pedido)
         self.comprobar('a) crear con abono', pedido='PARCIAL')

@@ -17,8 +17,8 @@ from ..models import Cliente, Pedido, Producto
 from ..selectors.pedidos import con_saldos, conteos_por_estado, pedido_con_pagos, pedidos_de_la_lista
 from ..selectors.trabajo_semanal import plazo_en_palabras
 from ..services import pedidos as servicios_pedidos
-from ..services.items import ERRORES_DE_ITEM
-from .comun import TEXTO_ITEM_FALLIDO, _avisar_formulario_vencido
+from ..services.items import ERRORES_DE_ITEM, SinItems
+from .comun import TEXTO_ITEM_FALLIDO, TEXTO_SIN_ITEMS, _avisar_formulario_vencido
 
 # Nombre fijo (D2 de la 07-01): la línea de producción sigue diciendo registrador=pedidos.views.
 logger = logging.getLogger('pedidos.views')
@@ -139,6 +139,16 @@ def editar_pedido(request, pk):
                 pedido = servicios_pedidos.editar_pedido(form, request.user, request.POST.get('items_json'))
                 # Redirigir al detalle del pedido editado
                 return redirect('detalle_pedido', pk=pedido.pk)
+            except SinItems:
+                # 14-09: no quedaba ningún ítem y el atomic ya revirtió todo. Falta un dato, no es una falla.
+                logger.info('Edición de pedido sin ítems; no se guardó nada', extra={'request': request})
+                messages.error(request, TEXTO_SIN_ITEMS, extra_tags='con_titulo')
+                # El total lo calcula la pantalla: vuelve con el guardado y no con el que llegó (0 si la lista
+                # va vacía). El resto del formulario vuelve como lo dejó el usuario.
+                pedido.refresh_from_db()
+                datos = request.POST.copy()
+                datos['valor_venta'] = pedido.valor_venta
+                form = PedidoEdicionForm(datos, instance=pedido)
             except ERRORES_DE_ITEM:
                 # Un ítem no se pudo guardar: el atomic ya revirtió todo y la base conserva los ítems y el
                 # valor anteriores. Se devuelve el formulario con lo que escribió el usuario (03-04, 3-B y 4-A).

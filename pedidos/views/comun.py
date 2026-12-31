@@ -17,6 +17,9 @@ logger = logging.getLogger('pedidos.views')
 TEXTO_ITEM_FALLIDO = ('No pudimos guardar el detalle de productos. Lo que escribiste sigue en pantalla: '
                       'revísalo y vuelve a guardar. Si el problema sigue, avisa en qué pantalla estabas y a qué hora.')
 TEXTO_FORMULARIO_VENCIDO = 'Este formulario venció y no se guardó. Revisa los datos y vuelve a guardar.'
+# 14-09 (AUD-05-040): editar exige al menos un ítem. La primera frase es el título del aviso.
+TEXTO_SIN_ITEMS = ('No se guardó: falta al menos un producto. Agrega al menos uno a la lista y vuelve a guardar. '
+                   'El total se calculará con los productos de la lista; lo que estaba guardado no cambió.')
 
 
 def _avisar_formulario_vencido(request):

@@ -91,7 +91,8 @@ def editar_pedido(form, usuario, items_json):
     """Guarda los cambios de un pedido, reemplaza sus ítems si llegan y recalcula el estado financiero.
 
     `form` es un `PedidoEdicionForm` ya validado, con el pedido como instancia. Si no llegan ítems, se
-    conservan los que tenía. Devuelve el pedido.
+    conservan los que tenía. Si el pedido quedara sin ítems, lanza `SinItems` y no se guarda nada
+    (14-09). Devuelve el pedido.
     """
     # El pedido, el borrado y la recreación de ítems y el estado financiero son una sola
     # unidad (03-03, RDA-019). Si algo falla, la excepción sale del bloque atomic: quedan los
@@ -101,7 +102,12 @@ def editar_pedido(form, usuario, items_json):
 
         if items_json:
             pedido.items.all().delete()  # Borrón
-            servicios_items.crear_items_de_pedido(pedido, items_json)
+            quedan = servicios_items.crear_items_de_pedido(pedido, items_json)
+        else:
+            quedan = pedido.items.exists()
+        # Sin ítems, el total quedaba en 0 (14-09, AUD-05-040). Sale del bloque y revierte todo.
+        if not quedan:
+            raise servicios_items.SinItems
 
         # El valor de venta pudo cambiar (R11).
         actualizar_estado_pago_pedido(pedido)

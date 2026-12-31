@@ -333,7 +333,8 @@ class EstadoPagoCoherenteTests(FronteraBase):
         self.assertEqual(Pedido.objects.get().estado_pago, 'PENDIENTE')
 
     def test_bajar_el_valor_de_venta_hasta_lo_pagado_deja_pagado(self):
-        pedido = crear_pedido(valor_venta=10_000, estado_pago='PARCIAL')
+        # Con un ítem: desde la 14-09 no se puede guardar la edición de un pedido sin ítems.
+        pedido = crear_pedido(valor_venta=10_000, estado_pago='PARCIAL', items=[{}])
         crear_pago(pedido, monto=6_000)
 
         self.ejecutar('post', f'/pedido/editar/{pedido.pk}/', {

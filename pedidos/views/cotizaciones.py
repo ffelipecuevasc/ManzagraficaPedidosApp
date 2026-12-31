@@ -16,8 +16,8 @@ from .. import envio_unico
 from ..forms import ClienteForm, ConversionCotizacionForm, CotizacionForm
 from ..models import Cotizacion, Producto
 from ..services import cotizaciones as servicios_cotizaciones
-from ..services.items import ERRORES_DE_ITEM
-from .comun import TEXTO_ITEM_FALLIDO, _avisar_formulario_vencido
+from ..services.items import ERRORES_DE_ITEM, SinItems
+from .comun import TEXTO_ITEM_FALLIDO, TEXTO_SIN_ITEMS, _avisar_formulario_vencido
 
 # Nombre fijo (D2 de la 07-01): la línea de producción sigue diciendo registrador=pedidos.views.
 logger = logging.getLogger('pedidos.views')
@@ -127,6 +127,15 @@ def editar_cotizacion(request, pk):
             try:
                 cotizacion = servicios_cotizaciones.editar_cotizacion(form, request.POST.get('items_json'))
                 return redirect('detalle_cotizacion', pk=pk)
+            except SinItems:
+                # 14-09: no quedaba ningún ítem y el atomic ya revirtió todo. Falta un dato, no es una falla.
+                logger.info('Edición de cotización sin ítems; no se guardó nada', extra={'request': request})
+                messages.error(request, TEXTO_SIN_ITEMS, extra_tags='con_titulo')
+                # El total lo calcula la pantalla: vuelve con el guardado y no con el que llegó.
+                cotizacion.refresh_from_db()
+                datos = request.POST.copy()
+                datos['valor_total'] = cotizacion.valor_total
+                form = CotizacionForm(datos, instance=cotizacion)
             except ERRORES_DE_ITEM:
                 # Un ítem no se pudo guardar: el atomic ya revirtió todo y la base conserva los ítems y el
                 # valor anteriores. Se devuelve el formulario con lo que escribió el usuario (03-04, 3-B y 4-A).

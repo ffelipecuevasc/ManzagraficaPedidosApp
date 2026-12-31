@@ -54,7 +54,8 @@ class EventosPedidoTests(EventosNegocioBase):
         self.assertEqual(evento.resumen, f'Pedido #{pedido.pk} creado con abono inicial')
 
     def test_pedido_modificado(self):
-        pedido = factorias.crear_pedido()
+        # Con un ítem: desde la 14-09 no se puede guardar la edición de un pedido sin ítems.
+        pedido = factorias.crear_pedido(items=[{}])
         self.ejecutar('post', f'/pedido/editar/{pedido.pk}/', {
             'cliente': pedido.cliente.pk, 'resumen_pedido': 'Resumen nuevo', 'valor_venta': 1_000,
         })

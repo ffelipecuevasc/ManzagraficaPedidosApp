@@ -36,6 +36,13 @@ FORMAS_NO_FINITAS = ('nan', 'inf', 'infinity')
 GUION_BAJO_SUELTO = re.compile(r'(?<!\d)_|_(?!\d)')
 
 
+class SinItems(Exception):
+    """Al editar, el registro quedaría sin ítems (14-09): no se guarda nada.
+
+    No está en `ERRORES_DE_ITEM`: no falló ningún ítem, falta poner al menos uno.
+    """
+
+
 def a_decimal(valor):
     """Convierte la cantidad de una línea del `items_json` a `Decimal`, sin pasar por `float`.
 
@@ -90,7 +97,8 @@ def _lineas(items_json):
 
 
 def crear_items_de_pedido(pedido, items_json):
-    """Crea los `ItemPedido` de `pedido` con las líneas de `items_json`."""
+    """Crea los `ItemPedido` de `pedido` con las líneas de `items_json`. Devuelve cuántos creó."""
+    creados = 0
     for producto_obj, cantidad, precio_unitario in _lineas(items_json):
         ItemPedido.objects.create(
             pedido=pedido,
@@ -98,10 +106,13 @@ def crear_items_de_pedido(pedido, items_json):
             cantidad=cantidad,
             precio_unitario=precio_unitario
         )
+        creados += 1
+    return creados
 
 
 def crear_items_de_cotizacion(cotizacion, items_json):
-    """Crea los `ItemCotizacion` de `cotizacion` con las líneas de `items_json`."""
+    """Crea los `ItemCotizacion` de `cotizacion` con las líneas de `items_json`. Devuelve cuántos creó."""
+    creados = 0
     for producto_obj, cantidad, precio_unitario in _lineas(items_json):
         ItemCotizacion.objects.create(
             cotizacion=cotizacion,
@@ -109,3 +120,5 @@ def crear_items_de_cotizacion(cotizacion, items_json):
             cantidad=cantidad,
             precio_unitario=precio_unitario
         )
+        creados += 1
+    return creados

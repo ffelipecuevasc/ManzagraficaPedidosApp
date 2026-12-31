@@ -3,11 +3,11 @@
 - **Épica:** 14 · Mantenimiento
 - **Estado:** ~~**Pendiente (redactada el 2026-12-30; decisiones D1 a D3 resueltas, preguntas P1 a P6 abiertas).** Sin ejecutar~~ **En curso (2026-12-30):** etapa A escrita (script y pruebas); falta la corrida del desarrollador en la réplica. P1, P3 y P4 resueltas; P2 espera el conteo; P5 y P6 abiertas. El código de la aplicación no cambió ([bitacora-14-08-redaccion](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08-redaccion.md), [bitacora-14-08](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08.md)).
 - **Subfase del plan:** ninguna (RDA-022).
-- **Depende de:** nada. Por ser Crítica, va antes de cualquier otra iteración pendiente (definición de la Épica 14, «Cómo funciona»).
+- **Depende de:** nada. Por ser Crítica, va antes de cualquier otra iteración pendiente (definición de la Épica 14, «Cómo funciona»). **(2026-12-31, decisión del desarrollador)** La [14-09](iteracion-14-09-edicion-sin-items.md), también Crítica, se despliega antes que esta.
 - **RDA relacionadas:** RDA-007, RDA-019, RDA-021, RDA-022, RDA-029.
 - **Hallazgos que atiende:** AUD-05-039 (Crítica). Se relaciona con AUD-02-015 y con la regla ITM-05.
 - **Cambio de esquema:** **ninguno, sin migraciones.** La regla va en el servicio de ítems y en la pantalla; no se agregan validadores al modelo (generarían una migración) ni cambia `DecimalField(10, 2)`.
-- **Despliegue:** propio. Etiqueta propuesta `v14.6-cantidad-dos-decimales`; retroceso `v15.10-cierre-visual`.
+- **Despliegue:** propio. ~~Etiqueta propuesta `v14.6-cantidad-dos-decimales`; retroceso `v15.10-cierre-visual`.~~ **(2026-12-31)** Etiqueta propuesta `v14.7-cantidad-dos-decimales`; retroceso `v14.6-edicion-sin-items` (la de la 14-09).
 
 ## Objetivo
 
@@ -250,13 +250,13 @@ Pruebas de resguardo (pasan antes y después, sin número): `1.50`, `1.000` y `"
 Sin migraciones ni dependencias. **Con `collectstatic`** (cambia `index.js`; puede cambiar `tailwind.css`). El agente prepara la sección en `docs/operacion/despliegue.md`.
 
 1. **PC:** lista de comprobación previa (`despliegue.md`, sección 2), incluidos los estilos compilados y la suite en verde.
-2. **PC:** commit, `git push`, etiqueta anotada `v14.6-cantidad-dos-decimales` y `push` de la etiqueta.
+2. **PC:** commit, `git push`, etiqueta anotada `v14.7-cantidad-dos-decimales` y `push` de la etiqueta.
 3. **PythonAnywhere:** respaldo de rutina, descargado y verificado.
-4. **PythonAnywhere:** `git fetch origin --tags`, `git checkout v14.6-cantidad-dos-decimales`, `python manage.py collectstatic --noinput` y Reload.
+4. **PythonAnywhere:** `git fetch origin --tags`, `git checkout v14.7-cantidad-dos-decimales`, `python manage.py collectstatic --noinput` y Reload.
 5. **Día 0, sin guardar nada:** en «Nuevo pedido», «Agregar» con `1.005` debe mostrar el aviso; con `1.5` en un producto por m² debe agregar; salir sin guardar. Revisar `server.log`.
 6. **Aviso a quienes operan:** «La cantidad ahora acepta hasta dos decimales. Si escribes tres, el producto no se agrega y la pantalla te avisa.»
 
-**Vuelta atrás:** `git checkout v15.10-cierre-visual`, `collectstatic` y Reload. No hay esquema ni datos que revertir: lo rechazado nunca se guardó. Al volver atrás, el defecto queda vivo de nuevo.
+**Vuelta atrás:** `git checkout v14.6-edicion-sin-items` (2026-12-31; antes, `v15.10-cierre-visual`), `collectstatic` y Reload. No hay esquema ni datos que revertir: lo rechazado nunca se guardó. Al volver atrás, el defecto queda vivo de nuevo.
 
 ## Fuera de alcance
 

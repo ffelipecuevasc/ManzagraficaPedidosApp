@@ -308,7 +308,8 @@ class EstadoPagoTests(RegresionBase):
 
     # R11 · AUD-02-004: retirada en la 03-03. Editar el pedido recalcula estado_pago en la misma transacción.
     def test_r11_editar_valor_venta_recalcula_estado_pago(self):
-        pedido = crear_pedido(cliente=self.cliente, valor_venta=10_000, estado_pago='PAGADO')
+        # Con un ítem: desde la 14-09 no se puede guardar la edición de un pedido sin ítems.
+        pedido = crear_pedido(cliente=self.cliente, valor_venta=10_000, estado_pago='PAGADO', items=[{}])
         crear_pago(pedido, monto=10_000)
 
         self.ejecutar('post', f'/pedido/editar/{pedido.pk}/', {

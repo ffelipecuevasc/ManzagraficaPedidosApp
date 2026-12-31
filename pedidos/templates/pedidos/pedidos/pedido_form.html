@@ -37,7 +37,7 @@
         <div class="w-full max-w-4xl">
 
             {# data-umbral-descuento: index.js avisa si un precio queda más de ese % bajo el catálogo (RDA-035). #}
-            <form method="post" id="pedidoForm" enctype="multipart/form-data" data-umbral-descuento="15">
+            <form method="post" id="pedidoForm" enctype="multipart/form-data" data-umbral-descuento="15"{% if form.instance.pk %} data-exige-items{% endif %}>
                 {% csrf_token %}
                 {% if token_envio %}<input type="hidden" name="token_envio" value="{{ token_envio }}">{% endif %}
 

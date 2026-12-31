@@ -52,7 +52,8 @@ class AyudaNavegadorTests(SimpleTestCase):
 class FechaDeEntregaAlEditarTests(BaseDeFechas):
     def setUp(self):
         super().setUp()
-        self.pedido = crear_pedido(valor_venta=10_000, fecha_entrega=FECHA)
+        # Con un ítem: desde la 14-09 no se puede guardar la edición de un pedido sin ítems.
+        self.pedido = crear_pedido(valor_venta=10_000, fecha_entrega=FECHA, items=[{}])
         self.ruta = f'/pedido/editar/{self.pedido.pk}/'
 
     def datos(self, fecha):
@@ -100,7 +101,7 @@ class FechaDeEntregaAlEditarTests(BaseDeFechas):
         self.assertIsNone(self.pedido.fecha_entrega)
 
     def test_pedido_sin_fecha_pinta_campo_vacio_y_no_inventa_una(self):
-        sin_fecha = crear_pedido(valor_venta=5_000)
+        sin_fecha = crear_pedido(valor_venta=5_000, items=[{}])
 
         self.assertEqual(self.pintado(sin_fecha), '')
         self.guardar_como_el_navegador(sin_fecha)

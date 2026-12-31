@@ -62,15 +62,20 @@ def editar_cotizacion(form, items_json):
 
     `form` es un `CotizacionForm` ya validado, con la cotización como instancia. Borrar y recrear los
     ítems va junto con el guardado (03-03, RDA-019): si algo falla, la excepción sale del bloque y
-    quedan los ítems y el valor anteriores. No deja evento. El rechazo de una cotización `ACEPTADA` lo
-    hace la vista, antes del formulario.
+    quedan los ítems y el valor anteriores. Si la cotización quedara sin ítems, lanza `SinItems` (14-09).
+    No deja evento. El rechazo de una cotización `ACEPTADA` lo hace la vista, antes del formulario.
     """
     with transaction.atomic():
         cotizacion = form.save()
 
         if items_json:
             cotizacion.items.all().delete()
-            servicios_items.crear_items_de_cotizacion(cotizacion, items_json)
+            quedan = servicios_items.crear_items_de_cotizacion(cotizacion, items_json)
+        else:
+            quedan = cotizacion.items.exists()
+        # Sin ítems, el total quedaba en 0 (14-09, AUD-05-040). Sale del bloque y revierte todo.
+        if not quedan:
+            raise servicios_items.SinItems
     return cotizacion
 
 

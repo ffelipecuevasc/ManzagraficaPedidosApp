@@ -32,7 +32,8 @@
     <div class="flex justify-center">
         <div class="w-full max-w-4xl">
 
-            <form method="post" id="pedidoForm" data-bloquear-envio>
+            {# data-exige-items: al editar, index.js no deja enviar sin productos (14-09). #}
+            <form method="post" id="pedidoForm" data-bloquear-envio{% if form.instance.pk %} data-exige-items{% endif %}>
                 {% csrf_token %}
                 {% if token_envio %}<input type="hidden" name="token_envio" value="{{ token_envio }}">{% endif %}
 

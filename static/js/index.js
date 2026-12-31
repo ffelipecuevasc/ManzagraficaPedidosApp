@@ -600,12 +600,23 @@ function initProductManager() {
     if (inputJson && inputJson.value) {
         try {
             items = JSON.parse(inputJson.value);
-            setTimeout(() => {
-                renderTable();
-            }, 100);
+            // Una lista vacía no se pinta: sumarla escribía 0 encima del total guardado (14-09, AUD-05-040).
+            if (items.length) setTimeout(() => renderTable(), 100);
         } catch (e) {
             console.error("Error al cargar ítems existentes:", e);
         }
+    }
+
+    // Al editar tiene que quedar al menos un ítem (14-09); el servidor lo comprueba igual. Va en captura
+    // para correr antes que los bloqueos de doble envío: si no, el botón quedaba en «Guardando…».
+    if (formulario.hasAttribute('data-exige-items')) {
+        formulario.addEventListener('submit', function (evento) {
+            if (items.length > 0) return;
+            evento.preventDefault();
+            evento.stopImmediatePropagation();
+            showGlobalAlert('Falta al menos un producto',
+                'No se guardó nada. Agrega al menos un producto a la lista y vuelve a guardar: el total se calculará con los productos de la lista.');
+        }, true);
     }
 
     // --- HELPER: OCULTAR Y LIMPIAR BLOQUE DETALLE ---

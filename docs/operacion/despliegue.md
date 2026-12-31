@@ -3973,6 +3973,32 @@ Para el primer pedido real, mira lo mismo que en 3.43 F.
 
 Detalle en la [bitácora de producción](../../_planificacion/99_bitacora/epica-15-diseno-visual/bitacora-15-10-produccion.md).
 
+### 3.45 Despliegue de la 14-09 (`v14.6-edicion-sin-items`): editar un registro sin ítems
+
+Arreglo urgente de AUD-05-040 ([iteración](../../_planificacion/10_epicas/epica-14-mantenimiento/iteracion-14-09-edicion-sin-items.md)). Sin migraciones ni dependencias. **Con `collectstatic`** (cambian `index.js` y la huella de `tailwind.css`). Retroceso: `v15.10-cierre-visual`.
+
+**A. Antes de etiquetar** (**[PC · PowerShell 7]**, con el entorno virtual activo):
+
+1. `python scripts\compilar_css.py`
+2. `python manage.py test pedidos` en `OK`, `python manage.py check` y `python manage.py makemigrations --check --dry-run` sin cambios.
+3. Commit, `git push` y etiqueta: `git tag -a v14.6-edicion-sin-items -m "14-09: editar exige al menos un ítem"`; `git push origin v14.6-edicion-sin-items`.
+
+**B. En PythonAnywhere:**
+
+1. Respaldo de rutina desde la web, descargado y verificado con `python scripts\verificar_respaldo.py <ruta del .sql>` (código `0`).
+2. Pasos 3.1 y 3.2 con `v14.6-edicion-sin-items`. Los pasos 3.3 y 3.4 no aplican.
+3. `python manage.py collectstatic --noinput`, `python manage.py check` y **un** Reload (3.6). Primero `collectstatic`, después Reload.
+
+**C. Día 0, sin guardar nada.** Desde el Reload, lo que llegue vacío se rechaza, aunque venga de una pestaña abierta antes.
+
+1. Abre «Editar» en un pedido sin productos. «Valor Total» tiene que mostrar el monto del pedido. ⚠ **Si muestra 0, no pulses el botón de guardar:** el arreglo no está activo; revisa `collectstatic` y el Reload.
+2. Solo si muestra el monto, pulsa «Editar Pedido»: sale «Falta al menos un producto» y la pantalla no cambia. Cierra el aviso y **sal con «Cancelar»**.
+3. Abre «Editar» en un pedido con productos: la lista y el total se ven como siempre. **Sal sin guardar.**
+4. Revisa `server.log` (sección E de 3.44): sin `ERROR` nuevos y sin `Missing staticfiles`.
+5. Avisa a quienes operan: «Para guardar la edición de un pedido tiene que haber al menos un producto en la lista. En los pedidos antiguos sin productos, el total pasa a ser la suma de lo que agregues.»
+
+**D. Vuelta atrás:** `git checkout v15.10-cierre-visual`, `collectstatic --noinput` y Reload. No hay esquema ni datos que revertir. El defecto queda vivo de nuevo: avisa que no abran y guarden «Editar» en pedidos sin productos.
+
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
 El paso a paso exacto, con las salidas que hay que anotar, está en `../../_planificacion/10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-05.md`, parte B. Resume lo propio de este despliegue (punto 8 de la lista):
