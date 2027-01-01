@@ -35,7 +35,7 @@ Las RDA-002 a RDA-010 registran las nueve decisiones D1 a D9 que el plan de trab
 | RDA-027 | Respaldos en el servidor: rotación en dos cajones y medición del disco de solo lectura | Aceptada |
 | RDA-028 | Módulo de base de datos (06-04): tres bloques en un despliegue, lectura del disco en la petición y descarga de respaldos por GET | Aceptada; excepción puntual a RDA-007 |
 | RDA-029 | Política de neto, IVA y bruto: el catálogo guarda el neto, la cotización es neta y el pedido nace bruto | Aceptada; revierte la D1 A de la 14-02 y la respuesta a del 2026-11-18; puntos 8 y 9 abiertos |
-| RDA-030 | Permisos del operador: matriz por área, validación en el servidor y evento de cambio de precio | Aceptada; enmienda RDA-017 y RDA-008; punto 7 abierto |
+| RDA-030 | Permisos del operador: matriz por área, validación en el servidor y evento de cambio de precio | Aceptada; enmienda RDA-017 y RDA-008; punto 7 resuelto el 2027-01-01 |
 | RDA-031 | Cotizador por medidas en el módulo de cotizaciones: descuento global en vez de escala de precios, columnas nulas y Épica 10 ampliada | Aceptada; segunda excepción a «sin tocar modelos» (solo Clase 2); amplía la Épica 10 (iteración 10-03) |
 | RDA-032 | La Épica 15 «Diseño visual» se ejecuta entre la 08 y la 09 y recibe la zona «Por Agendar» | Aceptada; enmienda a RDA-014 (solo el orden de ejecución) |
 | RDA-033 | Librerías JavaScript autoalojadas con pnpm y cargadas por página; se retira SweetAlert2 y no se agregan otras | Aceptada; cierra la evaluación que pedía RDA-016 |
@@ -638,6 +638,8 @@ La lista blanca es exactamente lo que ofrece la barra del editor: `p`, `br`, `b`
 - A vigilar: la sección 9 de `AGENTS.md` quedó matizada con esta excepción (el desarrollador la edita); la prueba `test_pedidos.CrearPedidoTests.test_el_precio_lo_envia_el_navegador` fija que el servidor acepta cualquier precio y debe seguir cubriendo al superusuario; `producto.md` (sección 4) y la RDA-017 hay que actualizarlos con una línea que remita a esta RDA; cualquier evento nuevo fuera del inventario necesita su propia RDA.
 - La RDA-017 y la RDA-008 recibieron su actualización con fecha 2026-12-07 (remiten a esta RDA).
 
+**Actualización 2027-01-01 (redacción de la 09-01, decisiones del desarrollador):** esta RDA prevalece sobre la definición de la Épica 09 (D1, 2026-12-31). El punto 3 se precisa: al editar, el operador **conserva los precios guardados** y el catálogo se exige solo a líneas nuevas (D2); se valida contra el precio que hoy propone la pantalla, **con IVA también en cotizaciones**, hasta implementar la RDA-029 (D3). El punto 7 queda **resuelto**: (a) el operador **no** elimina cotizaciones y (b) sí edita pagos (D5); (c) guarda $0 solo si el catálogo es $0 o la línea ya estaba, y un precio negativo se rechaza; al superusuario no se le valida (D4). Una ruta prohibida responde 403 (D6). La pantalla redondea cada línea con enteros y el servidor con `Decimal`, mitades hacia arriba (D7).
+
 ## RDA-031 · Cotizador por medidas en el módulo de cotizaciones: descuento global en vez de escala de precios, columnas nulas y Épica 10 ampliada
 
 - **Fecha:** 2026-12-13
@@ -794,3 +796,5 @@ Respuestas del dueño (2026-12-24, por medio del desarrollador): hay ítems grat
 - Se gana: un precio no cambia sin querer y un descuento grande se ve al escribirlo.
 - Se pierde: un clic para cambiar un precio.
 - A vigilar: la 10-03 y la 15-09 reescriben estos formularios y deben conservar candado y aviso; un precio con descuento de cotización (hasta 20 %) mostrará el aviso al editar el pedido; la 09-01 debe validar en el servidor con la misma base de precio.
+
+**Actualización 2027-01-01 (redacción de la 09-01, decisiones del desarrollador):** la validación del servidor usa la misma base de precio que la pantalla (con IVA en pedidos y cotizaciones) y conserva el precio guardado de cada línea (punto 5). Para un **operador**, «debe aceptar 0» vale solo si el catálogo es $0 o la línea ya estaba (D4); el superusuario sigue anotando ítems gratis. `PENDIENTE_CLIENTE`, sin bloquear: si un operador debe poder agregar un ítem gratis desde la pantalla. La excepción de restringir solo en la interfaz se cierra con el segundo despliegue de la 09-01.

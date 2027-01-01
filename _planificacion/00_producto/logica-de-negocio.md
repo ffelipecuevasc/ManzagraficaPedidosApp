@@ -18,6 +18,8 @@
 
 > **v1.8 · 2026-12-31 · cierre de la 14-08.** ITM-07 está en producción (`v14.7-cantidad-dos-decimales`) y pasa a «Confirmado · cliente»: el máximo de dos decimales lo respondió el dueño (dicho por el desarrollador). Donde la v1.7 dice «sin desplegar», ya no rige.
 
+> **v1.9 · 2027-01-01 · redacción de la 09-01.** USR-02: el operador edita pagos y no elimina cotizaciones (A-04 resuelto). ITM-02: precisiones sobre precios guardados, $0, negativos y redondeo. A-01: resuelto **solo para el operador**. Nada está implementado todavía y nada se borra.
+
 ## Para qué sirve este documento
 
 Aquí están las reglas de negocio de la aplicación y el porqué de cada una, en un solo lugar, para que **ningún agente de IA ni ninguna persona las cambie por no conocerlas**. También sirve de base para conversar con el dueño.
@@ -154,6 +156,8 @@ Cada regla tiene un código (por ejemplo, `PED-03`), un **nivel**, un **estado e
 - **Atención:** validar el total exige que el servidor y `index.js` redondeen igual (ITM-06): redondeo por línea y total = suma de las líneas.
 - **No cambiar sin consultar:** no aplicar esta validación al superusuario ni «recalcular» sus precios.
 - **Prueba que deberá cambiar:** `test_pedidos.CrearPedidoTests.test_el_precio_lo_envia_el_navegador` (hoy fija que el servidor acepta cualquier precio).
+- **(2026-12-31, desarrollador, dicho) Precios guardados:** al editar, el operador conserva los precios ya guardados; el catálogo se exige solo a las líneas nuevas. Mientras no se implemente la RDA-029, el precio de catálogo es el que propone la pantalla, **con IVA, también en cotizaciones**.
+- **(2027-01-01, desarrollador, dicho) $0, negativos y redondeo:** el operador guarda $0 solo si el catálogo es $0 o la línea ya estaba; un precio negativo se rechaza; al superusuario no se le valida. La pantalla redondea cada línea con enteros y el servidor con `Decimal`, mitades hacia arriba (ITM-06). `PENDIENTE_CLIENTE`, sin bloquear: si el operador debe poder agregar un ítem gratis desde la pantalla. Diseño en la [09-01](../10_epicas/epica-09-usuarios-roles/iteracion-09-01-control-de-acceso-por-rol.md), sin implementar.
 
 **ITM-03 · Candado de precio y aviso de descuento sobre el 15 %.** Confirmado · cliente (2026-11-18 y 2026-12-07) · **Implementada (08-10, `v8.10-candado-de-precio`, 2026-12-24; RDA-035).** ~~Pendiente: Épica 08, con RDA.~~
 - **Qué:** el precio del ítem viene **bloqueado** y una casilla lo habilita (solo para superusuarios, ITM-02). Si el precio queda **más de 15 % bajo el precio del catálogo**, la pantalla avisa.
@@ -397,10 +401,10 @@ El dueño usaba un cotizador propio en HTML para responder en el mesón «¿cuá
 | Panel y estadísticas (incluido el panel financiero), trabajo semanal | Ve todo | **Ve** también el panel financiero |
 | Pedidos | Crea, edita, cambia estado, reabre, **elimina** | Crea, edita, cambia estado, reabre; **no elimina** |
 | Precio de cada ítem | Lo edita (ITM-02) | **No lo edita**: el servidor valida precio y total |
-| Pagos | Registra, edita, **elimina** | Registra y edita (inferido); **no elimina** |
+| Pagos | Registra, edita, **elimina** | Registra y edita (confirmado el 2027-01-01, desarrollador); **no elimina** |
 | Clientes | Lista, crea, edita, **elimina** (sin historial) | Lista, crea, edita; **no elimina** |
 | Productos | Crea (incluso el producto rápido), edita, elimina | **Solo ve**; no crea ni edita ni elimina |
-| Cotizaciones | Todo | Crea, edita, convierte; eliminar: sin decidir (A-04) |
+| Cotizaciones | Todo | Crea, edita, convierte; **no elimina** (2027-01-01, desarrollador; A-04) |
 | Base de datos, usuarios, admin de Django | Todo | **Nada** |
 
 - **Cómo:** en la interfaz **y en el servidor** (no basta con ocultar un botón), **sin tocar los modelos**, con el control de acceso centralizado de la 09-01. Hoy ninguna de estas restricciones existe: productos (incluido `api_crear_producto_rapido`), clientes, pagos y pedidos son solo `@login_required` (`views/productos.py`, `views/clientes.py::eliminar_cliente`, `views/pagos.py::eliminar_pago` y `views/pedidos.py::eliminar_pedido`).
@@ -513,10 +517,10 @@ No son decisiones tomadas: son detalles que se resuelven al redactar la iteraci�
 
 | # | Abierto | Dónde se resuelve |
 | :- | :------ | :---------------- |
-| A-01 | Un ítem con **precio $0 o negativo**: el servidor hoy lo acepta (el producto no puede ser $0, pero el ítem se edita). **(2026-12-24, cliente, por medio del desarrollador) El ítem de $0 es legítimo: hay ítems gratis.** Sigue abierto solo el precio **negativo** | Épica 14 / 09, con ITM-02 |
+| A-01 | Un ítem con **precio $0 o negativo**: el servidor hoy lo acepta (el producto no puede ser $0, pero el ítem se edita). **(2026-12-24, cliente, por medio del desarrollador) El ítem de $0 es legítimo: hay ítems gratis.** Sigue abierto solo el precio **negativo** **(2027-01-01, desarrollador, dicho) Resuelto para el operador:** el negativo se rechaza y el $0 solo entra si el catálogo es $0 o la línea ya estaba (ITM-02). **Para el superusuario no cambia nada** | Épica 14 / 09, con ITM-02 |
 | A-02 | Editar un pedido de modo que su total quede **por debajo de lo ya pagado** (saldo negativo sin ser un pago) | Paquete de pagos |
 | A-03 | ¿El servidor debe exigir `TERMINADO` para reabrir, y qué prioridad nace en un pedido reabierto o convertido? | Iteraciones de PED-06 y PED-08 |
-| A-04 | ¿Puede un operador **eliminar una cotización** o **editar un pago**? (el segundo está inferido como sí) | RDA-030, punto 7 (abierto), Épica 09 |
+| A-04 | ~~¿Puede un operador **eliminar una cotización** o **editar un pago**? (el segundo está inferido como sí)~~ **Resuelto (2027-01-01, desarrollador, dicho):** no elimina cotizaciones y sí edita pagos | RDA-030, punto 7 (resuelto), 09-01 |
 | A-05 | Cómo se calculan los **ítems del pedido convertido** (precio bruto del catálogo o neto × 1,19 por línea) y qué redondeo usa el IVA del PDF | RDA-029, punto 8 (abierto; recomendada: neto × 1,19 redondeado por línea) |
 | A-06 | El servidor valida el **método de pago** contra las opciones válidas (hoy toma cualquier texto) | Paquete de pagos |
 | A-07 | ~~**Primera ejecución automática** del respaldo, prevista el **2026-12-15**~~ **Resuelto el 2026-12-15 (dicho):** ocurrió, con un respaldo con origen «Mantención diaria»; el tiempo de la petición del panel no se midió | Registro de pendientes |
