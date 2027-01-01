@@ -1,7 +1,7 @@
 # Iteración 14-08 · Descuadre entre la cantidad de los ítems y el total
 
 - **Épica:** 14 · Mantenimiento
-- **Estado:** **En revisión (2026-12-31): etapas A a E completas; falta la F (despliegue, del desarrollador).** Procedimiento: `despliegue.md` 3.46. AUD-05-039 sigue abierto hasta producción ([bitacora-14-08-e](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08-e.md)). Texto anterior: **En curso (2026-12-31): etapas A a D completas; falta la E.** La pantalla avisa al agregar más de dos decimales; **no es desplegable hasta cerrar la etapa E** ([bitacora-14-08-d](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08-d.md)). Texto anterior: **En curso (2026-12-31): etapas A, B y C completas; falta la D.** El servidor ya rechaza más de dos decimales en las cuatro puertas; **`main` sigue en rojo (R26) y no es desplegable** ([bitacora-14-08-c](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08-c.md)). Texto anterior: **En curso (2026-12-31): etapas A y B completas; falta la C.** El conteo corrió en la réplica (abajo, «Resultado del conteo»). R24 a R26 fallan a propósito y R27 se reprodujo en el navegador: **la suite queda en rojo hasta las etapas C y D** ([bitacora-14-08-b](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08-b.md)). Textos anteriores: ~~**(2026-12-31) Desbloqueada; etapa B pendiente.**~~ ~~**Pendiente (redactada el 2026-12-30; decisiones D1 a D3 resueltas, preguntas P1 a P6 abiertas).** Sin ejecutar~~ **En curso (2026-12-30):** etapa A escrita (script y pruebas); falta la corrida del desarrollador en la réplica. P1, P3 y P4 resueltas; P2 espera el conteo; P5 y P6 abiertas. El código de la aplicación no cambió ([bitacora-14-08-redaccion](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08-redaccion.md), [bitacora-14-08](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08.md)).
+- **Estado:** **Terminada (2026-12-31): desplegada como `v14.7-cantidad-dos-decimales` (`9ff6ebe`), sin vuelta atrás; AUD-05-039 cerrado** ([producción](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08-produccion.md)). En producción no se probaron el rechazo del servidor ni una edición guardada. Texto anterior: **En revisión (2026-12-31): etapas A a E completas; falta la F (despliegue, del desarrollador).** Procedimiento: `despliegue.md` 3.46. AUD-05-039 sigue abierto hasta producción ([bitacora-14-08-e](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08-e.md)). Texto anterior: **En curso (2026-12-31): etapas A a D completas; falta la E.** La pantalla avisa al agregar más de dos decimales; **no es desplegable hasta cerrar la etapa E** ([bitacora-14-08-d](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08-d.md)). Texto anterior: **En curso (2026-12-31): etapas A, B y C completas; falta la D.** El servidor ya rechaza más de dos decimales en las cuatro puertas; **`main` sigue en rojo (R26) y no es desplegable** ([bitacora-14-08-c](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08-c.md)). Texto anterior: **En curso (2026-12-31): etapas A y B completas; falta la C.** El conteo corrió en la réplica (abajo, «Resultado del conteo»). R24 a R26 fallan a propósito y R27 se reprodujo en el navegador: **la suite queda en rojo hasta las etapas C y D** ([bitacora-14-08-b](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08-b.md)). Textos anteriores: ~~**(2026-12-31) Desbloqueada; etapa B pendiente.**~~ ~~**Pendiente (redactada el 2026-12-30; decisiones D1 a D3 resueltas, preguntas P1 a P6 abiertas).** Sin ejecutar~~ **En curso (2026-12-30):** etapa A escrita (script y pruebas); falta la corrida del desarrollador en la réplica. P1, P3 y P4 resueltas; P2 espera el conteo; P5 y P6 abiertas. El código de la aplicación no cambió ([bitacora-14-08-redaccion](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08-redaccion.md), [bitacora-14-08](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08.md)).
 - **Subfase del plan:** ninguna (RDA-022).
 - **Depende de:** nada. Por ser Crítica, va antes de cualquier otra iteración pendiente (definición de la Épica 14, «Cómo funciona»). **(2026-12-31, decisión del desarrollador)** La [14-09](iteracion-14-09-edicion-sin-items.md), también Crítica, se despliega antes que esta. **Cumplido el 2026-12-31:** la 14-09 está en producción y esta queda desbloqueada; ~~la **etapa B** está pendiente~~ la etapa B quedó escrita el mismo día.
 - **RDA relacionadas:** RDA-007, RDA-019, RDA-021, RDA-022, RDA-029.
@@ -91,7 +91,7 @@ No está medido cuántas veces ha ocurrido en producción: eso lo responde el co
 ### Preguntas resueltas tras el conteo (desarrollador, 2026-12-31, dichas)
 
 - **P2, resuelta:** el único registro de la categoría 5 se revisó con el dueño, que confirmó el precio correcto. **No se edita ni se corrige dato alguno.** El arreglo no lo protege: guardar una edición de ese registro le cambiaría el total.
-- **P6, respondida:** la cantidad lleva como máximo dos decimales. D1 y D2 se mantienen.
+- **P6, respondida:** la cantidad lleva como máximo dos decimales. D1 y D2 se mantienen. **(2026-12-31, al cerrar)** La respuesta fue del dueño [dicho]; ITM-07 queda «Confirmado · cliente».
 - El total en $0 al editar un registro sin ítems se resolvió aparte, en la [14-09](iteracion-14-09-edicion-sin-items.md).
 - **P5** queda sin decisión aparte.
 
@@ -243,7 +243,7 @@ El registro de la categoría 5 tiene pagos, una diferencia de más de $100 y nin
 | C | Servidor: excepción, comprobación en `_lineas`, mensaje en las cuatro vistas, docstrings y tabla | Agente |
 | D | Pantalla: aviso en `index.js`. `python scripts/compilar_css.py` (obligatorio al cambiar `static/js/`) | Agente; la compilación, el desarrollador |
 | E | ~~Si P1 entra,~~ Causa 2 (P1 = A). Recorrido en el puerto 8001 a 360 y 1280 px, claro y oscuro. ITM-05 (y la regla nueva de dos decimales) en `logica-de-negocio.md`, auditoría y bitácora | Agente |
-| F | Commit, etiqueta, despliegue y día 0 | Desarrollador |
+| F | Commit, etiqueta, despliegue y día 0. **Hecha el 2026-12-31** | Desarrollador |
 
 ## Regresiones (fallan antes del arreglo)
 
@@ -268,6 +268,8 @@ Pruebas de resguardo (pasan antes y después, sin número): `1.50`, `1.000` y `"
 - [x] El script corre en la réplica y la bitácora registra la fecha del respaldo y los conteos por categoría, sin números de registro ni datos de clientes (2026-12-31).
 - [x] Ningún dato existente se modificó (2026-12-31: sin migraciones ni correcciones; el script solo lee).
 
+**Al cierre (2026-12-31):** los criterios se comprobaron en local. En producción, el día 0 fue sin guardar: el rechazo del servidor y una edición guardada con el código nuevo **no se probaron** ([producción](../../99_bitacora/epica-14-mantenimiento/bitacora-14-08-produccion.md)).
+
 ## Despliegue y vuelta atrás
 
 Sin migraciones ni dependencias. **Con `collectstatic`** (cambia `index.js`; puede cambiar `tailwind.css`). El agente prepara la sección en `docs/operacion/despliegue.md`.
@@ -280,6 +282,8 @@ Sin migraciones ni dependencias. **Con `collectstatic`** (cambia `index.js`; pue
 6. **Aviso a quienes operan:** «La cantidad ahora acepta hasta dos decimales. Si escribes tres, el producto no se agrega y la pantalla te avisa.»
 
 **Vuelta atrás:** `git checkout v14.6-edicion-sin-items` (2026-12-31; antes, `v15.10-cierre-visual`), `collectstatic` y Reload. No hay esquema ni datos que revertir: lo rechazado nunca se guardó. Al volver atrás, el defecto queda vivo de nuevo.
+
+**Resultado (2026-12-31):** desplegada sin vuelta atrás. Con esta versión en producción, el destino de retroceso del próximo despliegue es `v14.7-cantidad-dos-decimales`.
 
 ## Fuera de alcance
 

@@ -16,6 +16,8 @@
 
 > **v1.7 · 2026-12-31 · 14-08 (AUD-05-039).** Regla nueva **ITM-07** (cantidad con hasta dos decimales), implementada en código y **sin desplegar**. Ninguna otra regla cambia; la pantalla de edición pasa a redondear cada línea como al agregar (ITM-06). Nada se borra.
 
+> **v1.8 · 2026-12-31 · cierre de la 14-08.** ITM-07 está en producción (`v14.7-cantidad-dos-decimales`) y pasa a «Confirmado · cliente»: el máximo de dos decimales lo respondió el dueño (dicho por el desarrollador). Donde la v1.7 dice «sin desplegar», ya no rige.
+
 ## Para qué sirve este documento
 
 Aquí están las reglas de negocio de la aplicación y el porqué de cada una, en un solo lugar, para que **ningún agente de IA ni ninguna persona las cambie por no conocerlas**. También sirve de base para conversar con el dueño.
@@ -171,7 +173,7 @@ Cada regla tiene un código (por ejemplo, `PED-03`), un **nivel**, un **estado e
 - **Nuevo (verificado en el modelo):** `cantidad` es `Decimal(10,2)` (`models/pedidos.py::ItemPedido.cantidad`). Una cantidad con **tres decimales se redondea en silencio a dos** al guardar (AUD-02-015, Épica 07-02). No hay regla del dueño sobre esto. **(2026-12-31)** Desde la 14-08 ya no se redondea: se rechaza (ITM-07).
 - **No cambiar sin consultar:** si se agrega la validación en el servidor, debe dar exactamente la misma regla.
 
-**ITM-07 · La cantidad de un ítem tiene como máximo dos decimales.** Confirmado · desarrollador (2026-12-31, respuesta a la P6 de la 14-08) · **Implementada (14-08), sin desplegar.**
+**ITM-07 · La cantidad de un ítem tiene como máximo dos decimales.** Confirmado · cliente (2026-12-31, respuesta del dueño a la P6 de la 14-08, transmitida por el desarrollador) · **Implementada (14-08), en producción desde el 2026-12-31.**
 - **Qué:** con más de dos decimales, la pantalla avisa y **no agrega** el ítem (`index.js`), y el servidor **no guarda nada** en las cuatro puertas: crear y editar pedido y cotización (`services/items.py::_lineas`). No se redondea. Manda el valor: `1.50` y `1.000` se aceptan; `1.005` no.
 - **Por qué:** la columna guarda dos decimales; con tres, el total se calculaba con una cantidad y quedaba guardada otra (AUD-05-039).
 - **No cambiar sin consultar:** guardar tres decimales exige cambiar el tipo de columna (Clase 3, prohibida). La regla de «Unitario» sigue aparte, en ITM-05.

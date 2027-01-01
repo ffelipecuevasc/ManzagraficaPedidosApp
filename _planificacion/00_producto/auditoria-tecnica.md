@@ -642,3 +642,9 @@ Desplegada como `v15.9-formularios` ([producción](../99_bitacora/epica-15-disen
 - **AUD-05-039 sigue Abierto hasta que esté en producción.** En local están corregidas las dos causas: la cantidad con más de dos decimales se rechaza en la pantalla y en el servidor (ITM-07), y al editar la pantalla redondea cada línea como al agregar (R27: 0,25 × $17.850 propone $4.463). R24 a R26 pasan; R27 se comprobó en el navegador ([bitacora-14-08-e](../99_bitacora/epica-14-mantenimiento/bitacora-14-08-e.md)).
 - **No corrige datos:** un registro ya descuadrado sigue cambiando de total si se guarda su edición.
 - **Despliegue preparado:** `v14.7-cantidad-dos-decimales`, `despliegue.md` 3.46.
+
+### Notas del 2026-12-31 · 14-08 en producción
+
+- **AUD-05-039: cerrado (resuelto, 2026-12-31).** En producción con `v14.7-cantidad-dos-decimales` (`9ff6ebe`), sin vuelta atrás ([producción](../99_bitacora/epica-14-mantenimiento/bitacora-14-08-produccion.md)). La pantalla avisó con `1.005` y no agregó, `1.5` agregó y un pedido editado se vio como siempre [dicho]. Donde las notas anteriores dicen «Abierto», ya no rige.
+- **No verificado:** el rechazo del servidor no se probó en producción (la pantalla no deja agregar más de dos decimales; lo cubren R24 y R25). Tampoco se guardó una edición con el código nuevo.
+- **Queda:** no se corrigió ningún dato; un registro ya descuadrado sigue cambiando de total si se guarda su edición.
