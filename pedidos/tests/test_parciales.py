@@ -21,7 +21,7 @@ from django.test import Client, RequestFactory, SimpleTestCase, TestCase
 from django.urls import resolve, reverse
 
 from .factorias import (
-    crear_cliente, crear_cotizacion, crear_pago, crear_pedido, crear_producto, crear_usuario,
+    crear_cliente, crear_cotizacion, crear_pago, crear_pedido, crear_producto, crear_superusuario, crear_usuario,
 )
 
 # nombre de la ruta -> (acordeón que la contiene o None, texto del enlace). Son los 17 enlaces del menú.
@@ -54,6 +54,10 @@ HEAD_BASE = HEAD_ACCESO = ['/static/img/favicon.svg', '/static/css/index.css', '
 # 08-08: el acceso suma su script del doble envío, que antes iba escrito en la plantilla.
 SCRIPTS_BASE = ['/static/js/index.js']
 SCRIPTS_ACCESO = [*SCRIPTS_BASE, '/static/js/acceso.js']
+
+
+# El menú completo es el de un superusuario (09-01). Sin guardar: no usa base de datos.
+SUPERUSUARIO = User(username='probador', is_superuser=True)
 
 
 def dibujar(plantilla, nombre_ruta='lista_pedidos', usuario=None, **contexto):
@@ -98,19 +102,22 @@ def enlaces_de_pagina(html):
 
 
 class MenuTests(SimpleTestCase):
-    """C1: el menú marca su ruta y es el contrato con `index.js` (`.accordion-content a[aria-current="page"]`)."""
+    """C1: el menú marca su ruta y es el contrato con `index.js` (`.accordion-content a[aria-current="page"]`).
+
+    Lo que no ve un operador está en `test_permisos.py`.
+    """
 
     def test_cada_ruta_del_menu_marca_su_enlace_y_su_acordeon(self):
         for nombre, (acordeon, enlace) in MENU.items():
             with self.subTest(ruta=nombre):
-                html = dibujar('base.html', nombre)
+                html = dibujar('base.html', nombre, usuario=SUPERUSUARIO)
                 activos = enlaces_activos(html)
                 self.assertEqual(len(activos), 1, f'{nombre}: debe haber un solo enlace activo, hay {activos}')
                 self.assertEqual(activos[0][0], acordeon)
                 self.assertTrue(activos[0][1].endswith(enlace), f'{nombre}: marca «{activos[0][1]}»')
 
     def test_el_menu_tiene_sus_seis_acordeones_y_sus_diecisiete_enlaces(self):
-        html = dibujar('base.html')
+        html = dibujar('base.html', usuario=SUPERUSUARIO)
         self.assertEqual(len(re.findall(r'class="btn-accordion\b', html)), 6)
         self.assertEqual(len(re.findall(r'<div id="menu-[a-z]+" class="accordion-content', html)), 6)
         for nombre in MENU:
@@ -312,7 +319,8 @@ class EstadosVaciosTests(TestCase):
     }
 
     def setUp(self):
-        self.client.force_login(crear_usuario())
+        # Superusuario (09-01): a un operador el listado de productos no le ofrece crear el primero.
+        self.client.force_login(crear_superusuario())
 
     def test_cada_listado_vacio_muestra_su_mensaje(self):
         for nombre, (columnas, icono, frases) in self.ESPERADO.items():
@@ -335,7 +343,7 @@ class ConfirmacionTests(TestCase):
     """C6: las páginas de eliminar y su formulario de confirmación."""
 
     def setUp(self):
-        self.client.force_login(crear_usuario())
+        self.client.force_login(crear_superusuario())   # Eliminar es solo de superusuario (09-01).
 
     def comprobar(self, ruta, cancelar, boton, icono):
         html = self.client.get(ruta).content.decode()

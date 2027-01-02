@@ -33,8 +33,10 @@
                 <div class="flex flex-col sm:flex-row xl:shrink-0 gap-2">
                     {% url 'editar_cotizacion' cotizacion.id as url_editar %}
                     {% include 'partials/_boton.html' with url=url_editar variante='secundario' icono='edit-outline' texto='Editar' only %}
-                    {% url 'eliminar_cotizacion' cotizacion.id as url_eliminar %}
-                    {% include 'partials/_boton.html' with url=url_eliminar variante='eliminar' icono='delete-outline' texto='Eliminar' only %}
+                    {% if user.is_superuser %}
+                        {% url 'eliminar_cotizacion' cotizacion.id as url_eliminar %}
+                        {% include 'partials/_boton.html' with url=url_eliminar variante='eliminar' icono='delete-outline' texto='Eliminar' only %}
+                    {% endif %}
                 </div>
             {% endif %}
         </div>

@@ -105,8 +105,10 @@
                             <div class="flex justify-end">
                                 {% url 'editar_cliente' cliente.id as url_editar %}
                                 {% include 'partials/_boton_icono.html' with url=url_editar etiqueta='Editar el cliente' numero=cliente.nombre titulo='Editar' icono='edit-outline' clases='h-11 w-11 md:h-10 md:w-10 text-apoyo hover:text-texto' clases_icono='text-xl' only %}
-                                {% url 'eliminar_cliente' cliente.id as url_eliminar %}
-                                {% include 'partials/_boton_icono.html' with url=url_eliminar etiqueta='Eliminar el cliente' numero=cliente.nombre titulo='Eliminar' icono='delete-outline' clases='h-11 w-11 md:h-10 md:w-10 text-apoyo hover:text-critico' clases_icono='text-xl' only %}
+                                {% if user.is_superuser %}
+                                    {% url 'eliminar_cliente' cliente.id as url_eliminar %}
+                                    {% include 'partials/_boton_icono.html' with url=url_eliminar etiqueta='Eliminar el cliente' numero=cliente.nombre titulo='Eliminar' icono='delete-outline' clases='h-11 w-11 md:h-10 md:w-10 text-apoyo hover:text-critico' clases_icono='text-xl' only %}
+                                {% endif %}
                             </div>
                         </td>
                     </tr>

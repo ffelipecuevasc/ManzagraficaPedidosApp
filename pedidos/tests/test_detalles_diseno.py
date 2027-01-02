@@ -13,7 +13,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .factorias import (
-    crear_cotizacion, crear_pago, crear_pedido, crear_producto, crear_usuario, momento_chile,
+    crear_cotizacion, crear_pago, crear_pedido, crear_producto, crear_superusuario, momento_chile,
 )
 from .test_listados_diseno import contenido, nombres_accesibles
 from .test_parciales import texto
@@ -31,7 +31,8 @@ def marcado(html, marca):
 class DetallesBase(TestCase):
 
     def setUp(self):
-        self.client.force_login(crear_usuario())
+        # Superusuario (09-01): los detalles se miran con todas sus acciones, incluida eliminar.
+        self.client.force_login(crear_superusuario())
 
     def pantalla(self, nombre, registro):
         respuesta = self.client.get(reverse(nombre, args=[registro.pk]))

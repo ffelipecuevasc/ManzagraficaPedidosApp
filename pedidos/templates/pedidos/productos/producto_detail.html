@@ -11,8 +11,10 @@
     {% acciones %}
         {% url 'lista_productos' as url_lista %}
         {% include 'partials/_boton.html' with url=url_lista variante='secundario' icono='arrow-back-outline' texto='Volver' only %}
-        {% url 'editar_producto' producto.id as url_editar %}
-        {% include 'partials/_boton.html' with url=url_editar variante='secundario' icono='edit-outline' texto='Editar' only %}
+        {% if user.is_superuser %}
+            {% url 'editar_producto' producto.id as url_editar %}
+            {% include 'partials/_boton.html' with url=url_editar variante='secundario' icono='edit-outline' texto='Editar' only %}
+        {% endif %}
     {% fin_encabezado_pagina %}
 
     <section class="tarjeta overflow-hidden mb-4">
@@ -62,15 +64,17 @@
             </dl>
         </section>
 
-        <section class="tarjeta flex flex-[1_1_280px] min-w-0 flex-col gap-3 p-5 md:p-6">
-            <h2 class="text-titulo-tarjeta font-semibold text-critico">Zona de riesgo</h2>
-            <p class="text-cuerpo text-apoyo">
-                Si eliminas este producto, desaparecerá del inventario pero los pedidos antiguos mantendrán su registro histórico.
-            </p>
-            <div class="mt-auto flex flex-col">
-                {% url 'eliminar_producto' producto.id as url_eliminar %}
-                {% include 'partials/_boton.html' with url=url_eliminar variante='eliminar' texto='Eliminar Producto' only %}
-            </div>
-        </section>
+        {% if user.is_superuser %}
+            <section class="tarjeta flex flex-[1_1_280px] min-w-0 flex-col gap-3 p-5 md:p-6">
+                <h2 class="text-titulo-tarjeta font-semibold text-critico">Zona de riesgo</h2>
+                <p class="text-cuerpo text-apoyo">
+                    Si eliminas este producto, desaparecerá del inventario pero los pedidos antiguos mantendrán su registro histórico.
+                </p>
+                <div class="mt-auto flex flex-col">
+                    {% url 'eliminar_producto' producto.id as url_eliminar %}
+                    {% include 'partials/_boton.html' with url=url_eliminar variante='eliminar' texto='Eliminar Producto' only %}
+                </div>
+            </section>
+        {% endif %}
     </div>
 {% endblock %}

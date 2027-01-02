@@ -26,7 +26,8 @@ CONFIRMACIONES = [
     PLANTILLAS / 'clientes' / 'cliente_confirm_delete.html',
     PLANTILLAS / 'productos' / 'producto_confirm_delete.html',
 ]
-DE_ERROR = [settings.BASE_DIR / 'templates' / '404.html', settings.BASE_DIR / 'templates' / '500.html']
+DE_ERROR = [settings.BASE_DIR / 'templates' / nombre
+            for nombre in ('403.html', '403_csrf.html', '404.html', '500.html')]
 PARCIAL = settings.BASE_DIR / 'templates' / 'partials' / '_confirmacion_post.html'
 
 

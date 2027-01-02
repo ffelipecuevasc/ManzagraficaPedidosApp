@@ -14,7 +14,7 @@ from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 
 from .factorias import crear_superusuario
-from .test_parciales import MENU, dibujar, enlaces_activos, texto
+from .test_parciales import MENU, SUPERUSUARIO, dibujar, enlaces_activos, texto
 
 BASE_DIR = Path(settings.BASE_DIR)
 INDEX_JS = BASE_DIR / 'static' / 'js' / 'index.js'
@@ -43,18 +43,18 @@ def etiqueta_con_id(html, identificador):
 
 class MenuPrincipalTests(SimpleTestCase):
     def test_conserva_las_rutas_los_textos_y_el_orden(self):
-        html = dibujar('base.html')
+        html = dibujar('base.html', usuario=SUPERUSUARIO)
         enlaces = [(href, texto(contenido))
                    for href, contenido in re.findall(r'<a\s[^>]*href="([^"]+)"[^>]*>(.*?)</a>', html, re.S)]
         del_menu = [(reverse(nombre), enlace) for nombre, (_, enlace) in MENU.items()]
         self.assertEqual([par for par in enlaces if par in del_menu], del_menu)
 
     def test_el_menu_es_una_navegacion_con_nombre_y_trae_sus_17_enlaces(self):
-        menu = menu_principal(dibujar('base.html'))
+        menu = menu_principal(dibujar('base.html', usuario=SUPERUSUARIO))
         self.assertEqual(len(re.findall(r'<a\s', menu)), len(MENU))
 
     def test_cada_enlace_y_cada_acordeon_miden_al_menos_44_px(self):
-        menu = menu_principal(dibujar('base.html'))
+        menu = menu_principal(dibujar('base.html', usuario=SUPERUSUARIO))
         controles = re.findall(r'<(?:a|button)\b[^>]*>', menu)
         self.assertEqual(len(controles), len(MENU) + 6)
         for control in controles:
@@ -62,7 +62,7 @@ class MenuPrincipalTests(SimpleTestCase):
                 self.assertIn(ALTO_DE_ENLACE, clases(control))
 
     def test_cada_acordeon_declara_que_controla_y_que_parte_cerrado(self):
-        html = dibujar('base.html')
+        html = dibujar('base.html', usuario=SUPERUSUARIO)
         botones = re.findall(r'<button\b[^>]*\bclass="btn-accordion\b[^>]*>', html)
         self.assertEqual(len(botones), 6)
         for boton in botones:

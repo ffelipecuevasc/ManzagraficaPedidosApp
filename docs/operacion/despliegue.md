@@ -4060,6 +4060,44 @@ Desde el Reload, una pestaña abierta antes que envíe tres decimales es rechaza
 
 Detalle en la [bitácora de producción](../../_planificacion/99_bitacora/epica-14-mantenimiento/bitacora-14-08-produccion.md).
 
+### 3.47 Despliegue 1 de la 09-01 (`v9.1-acceso-por-rol`): acceso por rol
+
+**Estado: preparado el 2027-01-01, sin desplegar.**
+
+Etapa A de la [iteración](../../_planificacion/10_epicas/epica-09-usuarios-roles/iteracion-09-01-control-de-acceso-por-rol.md). Sin migraciones, dependencias ni cambios en `.env`. **Con `collectstatic`** (cambia la huella de `tailwind.css`). Retroceso: `v14.7-cantidad-dos-decimales`.
+
+Qué cambia: un usuario que no es superusuario deja de crear, editar y eliminar productos; deja de eliminar pedidos, cotizaciones, pagos y clientes; y no entra a «Base de Datos» (recibe 403, ya no la pantalla de acceso). El superusuario no nota cambios. Hay dos páginas nuevas: «sin acceso» y «formulario vencido».
+
+⚠ **Este despliegue todavía no controla precios:** un operador puede guardar cualquier precio hasta el despliegue 2. **No entregues cuentas reales** antes de ese despliegue (D9).
+
+**A. Antes de etiquetar** (**[PC · PowerShell 7]**, con el entorno virtual activo):
+
+1. `python scripts\compilar_css.py`
+2. `python manage.py test pedidos` en `OK`, `python manage.py check` y `python manage.py makemigrations --check --dry-run` sin cambios.
+3. `check --deploy` como indica la sección 2, con `SEGURIDAD_PRODUCCION=True` y una clave generada: solo `W005` y `W021`.
+4. Commit, `git push` y etiqueta: `git tag -a v9.1-acceso-por-rol -m "09-01: acceso por rol"`; `git push origin v9.1-acceso-por-rol`.
+
+**B. En PythonAnywhere:**
+
+1. Anota la línea base de `server.log`: cuántas líneas con `ERROR` y con `Missing staticfiles` (sección E de 3.44).
+2. En el admin de producción, cuenta los usuarios **activos que no son superusuario**. Anota solo el número. Si hay alguno, desde el Reload pierde lo descrito arriba: decide antes si debe seguir así.
+3. Respaldo de rutina desde la web, descargado y verificado con `python scripts\verificar_respaldo.py <ruta del .sql>` (código `0`). **Sin ese `0`, no hagas el checkout.**
+4. Pasos 3.1 y 3.2 con `v9.1-acceso-por-rol`. Los pasos 3.3 y 3.4 no aplican.
+5. `python manage.py collectstatic --noinput`, `python manage.py check` y **un** Reload (3.6). Primero `collectstatic`, después Reload.
+
+**C. Día 0, sin guardar ni eliminar nada.**
+
+1. Con tu cuenta de superusuario: el menú tiene «Nuevo Producto» y «Base de Datos»; en un listado siguen los botones de eliminar; «Nuevo pedido» ofrece «Crear Nuevo Producto». **No confirmes ninguna eliminación.**
+2. Crea en el admin la **cuenta de operador de pruebas** (D9): activa, **sin** «Es staff» ni «Es superusuario», con una clave propia. Crea también el cliente de pruebas, que se usará en el despliegue 2. No anotes nombres ni claves en la documentación.
+3. En una ventana privada, entra con la cuenta de pruebas: el menú no tiene «Nuevo Producto» ni «Base de Datos»; los listados y detalles no ofrecen eliminar; «Nuevo pedido» y «Nueva cotización» no ofrecen «Crear Nuevo Producto» y **sí** «Crear Nuevo Cliente».
+4. Con la misma cuenta, escribe en la barra `/productos/nuevo/` y `/base_datos/estadisticas_bd/`: las dos muestran «No tienes acceso a esta página.»
+5. Formulario vencido, sin que se guarde nada: cierra la sesión de pruebas y abre la pantalla de acceso en **dos** pestañas. En la segunda, entra. En la primera, envía el acceso: sale «Este formulario venció y no se guardó.» (Cerrar la sesión no basta para vencer un formulario: el token cambia al **iniciar** sesión.)
+6. Revisa `server.log`: sin `ERROR` nuevos sobre la línea base y sin `Missing staticfiles`. Las líneas `WARNING … Forbidden` de los pasos 4 y 5 son esperadas.
+
+**D. Vuelta atrás:** `git checkout v14.7-cantidad-dos-decimales`, `collectstatic --noinput` y Reload. No hay esquema ni datos que revertir.
+
+⚠ **Además, desactiva la cuenta de pruebas** (en el admin, quita «Activo») y cualquier otra cuenta que no sea de superusuario creada desde este despliegue: con el código anterior pueden hacer todo salvo entrar a la base de datos.
+
 ## 4. Primer uso: despliegue de la 00-04 (`v0.1-higiene`)
 
 El paso a paso exacto, con las salidas que hay que anotar, está en `../../_planificacion/10_epicas/epica-00-blindaje/evidencia-00-blindaje/evidencia-00-05.md`, parte B. Resume lo propio de este despliegue (punto 8 de la lista):

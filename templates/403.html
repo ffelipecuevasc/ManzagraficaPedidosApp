@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load iconos %}
+
+{% block title %}Sin acceso - Manza Gráfica{% endblock %}
+
+{% block content %}
+{# La usa Django al recibir PermissionDenied (09-01). Textos aprobados; sin el motivo técnico. #}
+<div class="min-h-[60vh] flex flex-col items-center justify-center text-center p-4">
+    <div class="bg-urgente-fondo p-6 rounded-completo mb-6">
+        {% icono 'lock-outline' 'text-6xl text-urgente' %}
+    </div>
+
+    <h1 class="font-display font-normal text-titulo-pagina-movil md:text-titulo-pagina leading-none tracking-[0.01em] text-texto mb-4">
+        No tienes acceso a esta página.
+    </h1>
+
+    <p class="text-apoyo max-w-md mb-8">Si necesitas entrar, pídeselo a quien administra el sistema.</p>
+
+    {% url 'dashboard' as url_panel %}
+    {% include 'partials/_boton.html' with url=url_panel icono='home-outline' texto='Volver al Panel de Control' only %}
+</div>
+{% endblock %}

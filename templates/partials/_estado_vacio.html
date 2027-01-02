@@ -22,7 +22,7 @@
                                 {% icono icono 'text-5xl mb-2 opacity-20' %}
                                 <p class="text-lg font-medium">{{ texto }}</p>
                                 <p class="text-sm mb-4">{{ subtitulo }}</p>
-                                <a href="{{ enlace_url }}" class="text-primary hover:underline font-bold text-sm">{{ enlace_texto }}</a>
+                                {% if enlace_url %}<a href="{{ enlace_url }}" class="text-primary hover:underline font-bold text-sm">{{ enlace_texto }}</a>{% endif %}
                             </div>
                         </td>
                     </tr>

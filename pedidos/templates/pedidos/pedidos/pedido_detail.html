@@ -58,8 +58,10 @@
 
                 {% url 'editar_pedido' pedido.id as url_editar %}
                 {% include 'partials/_boton.html' with url=url_editar variante='secundario' icono='edit-outline' texto='Editar' only %}
-                {% url 'eliminar_pedido' pedido.id as url_eliminar %}
-                {% include 'partials/_boton.html' with url=url_eliminar variante='eliminar' icono='delete-outline' texto='Eliminar' only %}
+                {% if user.is_superuser %}
+                    {% url 'eliminar_pedido' pedido.id as url_eliminar %}
+                    {% include 'partials/_boton.html' with url=url_eliminar variante='eliminar' icono='delete-outline' texto='Eliminar' only %}
+                {% endif %}
             </div>
         </div>
 
@@ -208,8 +210,10 @@
                             <div class="flex justify-end">
                                 {% url 'editar_pago' pago.id as url_editar_pago %}
                                 {% include 'partials/_boton_icono.html' with url=url_editar_pago etiqueta='Editar el pago' numero=pago.id|unlocalize titulo='Editar' icono='edit-outline' clases='h-11 w-11 md:h-10 md:w-10 text-apoyo hover:text-texto' clases_icono='text-xl' only %}
-                                {% url 'eliminar_pago' pago.id as url_eliminar_pago %}
-                                {% include 'partials/_boton_icono.html' with url=url_eliminar_pago etiqueta='Eliminar el pago' numero=pago.id|unlocalize titulo='Eliminar' icono='delete-outline' clases='h-11 w-11 md:h-10 md:w-10 text-apoyo hover:text-critico' clases_icono='text-xl' only %}
+                                {% if user.is_superuser %}
+                                    {% url 'eliminar_pago' pago.id as url_eliminar_pago %}
+                                    {% include 'partials/_boton_icono.html' with url=url_eliminar_pago etiqueta='Eliminar el pago' numero=pago.id|unlocalize titulo='Eliminar' icono='delete-outline' clases='h-11 w-11 md:h-10 md:w-10 text-apoyo hover:text-critico' clases_icono='text-xl' only %}
+                                {% endif %}
                             </div>
                         </td>
                     </tr>

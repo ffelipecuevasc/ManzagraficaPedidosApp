@@ -10,6 +10,7 @@ from ..eventos import registrar_evento
 from ..forms import ClienteForm
 from ..models import Cliente
 from ..selectors.clientes import clientes_de_la_lista, totales_de_clientes
+from .comun import solo_superusuario
 
 
 # ==========================================
@@ -66,6 +67,7 @@ def editar_cliente(request, pk):
 
 
 @login_required
+@solo_superusuario
 def eliminar_cliente(request, pk):
     cliente = get_object_or_404(Cliente, pk=pk)
     error = None

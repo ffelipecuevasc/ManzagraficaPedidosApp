@@ -3,7 +3,11 @@
 No importa ningún módulo hermano de `pedidos.views`: los demás importan de aquí y nunca al revés,
 para que no haya importaciones circulares.
 """
+from functools import wraps
+
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
+from django.http import JsonResponse
 import logging
 
 # Nombre fijo (D2 de la 07-01): la línea de producción sigue diciendo registrador=pedidos.views.
@@ -42,5 +46,24 @@ def _avisar_demasiados_decimales(request, error):
 # `actualizar_estado_pago_pedido` pasó a `pedidos/services/pagos.py` (07-02, paso 4).
 
 
-def es_superusuario(user):
-    return user.is_superuser
+# La frase de `403.html`, para la respuesta JSON de la API (09-01, D12).
+TEXTO_SIN_ACCESO = 'No tienes acceso a esta página. Si necesitas entrar, pídeselo a quien administra el sistema.'
+
+
+def solo_superusuario(vista=None, *, en_json=False):
+    """Deja pasar solo a un superusuario; a los demás, 403 (09-01; RDA-017 y RDA-030).
+
+    Va **debajo** de `@login_required` (un anónimo sigue yendo al acceso) y encima de `require_POST` o
+    `require_safe`: el 403 llega antes de mirar el método y de buscar el objeto. Con `en_json=True` responde
+    con el contrato de la API, `{"success": false, "errors": {...}}`, que `index.js` ya muestra.
+    """
+    def decorar(funcion):
+        @wraps(funcion)
+        def envuelta(request, *args, **kwargs):
+            if request.user.is_superuser:
+                return funcion(request, *args, **kwargs)
+            if en_json:
+                return JsonResponse({'success': False, 'errors': {'__all__': [TEXTO_SIN_ACCESO]}}, status=403)
+            raise PermissionDenied
+        return envuelta
+    return decorar if vista is None else decorar(vista)

@@ -9,7 +9,7 @@ from ..selectors.pedidos import con_saldos
 from ..forms import PagoForm
 from ..models import Pago, Pedido
 from ..services import pagos as servicios_pagos
-from .comun import _avisar_formulario_vencido
+from .comun import _avisar_formulario_vencido, solo_superusuario
 
 
 # ==========================================
@@ -111,6 +111,7 @@ def editar_pago(request, pk):
 
 
 @login_required
+@solo_superusuario
 def eliminar_pago(request, pk):
     """
     Elimina un pago y actualiza el estado del pedido asociado.

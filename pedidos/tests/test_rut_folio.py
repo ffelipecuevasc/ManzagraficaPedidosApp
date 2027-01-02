@@ -16,7 +16,7 @@ from pedidos.models import Cliente, Cotizacion, Pago, SecuenciaFolio
 from pedidos.validadores import RUT_PROVISORIO, normalizar_rut, validar_rut
 
 from . import ayudas
-from .factorias import crear_cliente, crear_cotizacion, crear_producto, crear_usuario
+from .factorias import crear_cliente, crear_cotizacion, crear_producto, crear_superusuario, crear_usuario
 
 RUT_A = '12.345.678-5'
 RUT_B = '11.111.111-1'
@@ -210,7 +210,7 @@ class FolioCaminosTests(TestCase):
     """Todos los caminos que crean o editan una cotización (crear, editar, convertir)."""
 
     def setUp(self):
-        self.usuario = crear_usuario()
+        self.usuario = crear_superusuario()   # 09-01: entre las pantallas está la de eliminar.
         self.client.force_login(self.usuario)
         self.cliente = crear_cliente(rut=RUT_A)
         self.producto = crear_producto(valor_neto=10_000)

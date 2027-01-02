@@ -13,7 +13,7 @@ import os
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.core.files.storage import FileSystemStorage
 from django.http import FileResponse, Http404
@@ -29,7 +29,7 @@ from ..utils import (generar_respaldo_mysql, restaurar_bd_mysql,
                      volcado_valido, TOPE_VOLCADO_BYTES,
                      listar_respaldos, momento_descargable,
                      RESPALDOS_RECIENTES, DIAS_DE_PROTECCION)
-from .comun import es_superusuario
+from .comun import solo_superusuario
 
 # Nombre fijo (D2 de la 07-01): la línea de producción sigue diciendo registrador=pedidos.views.
 logger = logging.getLogger('pedidos.views')
@@ -47,7 +47,7 @@ TEXTO_CONFIRMACION = 'Para restaurar, escribe RESTAURAR en el campo de confirmac
 
 
 @login_required
-@user_passes_test(es_superusuario)
+@solo_superusuario
 def respaldar_bd(request):
     """
     Vista Dashboard: Muestra métricas y la lista de respaldos del servidor (06-04, bloque C).
@@ -71,7 +71,7 @@ def respaldar_bd(request):
 
 
 @login_required
-@user_passes_test(es_superusuario)
+@solo_superusuario
 @require_safe  # Solo GET y HEAD (lectura): descargar un respaldo que ya existe no escribe nada (D3, RDA-028).
 def descargar_respaldo_bd(request, nombre):
     """Entrega un `respaldo_…` o un `emergencia_…` que ya está en `backups/` (06-04, P10 y D5).
@@ -99,7 +99,7 @@ def descargar_respaldo_bd(request, nombre):
 
 
 @login_required
-@user_passes_test(es_superusuario)
+@solo_superusuario
 @require_POST  # Solo POST con CSRF (04-01, AUD-02-006 y AUD-03-002); el más interno, después del permiso.
 def generar_respaldo_bd(request):
     """
@@ -122,7 +122,7 @@ def generar_respaldo_bd(request):
 
 
 @login_required
-@user_passes_test(es_superusuario)
+@solo_superusuario
 def restaurar_bd(request):
     """
     Vista delicada:
@@ -237,7 +237,7 @@ def restaurar_bd(request):
 
 
 @login_required
-@user_passes_test(es_superusuario)
+@solo_superusuario
 def estadisticas_bd(request):
     """
     Estadísticas de la base de datos (06-04, bloque A): disco, último respaldo, última mantención,

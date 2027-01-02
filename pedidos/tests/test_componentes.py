@@ -20,7 +20,7 @@ from pedidos import urls
 
 from . import ayudas
 from .factorias import crear_cliente, crear_superusuario
-from .test_parciales import MENU, dibujar, enlaces_activos, texto
+from .test_parciales import MENU, SUPERUSUARIO, dibujar, enlaces_activos, texto
 from .test_plantillas_y_estaticos import _PantallasDibujadas, _plantillas
 
 ITEM_FALLIDO_TITULO = 'No pudimos guardar el detalle de productos.'
@@ -101,7 +101,7 @@ class SeccionDelMenuTests(PantallasRecogidas, TestCase):
     def test_en_las_pantallas_del_menu_manda_el_enlace(self):
         for nombre, (acordeon, _) in MENU.items():
             with self.subTest(ruta=nombre):
-                html = dibujar('base.html', nombre)
+                html = dibujar('base.html', nombre, usuario=SUPERUSUARIO)
                 self.assertNotIn('data-seccion-actual', html)
                 self.assertEqual([a for a, _ in enlaces_activos(html)], [acordeon])
 

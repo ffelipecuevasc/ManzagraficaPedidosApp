@@ -262,7 +262,8 @@ class ErroresAccesiblesTests(TestCase):
     aria-describedby, y el aviso general no se anima (patrón de la conversión de la 03-03)."""
 
     def setUp(self):
-        self.client.force_login(factorias.crear_usuario())
+        # Superusuario (09-01): entre los formularios está el de producto.
+        self.client.force_login(factorias.crear_superusuario())
         self.cliente = factorias.crear_cliente()
 
     def invalidas(self):

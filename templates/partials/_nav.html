@@ -94,7 +94,9 @@
             </button>
             <div id="menu-productos" class="accordion-content hidden space-y-0.5 mt-0.5"{% if seccion_actual == 'menu-productos' %} data-seccion-actual{% endif %}>
                 {% include 'partials/_nav_item.html' with ruta='lista_productos' icono='inventory-2-outline' texto='Listado Productos' %}
-                {% include 'partials/_nav_item.html' with ruta='crear_producto' icono='library-add-outline' texto='Nuevo Producto' %}
+                {% if user.is_superuser %}
+                    {% include 'partials/_nav_item.html' with ruta='crear_producto' icono='library-add-outline' texto='Nuevo Producto' %}
+                {% endif %}
             </div>
         </div>
 
@@ -112,20 +114,23 @@
             </div>
         </div>
 
-        <div>
-            <button type="button"
-                    class="btn-accordion w-full flex items-center gap-3 min-h-[44px] px-3 rounded-campo text-sm font-semibold text-apoyo hover:bg-elevada hover:text-texto transition-colors"
-                    data-target="#menu-configuracion" aria-controls="menu-configuracion" aria-expanded="false">
-                {% icono 'dns-outline' 'text-xl' %}
-                <span class="flex-1 text-left">Base de Datos</span>
-                {% icono 'expand-more' 'text-xl transition-transform duration-200 chevron-icon' %}
-            </button>
-            <div id="menu-configuracion" class="accordion-content hidden space-y-0.5 mt-0.5">
-                {% include 'partials/_nav_item.html' with ruta='estadisticas_bd' icono='analytics-outline' texto='Estadísticas BD' %}
-                {% include 'partials/_nav_item.html' with ruta='respaldar_bd' icono='backup-outline' texto='Respaldar BD' %}
-                {% include 'partials/_nav_item.html' with ruta='restaurar_bd' icono='settings-backup-restore-outline' texto='Restaurar BD' %}
+        {# Solo superusuario (09-01): la página 500 se dibuja sin `user`, así que ahí tampoco aparece. #}
+        {% if user.is_superuser %}
+            <div>
+                <button type="button"
+                        class="btn-accordion w-full flex items-center gap-3 min-h-[44px] px-3 rounded-campo text-sm font-semibold text-apoyo hover:bg-elevada hover:text-texto transition-colors"
+                        data-target="#menu-configuracion" aria-controls="menu-configuracion" aria-expanded="false">
+                    {% icono 'dns-outline' 'text-xl' %}
+                    <span class="flex-1 text-left">Base de Datos</span>
+                    {% icono 'expand-more' 'text-xl transition-transform duration-200 chevron-icon' %}
+                </button>
+                <div id="menu-configuracion" class="accordion-content hidden space-y-0.5 mt-0.5">
+                    {% include 'partials/_nav_item.html' with ruta='estadisticas_bd' icono='analytics-outline' texto='Estadísticas BD' %}
+                    {% include 'partials/_nav_item.html' with ruta='respaldar_bd' icono='backup-outline' texto='Respaldar BD' %}
+                    {% include 'partials/_nav_item.html' with ruta='restaurar_bd' icono='settings-backup-restore-outline' texto='Restaurar BD' %}
+                </div>
             </div>
-        </div>
+        {% endif %}
     </nav>
 
     <div class="shrink-0 flex flex-col gap-2 p-4 border-t border-linea">

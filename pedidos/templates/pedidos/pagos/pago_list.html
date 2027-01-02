@@ -60,8 +60,10 @@
                                 {% include 'partials/_boton_icono.html' with url=url_ver etiqueta='Ver el pago' numero=pago.id|unlocalize titulo='Ver detalle' icono='visibility-outline' clases='h-11 w-11 md:h-10 md:w-10 text-apoyo hover:text-texto' clases_icono='text-xl' only %}
                                 {% url 'editar_pago' pago.id as url_editar %}
                                 {% include 'partials/_boton_icono.html' with url=url_editar etiqueta='Editar el pago' numero=pago.id|unlocalize titulo='Editar' icono='edit-outline' clases='h-11 w-11 md:h-10 md:w-10 text-apoyo hover:text-texto' clases_icono='text-xl' only %}
-                                {% url 'eliminar_pago' pago.id as url_eliminar %}
-                                {% include 'partials/_boton_icono.html' with url=url_eliminar etiqueta='Eliminar el pago' numero=pago.id|unlocalize titulo='Eliminar' icono='delete-outline' clases='h-11 w-11 md:h-10 md:w-10 text-apoyo hover:text-critico' clases_icono='text-xl' only %}
+                                {% if user.is_superuser %}
+                                    {% url 'eliminar_pago' pago.id as url_eliminar %}
+                                    {% include 'partials/_boton_icono.html' with url=url_eliminar etiqueta='Eliminar el pago' numero=pago.id|unlocalize titulo='Eliminar' icono='delete-outline' clases='h-11 w-11 md:h-10 md:w-10 text-apoyo hover:text-critico' clases_icono='text-xl' only %}
+                                {% endif %}
                             </div>
                         </td>
                     </tr>

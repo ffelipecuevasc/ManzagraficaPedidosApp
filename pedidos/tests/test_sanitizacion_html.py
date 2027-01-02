@@ -15,7 +15,7 @@ from pedidos.models import Cotizacion, Pedido, Producto
 from pedidos.sanitizar import sanitizar_html
 
 from . import ayudas
-from .factorias import crear_cotizacion, crear_pedido, crear_producto, crear_usuario
+from .factorias import crear_cotizacion, crear_pedido, crear_producto, crear_superusuario, crear_usuario
 
 PELIGROSO = '<p>a</p><script>alert(1)</script>'
 FORMATO = '<p><b>a</b> <i>b</i></p><ul><li>c</li></ul>'
@@ -129,7 +129,8 @@ class AlGuardarTests(TestCase):
     """`clean_<campo>` de PedidoForm, CotizacionForm y ProductoForm (D1, al guardar)."""
 
     def setUp(self):
-        self.client.force_login(crear_usuario())
+        # Superusuario (09-01): entre las puertas están las de producto.
+        self.client.force_login(crear_superusuario())
         self.producto = crear_producto(valor_neto=10_000)
 
     def post(self, ruta, datos):

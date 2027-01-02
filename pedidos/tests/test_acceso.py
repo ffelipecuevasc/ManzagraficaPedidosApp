@@ -1,9 +1,10 @@
 """Control de acceso: pruebas de caracterización (iteración 02-05).
 
-Fijan quién entra adónde HOY. Mecanismo encontrado: no hay `LoginRequiredMiddleware`; cada
-vista lleva `@login_required` y las cuatro de la base de datos, además,
-`@user_passes_test(es_superusuario)`. Una vista nueva sin decorador queda pública: la prueba
-de inventario lo detecta.
+Fijan quién entra adónde. Mecanismo: no hay `LoginRequiredMiddleware`; cada vista lleva
+`@login_required` y las de superusuario, además, `@solo_superusuario` (09-01), que a un usuario
+común le responde 403; antes, las de la base de datos lo redirigían al acceso. Una vista nueva sin
+`login_required` queda pública: la prueba de inventario lo detecta. La matriz completa por rol está
+en `test_permisos.py`.
 
 Si una ruta resulta pública sin querer, la prueba NO se cambia para que pase: se registra
 el hallazgo y una regresión en la 02-04 (decisión D2 del desarrollador, 2026-10-27).
@@ -195,7 +196,7 @@ class BaseDeDatosPermisosTests(CarpetaTemporalMixin, TestCase):
         self.addCleanup(parche.stop)
         return simulado
 
-    def test_usuario_comun_es_redirigido_al_acceso_sin_efecto(self):
+    def test_usuario_comun_recibe_403_sin_efecto(self):
         self.client.force_login(crear_usuario())
         antes = conteos()
 
@@ -207,9 +208,8 @@ class BaseDeDatosPermisosTests(CarpetaTemporalMixin, TestCase):
                         if metodo == 'post' else {}
                     respuesta = getattr(self.client, metodo)(ruta, datos)
 
-                    # user_passes_test redirige al acceso (302), no responde 403.
-                    self.assertRedirects(respuesta, f'{LOGIN}?next={ruta}',
-                                         fetch_redirect_response=False)
+                    # 09-01 (D6): 403, ya no la redirección al acceso.
+                    self.assertEqual(respuesta.status_code, 403)
 
         self.generar.assert_not_called()
         self.restaurar.assert_not_called()
@@ -240,7 +240,10 @@ class BaseDeDatosPermisosTests(CarpetaTemporalMixin, TestCase):
                 preparar()
                 with mock.patch('pedidos.disco.medir_disco') as medir:
                     respuesta = self.client.get(ruta)
-                self.assertRedirects(respuesta, f'{LOGIN}?next={ruta}', fetch_redirect_response=False)
+                if descripcion == 'común':
+                    self.assertEqual(respuesta.status_code, 403)
+                else:
+                    self.assertRedirects(respuesta, f'{LOGIN}?next={ruta}', fetch_redirect_response=False)
                 medir.assert_not_called()
                 self.assertNotIn('id="disco"', respuesta.content.decode())
 
@@ -260,7 +263,10 @@ class BaseDeDatosPermisosTests(CarpetaTemporalMixin, TestCase):
                         self.client.force_login(crear_usuario())
                     respuesta = self.client.get(ruta)
 
-                    self.assertRedirects(respuesta, f'{LOGIN}?next={ruta}', fetch_redirect_response=False)
+                    if descripcion == 'común':
+                        self.assertEqual(respuesta.status_code, 403)
+                    else:
+                        self.assertRedirects(respuesta, f'{LOGIN}?next={ruta}', fetch_redirect_response=False)
                     self.assertNotIn(secreto, respuesta.content)
 
 
@@ -284,9 +290,10 @@ class PuntosJsonTests(TestCase):
                 self.assertFalse(modelo.objects.exists())
 
     def test_con_sesion_crean_y_responden_json(self):
+        # 09-01: un operador crea clientes; productos, solo un superusuario.
         self.client.force_login(crear_usuario())
-
         cliente = self.client.post('/api/cliente/nuevo/', self.CLIENTE).json()
+        self.client.force_login(crear_superusuario())
         producto = self.client.post('/api/producto/nuevo/', self.PRODUCTO).json()
 
         self.assertEqual((cliente['success'], cliente['id']),
@@ -294,7 +301,7 @@ class PuntosJsonTests(TestCase):
         self.assertEqual((producto['success'], producto['precio']), (True, 11_900))
 
     def test_con_sesion_rechazan_get(self):
-        self.client.force_login(crear_usuario())
+        self.client.force_login(crear_superusuario())
 
         for ruta in ('/api/cliente/nuevo/', '/api/producto/nuevo/'):
             with self.subTest(ruta=ruta):
@@ -333,7 +340,8 @@ class PkInexistenteTests(TestCase):
     )
 
     def setUp(self):
-        self.client.force_login(crear_usuario())
+        # Superusuario (09-01): a un operador, las rutas restringidas le responden 403 antes de buscar.
+        self.client.force_login(crear_superusuario())
 
     def test_vistas_sin_decorador_responden_404(self):
         for ruta in self.CON_404:

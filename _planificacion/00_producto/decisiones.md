@@ -640,6 +640,8 @@ La lista blanca es exactamente lo que ofrece la barra del editor: `p`, `br`, `b`
 
 **Actualización 2027-01-01 (redacción de la 09-01, decisiones del desarrollador):** esta RDA prevalece sobre la definición de la Épica 09 (D1, 2026-12-31). El punto 3 se precisa: al editar, el operador **conserva los precios guardados** y el catálogo se exige solo a líneas nuevas (D2); se valida contra el precio que hoy propone la pantalla, **con IVA también en cotizaciones**, hasta implementar la RDA-029 (D3). El punto 7 queda **resuelto**: (a) el operador **no** elimina cotizaciones y (b) sí edita pagos (D5); (c) guarda $0 solo si el catálogo es $0 o la línea ya estaba, y un precio negativo se rechaza; al superusuario no se le valida (D4). Una ruta prohibida responde 403 (D6). La pantalla redondea cada línea con enteros y el servidor con `Decimal`, mitades hacia arriba (D7).
 
+**Actualización 2027-01-01 (ejecución de la 09-01, decisiones del desarrollador):** para un operador, el punto 3 rechaza además las cantidades de 0 o menos (P1) y un precio negativo aunque ya esté guardado (P2). Al superusuario no se le valida y no cambia la regla de «Unitario» de ITM-05. El admin de Django queda como está: a un operador lo lleva a su propio acceso (302) y no a un 403.
+
 ## RDA-031 · Cotizador por medidas en el módulo de cotizaciones: descuento global en vez de escala de precios, columnas nulas y Épica 10 ampliada
 
 - **Fecha:** 2026-12-13

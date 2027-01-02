@@ -165,14 +165,16 @@
                                     {% endfor %}
                                 </select>
 
-                                <div class="flex flex-wrap items-center justify-end gap-x-3 mt-3">
-                                    <span class="text-cuerpo text-apoyo">¿No lo encuentras?</span>
-                                    <button type="button" id="btn-toggle-crear-producto"
-                                            class="inline-flex min-h-[44px] items-center gap-1 rounded-campo text-cuerpo font-semibold text-primary hover:text-yellow-900 dark:hover:text-yellow-400 transition-colors">
-                                        {% icono 'add-circle-outline' 'text-lg' %}
-                                        Crear Nuevo Producto
-                                    </button>
-                                </div>
+                                {% if user.is_superuser %}
+                                    <div class="flex flex-wrap items-center justify-end gap-x-3 mt-3">
+                                        <span class="text-cuerpo text-apoyo">¿No lo encuentras?</span>
+                                        <button type="button" id="btn-toggle-crear-producto"
+                                                class="inline-flex min-h-[44px] items-center gap-1 rounded-campo text-cuerpo font-semibold text-primary hover:text-yellow-900 dark:hover:text-yellow-400 transition-colors">
+                                            {% icono 'add-circle-outline' 'text-lg' %}
+                                            Crear Nuevo Producto
+                                        </button>
+                                    </div>
+                                {% endif %}
                             </div>
 
                             <div id="bloque-detalle-item"
@@ -207,6 +209,8 @@
                                 <div id="mensajes-precio" class="md:col-start-3 md:col-span-10 empty:hidden"></div>
                             </div>
 
+                            {# Alta rápida de producto: solo superusuario (09-01). index.js comprueba que exista. #}
+                            {% if user.is_superuser %}
                             <div id="form-crear-producto-rapido"
                                  class="hidden mt-4 pt-4 border-t border-linea">
                                 <h4 class="text-leyenda font-bold text-apoyo mb-3">Crear nuevo producto (express)</h4>
@@ -245,6 +249,7 @@
                                     </button>
                                 </div>
                             </div>
+                            {% endif %}
                         </div>
 
                         <div class="overflow-x-auto border border-linea rounded-campo bg-tarjeta">

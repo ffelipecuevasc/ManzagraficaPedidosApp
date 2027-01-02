@@ -54,8 +54,9 @@ class DuplicarPostTests(TestCase):
 
 
 class EliminarPagoConfirmacionTests(TestCase):
+    # Superusuario (09-01): eliminar un pago es solo suyo.
     def setUp(self):
-        self.client.force_login(crear_usuario())
+        self.client.force_login(crear_superusuario())
 
     def test_get_muestra_la_confirmacion_y_no_borra(self):
         pago = crear_pago(crear_pedido(valor_venta=10_000), monto=4_000)

@@ -26,14 +26,15 @@ from pedidos.services import pedidos as servicios_pedidos
 
 from . import ayudas
 from .factorias import (
-    crear_cliente, crear_cotizacion, crear_pago, crear_pedido, crear_producto, crear_usuario,
+    crear_cliente, crear_cotizacion, crear_pago, crear_pedido, crear_producto, crear_superusuario,
 )
 from .test_registro import formatear_como_error_log
 
 
 class FronteraBase(TestCase):
     def setUp(self):
-        self.usuario = crear_usuario()
+        # Superusuario (09-01): estas pruebas miran transacciones, no permisos.
+        self.usuario = crear_superusuario()
         self.client.force_login(self.usuario)
 
     def ejecutar(self, metodo, ruta, datos=None):

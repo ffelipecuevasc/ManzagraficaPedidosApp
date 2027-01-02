@@ -79,7 +79,8 @@ def absorber_errores(prueba, *registradores):
 
 class RegresionBase(TestCase):
     def setUp(self):
-        self.usuario = crear_usuario()
+        # Superusuario (09-01): estas pruebas miran defectos, no permisos.
+        self.usuario = crear_superusuario()
         self.client.force_login(self.usuario)
 
     def ejecutar(self, metodo, ruta, datos=None):

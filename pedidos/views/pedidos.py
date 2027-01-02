@@ -19,7 +19,7 @@ from ..selectors.trabajo_semanal import plazo_en_palabras
 from ..services import pedidos as servicios_pedidos
 from ..services.items import ERRORES_DE_ITEM, DemasiadosDecimales, SinItems
 from .comun import (TEXTO_ITEM_FALLIDO, TEXTO_SIN_ITEMS, _avisar_demasiados_decimales,
-                    _avisar_formulario_vencido)
+                    _avisar_formulario_vencido, solo_superusuario)
 
 # Nombre fijo (D2 de la 07-01): la línea de producción sigue diciendo registrador=pedidos.views.
 logger = logging.getLogger('pedidos.views')
@@ -198,6 +198,7 @@ def editar_pedido(request, pk):
 
 
 @login_required
+@solo_superusuario
 def eliminar_pedido(request, pk):
     # 04-10: con pagos, se informa cuántos y cuánto suman y se exige escribir ELIMINAR.
     # El agregado va en la misma consulta del pedido (sin consulta adicional): `pedido_con_pagos`, 07-02.

@@ -54,8 +54,8 @@ DOMINIOS = {
 }
 MINIMO_LISTADOS = 5    # pedidos, cotizaciones, clientes, productos y pagos
 
-# Las cuatro plantillas globales de D1 y D4 (la 403 queda con la 09-01).
-NOMBRES_GLOBALES = ('base.html', '404.html', '500.html', 'registration/login.html')
+# Las plantillas globales: las cuatro de D1 y D4 y las dos de 403 de la 09-01.
+NOMBRES_GLOBALES = ('base.html', '404.html', '500.html', 'registration/login.html', '403.html', '403_csrf.html')
 
 PATRON_STATIC = re.compile(r"""\{%\s*static\s+(['"])(?P<ruta>[^'"]+)\1\s*%\}""")
 PATRON_EXTENDS = re.compile(r"""\{%\s*extends\s+(['"])(?P<nombre>[^'"]+)\1\s*%\}""")
@@ -64,7 +64,7 @@ PATRON_STATIC_VARIABLE = re.compile(r"""\{%\s*static\s+(?!['"])""")
 PATRON_EXTENDS_VARIABLE = re.compile(r"""\{%\s*extends\s+(?!['"])""")
 
 MINIMO_STATIC = 12   # 3 en _head.html, index.js en base y acceso, 6 en los parciales de librerías y restaurar_bd.js
-MINIMO_EXTENDS = 30  # 28 pantallas de pedidos/templates/pedidos/<dominio>/ más 404.html y 500.html
+MINIMO_EXTENDS = 30  # 28 pantallas de pedidos/templates/pedidos/<dominio>/ más las páginas de error de templates/
 
 
 def _plantillas():
@@ -181,7 +181,7 @@ class GuardiaSinRestosTests(SimpleTestCase):
         esperados = (
             'static/css/index.css', 'static/js/index.js', 'static/img/favicon.svg',
             'templates/base.html', 'templates/404.html', 'templates/500.html',
-            'templates/registration/login.html',
+            'templates/registration/login.html', 'templates/403.html', 'templates/403_csrf.html',
         )
         for relativa in esperados:
             with self.subTest(archivo=relativa):

@@ -9,8 +9,10 @@
     {% bajada %}
         Gestiona el inventario de productos y servicios disponibles.
     {% acciones %}
-        {% url 'crear_producto' as url_nuevo %}
-        {% include 'partials/_boton.html' with url=url_nuevo variante='principal' icono='add-box-outline' texto='Nuevo Producto' only %}
+        {% if user.is_superuser %}
+            {% url 'crear_producto' as url_nuevo %}
+            {% include 'partials/_boton.html' with url=url_nuevo variante='principal' icono='add-box-outline' texto='Nuevo Producto' only %}
+        {% endif %}
     {% fin_encabezado_pagina %}
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
@@ -81,15 +83,18 @@
                             <div class="flex justify-end">
                                 {% url 'detalle_producto' producto.id as url_ver %}
                                 {% include 'partials/_boton_icono.html' with url=url_ver etiqueta='Ver la ficha de' numero=producto.nombre titulo='Ver Ficha Técnica' icono='visibility-outline' clases='h-11 w-11 md:h-10 md:w-10 text-apoyo hover:text-texto' clases_icono='text-xl' only %}
-                                {% url 'editar_producto' producto.id as url_editar %}
-                                {% include 'partials/_boton_icono.html' with url=url_editar etiqueta='Editar el producto' numero=producto.nombre titulo='Modificar Producto' icono='edit-outline' clases='h-11 w-11 md:h-10 md:w-10 text-apoyo hover:text-texto' clases_icono='text-xl' only %}
-                                {% url 'eliminar_producto' producto.id as url_eliminar %}
-                                {% include 'partials/_boton_icono.html' with url=url_eliminar etiqueta='Eliminar el producto' numero=producto.nombre titulo='Eliminar Producto' icono='delete-outline' clases='h-11 w-11 md:h-10 md:w-10 text-apoyo hover:text-critico' clases_icono='text-xl' only %}
+                                {% if user.is_superuser %}
+                                    {% url 'editar_producto' producto.id as url_editar %}
+                                    {% include 'partials/_boton_icono.html' with url=url_editar etiqueta='Editar el producto' numero=producto.nombre titulo='Modificar Producto' icono='edit-outline' clases='h-11 w-11 md:h-10 md:w-10 text-apoyo hover:text-texto' clases_icono='text-xl' only %}
+                                    {% url 'eliminar_producto' producto.id as url_eliminar %}
+                                    {% include 'partials/_boton_icono.html' with url=url_eliminar etiqueta='Eliminar el producto' numero=producto.nombre titulo='Eliminar Producto' icono='delete-outline' clases='h-11 w-11 md:h-10 md:w-10 text-apoyo hover:text-critico' clases_icono='text-xl' only %}
+                                {% endif %}
                             </div>
                         </td>
                     </tr>
                 {% empty %}
-                    {% url 'crear_producto' as url_crear_producto %}
+                    {# Sin enlace para un operador: el parcial no lo dibuja si no recibe la dirección (09-01). #}
+                    {% if user.is_superuser %}{% url 'crear_producto' as url_crear_producto %}{% endif %}
                     {% include 'partials/_estado_vacio.html' with columnas=6 presentacion='completa' icono='inventory-2-outline' texto='No hay productos registrados' subtitulo='Comienza armando tu catálogo.' enlace_url=url_crear_producto enlace_texto='Crear Primer Producto' only %}
                 {% endfor %}
                 </tbody>

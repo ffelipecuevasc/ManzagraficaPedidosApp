@@ -1,7 +1,7 @@
 # Iteración 09-01 · Control de acceso centralizado por rol
 
 - **Épica:** 09 · Usuarios y roles
-- **Estado:** Pendiente (redactada el 2027-01-01; P1 sin decidir, bloquea solo la etapa B)
+- **Estado:** En revisión (2027-01-01: día 0 y etapa A hechos, sin desplegar; etapas B y C sin empezar; P3 abierta, bloquea la B). [Bitácora](../../99_bitacora/epica-09-usuarios-roles/bitacora-09-01-etapa-a.md)
 - **Subfase del plan:** ninguna (anexo, RDA-014).
 - **Depende de:** 04-07, 04-08, Épicas 07, 08 y 15 (RDA-032) y 02-05.
 - **RDA relacionadas:** RDA-008, RDA-017, RDA-019, RDA-029, RDA-030, RDA-035.
@@ -27,6 +27,10 @@ Que un operador pueda hacer su trabajo diario sin eliminar registros, sin admini
 | D7 | 2027-01-01 | `index.js` redondea con enteros y el servidor con `Decimal`, mitades hacia arriba |
 | D8 | 2027-01-01 | Una iteración, tres etapas con la suite en verde y dos despliegues |
 | D9 | 2027-01-01 | El desarrollador crea en el admin la cuenta de operador de pruebas y un cliente de pruebas, tras el despliegue 1. No se entregan cuentas reales antes del despliegue 2 |
+| D10 | 2027-01-01 | (P1) La validación del operador rechaza cantidades de 0 o menos. Al superusuario no se le valida y no se toca la regla de «Unitario» de ITM-05 |
+| D11 | 2027-01-01 | (P2) Un precio negativo se rechaza aunque ya esté guardado |
+| D12 | 2027-01-01 | Textos propuestos (403, falla de CSRF y los dos rechazos), aprobados tal cual |
+| D13 | 2027-01-01 | El admin de Django queda como está: a un operador lo lleva a su acceso (302) |
 
 ## Quién es operador
 
@@ -70,7 +74,7 @@ Un anónimo sigue yendo al acceso en todas las rutas no públicas. En las rutas 
 - La API de producto responde 403 con el contrato de siempre, `{"success": false, "errors": {...}}`; `index.js` ya muestra esos errores, así que no cambia.
 - `templates/403.html` y `templates/403_csrf.html` nuevas. Django las usa por su nombre, sin tocar la configuración, y las dos se dibujan **con la petición** (`django/views/csrf.py:70` y `django/views/defaults.py:149`), así que pueden extender `base.html`. No muestran el motivo técnico.
 
-Textos propuestos (los aprueba el desarrollador):
+Textos (aprobados el 2027-01-01, D12):
 
 > **No tienes acceso a esta página.** Si necesitas entrar, pídeselo a quien administra el sistema.
 >
@@ -96,10 +100,13 @@ Solo para un operador. Vive en `services/items.py`, por donde ya pasan las cuatr
 
 Cada línea enviada, en este orden:
 
-1. Precio negativo: se rechaza, aunque ya estuviera guardado (D4, lectura literal).
-2. Calza con una guardada que quede sin consumir: se acepta **y la consume**.
-3. El precio es el `valor_bruto` actual del producto: se acepta. Así, $0 solo entra como línea nueva si el catálogo es $0.
-4. Si no, se rechaza todo el envío.
+1. Precio negativo: se rechaza, aunque ya estuviera guardado (D4 y D11).
+2. Cantidad 0 o negativa: se rechaza, aunque ya estuviera guardada (D10).
+3. Calza con una guardada que quede sin consumir: se acepta **y la consume**.
+4. El precio es el `valor_bruto` actual del producto: se acepta. Así, $0 solo entra como línea nueva si el catálogo es $0.
+5. Si no, se rechaza todo el envío.
+
+El precio negativo usa el texto de precio. La cantidad de 0 o menos no tiene todavía un texto aprobado (P3).
 
 La comparación de cantidad es por valor (`1` y `1.00` son iguales) y la de precio, sobre el entero que se guardaría. No se calza solo por producto y precio: permitiría subir la cantidad a un precio rebajado. La pantalla no deja cambiar la cantidad de una fila (`index.js:793-800`), así que el envío no cambia.
 
@@ -113,7 +120,7 @@ La comparación de cantidad es por valor (`1` y `1.00` son iguales) y la de prec
 
 **Rechazo.** Excepciones propias (subclases de `ValueError`), capturadas antes de `ERRORES_DE_ITEM`, como `DemasiadosDecimales`. No se guarda nada, se registra en `INFO` sin contenido y el formulario vuelve con lo escrito. `crear_cotizacion` y `editar_cotizacion` pasan a recibir el usuario, como parámetro **obligatorio**.
 
-Textos propuestos:
+Textos (aprobados el 2027-01-01, D12):
 
 > **No se guardó: el precio de «{producto}» no es el del catálogo.** Quítalo de la lista, agrégalo de nuevo y vuelve a guardar.
 >
@@ -198,11 +205,11 @@ Lista mínima, vista en el código; el día 0 la completa.
 
 ### Etapa A
 
-- [ ] R32 a R35 fallaban antes y pasan después.
-- [ ] Una prueba recorre la matriz: el operador recibe 403 en las 13 rutas SU (3 de producto y su API, 4 eliminaciones y 5 de base de datos) y el superusuario sigue entrando.
-- [ ] Con un operador no aparece ninguno de los elementos de la tabla de interfaz; con un superusuario aparecen todos.
-- [ ] Recorrido a 360 y 1280 px, claro y oscuro, de las dos páginas 403, el menú y los formularios sin creación rápida.
-- [ ] Suite en `OK`, `check` sin errores y `makemigrations --check --dry-run` sin cambios.
+- [x] R32 a R35 fallaban antes y pasan después.
+- [x] Una prueba recorre la matriz: el operador recibe 403 en las 13 rutas SU (3 de producto y su API, 4 eliminaciones y 5 de base de datos) y el superusuario sigue entrando.
+- [x] Con un operador no aparece ninguno de los elementos de la tabla de interfaz; con un superusuario aparecen todos.
+- [x] Recorrido a 360 y 1280 px, claro y oscuro, de las dos páginas 403, el menú y los formularios sin creación rápida.
+- [x] Suite en `OK`, `check` sin errores y `makemigrations --check --dry-run` sin cambios.
 
 ### Etapa B
 
@@ -234,7 +241,7 @@ Los pasos se escriben en [`despliegue.md`](../../../docs/operacion/despliegue.md
 
 **Despliegue 1** (`v9.1-acceso-por-rol`): lista previa, respaldo de rutina, traer la etiqueta, `collectstatic`, Reload.
 
-- Día 0: el superusuario ve el mismo menú y sus botones. Con la cuenta de pruebas (D9): menú sin «Base de Datos», 403 al escribir una ruta SU y formulario vencido con la página nueva (abrir un formulario, cerrar sesión en otra pestaña y enviarlo).
+- Día 0: el superusuario ve el mismo menú y sus botones. Con la cuenta de pruebas (D9): menú sin «Base de Datos», 403 al escribir una ruta SU y formulario vencido con la página nueva (abrir el acceso en dos pestañas, entrar en una y enviar la otra; cerrar la sesión no basta, porque el token CSRF cambia al iniciarla, corregido el 2027-01-01).
 - **Vuelta atrás:** `git checkout v14.7-cantidad-dos-decimales`, `collectstatic` y Reload. **Además, desactivar la cuenta de pruebas**: con el código anterior puede hacer todo salvo la base de datos.
 
 **Despliegue 2** (`v9.2-precio-operador`): lista previa, **respaldo descargado y verificado**, traer la etiqueta, `showmigrations`, `migrate`, `collectstatic` (cambia `index.js`), Reload.
@@ -259,5 +266,6 @@ Las cuentas reales se entregan solo después del despliegue 2 (D9).
 
 | # | Pregunta | Recomendación |
 | :- | :------- | :------------ |
-| P1 | **Bloquea la etapa B.** El servidor guarda cantidades 0 y negativas (`services/items.py:115-129`). Un operador, con una petición armada a mano y precios de catálogo, podría rebajar el total con una línea negativa. ¿La validación del operador rechaza cantidades de 0 o menos? | Sí, solo al operador y sin tocar la regla de los productos «Unitario». Toca una frase de ITM-05, por eso no se decidió aquí |
-| P2 | Un precio negativo **ya guardado**: ¿el operador puede volver a guardar ese registro? Esta redacción lo rechaza | Mantener el rechazo y mirar el conteo del día 0 |
+| P3 | Texto del rechazo cuando la cantidad es 0 o menos (etapa B) | «**No se guardó: la cantidad de «{producto}» debe ser mayor que 0.** Quítalo de la lista, agrégalo de nuevo y vuelve a guardar.» |
+
+P1 y P2 se resolvieron el 2027-01-01 (D10 y D11).

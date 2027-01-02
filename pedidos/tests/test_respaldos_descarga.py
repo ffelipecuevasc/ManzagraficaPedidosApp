@@ -502,7 +502,12 @@ class DescargaAccesoTests(RespaldosBase):
         self.assertNotIn(self.contenidos[archivo], respuesta.content)
         self.assertFalse(respuesta.streaming)
 
-    def test_c5_anonimo_y_usuario_comun_van_al_acceso_sin_recibir_el_archivo(self):
+    def comprobar_403(self, respuesta, archivo):
+        self.assertEqual(respuesta.status_code, 403)
+        self.assertNotIn(self.contenidos[archivo], respuesta.content)
+        self.assertFalse(respuesta.streaming)
+
+    def test_c5_anonimo_va_al_acceso_y_usuario_comun_recibe_403_sin_el_archivo(self):
         for descripcion in ('anónimo', 'común'):
             self.client.logout()
             if descripcion == 'común':
@@ -511,12 +516,12 @@ class DescargaAccesoTests(RespaldosBase):
                 for metodo in ('get', 'head'):
                     with self.subTest(usuario=descripcion, archivo=archivo, metodo=metodo):
                         respuesta = getattr(self.client, metodo)(self.ruta(archivo))
-                        ruta = self.ruta(archivo)
-                        self.assertRedirects(respuesta, f'{LOGIN}?next={ruta}', fetch_redirect_response=False)
-                        self.assertNotIn(self.contenidos[archivo], respuesta.content)
-                        self.assertFalse(respuesta.streaming)
+                        if descripcion == 'común':
+                            self.comprobar_403(respuesta, archivo)   # 09-01 (D6)
+                        else:
+                            self.comprobar_redireccion(respuesta, archivo)
 
-    def test_c17_el_post_del_superusuario_da_405_y_el_de_anonimos_y_comunes_va_al_acceso(self):
+    def test_c17_el_post_da_405_al_superusuario_403_al_comun_y_lleva_al_anonimo_al_acceso(self):
         for archivo in (self.respaldo, self.emergencia):
             with self.subTest(archivo=archivo, quien='superusuario'):
                 for metodo in ('post', 'put', 'delete', 'patch'):
@@ -527,7 +532,7 @@ class DescargaAccesoTests(RespaldosBase):
         self.client.force_login(crear_usuario())
         for archivo in (self.respaldo, self.emergencia):
             with self.subTest(archivo=archivo, quien='común'):
-                self.comprobar_redireccion(self.client.post(self.ruta(archivo)), archivo)
+                self.comprobar_403(self.client.post(self.ruta(archivo)), archivo)
         self.client.logout()
         for archivo in (self.respaldo, self.emergencia):
             with self.subTest(archivo=archivo, quien='anónimo'):

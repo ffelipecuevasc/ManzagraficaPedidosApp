@@ -9,6 +9,7 @@ from django.views.decorators.http import require_POST
 from ..eventos import registrar_evento
 from ..forms import ProductoForm
 from ..models import Producto
+from .comun import solo_superusuario
 
 
 # ==========================================
@@ -44,6 +45,7 @@ def lista_productos(request):
 
 
 @login_required
+@solo_superusuario
 def crear_producto(request):
     if request.method == 'POST':
         form = ProductoForm(request.POST)
@@ -57,6 +59,7 @@ def crear_producto(request):
 
 
 @login_required
+@solo_superusuario
 def editar_producto(request, pk):
     producto = get_object_or_404(Producto, pk=pk)
     if request.method == 'POST':
@@ -71,6 +74,7 @@ def editar_producto(request, pk):
 
 
 @login_required
+@solo_superusuario
 def eliminar_producto(request, pk):
     producto = get_object_or_404(Producto, pk=pk)
     error_message = None  # Variable para guardar el mensaje de error
@@ -97,6 +101,7 @@ def detalle_producto(request, pk):
 
 
 @login_required
+@solo_superusuario(en_json=True)
 @require_POST
 def api_crear_producto_rapido(request):
     """

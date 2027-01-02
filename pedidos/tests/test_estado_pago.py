@@ -19,7 +19,7 @@ from . import ayudas, factorias
 
 class EstadoPagoSigueALosPagosTests(TestCase):
     def setUp(self):
-        self.client.force_login(factorias.crear_usuario())
+        self.client.force_login(factorias.crear_superusuario())   # 09-01: el ciclo elimina un pago.
         self.cliente = factorias.crear_cliente()
         self.pedidos = []   # todos los pedidos que el ciclo va creando
 
